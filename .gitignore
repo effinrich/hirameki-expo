@@ -16,6 +16,10 @@ coverage/
 expo-env.d.ts
 # @end expo-cli
 
+# Continuous Native Generation: EAS Build and `expo prebuild` regenerate these.
+/android
+/ios
+
 # Per-machine agent/session state: churns every run, meaningless on another machine
 .cursor/hooks/state/
 .omc/state/
