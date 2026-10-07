@@ -55,6 +55,11 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "untangle-adhd-applet"
+      }
     }
   }
 }
