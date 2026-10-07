@@ -1,11 +1,13 @@
 import { useState } from "react"
 import { AccessibilityInfo } from "react-native"
 import * as Haptics from "../../utils/haptics"
+import { useAppState } from "../../hooks/app-context"
 import { MicroTask, UnstickResult, unstickMe } from "../../services/api"
-import { friendlyErrorMessage } from "../../services/api-client"
+import { SIGN_IN_TO_USE_AI, friendlyErrorMessage } from "../../services/api-client"
 import { MOODS } from "./consts"
 
 export function useUnstick(openTasks: MicroTask[]) {
+  const { user } = useAppState()
   const [moodId, setMoodId] = useState<string>(MOODS[0].id)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -19,6 +21,10 @@ export function useUnstick(openTasks: MicroTask[]) {
   const pick = async () => {
     const mood = MOODS.find((m) => m.id === moodId)
     if (!mood || loading) return
+    if (!user) {
+      setError(SIGN_IN_TO_USE_AI)
+      return
+    }
     setLoading(true)
     setError(null)
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
@@ -46,5 +52,6 @@ export function useUnstick(openTasks: MicroTask[]) {
     chosenTask,
     pick,
     reset: () => setResult(null),
+    canUseAi: !!user,
   }
 }

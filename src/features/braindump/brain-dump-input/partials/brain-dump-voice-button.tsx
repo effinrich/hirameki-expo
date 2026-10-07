@@ -35,6 +35,13 @@ export const BrainDumpVoiceButton: React.FC<BrainDumpVoiceButtonProps> = ({
               ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
               : "bg-neutral-900 border-neutral-700 text-neutral-400 hover:text-neutral-100 hover:bg-neutral-800"
         }`}
+        aria-label={
+          isTranscribing
+            ? "Transcribing voice"
+            : isRecording
+              ? "Stop recording and transcribe"
+              : "Record voice"
+        }
         title={
           isRecording
             ? "Click to stop and transcribe with gemini-3.5-transcribe"

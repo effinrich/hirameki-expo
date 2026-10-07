@@ -2,6 +2,7 @@ import React, { useState } from "react"
 import confetti from "canvas-confetti"
 import { EnergyLevel, PriorityLevel } from "../../../types"
 import { soundService } from "../../../services/sound"
+import { SIGN_IN_TO_USE_AI } from "../../../shared/consts/ai"
 import { apiBreakdownTask } from "../../../services/api"
 import { NewTaskInput } from "../../../shared/types/task"
 import { completionConfetti, priorityCycle } from "./consts"
@@ -102,10 +103,15 @@ export function useTaskCardActions({
     } catch (err) {
       console.error(err)
       const status = (err as { status?: number } | null)?.status
+      const message = err instanceof Error ? err.message : ""
       setBreakdownError(
-        status === 503
-          ? "Untangle's model is busy right now. Try again in a moment."
-          : "Couldn't break that down right now. Try again in a moment.",
+        status === 401 || message === SIGN_IN_TO_USE_AI
+          ? SIGN_IN_TO_USE_AI
+          : status === 429
+            ? "Too many AI requests. Try again in a few minutes."
+            : status === 503
+              ? "Untangle's model is busy right now. Try again in a moment."
+              : "Couldn't break that down right now. Try again in a moment.",
       )
     } finally {
       setIsBreakingDown(false)

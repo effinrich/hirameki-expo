@@ -1,0 +1,57 @@
+import { describe, expect, test } from "bun:test"
+import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from "jose"
+import { verifyFirebaseIdToken } from "./firebase-id-token"
+
+const PROJECT = "test-project"
+
+async function testKeys() {
+  const { publicKey, privateKey } = await generateKeyPair("RS256", { extractable: true })
+  const jwk = await exportJWK(publicKey)
+  jwk.kid = "test-key"
+  jwk.alg = "RS256"
+  jwk.use = "sig"
+  return {
+    privateKey,
+    jwks: createLocalJWKSet({ keys: [jwk] }),
+  }
+}
+
+async function signToken(
+  privateKey: CryptoKey,
+  claims: { sub?: string; iss?: string; aud?: string; exp?: string } = {},
+) {
+  const jwt = new SignJWT({})
+    .setProtectedHeader({ alg: "RS256", kid: "test-key" })
+    .setIssuer(claims.iss ?? `https://securetoken.google.com/${PROJECT}`)
+    .setAudience(claims.aud ?? PROJECT)
+    .setExpirationTime(claims.exp ?? "1h")
+    .setIssuedAt()
+  if (claims.sub !== undefined) jwt.setSubject(claims.sub)
+  return jwt.sign(privateKey)
+}
+
+describe("verifyFirebaseIdToken", () => {
+  test("returns the uid for a valid token", async () => {
+    const { privateKey, jwks } = await testKeys()
+    const token = await signToken(privateKey, { sub: "uid-42" })
+    await expect(verifyFirebaseIdToken(token, { jwks, projectId: PROJECT })).resolves.toBe("uid-42")
+  })
+
+  test("rejects a token for another project", async () => {
+    const { privateKey, jwks } = await testKeys()
+    const token = await signToken(privateKey, { sub: "uid-42", aud: "other-project" })
+    await expect(verifyFirebaseIdToken(token, { jwks, projectId: PROJECT })).rejects.toThrow()
+  })
+
+  test("rejects an expired token", async () => {
+    const { privateKey, jwks } = await testKeys()
+    const token = await signToken(privateKey, { sub: "uid-42", exp: "0s" })
+    await expect(
+      verifyFirebaseIdToken(token, {
+        jwks,
+        projectId: PROJECT,
+        currentDate: new Date(Date.now() + 1000),
+      }),
+    ).rejects.toThrow()
+  })
+})

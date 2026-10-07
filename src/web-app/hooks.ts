@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { User } from "firebase/auth"
-import { signInWithGoogle, signOutUser } from "../services/auth"
+import { friendlySignInError, signInWithGoogle, signOutUser } from "../services/auth"
 import { auth, testFirestoreConnection } from "../services/firebase"
 
 // Test Firestore connection on boot (required by Firebase integration skill)
@@ -36,8 +36,7 @@ export function useAuth() {
       await signInWithGoogle()
     } catch (err) {
       console.error("Google sign in error:", err)
-      const message = (err as { message?: string } | undefined)?.message
-      setAuthError(message || "Google sign-in was cancelled or failed.")
+      setAuthError(friendlySignInError(err))
     }
   }
 

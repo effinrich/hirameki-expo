@@ -3,7 +3,9 @@ import { Alert } from "react-native"
 import { Audio } from "expo-av"
 import * as Haptics from "../utils/haptics"
 import { readAudioAsBase64 } from "../utils/audio"
+import { SIGN_IN_TO_USE_AI } from "../services/api-client"
 import { transcribeAudio } from "../services/api"
+import { auth } from "../services/firebase"
 
 export function useVoiceRecorder(onTranscribed: (text: string) => void) {
   const [isTranscribing, setIsTranscribing] = useState(false)
@@ -12,6 +14,10 @@ export function useVoiceRecorder(onTranscribed: (text: string) => void) {
 
   // Start Audio Recording with expo-av
   const startRecording = async () => {
+    if (!auth.currentUser) {
+      Alert.alert(SIGN_IN_TO_USE_AI, "Sign in with Google to transcribe a brain dump.")
+      return
+    }
     try {
       const permission = await Audio.requestPermissionsAsync()
       if (!permission.granted) {

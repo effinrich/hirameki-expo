@@ -1,7 +1,18 @@
 import { useState } from "react"
 import { useMutation } from "@tanstack/react-query"
+import { SIGN_IN_TO_USE_AI } from "../../shared/consts/ai"
 import { MicroTask } from "../../types"
 import { apiUntangleBrainDump } from "../../services/api"
+import { auth } from "../../services/firebase"
+
+function aiCallErrorMessage(error: unknown, fallback: string): string {
+  const status = (error as { status?: number } | null)?.status
+  const message = error instanceof Error ? error.message : ""
+  if (status === 401 || message === SIGN_IN_TO_USE_AI) return SIGN_IN_TO_USE_AI
+  if (status === 429) return "Too many AI requests. Try again in a few minutes."
+  if (status === 503) return "Untangle's model is busy right now. Try again in a moment."
+  return fallback
+}
 
 export function useUntangle(onUntangled: (tasks: MicroTask[]) => void) {
   const [aiSummary, setAiSummary] = useState<string | null>(null)
@@ -18,14 +29,16 @@ export function useUntangle(onUntangled: (tasks: MicroTask[]) => void) {
     onError: (error) => {
       console.error("Untangle failed:", error)
       setUntangleError(
-        (error as { status?: number } | null)?.status === 503
-          ? "Untangle's model is busy right now. Try again in a moment."
-          : "Couldn't reach Untangle right now. Your dump is still here.",
+        aiCallErrorMessage(error, "Couldn't reach Untangle right now. Your dump is still here."),
       )
     },
   })
 
   const handleUntangle = async (rawDump: string, energyPreference: string) => {
+    if (!auth.currentUser) {
+      setUntangleError(SIGN_IN_TO_USE_AI)
+      return
+    }
     try {
       await untangleMutation.mutateAsync({ rawDump, energy: energyPreference })
     } catch {

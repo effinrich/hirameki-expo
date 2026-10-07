@@ -6,12 +6,13 @@ import { useAppState } from "../../hooks/app-context"
 import { useVoiceRecorder } from "../../hooks/use-voice-recorder"
 import * as Haptics from "../../utils/haptics"
 import { MicroTask, untangleBrainDump } from "../../services/api"
-import { ApiError, friendlyErrorMessage } from "../../services/api-client"
+import { ApiError, SIGN_IN_TO_USE_AI, friendlyErrorMessage } from "../../services/api-client"
 import { ALL_AREAS } from "./consts"
 import { SortType, UntangleStatus } from "./types"
 import { areasFor, energyRank } from "./utils"
 
 export function useBrainDump(onUntangled: (tasks: MicroTask[]) => void) {
+  const { user } = useAppState()
   const [text, setText] = useState("")
   const [status, setStatus] = useState<UntangleStatus>({ state: "idle" })
   const [emptyError, setEmptyError] = useState(false)
@@ -34,6 +35,10 @@ export function useBrainDump(onUntangled: (tasks: MicroTask[]) => void) {
       return
     }
     inputRef.current?.blur()
+    if (!user) {
+      setStatus({ state: "error", kind: "sign-in", message: SIGN_IN_TO_USE_AI })
+      return
+    }
     setStatus({ state: "untangling" })
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
 
@@ -101,9 +106,7 @@ export function useTaskView(tasks: MicroTask[]) {
           }
         }
       })()
-      return sorted
-        .orderBy(({ task }) => task.createdAt, "desc")
-        .orderBy(({ task }) => task.id)
+      return sorted.orderBy(({ task }) => task.createdAt, "desc").orderBy(({ task }) => task.id)
     },
   })
   const doneTasks = useMemo(() => tasks.filter((t) => t.completed), [tasks])

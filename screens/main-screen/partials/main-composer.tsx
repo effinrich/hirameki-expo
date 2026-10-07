@@ -52,7 +52,9 @@ export function MainComposer({
       {isRecording ? (
         <View className="flex-row items-center gap-2" accessibilityLiveRegion="polite">
           <View className="w-2.5 h-2.5 rounded-full bg-danger" accessible={false} />
-          <Text className="text-subhead text-text-secondary">Listening… tap Stop when you’re done.</Text>
+          <Text className="text-subhead text-text-secondary">
+            Listening… tap Stop when you’re done.
+          </Text>
         </View>
       ) : null}
 
@@ -84,8 +86,18 @@ export function MainComposer({
       {status.state === "error" ? (
         <StatusBanner
           tone={status.kind === "offline" ? "offline" : "error"}
-          title={status.kind === "offline" ? "You're offline" : "Couldn't untangle that"}
-          message={`${status.message} Your text is still here.`}
+          title={
+            status.kind === "offline"
+              ? "You're offline"
+              : status.kind === "sign-in"
+                ? status.message
+                : "Couldn't untangle that"
+          }
+          message={
+            status.kind === "sign-in"
+              ? "Google sign-in is in the header. Your text is still here."
+              : `${status.message} Your text is still here.`
+          }
           actionLabel="Try again"
           onAction={onSubmit}
         />
