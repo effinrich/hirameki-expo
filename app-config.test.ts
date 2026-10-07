@@ -8,6 +8,7 @@ const appConfig = JSON.parse(readFileSync(join(root, "app.json"), "utf8")) as {
   expo: {
     ios?: { bundleIdentifier?: string }
     android?: { package?: string }
+    extra?: { eas?: { projectId?: string } }
   }
 }
 
@@ -26,5 +27,9 @@ describe("native app config", () => {
     expect(easConfig.build?.preview).toBeDefined()
     expect(easConfig.build?.development?.distribution).toBe("internal")
     expect(easConfig.build?.preview?.distribution).toBe("internal")
+  })
+
+  test("EAS project id matches the Expo project created by eas init", () => {
+    expect(appConfig.expo.extra?.eas?.projectId).toBe("aadbbbca-4f32-452e-a2ac-5433e9d6be1f")
   })
 })

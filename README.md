@@ -46,7 +46,11 @@ npx expo prebuild -p android
 cd android && ./gradlew assembleDebug
 ```
 
+<<<<<<< HEAD
 iOS needs Xcode (macOS) or EAS Build. After the Expo account that owns this app is logged in:
+=======
+iOS needs Xcode (macOS) or EAS Build. After logging into the Expo account that owns this app:
+>>>>>>> c98f7a4 (native: set EAS project id from eas init)
 
 ```bash
 npx eas-cli@latest login
