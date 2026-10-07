@@ -7,6 +7,17 @@ const config = withNativeWind(getDefaultConfig(__dirname), { input: "./global.cs
 const resolveRequest = config.resolver.resolveRequest
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   if (platform === "web" && moduleName.endsWith("/global.css")) return { type: "empty" }
+  // Native-only modules: Expo Router's web require.context still lists *.native.tsx files.
+  // Platform resolution plus these stubs keep them out of the web JS.
+  if (
+    platform === "web" &&
+    (moduleName === "expo-av" ||
+      moduleName === "expo-notifications" ||
+      moduleName.startsWith("expo-av/") ||
+      moduleName.startsWith("expo-notifications/"))
+  ) {
+    return { type: "empty" }
+  }
   // @tanstack/db requires pacer-lite subpaths that only exist in its package "exports" map.
   const scoped = moduleName.startsWith("@tanstack/pacer-lite/")
     ? { ...context, unstable_enablePackageExports: true }
