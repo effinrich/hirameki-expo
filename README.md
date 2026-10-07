@@ -35,6 +35,26 @@ bun run start   # iOS/Android
 - **Android Emulator**: Press `a` in the terminal.
 - **Physical Device**: Scan the QR code using the **Expo Go** app (iOS Camera or Android Expo Go).
 
+### 3. Native Android / iOS builds
+
+`app.json` already has `ios.bundleIdentifier` and `android.package` (`com.untangle.adhd`). `eas.json` defines `development`, `preview`, and `production` profiles. Native `android/` and `ios/` dirs are generated (gitignored); do not commit them.
+
+Local Android debug APK (needs JDK 17+ and Android SDK):
+
+```bash
+npx expo prebuild -p android
+cd android && ./gradlew assembleDebug
+```
+
+iOS needs Xcode (macOS) or EAS Build. After logging into the Expo account that owns this app:
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest build --platform ios --profile development
+```
+
+`development` produces a debug simulator build; `preview` produces an internal installable build. Do not set `developmentClient` unless you also add `expo-dev-client` — local JS still uses Expo Go as above.
+
 ---
 
 ## Directory Structure

@@ -61,4 +61,4 @@ The goal is to implement the Phase 1 tasks for the Expo universal app (web, iOS,
 ## Open Questions
 
 - Are there specific iOS/Android OAuth Client IDs available for Google Sign-In, or should we only use the web client ID provided? (Assuming web for now).
-- EAS project ID in `app.json` belongs to a specific account. The user will need to update it when running `eas build` or submit.
+- EAS project ID in `app.json` (`extra.eas.projectId`) is `aadbbbca-4f32-452e-a2ac-5433e9d6be1f`. `eas.json` has development/preview/production profiles.
