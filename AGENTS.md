@@ -29,6 +29,6 @@ Canonical instructions for any agent.
 ## Learned Workspace Facts
 
 - `AGENTS.md` is the canonical agent instruction file; `CLAUDE.md` only imports it with `@AGENTS.md`. `.cursor/rules/` and `.windsurf/rules/` mirror it for Cursor and Windsurf.
-- Data layer is Firebase (Auth + Firestore), not Convex. The API is Expo Router server routes in `app/api/*+api.ts` (`untangle`, `unstick-me`, `breakdown-task`, `transcribe-audio`), sharing the Gemini client in `server/gemini.ts`.
+- Data layer is Firebase (Auth + Firestore), not Convex. The API is Expo Router server routes in `app/api/*+api.ts` (`untangle`, `unstick-me`, `breakdown-task`, `transcribe-audio`), sharing the Gemini client in `server/gemini.ts`. Production hosting is a Cloudflare Worker (`worker/index.ts`, `wrangler.jsonc`) that imports those handlers and serves `dist/client`; the Vercel adapter stays until cutover.
 - `src/features/tasks/task-list/` is the reference example of the layout: `task-list.tsx` with sibling `types.ts`, `consts.ts`, `hooks.ts`, `utils.ts`, and components under `partials/`.
 - The focus screen is `src/features/focus/focus/focus.tsx` on web and `screens/focus/focus.tsx` on native (re-exported by `app/focus.native.tsx`).

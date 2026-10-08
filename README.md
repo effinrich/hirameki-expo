@@ -7,7 +7,7 @@ ADHD Brain Dump & Next Steps built as one **Expo SDK 52** / **Expo Router** app 
 ## Architecture & Shared Backend
 
 - **One app, two UIs**: On web, `app/index.web.tsx` (and the unsuffixed fallback) renders the React DOM UI in `src/` (Tailwind v4) through an Expo DOM component (`components/web-app.tsx`). On iOS/Android, `app/index.native.tsx` renders the React Native screens in `screens/` (NativeWind v4). Expo Router's web context still lists `*.native.tsx` files, so each native screen also has a `.web.tsx` stub that re-exports `WebApp` and Metro stubs `expo-av` / `expo-notifications` on web.
-- **API routes**: `app/api/*+api.ts` (`/api/untangle`, `/api/breakdown-task`, `/api/unstick-me`, `/api/transcribe-audio`) run on the Expo server; `GEMINI_API_KEY` stays server-side. Each route requires a Firebase ID token (`Authorization: Bearer`) and rejects oversized bodies (20 KB JSON, 10 MB transcription). There is an in-memory per-uid rate limit (30 requests / 10 minutes) that is **per server instance only**. Native dev builds call them on the Metro host; release builds require a deployed endpoint in `EXPO_PUBLIC_API_BASE_URL` or `app.json` `extra.apiBaseUrl` and fail at startup if neither is set (see `services/api-client.ts`).
+- **API routes**: `app/api/*+api.ts` (`/api/untangle`, `/api/breakdown-task`, `/api/unstick-me`, `/api/transcribe-audio`) export standard `POST` handlers. `GEMINI_API_KEY` stays server-side (read lazily from `process.env`). Each route requires a Firebase ID token (`Authorization: Bearer`) and rejects oversized bodies (20 KB JSON, 10 MB transcription). Local Expo / `bun test` use an in-memory per-uid rate limit (30 requests / 10 minutes). The Cloudflare Worker uses a SQLite-backed Durable Object keyed by Firebase uid so the same policy holds across isolates. Web calls stay same-origin (`/api/...`) unless `EXPO_PUBLIC_API_BASE_URL` is set. Native dev builds call the Metro host; release builds require `EXPO_PUBLIC_API_BASE_URL` or `app.json` `extra.apiBaseUrl` (see `services/api-client.ts`).
 - **Gemini 3.5 Transcribe**: Audio microphone recordings are transcribed into clean text.
 - **Firebase Firestore**: Web and native use the same Firestore collection (`/users/{userId}/tasks`).
 - **Haptic Feedback**: Uses `expo-haptics` for dopamine rewards when completing steps.
@@ -62,6 +62,49 @@ npx eas-cli@latest build --platform ios --profile development
 
 ---
 
+## Deploy on Cloudflare Workers
+
+One Worker serves the exported web client (`dist/client`, SPA fallback to `index.html`) and the four AI routes under `/api/*`. Expo stays on SDK 52; the Worker imports the `+api.ts` handlers directly instead of using Expo's workerd adapter (SDK 54+).
+
+`vercel.json` and `api/index.js` stay in the repo so you can cut over when ready. Remove them after the Worker is the production host.
+
+### 1. Cloudflare account
+
+1. Create a Cloudflare account and a Workers Free (or Paid) plan. Durable Objects on the Free plan require the **SQLite** storage backend (`new_sqlite_classes` in `wrangler.jsonc`).
+2. From this repo:
+
+```bash
+bunx wrangler login
+bunx wrangler secret put GEMINI_API_KEY
+```
+
+3. In Google AI Studio / Cloud, set a **daily quota** on that Gemini key so a leaked or looping client cannot run up an unbounded bill.
+
+### 2. Deploy the web app and API together
+
+```bash
+bun run worker:deploy
+```
+
+That runs `expo export -p web` and `wrangler deploy`. After the first deploy, Cloudflare prints a `*.workers.dev` URL. Do not commit that URL.
+
+For a local Worker (API + previously exported `dist/client`):
+
+```bash
+bun run build          # once, so / is the web app
+bun run worker:dev
+```
+
+### 3. Point clients at the Worker
+
+- **Web**: same-origin after this deploy. Leave `EXPO_PUBLIC_API_BASE_URL` unset.
+- **Native release**: set `EXPO_PUBLIC_API_BASE_URL` to the Worker URL in EAS secrets / the build env. Do not put a `workers.dev` host in `app.json`.
+- Add the Worker hostname under Firebase Console → Authentication → Settings → Authorized domains.
+
+Gemini rejects requests from unsupported regions (`User location is not supported`). `wrangler.jsonc` pins the **API Worker** to `placement.region = "aws:us-east-1"` ([Placement](https://developers.cloudflare.com/workers/configuration/placement/)). Static assets still serve from the data center nearest the user (`run_worker_first` is only `/api/*`).
+
+---
+
 ## Directory Structure
 
 ```text
@@ -76,7 +119,9 @@ npx eas-cli@latest build --platform ios --profile development
 │   ├── [...rest].tsx  # Unknown paths. Web: components/web-app (HTTP 200); native: link home
 │   ├── _sitemap.tsx   # Replaces Expo's sitemap with [...rest]
 │   └── api/           # Gemini API routes (+api.ts)
-├── server/gemini.ts   # Shared Gemini client for API routes
+├── server/            # Shared AI guard, Firebase ID-token check, Gemini client
+├── worker/            # Cloudflare Worker: routes /api/* and CORS
+├── wrangler.jsonc     # Worker, static assets, SQLite Durable Object, placement
 ├── src/               # Web UI (React DOM, Tailwind v4)
 ├── screens/
 │   ├── main-screen/   # Brain-dump composer, task list, sort & filter sheet (+ hooks, partials)
