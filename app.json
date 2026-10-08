@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Untangle",
-    "slug": "untangle-adhd",
+    "slug": "untangle",
     "version": "1.0.0",
     "description": "Turn a chaotic brain dump into short steps you can start in two minutes. An energy level on every step, a two-minute focus timer, and no streaks, no guilt. Mobile first; the same app runs in the browser.",
     "orientation": "portrait",
@@ -27,7 +27,11 @@
         "backgroundColor": "#0a0a0a"
       },
       "package": "com.untangle.adhd",
-      "permissions": ["RECORD_AUDIO"]
+      "permissions": [
+        "RECORD_AUDIO",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -60,6 +64,7 @@
       "eas": {
         "projectId": "aadbbbca-4f32-452e-a2ac-5433e9d6be1f"
       }
-    }
+    },
+    "owner": "forgekit"
   }
 }
