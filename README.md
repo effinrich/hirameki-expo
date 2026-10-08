@@ -62,6 +62,49 @@ npx eas-cli@latest build --platform ios --profile development
 
 ---
 
+## Deploy on Cloudflare Workers
+
+One Worker serves the exported web client (`dist/client`, SPA fallback to `index.html`) and the four AI routes under `/api/*`. Expo stays on SDK 52; the Worker imports the `+api.ts` handlers directly instead of using Expo's workerd adapter (SDK 54+).
+
+`vercel.json` and `api/index.js` stay in the repo so you can cut over when ready. Remove them after the Worker is the production host.
+
+### 1. Cloudflare account
+
+1. Create a Cloudflare account and a Workers Free (or Paid) plan. Durable Objects on the Free plan require the **SQLite** storage backend (`new_sqlite_classes` in `wrangler.jsonc`).
+2. From this repo:
+
+```bash
+bunx wrangler login
+bunx wrangler secret put GEMINI_API_KEY
+```
+
+3. In Google AI Studio / Cloud, set a **daily quota** on that Gemini key so a leaked or looping client cannot run up an unbounded bill.
+
+### 2. Deploy the web app and API together
+
+```bash
+bun run worker:deploy
+```
+
+That runs `expo export -p web`, copies the prerendered HTML from `dist/server` into `dist/client` (Expo's server export keeps `index.html` next to the API bundles), and `wrangler deploy`. After the first deploy, Cloudflare prints a `*.workers.dev` URL. Do not commit that URL.
+
+For a local Worker (API + exported web app):
+
+```bash
+bun run worker:assets   # expo export + copy HTML into dist/client
+bun run worker:dev
+```
+
+### 3. Point clients at the Worker
+
+- **Web**: same-origin after this deploy. Leave `EXPO_PUBLIC_API_BASE_URL` unset.
+- **Native release**: set `EXPO_PUBLIC_API_BASE_URL` to the Worker URL in EAS secrets / the build env. Do not put a `workers.dev` host in `app.json`.
+- Add the Worker hostname under Firebase Console → Authentication → Settings → Authorized domains.
+
+Gemini rejects requests from unsupported regions (`User location is not supported`). `wrangler.jsonc` pins the **API Worker** to `placement.region = "aws:us-east-1"` ([Placement](https://developers.cloudflare.com/workers/configuration/placement/)). Static assets still serve from the data center nearest the user (`run_worker_first` is only `/api/*`).
+
+---
+
 ## Directory Structure
 
 ```text
@@ -76,7 +119,9 @@ npx eas-cli@latest build --platform ios --profile development
 │   ├── [...rest].tsx  # Unknown paths. Web: components/web-app (HTTP 200); native: link home
 │   ├── _sitemap.tsx   # Replaces Expo's sitemap with [...rest]
 │   └── api/           # Gemini API routes (+api.ts)
-├── server/gemini.ts   # Shared Gemini client for API routes
+├── server/            # Shared AI guard, Firebase ID-token check, Gemini client
+├── worker/            # Cloudflare Worker: routes /api/* and CORS
+├── wrangler.jsonc     # Worker, static assets, SQLite Durable Object, placement
 ├── src/               # Web UI (React DOM, Tailwind v4)
 ├── screens/
 │   ├── main-screen/   # Brain-dump composer, task list, sort & filter sheet (+ hooks, partials)

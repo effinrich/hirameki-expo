@@ -20,6 +20,11 @@ export interface AiGuardDeps {
 }
 
 const defaultLimiter = createRateLimiter(AI_RATE_LIMIT_MAX, AI_RATE_LIMIT_WINDOW_MS)
+let configuredLimiter: RateLimiter | undefined
+
+export function configureAiGuard(deps: AiGuardDeps = {}): void {
+  configuredLimiter = deps.rateLimiter
+}
 
 function jsonError(error: string, status: number): Response {
   return Response.json({ error }, { status })
@@ -88,14 +93,17 @@ export async function guardAiRequest(
     if (error instanceof FirebaseSigningKeyUnavailableError) {
       return {
         ok: false,
-        response: jsonError("Authentication service is temporarily unavailable. Please try again.", 503),
+        response: jsonError(
+          "Authentication service is temporarily unavailable. Please try again.",
+          503,
+        ),
       }
     }
     return { ok: false, response: jsonError(SIGN_IN_TO_USE_AI, 401) }
   }
 
-  const limiter = deps.rateLimiter ?? defaultLimiter
-  if (!limiter.allow(uid)) {
+  const limiter = deps.rateLimiter ?? configuredLimiter ?? defaultLimiter
+  if (!(await limiter.allow(uid))) {
     return { ok: false, response: jsonError(RATE_LIMITED, 429) }
   }
 

@@ -1,6 +1,7 @@
 import { guardAiRequest, parseJsonBody } from "../../server/ai-guard"
 import { TRANSCRIBE_BODY_MAX_BYTES } from "../../server/consts"
-import { ai, apiKey } from "../../server/gemini"
+import { getAi, getGeminiApiKey } from "../../server/gemini"
+import { responseForGeminiError } from "../../server/gemini-errors"
 
 // Audio Transcription endpoint using gemini-3.5-transcribe
 export async function POST(request: Request) {
@@ -15,7 +16,7 @@ export async function POST(request: Request) {
       return Response.json({ error: "audioBase64 payload is required" }, { status: 400 })
     }
 
-    if (!apiKey) {
+    if (!getGeminiApiKey()) {
       return Response.json({
         text: "I have so many tasks today: need to respond to the dentist appointment, finish the quarterly budget for work, and clear my desk.",
       })
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
     // Clean data if it contains data URI prefix
     const base64Data = audioBase64.replace(/^data:audio\/\w+;base64,/, "")
 
-    const response = await ai.models.generateContent({
+    const response = await getAi().models.generateContent({
       model: "gemini-3.5-transcribe",
       contents: [
         {
@@ -43,6 +44,8 @@ export async function POST(request: Request) {
     const transcription = response.text?.trim() || ""
     return Response.json({ text: transcription })
   } catch (err: any) {
+    const locationResponse = responseForGeminiError(err)
+    if (locationResponse) return locationResponse
     console.error("Error in /api/transcribe-audio:", err)
     return Response.json(
       {
