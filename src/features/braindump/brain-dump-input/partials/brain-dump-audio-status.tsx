@@ -28,7 +28,7 @@ export const BrainDumpAudioStatus: React.FC<BrainDumpAudioStatusProps> = ({
           <button
             type="button"
             onClick={onStop}
-            className="px-2 py-0.5 bg-rose-500 text-white rounded font-medium text-[11px]"
+            className="px-2 py-0.5 bg-rose-500 text-white rounded font-medium text-micro"
           >
             Finish ({recordingSeconds}s)
           </button>

@@ -40,7 +40,7 @@ export const AppAuthStatus: React.FC<AppAuthStatusProps> = ({
           referrerPolicy="no-referrer"
         />
       ) : (
-        <div className="w-5 h-5 rounded-full bg-amber-400/20 text-amber-300 flex items-center justify-center text-[10px] font-bold">
+        <div className="w-5 h-5 rounded-full bg-amber-400/20 text-amber-300 flex items-center justify-center text-micro font-bold">
           {currentUser.displayName ? currentUser.displayName[0] : "U"}
         </div>
       )}
