@@ -25,7 +25,9 @@ export function OptionRow({
       accessibilityLabel={description ? `${label}. ${description}` : label}
       accessibilityState={{ checked: selected, selected }}
       className={`min-h-cta flex-row items-center gap-3 px-4 py-3 rounded-2xl active:opacity-80 ${
-        selected ? "bg-accent-muted border-2 border-accent" : "bg-raised border border-border-control"
+        selected
+          ? "bg-accent-muted border-2 border-accent"
+          : "bg-raised border border-border-control"
       }`}
     >
       <View

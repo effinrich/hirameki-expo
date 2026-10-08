@@ -39,11 +39,13 @@ export async function verifyFirebaseIdToken(
   const projectId = options.projectId ?? firebaseConfig.projectId
   let uid: string | undefined
   try {
-    uid = (await jwtVerify(token, options.jwks ?? defaultJwks(), {
-      issuer: `https://securetoken.google.com/${projectId}`,
-      audience: projectId,
-      currentDate: options.currentDate,
-    })).payload.sub
+    uid = (
+      await jwtVerify(token, options.jwks ?? defaultJwks(), {
+        issuer: `https://securetoken.google.com/${projectId}`,
+        audience: projectId,
+        currentDate: options.currentDate,
+      })
+    ).payload.sub
   } catch (error) {
     if (isSigningKeyAvailabilityError(error)) throw new FirebaseSigningKeyUnavailableError(error)
     throw error

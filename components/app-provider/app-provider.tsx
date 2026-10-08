@@ -12,8 +12,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const data = useAppData(session.user, session.authReady)
   const onboarding = useOnboardingFlag()
 
-  const ready =
-    session.authReady && data.dataReady && onboarding.onboardingComplete !== null
+  const ready = session.authReady && data.dataReady && onboarding.onboardingComplete !== null
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {})

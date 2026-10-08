@@ -13,9 +13,7 @@ const startedSeed = (): MicroTask[] =>
     index === 0
       ? {
           ...task,
-          substeps: task.substeps.map((step, i) =>
-            i === 0 ? { ...step, completed: true } : step,
-          ),
+          substeps: task.substeps.map((step, i) => (i === 0 ? { ...step, completed: true } : step)),
         }
       : task,
   )

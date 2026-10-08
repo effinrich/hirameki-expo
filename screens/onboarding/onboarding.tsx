@@ -24,7 +24,10 @@ export default function OnboardingScreen() {
   }
 
   return (
-    <View className="flex-1 bg-canvas" style={{ paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) }}>
+    <View
+      className="flex-1 bg-canvas"
+      style={{ paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) }}
+    >
       <View className="flex-row justify-end px-4 min-h-control">
         {!pager.isLast ? (
           <Button

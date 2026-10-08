@@ -31,10 +31,7 @@ export const QuickAddForm: React.FC<QuickAddFormProps> = ({ form, categoryNames,
           />
         </div>
         <div>
-          <label
-            htmlFor="quick-add-first-step"
-            className="text-[11px] text-neutral-400 block mb-1"
-          >
+          <label htmlFor="quick-add-first-step" className="text-[11px] text-neutral-400 block mb-1">
             First physical action (the spark)
           </label>
           <input

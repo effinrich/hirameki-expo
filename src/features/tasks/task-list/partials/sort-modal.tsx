@@ -53,7 +53,9 @@ export const SortModal: React.FC<SortModalProps> = ({ sortBy, onSelectSort, onCl
                   onClick={() => onSelectSort(opt.id)}
                   aria-pressed={isSelected}
                   className={`w-full min-h-11 text-left px-3 py-3 rounded-md transition-colors ${
-                    isSelected ? "bg-neutral-800 text-neutral-100" : "text-neutral-300 hover:bg-neutral-800/60"
+                    isSelected
+                      ? "bg-neutral-800 text-neutral-100"
+                      : "text-neutral-300 hover:bg-neutral-800/60"
                   }`}
                 >
                   <span className="flex items-center justify-between gap-3">

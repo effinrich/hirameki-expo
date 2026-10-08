@@ -56,7 +56,9 @@ export function MainAccountButton({
       className="min-h-touch min-w-touch items-center justify-center active:opacity-70"
     >
       <View className="w-9 h-9 rounded-full bg-accent items-center justify-center">
-        <Text className="text-callout font-bold text-on-accent">{name.charAt(0).toUpperCase()}</Text>
+        <Text className="text-callout font-bold text-on-accent">
+          {name.charAt(0).toUpperCase()}
+        </Text>
       </View>
     </Pressable>
   )

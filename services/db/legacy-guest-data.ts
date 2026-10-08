@@ -26,7 +26,11 @@ function parseList<T>(raw: string | null | undefined): T[] | null {
 }
 
 /** Keeps each id when it is valid and unused; repeated or invalid ids get a fresh one. */
-function withUniqueIds<T extends { id: string }>(items: T[], taken: Set<string>, prefix: string): T[] {
+function withUniqueIds<T extends { id: string }>(
+  items: T[],
+  taken: Set<string>,
+  prefix: string,
+): T[] {
   return items.map((item) => {
     const id = VALID_ID.test(item.id) && !taken.has(item.id) ? item.id : `${prefix}_${randomUUID()}`
     taken.add(id)
@@ -44,10 +48,15 @@ export async function importLegacyGuestData(): Promise<void> {
 
   await Promise.all([guestTasksCollection.preload(), guestParkingLotCollection.preload()])
   const newTasks = withUniqueIds(tasks ?? [], new Set(guestTasksCollection.keys()), "task")
-  const newThoughts = withUniqueIds(thoughts ?? [], new Set(guestParkingLotCollection.keys()), "thought")
+  const newThoughts = withUniqueIds(
+    thoughts ?? [],
+    new Set(guestParkingLotCollection.keys()),
+    "thought",
+  )
 
   if (newTasks.length > 0) await guestTasksCollection.insert(newTasks).isPersisted.promise
-  if (newThoughts.length > 0) await guestParkingLotCollection.insert(newThoughts).isPersisted.promise
+  if (newThoughts.length > 0)
+    await guestParkingLotCollection.insert(newThoughts).isPersisted.promise
   // Saved tasks, even an emptied list, mean this device is past its first launch.
   if (tasks) deviceStorage.setItem(STORAGE_KEYS.guestSeeded, "1")
   await AsyncStorage.multiRemove([LEGACY_KEYS.tasks, LEGACY_KEYS.parkingLot])

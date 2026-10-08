@@ -167,8 +167,7 @@ export function useTasks(currentUser: User | null) {
     if (!currentUser) return
     const uid = currentUser.uid
     persist(
-      () =>
-        setTasks((cur) => [...cur, ...removed.filter((r) => !cur.some((c) => c.id === r.id))]),
+      () => setTasks((cur) => [...cur, ...removed.filter((r) => !cur.some((c) => c.id === r.id))]),
       () => removed.map((t) => deleteTaskFromFirestore(uid, t.id)),
     )
   }

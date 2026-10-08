@@ -1,6 +1,12 @@
 import { deleteApp, initializeApp, type FirebaseApp } from "firebase/app"
 import { connectAuthEmulator, createUserWithEmailAndPassword, getAuth } from "firebase/auth"
-import { connectFirestoreEmulator, doc, getDocFromServer, getFirestore, type Firestore } from "firebase/firestore"
+import {
+  connectFirestoreEmulator,
+  doc,
+  getDocFromServer,
+  getFirestore,
+  type Firestore,
+} from "firebase/firestore"
 import * as lite from "firebase/firestore/lite"
 import firebaseConfig from "../firebase-applet-config.json"
 
