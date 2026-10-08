@@ -78,6 +78,12 @@
     ".github/skills/**",
     ".claude/**",
     "tools/**",
-    ".expo/**"
+    ".expo/**",
+    ".wrangler/**",
+    "ios/**",
+    "android/**",
+    "web-build/**",
+    "build/**",
+    "coverage/**"
   ]
 }
