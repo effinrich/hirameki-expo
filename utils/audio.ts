@@ -7,15 +7,15 @@ export async function readAudioAsBase64(uri: string): Promise<string> {
     const blob = await response.blob()
     return new Promise((resolve, reject) => {
       const reader = new FileReader()
-      reader.onloadend = () => {
+      reader.addEventListener("loadend", () => {
         const dataUrl = reader.result
         if (typeof dataUrl === "string") {
           resolve(dataUrl.split(",")[1])
         } else {
           reject(new Error("Invalid read result"))
         }
-      }
-      reader.onerror = reject
+      })
+      reader.addEventListener("error", reject)
       reader.readAsDataURL(blob)
     })
   }

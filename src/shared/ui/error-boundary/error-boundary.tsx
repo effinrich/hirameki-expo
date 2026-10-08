@@ -1,4 +1,5 @@
 import React, { Component, type ErrorInfo, type ReactNode } from "react"
+import { logError } from "../../utils/logger"
 import { ErrorBoundaryFallback } from "./partials/error-boundary-fallback"
 
 interface ErrorBoundaryProps {
@@ -43,7 +44,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error("Untangle render error:", error, info.componentStack)
+    logError("Untangle render error:", error, info.componentStack)
   }
 
   reset = () => {

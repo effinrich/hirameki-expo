@@ -10,6 +10,7 @@ import {
 import { TASKS_STORAGE_KEY } from "../consts/storage-keys"
 import { NewTaskInput } from "../types/task"
 import { readStoredList, writeStoredList } from "../utils/storage"
+import { logError } from "../utils/logger"
 import { createTask, toggleTaskCompleted, toggleTaskSubstep } from "../utils/task"
 
 const WRITE_ERROR_MESSAGE = "It may have been undone, so check your tasks and try again."
@@ -47,7 +48,7 @@ export function useTasks(currentUser: User | null) {
           setTasks(remoteTasks)
         }
       },
-      (err) => console.error("Tasks sync error:", err),
+      (err) => logError("Tasks sync error:", err),
     )
 
     return () => unsubTasks()

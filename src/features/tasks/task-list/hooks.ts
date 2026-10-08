@@ -4,6 +4,7 @@ import { EnergyLevel, PriorityLevel } from "../../../types"
 import { soundService } from "../../../services/sound"
 import { SIGN_IN_TO_USE_AI } from "../../../shared/consts/ai"
 import { apiBreakdownTask } from "../../../services/api"
+import { logError } from "../../../shared/utils/logger"
 import { NewTaskInput } from "../../../shared/types/task"
 import { completionConfetti, priorityCycle } from "./consts"
 import { TaskCardProps } from "./types"
@@ -101,7 +102,7 @@ export function useTaskCardActions({
       })
       setIsExpanded(true)
     } catch (err) {
-      console.error(err)
+      logError(err)
       const status = (err as { status?: number } | null)?.status
       const message = err instanceof Error ? err.message : ""
       setBreakdownError(

@@ -152,15 +152,17 @@ describe("parking lot", () => {
   })
 })
 
-describe("profiles", () => {
-  const profile = (user: TestUser, createdAt: string) => ({
+function profile(user: TestUser, createdAt: string) {
+  return {
     userId: user.uid,
     email: "a@test.dev",
     displayName: "Alice",
     photoURL: "",
     createdAt,
-  })
+  }
+}
 
+describe("profiles", () => {
   test("create-once profile (native) is accepted; user listing is denied", async () => {
     await setDoc(
       doc(alice.liteDb, `users/${alice.uid}`),

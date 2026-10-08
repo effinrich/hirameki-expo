@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react"
 import { apiTranscribeAudio } from "../../services/api"
+import { logError } from "../utils/logger"
 
 interface UseAudioRecorderOptions {
   onTranscription: (text: string) => void
@@ -67,7 +68,7 @@ export function useAudioRecorder({ onTranscription, onError }: UseAudioRecorderO
                 onTranscription(data.text)
               }
             } catch (err) {
-              console.error("Transcription error:", err)
+              logError("Transcription error:", err)
               if (onError) onError((err instanceof Error && err.message) || "Transcription failed")
             } finally {
               setIsTranscribing(false)
@@ -88,7 +89,7 @@ export function useAudioRecorder({ onTranscription, onError }: UseAudioRecorderO
         setRecordingSeconds((prev) => prev + 1)
       }, 1000)
     } catch (err) {
-      console.error("Microphone error:", err)
+      logError("Microphone error:", err)
       setIsRecording(false)
       if (onError) onError((err instanceof Error && err.message) || "Could not access microphone")
     }

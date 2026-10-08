@@ -27,7 +27,7 @@ export const DopamineTracker: React.FC<DopamineTrackerProps> = ({ tasks }) => {
       }
     })
 
-    return Object.entries(stats).sort((a, b) => b[1].total - a[1].total)
+    return Object.entries(stats).toSorted((a, b) => b[1].total - a[1].total)
   }, [tasks])
 
   const dot = (

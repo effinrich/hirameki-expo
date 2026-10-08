@@ -2,6 +2,7 @@ import { guardAiRequest, parseJsonBody } from "../../server/ai-guard"
 import { TRANSCRIBE_BODY_MAX_BYTES } from "../../server/consts"
 import { getAi, getGeminiApiKey } from "../../server/gemini"
 import { responseForGeminiError } from "../../server/gemini-errors"
+import { logError } from "../../src/shared/utils/logger"
 
 // Audio Transcription endpoint using gemini-3.5-transcribe
 export async function POST(request: Request) {
@@ -46,7 +47,7 @@ export async function POST(request: Request) {
   } catch (err: unknown) {
     const locationResponse = responseForGeminiError(err)
     if (locationResponse) return locationResponse
-    console.error("Error in /api/transcribe-audio:", err)
+    logError("Error in /api/transcribe-audio:", err)
     return Response.json(
       {
         error: "Audio transcription failed",

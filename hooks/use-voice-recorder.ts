@@ -7,6 +7,7 @@ import { SIGN_IN_TO_USE_AI } from "../services/api-client"
 import { transcribeAudio } from "../services/api"
 import { OnDeviceSpeech } from "../services/on-device-speech"
 import { auth } from "../services/firebase"
+import { logError } from "../src/shared/utils/logger"
 
 const MIC_DENIED_TITLE = "Microphone Needed"
 const MIC_DENIED_MESSAGE =
@@ -63,7 +64,7 @@ export function useVoiceRecorder(onTranscribed: (text: string) => void) {
       }
       await startServerRecording()
     } catch (err: unknown) {
-      console.error("Failed to start recording", err)
+      logError("Failed to start recording", err)
     }
   }
 
@@ -75,7 +76,7 @@ export function useVoiceRecorder(onTranscribed: (text: string) => void) {
       const text = await OnDeviceSpeech.finish()
       if (text) onTranscribed(text)
     } catch (err) {
-      console.error("Failed to transcribe on-device", err)
+      logError("Failed to transcribe on-device", err)
       Alert.alert("Transcription Error", "Could not process speech on this device.")
     } finally {
       onDeviceRef.current = false
@@ -102,7 +103,7 @@ export function useVoiceRecorder(onTranscribed: (text: string) => void) {
       }
       setRecording(null)
     } catch (err) {
-      console.error("Failed to transcribe", err)
+      logError("Failed to transcribe", err)
       Alert.alert("Transcription Error", "Could not process audio.")
     } finally {
       setIsTranscribing(false)

@@ -14,20 +14,21 @@ import AsyncStorage from "@react-native-async-storage/async-storage"
 import { getFirestore, doc, getDoc, setDoc } from "firebase/firestore"
 import { Platform } from "react-native"
 import firebaseConfig from "../firebase-applet-config.json"
+import { logWarn } from "../src/shared/utils/logger"
 
 export const app = initializeApp(firebaseConfig)
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId)
 
-let _auth: Auth
+let authInstance: Auth
 if (Platform.OS === "web") {
   const { getAuth } = require("firebase/auth")
-  _auth = getAuth(app)
+  authInstance = getAuth(app)
 } else {
-  _auth = initializeAuth(app, {
+  authInstance = initializeAuth(app, {
     persistence: getReactNativePersistence(AsyncStorage),
   })
 }
-export const auth = _auth
+export const auth = authInstance
 
 // Create-only: firestore.rules keep profile createdAt immutable, so re-sign-ins must not rewrite it.
 async function ensureUserProfile(user: User): Promise<void> {
@@ -45,7 +46,7 @@ async function ensureUserProfile(user: User): Promise<void> {
 export async function signInWithGoogleCredential(idToken: string): Promise<User> {
   const credential = GoogleAuthProvider.credential(idToken)
   const { user } = await signInWithCredential(auth, credential)
-  ensureUserProfile(user).catch((error) => console.warn("Couldn't create user profile:", error))
+  ensureUserProfile(user).catch((error) => logWarn("Couldn't create user profile:", error))
   return user
 }
 

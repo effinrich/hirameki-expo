@@ -1,3 +1,5 @@
+import { logError } from "../src/shared/utils/logger"
+
 export const GEMINI_LOCATION_UNSUPPORTED =
   "Untangle's AI isn't available from this region right now. Please try again in a moment."
 
@@ -8,6 +10,6 @@ export function isGeminiLocationUnsupported(error: unknown): boolean {
 
 export function responseForGeminiError(error: unknown): Response | null {
   if (!isGeminiLocationUnsupported(error)) return null
-  console.error("Gemini rejected the request: user location is not supported", error)
+  logError("Gemini rejected the request: user location is not supported", error)
   return Response.json({ error: GEMINI_LOCATION_UNSUPPORTED }, { status: 503 })
 }

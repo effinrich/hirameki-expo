@@ -21,11 +21,11 @@ export async function ensureGuestSeeded(): Promise<void> {
   await guestTasksCollection.preload()
   if (guestTasksCollection.size === 0) {
     const createdAt = new Date().toISOString()
-    const seeds = INITIAL_SEED_TASKS.map((task) => ({
-      ...task,
-      substeps: task.substeps?.map((step) => ({ ...step })),
-      createdAt,
-    }))
+    const seeds = INITIAL_SEED_TASKS.map((task) => {
+      const copy = structuredClone(task)
+      copy.createdAt = createdAt
+      return copy
+    })
     await guestTasksCollection.insert(seeds).isPersisted.promise
   }
   deviceStorage.setItem(STORAGE_KEYS.guestSeeded, "1")

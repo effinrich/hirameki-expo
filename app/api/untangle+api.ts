@@ -3,6 +3,13 @@ import { guardAiRequest, parseJsonBody } from "../../server/ai-guard"
 import { JSON_BODY_MAX_BYTES } from "../../server/consts"
 import { getAi, getGeminiApiKey } from "../../server/gemini"
 import { responseForGeminiError } from "../../server/gemini-errors"
+import { logError } from "../../src/shared/utils/logger"
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {}
+}
 
 interface DeconstructedTask {
   id: string
@@ -137,19 +144,22 @@ ${rawDump}
     const data = JSON.parse(text)
     // Ensure every task has an id
     if (Array.isArray(data.tasks)) {
-      data.tasks = data.tasks.map((t: any, idx: number) => ({
-        ...t,
-        id: t.id || `task_${Date.now()}_${idx}`,
-        energyLevel: ["low", "medium", "high"].includes(t.energyLevel) ? t.energyLevel : "medium",
-        estimatedMinutes: Math.max(1, Number(t.estimatedMinutes) || 10),
-      }))
+      data.tasks = data.tasks.map((raw: unknown, idx: number) => {
+        const task = structuredClone(asRecord(raw))
+        const id = task.id
+        task.id = (typeof id === "string" && id) || `task_${Date.now()}_${idx}`
+        const energy = task.energyLevel
+        task.energyLevel = ["low", "medium", "high"].includes(String(energy)) ? energy : "medium"
+        task.estimatedMinutes = Math.max(1, Number(task.estimatedMinutes) || 10)
+        return task
+      })
     }
 
     return Response.json(data)
-  } catch (err: any) {
+  } catch (err: unknown) {
     const locationResponse = responseForGeminiError(err)
     if (locationResponse) return locationResponse
-    console.error("Error in /api/untangle:", err)
+    logError("Error in /api/untangle:", err)
     // Fallback if API call hits quota or fails
     const fallbackTasks = generateFallbackUntangle(body.rawDump || "")
     return Response.json({

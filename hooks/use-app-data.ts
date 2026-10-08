@@ -13,6 +13,7 @@ import { STORAGE_KEYS, removeDeviceKeys } from "../services/db/storage"
 import type { ParkedThought } from "../services/db/types"
 import { createUserParkingLotCollection } from "../services/db/user-parking-lot-collection"
 import { createUserTasksCollection } from "../services/db/user-tasks-collection"
+import { logWarn } from "../src/shared/utils/logger"
 
 export interface DataCollections {
   tasks: Collection<MicroTask, string>
@@ -82,7 +83,7 @@ export function useAppData(user: User | null, authReady: boolean) {
       moveGuestToAccount(userId, () => !cancelled).catch((error) => {
         if (cancelled) return
         const delay = Math.min(MIGRATION_RETRY_MS * 2 ** attempt, MIGRATION_RETRY_MAX_MS)
-        console.warn(`Guest data migration failed; retrying in ${delay / 1000}s:`, error)
+        logWarn(`Guest data migration failed; retrying in ${delay / 1000}s:`, error)
         retryTimer = setTimeout(() => migrate(attempt + 1), delay)
       })
     }

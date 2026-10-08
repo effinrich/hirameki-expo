@@ -51,7 +51,7 @@ export function prefixedStorageAdapter(prefix: string): StorageAdapter {
     },
     keys,
     clear: async () => {
-      for (const key of await keys()) await kv.removeItemAsync(prefix + key)
+      await Promise.all((await keys()).map((key) => kv.removeItemAsync(prefix + key)))
     },
   }
 }

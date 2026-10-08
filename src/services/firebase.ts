@@ -2,6 +2,7 @@ import { initializeApp } from "firebase/app"
 import { GoogleAuthProvider, getAuth } from "firebase/auth"
 import { doc, getDocFromServer, getFirestore } from "firebase/firestore"
 import firebaseConfig from "../../firebase-applet-config.json"
+import { logWarn } from "../shared/utils/logger"
 
 // Initialize Firebase
 export const app = initializeApp(firebaseConfig)
@@ -16,7 +17,7 @@ export async function testFirestoreConnection(): Promise<boolean> {
     return true
   } catch (error) {
     if (error instanceof Error && error.message.includes("the client is offline")) {
-      console.warn("Firestore offline or connection pending:", error.message)
+      logWarn("Firestore offline or connection pending:", error.message)
       return false
     }
     // Permissions error or non-existent document is normal for test doc
