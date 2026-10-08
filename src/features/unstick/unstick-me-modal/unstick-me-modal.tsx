@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react"
 import { ArrowRight, Check, Loader2, X } from "lucide-react"
 import { useModalDialog } from "../../../shared/hooks/use-modal-dialog"
 import { MicroTask, UnstickResult } from "../../../types"
+import { SIGN_IN_TO_USE_AI } from "../../../shared/consts/ai"
 import { apiUnstickMe } from "../../../services/api"
 
 interface UnstickMeModalProps {
@@ -9,6 +10,7 @@ interface UnstickMeModalProps {
   onClose: () => void
   tasks: MicroTask[]
   onStartFocus: (task: MicroTask) => void
+  canUseAi: boolean
 }
 
 export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
@@ -16,6 +18,7 @@ export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
   onClose,
   tasks,
   onStartFocus,
+  canUseAi,
 }) => {
   const [mood, setMood] = useState("Paralyzed / cannot pick where to start")
   const [loading, setLoading] = useState(false)
@@ -41,6 +44,10 @@ export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
 
   const handleDiagnose = async () => {
     if (incompleteTasks.length === 0) return
+    if (!canUseAi) {
+      setError(SIGN_IN_TO_USE_AI)
+      return
+    }
     setError(null)
     setLoading(true)
     try {
@@ -49,10 +56,15 @@ export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
     } catch (err) {
       console.error(err)
       const status = (err as { status?: number } | null)?.status
+      const message = err instanceof Error ? err.message : ""
       setError(
-        status === 503
-          ? "Untangle's model is busy right now. Try again in a moment."
-          : "Couldn't reach Untangle right now. Try again in a moment.",
+        status === 401 || message === SIGN_IN_TO_USE_AI
+          ? SIGN_IN_TO_USE_AI
+          : status === 429
+            ? "Too many AI requests. Try again in a few minutes."
+            : status === 503
+              ? "Untangle's model is busy right now. Try again in a moment."
+              : "Couldn't reach Untangle right now. Try again in a moment.",
       )
     } finally {
       setLoading(false)
@@ -150,8 +162,15 @@ export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
               </div>
             </fieldset>
 
+            {!canUseAi && (
+              <output className="mt-4 block text-sm text-neutral-300">{SIGN_IN_TO_USE_AI}</output>
+            )}
+
             {error && (
-              <div role="alert" className="mt-4 rounded-md border border-rose-500/40 bg-rose-950/40 p-3">
+              <div
+                role="alert"
+                className="mt-4 rounded-md border border-rose-500/40 bg-rose-950/40 p-3"
+              >
                 <p className="text-sm text-rose-300">{error}</p>
                 <button
                   type="button"
@@ -167,7 +186,7 @@ export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
             <button
               type="button"
               onClick={handleDiagnose}
-              disabled={loading}
+              disabled={loading || !canUseAi}
               className="w-full min-h-11 mt-4 rounded-md bg-amber-400 text-neutral-950 font-semibold text-base hover:bg-amber-300 disabled:opacity-60 transition-colors flex items-center justify-center gap-2"
             >
               {loading && <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />}

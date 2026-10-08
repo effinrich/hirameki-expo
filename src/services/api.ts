@@ -1,4 +1,6 @@
+import { SIGN_IN_TO_USE_AI } from "../shared/consts/ai"
 import { MicroTask, UnstickResult } from "../types"
+import { auth } from "./firebase"
 
 type FetchFailure = Error & { status?: number }
 
@@ -15,13 +17,27 @@ export interface UntangleResponse {
   tasks: MicroTask[]
 }
 
+async function aiHeaders(): Promise<Record<string, string>> {
+  const user = auth.currentUser
+  if (!user) {
+    const error = new Error(SIGN_IN_TO_USE_AI) as FetchFailure
+    error.status = 401
+    throw error
+  }
+  const token = await user.getIdToken()
+  return {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${token}`,
+  }
+}
+
 export async function apiUntangleBrainDump(
   rawDump: string,
   userEnergyPreference: string = "all",
 ): Promise<UntangleResponse> {
   const res = await fetch("/api/untangle", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: await aiHeaders(),
     body: JSON.stringify({ rawDump, userEnergyPreference }),
   })
 
@@ -75,7 +91,7 @@ export async function apiTranscribeAudio(
 ): Promise<{ text: string }> {
   const res = await fetch("/api/transcribe-audio", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: await aiHeaders(),
     body: JSON.stringify({ audioBase64, mimeType }),
   })
 
@@ -93,7 +109,7 @@ export async function apiBreakdownTask(
 ): Promise<{ easierFirstStep: string; microSteps: string[] }> {
   const res = await fetch("/api/breakdown-task", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: await aiHeaders(),
     body: JSON.stringify({ taskTitle, currentFirstStep }),
   })
 
@@ -110,7 +126,7 @@ export async function apiUnstickMe(
 ): Promise<UnstickResult> {
   const res = await fetch("/api/unstick-me", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: await aiHeaders(),
     body: JSON.stringify({ tasks, currentMood }),
   })
 

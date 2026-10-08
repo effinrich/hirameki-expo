@@ -1,4 +1,6 @@
 import { Type } from "@google/genai"
+import { guardAiRequest, parseJsonBody } from "../../server/ai-guard"
+import { JSON_BODY_MAX_BYTES } from "../../server/consts"
 import { ai, apiKey } from "../../server/gemini"
 
 interface DeconstructedTask {
@@ -14,7 +16,12 @@ interface DeconstructedTask {
 
 // 1. Untangle Brain Dump endpoint
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => ({}))
+  const guarded = await guardAiRequest(request, JSON_BODY_MAX_BYTES)
+  if (!guarded.ok) return guarded.response
+  const body = parseJsonBody(guarded.bodyText) as {
+    rawDump?: string
+    userEnergyPreference?: string
+  }
   try {
     const { rawDump, userEnergyPreference } = body
 

@@ -31,4 +31,4 @@ Canonical instructions for any agent.
 - `AGENTS.md` is the canonical agent instruction file; `CLAUDE.md` only imports it with `@AGENTS.md`. `.cursor/rules/` and `.windsurf/rules/` mirror it for Cursor and Windsurf.
 - Data layer is Firebase (Auth + Firestore), not Convex. The API is Expo Router server routes in `app/api/*+api.ts` (`untangle`, `unstick-me`, `breakdown-task`, `transcribe-audio`), sharing the Gemini client in `server/gemini.ts`.
 - `src/features/tasks/task-list/` is the reference example of the layout: `task-list.tsx` with sibling `types.ts`, `consts.ts`, `hooks.ts`, `utils.ts`, and components under `partials/`.
-- The focus screen is `src/features/focus/focus/focus.tsx` on web and `screens/focus/focus.tsx` on native (re-exported by `app/focus.tsx`).
+- The focus screen is `src/features/focus/focus/focus.tsx` on web and `screens/focus/focus.tsx` on native (re-exported by `app/focus.native.tsx`).

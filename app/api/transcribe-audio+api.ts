@@ -1,9 +1,16 @@
+import { guardAiRequest, parseJsonBody } from "../../server/ai-guard"
+import { TRANSCRIBE_BODY_MAX_BYTES } from "../../server/consts"
 import { ai, apiKey } from "../../server/gemini"
 
 // Audio Transcription endpoint using gemini-3.5-transcribe
 export async function POST(request: Request) {
+  const guarded = await guardAiRequest(request, TRANSCRIBE_BODY_MAX_BYTES)
+  if (!guarded.ok) return guarded.response
   try {
-    const { audioBase64, mimeType } = await request.json().catch(() => ({}))
+    const { audioBase64, mimeType } = parseJsonBody(guarded.bodyText) as {
+      audioBase64?: string
+      mimeType?: string
+    }
     if (!audioBase64) {
       return Response.json({ error: "audioBase64 payload is required" }, { status: 400 })
     }

@@ -49,9 +49,8 @@ export default function App() {
   } = useTasks(currentUser)
   const { parkingLot, parkingLotError, addParkingLotItem, deleteParkingLotItem } =
     useParkingLot(currentUser)
-  const { aiSummary, untangleError, clearAiSummary, handleUntangle, isUntangling } = useUntangle(
-    addUntangledTasks,
-  )
+  const { aiSummary, untangleError, clearAiSummary, handleUntangle, isUntangling } =
+    useUntangle(addUntangledTasks)
 
   const [focusTask, setFocusTask] = useState<MicroTask | null>(null)
   const [isUnstickOpen, setIsUnstickOpen] = useState(false)
@@ -122,11 +121,7 @@ export default function App() {
           {/* Nothing to count yet, so the status readout would just say zero.
               A first-run visitor gets the context instead; everyone else gets
               the instrument with no pitch in front of it. */}
-          {hasTasks ? (
-            <AppStatusLine tasks={tasks} isSynced={!!currentUser} />
-          ) : (
-            <FirstRunEntry />
-          )}
+          {hasTasks ? <AppStatusLine tasks={tasks} isSynced={!!currentUser} /> : <FirstRunEntry />}
 
           {/* Stable live region. Its text changes when a dump is untangled, so
               the result is announced without moving focus. <output> carries
@@ -144,7 +139,11 @@ export default function App() {
                 </p>
               )}
               <ErrorBoundary>
-                <BrainDumpInput onUntangle={handleUntangle} isLoading={isUntangling} />
+                <BrainDumpInput
+                  onUntangle={handleUntangle}
+                  isLoading={isUntangling}
+                  canUseAi={!!currentUser}
+                />
               </ErrorBoundary>
             </section>
           )}
@@ -214,6 +213,7 @@ export default function App() {
             isOpen={isUnstickOpen}
             onClose={() => setIsUnstickOpen(false)}
             tasks={tasks}
+            canUseAi={!!currentUser}
             onStartFocus={(task) => {
               setFocusTask(task)
               setIsUnstickOpen(false)

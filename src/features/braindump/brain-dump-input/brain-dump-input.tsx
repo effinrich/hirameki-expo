@@ -10,8 +10,12 @@ import { BrainDumpVoiceButton } from "./partials/brain-dump-voice-button"
 import { BrainDumpInputProps } from "./types"
 import { countWords } from "./utils"
 
-export const BrainDumpInput: React.FC<BrainDumpInputProps> = ({ onUntangle, isLoading }) => {
-  const dump = useBrainDump({ onUntangle, isLoading })
+export const BrainDumpInput: React.FC<BrainDumpInputProps> = ({
+  onUntangle,
+  isLoading,
+  canUseAi,
+}) => {
+  const dump = useBrainDump({ onUntangle, isLoading, canUseAi })
   const { isRecording, isTranscribing, recordingSeconds, startRecording, stopRecording } =
     dump.recorder
   const [isFocused, setIsFocused] = useState(false)
@@ -84,6 +88,7 @@ export const BrainDumpInput: React.FC<BrainDumpInputProps> = ({ onUntangle, isLo
           isRecording={isRecording}
           isLoading={isLoading}
           canSubmit={!!dump.text.trim() && !isLoading}
+          canUseAi={canUseAi}
         />
       </form>
     </div>

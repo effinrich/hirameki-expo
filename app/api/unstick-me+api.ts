@@ -1,9 +1,16 @@
 import { Type } from "@google/genai"
+import { guardAiRequest, parseJsonBody } from "../../server/ai-guard"
+import { JSON_BODY_MAX_BYTES } from "../../server/consts"
 import { ai, apiKey } from "../../server/gemini"
 
 // 3. Unstick Me (Emergency Decision Helper)
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => ({}))
+  const guarded = await guardAiRequest(request, JSON_BODY_MAX_BYTES)
+  if (!guarded.ok) return guarded.response
+  const body = parseJsonBody(guarded.bodyText) as {
+    tasks?: Array<{ id?: string; title?: string; estimatedMinutes?: number; energyLevel?: string }>
+    currentMood?: string
+  }
   try {
     const { tasks, currentMood } = body
     if (!tasks || !Array.isArray(tasks) || tasks.length === 0) {

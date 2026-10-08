@@ -1,11 +1,12 @@
 import React, { useState } from "react"
+import { SIGN_IN_TO_USE_AI } from "../../../shared/consts/ai"
 import { EnergyLevel } from "../../../types"
 import { useAudioRecorder } from "../../../shared/hooks/use-audio-recorder"
 import { ALL_AREAS } from "./consts"
 import { BrainDumpInputProps, BrainDumpTemplate } from "./types"
 import { buildUntanglePayload } from "./utils"
 
-export function useBrainDump({ onUntangle, isLoading }: BrainDumpInputProps) {
+export function useBrainDump({ onUntangle, isLoading, canUseAi }: BrainDumpInputProps) {
   const [text, setText] = useState("")
   const [energyPreference, setEnergyPreference] = useState<EnergyLevel>("medium")
   const [activeTemplate, setActiveTemplate] = useState<string | null>(null)
@@ -35,6 +36,14 @@ export function useBrainDump({ onUntangle, isLoading }: BrainDumpInputProps) {
 
   const clearText = () => editText("")
 
+  const startVoice = () => {
+    if (!canUseAi) {
+      setAudioError(SIGN_IN_TO_USE_AI)
+      return
+    }
+    recorder.startRecording()
+  }
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!text.trim() || isLoading) return
@@ -52,7 +61,7 @@ export function useBrainDump({ onUntangle, isLoading }: BrainDumpInputProps) {
     selectedFocusCategory,
     setSelectedFocusCategory,
     audioError,
-    recorder,
+    recorder: { ...recorder, startRecording: startVoice },
     handleSubmit,
   }
 }

@@ -30,7 +30,7 @@ Untangle is a neurodivergent-friendly productivity workspace designed around:
 
 ## 2. Current Architecture & Implementation State
 
-The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, `app/index.tsx` renders the React DOM UI in `src/` through an Expo DOM component (`components/web-app.tsx`); on iOS/Android it renders the React Native screens in `screens/`. API routes, config, and the lockfile are shared.
+The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, `app/index.web.tsx` (and the unsuffixed fallback) renders the React DOM UI in `src/` through an Expo DOM component (`components/web-app.tsx`); on iOS/Android, `app/index.native.tsx` renders the React Native screens in `screens/`. API routes, config, and the lockfile are shared.
 
 ### Web Architecture (`src/` + `app/api/`)
 
@@ -61,10 +61,10 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, `ap
 
 - **Framework**: Expo SDK 52 with Expo Router (`app/`) and NativeWind v4 (Tailwind).
 - **Core Screens** (route files in `app/` re-export screens from `screens/`):
-  - `app/index.tsx` -> `screens/main-screen/main-screen.tsx` (native only; web renders `components/web-app.tsx`): Brain-dump composer (type or speak), task list, and one Sort and filter sheet for energy order and life area. Redirects to onboarding until it is completed.
-  - `app/focus.tsx` -> `screens/focus/focus.tsx` (native only; on web `/focus`, `/unstick`, and unknown paths render `components/web-app.tsx`, like the old SPA fallback): Fullscreen One Thing sprint with timer and mental parking lot.
-  - `app/unstick.tsx` -> `screens/unstick/unstick.tsx`: Pick a mood, and `/api/unstick-me` chooses the easiest open step, then starts a 2-minute Focus.
-  - `app/onboarding.tsx` -> `screens/onboarding/onboarding.tsx` (native only; web renders `components/web-app.tsx`): Three swipeable pages with Skip, ending in Start as guest or Sign in with Google.
+  - `app/index.native.tsx` -> `screens/main-screen/main-screen.tsx` (web: `app/index.web.tsx` and the unsuffixed fallback render `components/web-app.tsx`): Brain-dump composer (type or speak), task list, and one Sort and filter sheet for energy order and life area. Redirects to onboarding until it is completed.
+  - `app/focus.native.tsx` -> `screens/focus/focus.tsx` (on web `/focus`, `/unstick`, and unknown paths render `components/web-app.tsx`, like the old SPA fallback): Fullscreen One Thing sprint with timer and mental parking lot.
+  - `app/unstick.native.tsx` -> `screens/unstick/unstick.tsx`: Pick a mood, and `/api/unstick-me` chooses the easiest open step, then starts a 2-minute Focus.
+  - `app/onboarding.native.tsx` -> `screens/onboarding/onboarding.tsx` (web renders `components/web-app.tsx`): Three swipeable pages with Skip, ending in Start as guest or Sign in with Google.
   - Focus and Unstick open as native modals (swipe down or Close). `components/native-stack/native-stack.tsx` holds the Stack options.
 - **Native APIs**:
   - `expo-av` for microphone recording (`hooks/use-voice-recorder.ts`) and `expo-file-system` for base64 encoding (`utils/audio.ts`).
@@ -85,10 +85,10 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, `ap
 ├── app/                    # Expo Router routes
 │   ├── _layout.tsx         # Web: Head + Slot; native: splash hold, AppProvider, NativeStack
 │   ├── +html.tsx           # Web document shell
-│   ├── index.tsx           # Web: components/web-app; native: screens/main-screen
-│   ├── focus.tsx           # Web: components/web-app; native: screens/focus/focus
-│   ├── unstick.tsx         # Web: components/web-app; native: screens/unstick/unstick
-│   ├── onboarding.tsx      # Web: components/web-app; native: screens/onboarding/onboarding
+│   ├── index.tsx / index.web.tsx / index.native.tsx
+│   ├── focus.tsx / focus.web.tsx / focus.native.tsx
+│   ├── unstick.tsx / unstick.web.tsx / unstick.native.tsx
+│   ├── onboarding.tsx / onboarding.web.tsx / onboarding.native.tsx
 │   ├── [...rest].tsx       # Unknown paths. Web: components/web-app (HTTP 200); native: link home
 │   ├── _sitemap.tsx        # Replaces Expo's sitemap with [...rest]
 │   └── api/                # untangle, transcribe-audio, breakdown-task, unstick-me (+api.ts)

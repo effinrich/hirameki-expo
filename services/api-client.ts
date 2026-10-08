@@ -1,12 +1,16 @@
 import { Platform } from "react-native"
 import Constants from "expo-constants"
+import { auth } from "./firebase"
 
-export type ApiErrorKind = "offline" | "server" | "bad-response"
+export type ApiErrorKind = "offline" | "server" | "bad-response" | "sign-in"
+
+export const SIGN_IN_TO_USE_AI = "Sign in to use AI"
 
 const FRIENDLY_MESSAGES: Record<ApiErrorKind, string> = {
   offline: "Can't reach Untangle right now. Check your connection and try again.",
   server: "Untangle hit a snag on its side. Try again in a moment.",
   "bad-response": "Untangle got an unexpected reply from the server. Try again in a moment.",
+  "sign-in": SIGN_IN_TO_USE_AI,
 }
 
 export class ApiError extends Error {
@@ -47,19 +51,33 @@ function resolveApiBaseUrl(): string {
 export const API_BASE_URL = resolveApiBaseUrl()
 
 export async function postJson<T>(path: string, body: unknown): Promise<T> {
+  const user = auth.currentUser
+  if (!user) {
+    throw new ApiError("sign-in", SIGN_IN_TO_USE_AI, 401)
+  }
+
   let response: Response
   try {
+    const token = await user.getIdToken()
     response = await fetch(`${API_BASE_URL}${path}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+      },
       body: JSON.stringify(body),
     })
   } catch (error) {
+    if (error instanceof ApiError) throw error
     throw new ApiError("offline", error instanceof Error ? error.message : String(error))
   }
 
   const contentType = response.headers.get("content-type") ?? ""
   if (!response.ok) {
+    if (response.status === 401) {
+      throw new ApiError("sign-in", SIGN_IN_TO_USE_AI, 401)
+    }
     throw new ApiError("server", `${path} responded ${response.status}`, response.status)
   }
   if (!contentType.includes("application/json")) {
