@@ -1,4 +1,5 @@
 import { postJson } from "./api-client"
+import { createUnstickPayload } from "../src/shared/utils/unstick-payload"
 
 export interface MicroTask {
   id: string
@@ -63,5 +64,5 @@ export function transcribeAudio(audioBase64: string, mimeType: string = "audio/m
 }
 
 export function unstickMe(tasks: MicroTask[], currentMood: string) {
-  return postJson<UnstickResult>("/api/unstick-me", { tasks, currentMood })
+  return postJson<UnstickResult>("/api/unstick-me", createUnstickPayload(tasks, currentMood))
 }

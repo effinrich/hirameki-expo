@@ -1,6 +1,7 @@
 import { SIGN_IN_TO_USE_AI } from "../shared/consts/ai"
 import { MicroTask, UnstickResult } from "../types"
 import { auth } from "./firebase"
+import { createUnstickPayload } from "../shared/utils/unstick-payload"
 
 type FetchFailure = Error & { status?: number }
 
@@ -127,7 +128,7 @@ export async function apiUnstickMe(
   const res = await fetch("/api/unstick-me", {
     method: "POST",
     headers: await aiHeaders(),
-    body: JSON.stringify({ tasks, currentMood }),
+    body: JSON.stringify(createUnstickPayload(tasks, currentMood)),
   })
 
   if (!res.ok) {

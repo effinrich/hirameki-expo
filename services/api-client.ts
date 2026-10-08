@@ -2,7 +2,7 @@ import { Platform } from "react-native"
 import Constants from "expo-constants"
 import { auth } from "./firebase"
 
-export type ApiErrorKind = "offline" | "server" | "bad-response" | "sign-in"
+export type ApiErrorKind = "offline" | "server" | "bad-response" | "sign-in" | "rate-limited"
 
 export const SIGN_IN_TO_USE_AI = "Sign in to use AI"
 
@@ -11,6 +11,7 @@ const FRIENDLY_MESSAGES: Record<ApiErrorKind, string> = {
   server: "Untangle hit a snag on its side. Try again in a moment.",
   "bad-response": "Untangle got an unexpected reply from the server. Try again in a moment.",
   "sign-in": SIGN_IN_TO_USE_AI,
+  "rate-limited": "Too many AI requests. Please wait a few minutes before trying again.",
 }
 
 export class ApiError extends Error {
@@ -77,6 +78,9 @@ export async function postJson<T>(path: string, body: unknown): Promise<T> {
   if (!response.ok) {
     if (response.status === 401) {
       throw new ApiError("sign-in", SIGN_IN_TO_USE_AI, 401)
+    }
+    if (response.status === 429) {
+      throw new ApiError("rate-limited", "Too many AI requests", 429)
     }
     throw new ApiError("server", `${path} responded ${response.status}`, response.status)
   }

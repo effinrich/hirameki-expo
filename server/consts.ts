@@ -1,4 +1,4 @@
-export const JSON_BODY_MAX_BYTES = 20 * 1024
+export { JSON_BODY_MAX_BYTES } from "../src/shared/consts/ai"
 export const TRANSCRIBE_BODY_MAX_BYTES = 10 * 1024 * 1024
 export const AI_RATE_LIMIT_MAX = 30
 export const AI_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000

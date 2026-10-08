@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from "jose"
-import { verifyFirebaseIdToken } from "./firebase-id-token"
+import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type JWTVerifyGetKey } from "jose"
+import { FirebaseSigningKeyUnavailableError, verifyFirebaseIdToken } from "./firebase-id-token"
 
 const PROJECT = "test-project"
 
@@ -53,5 +53,17 @@ describe("verifyFirebaseIdToken", () => {
         currentDate: new Date(Date.now() + 1000),
       }),
     ).rejects.toThrow()
+  })
+
+  test("distinguishes a signing-key fetch failure from an invalid token", async () => {
+    const { privateKey } = await testKeys()
+    const token = await signToken(privateKey, { sub: "uid-42" })
+    const unavailableJwks = (async () => {
+      throw Object.assign(new Error("key service unavailable"), { code: "ERR_JWKS_FETCH" })
+    }) as JWTVerifyGetKey
+
+    await expect(
+      verifyFirebaseIdToken(token, { jwks: unavailableJwks, projectId: PROJECT }),
+    ).rejects.toBeInstanceOf(FirebaseSigningKeyUnavailableError)
   })
 })
