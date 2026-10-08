@@ -6,9 +6,9 @@ ADHD Brain Dump & Next Steps built as one **Expo SDK 52** / **Expo Router** app 
 
 ## Architecture & Shared Backend
 
-- **One app, two UIs**: On web, `app/index.web.tsx` (and the unsuffixed fallback) renders the React DOM UI in `src/` (Tailwind v4) through an Expo DOM component (`components/web-app.tsx`). On iOS/Android, `app/index.native.tsx` renders the React Native screens in `screens/` (NativeWind v4). Expo Router's web context still lists `*.native.tsx` files, so each native screen also has a `.web.tsx` stub that re-exports `WebApp` and Metro stubs `expo-av` / `expo-notifications` on web.
-- **API routes**: `app/api/*+api.ts` (`/api/untangle`, `/api/breakdown-task`, `/api/unstick-me`, `/api/transcribe-audio`) export standard `POST` handlers. `GEMINI_API_KEY` stays server-side (read lazily from `process.env`). Each route requires a Firebase ID token (`Authorization: Bearer`) and rejects oversized bodies (20 KB JSON, 10 MB transcription). Local Expo / `bun test` use an in-memory per-uid rate limit (30 requests / 10 minutes). The Cloudflare Worker uses a SQLite-backed Durable Object keyed by Firebase uid so the same policy holds across isolates. Web calls stay same-origin (`/api/...`) unless `EXPO_PUBLIC_API_BASE_URL` is set. Native dev builds call the Metro host; release builds require `EXPO_PUBLIC_API_BASE_URL` or `app.json` `extra.apiBaseUrl` (see `services/api-client.ts`).
-- **Gemini 3.5 Transcribe**: Audio microphone recordings are transcribed into clean text.
+- **One app, two UIs**: On web, `app/index.web.tsx` (and the unsuffixed fallback) renders the React DOM UI in `src/` (Tailwind v4) through an Expo DOM component (`components/web-app.tsx`). On iOS/Android, `app/index.native.tsx` renders the React Native screens in `screens/` (NativeWind v4). Expo Router's web context still lists `*.native.tsx` files, so each native screen also has a `.web.tsx` stub that re-exports `WebApp` and Metro stubs `expo-av` / `expo-notifications` / `expo-speech-recognition` on web.
+- **API routes**: `app/api/*+api.ts` (`/api/untangle`, `/api/breakdown-task`, `/api/unstick-me`, `/api/transcribe-audio`) run on the Expo server; `GEMINI_API_KEY` stays server-side. Each route requires a Firebase ID token (`Authorization: Bearer`) and rejects oversized bodies (20 KB JSON, 10 MB transcription). There is an in-memory per-uid rate limit (30 requests / 10 minutes) that is **per server instance only**. Native dev builds call them on the Metro host; release builds require a deployed endpoint in `EXPO_PUBLIC_API_BASE_URL` or `app.json` `extra.apiBaseUrl` and fail at startup if neither is set (see `services/api-client.ts`).
+- **Voice**: Native iOS/Android transcribe on-device (`expo-speech-recognition`, free). If on-device recognition is unavailable, native falls back to `/api/transcribe-audio`. Web still records and posts to that route.
 - **Firebase Firestore**: Web and native use the same Firestore collection (`/users/{userId}/tasks`).
 - **Haptic Feedback**: Uses `expo-haptics` for dopamine rewards when completing steps.
 
@@ -135,7 +135,7 @@ Gemini rejects requests from unsupported regions (`User location is not supporte
 │   ├── native-stack/  # Native Stack options (Focus/Unstick as modals)
 │   └── button/, text-field/, option-row/, screen/, status-banner/ # Native UI primitives
 ├── hooks/
-│   ├── use-voice-recorder.ts # Record, base64-encode, and transcribe audio
+│   ├── use-voice-recorder.ts # Native: on-device speech, else record-and-upload
 │   ├── use-app-data.ts # Picks guest or signed-in collections; writes, guest migration, sign-out cleanup
 │   ├── use-live-data.ts # useLiveQuery reads (tasks, one task, parked thoughts)
 │   └── use-auth-session.ts, use-onboarding-flag.ts # Google session; onboarding flag (AsyncStorage)
@@ -147,6 +147,7 @@ Gemini rejects requests from unsupported regions (`User location is not supporte
 │   ├── haptics.ts     # Haptics wrapper
 │   └── focus-href.ts  # Typed link to the Focus modal
 ├── services/
+│   ├── on-device-speech.native.ts # On-device recognition (web stub beside it)
 │   ├── api.ts         # Native API calls (untangle, transcribe, unstick)
 │   ├── api-client.ts  # Base URL resolution, JSON checks, friendly ApiError
 │   ├── firebase.ts    # Firebase app, Firestore, Google sign-in

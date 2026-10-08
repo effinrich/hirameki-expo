@@ -13,8 +13,10 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     platform === "web" &&
     (moduleName === "expo-av" ||
       moduleName === "expo-notifications" ||
+      moduleName === "expo-speech-recognition" ||
       moduleName.startsWith("expo-av/") ||
-      moduleName.startsWith("expo-notifications/"))
+      moduleName.startsWith("expo-notifications/") ||
+      moduleName.startsWith("expo-speech-recognition/"))
   ) {
     return { type: "empty" }
   }
