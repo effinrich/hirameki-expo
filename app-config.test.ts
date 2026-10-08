@@ -20,9 +20,18 @@ function pluginName(plugin: string | [string, Record<string, unknown>]): string 
   return typeof plugin === "string" ? plugin : plugin[0]
 }
 
-const easConfig = JSON.parse(readFileSync(join(root, "eas.json"), "utf8")) as {
-  build?: Record<string, { developmentClient?: boolean; distribution?: string }>
+type EasBuildProfile = {
+  bun?: string
+  node?: string
+  developmentClient?: boolean
+  distribution?: string
 }
+
+const easConfig = JSON.parse(readFileSync(join(root, "eas.json"), "utf8")) as {
+  build?: Record<string, EasBuildProfile>
+}
+
+const bunLockHead = readFileSync(join(root, "bun.lock"), "utf8").slice(0, 80)
 
 describe("native app config", () => {
   test("reuses the existing iOS bundle identifier and Android package", () => {
@@ -35,6 +44,14 @@ describe("native app config", () => {
     expect(easConfig.build?.preview).toBeDefined()
     expect(easConfig.build?.development?.distribution).toBe("internal")
     expect(easConfig.build?.preview?.distribution).toBe("internal")
+  })
+
+  test("EAS profiles pin Bun 1.4.2 so SDK 52 images can read bun.lock lockfileVersion 2", () => {
+    expect(bunLockHead).toMatch(/"lockfileVersion":\s*2/)
+    for (const name of ["development", "preview", "production"] as const) {
+      expect(easConfig.build?.[name]?.bun).toBe("1.4.2")
+      expect(easConfig.build?.[name]?.node).toBe("22.14.0")
+    }
   })
 
   test("EAS project id matches the Expo project created by eas init", () => {
