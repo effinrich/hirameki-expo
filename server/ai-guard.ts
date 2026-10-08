@@ -5,7 +5,7 @@ import {
   RATE_LIMITED,
   SIGN_IN_TO_USE_AI,
 } from "./consts"
-import { verifyFirebaseIdToken } from "./firebase-id-token"
+import { FirebaseSigningKeyUnavailableError, verifyFirebaseIdToken } from "./firebase-id-token"
 import { createRateLimiter, type RateLimiter } from "./rate-limit"
 
 export type GuardedAiRequest = { ok: true; uid: string; bodyText: string }
@@ -33,16 +33,36 @@ function bearerToken(request: Request): string | null {
 }
 
 async function readCappedBody(request: Request, maxBodyBytes: number): Promise<string | Response> {
-  const declared = request.headers.get("content-length")
-  if (declared !== null && Number(declared) > maxBodyBytes) {
-    return jsonError(BODY_TOO_LARGE, 413)
-  }
+  const reader = request.body?.getReader()
+  if (!reader) return ""
 
-  const buffer = await request.arrayBuffer()
-  if (buffer.byteLength > maxBodyBytes) {
-    return jsonError(BODY_TOO_LARGE, 413)
+  let buffer = new Uint8Array(Math.min(1024, maxBodyBytes))
+  let byteLength = 0
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      const nextLength = byteLength + value.byteLength
+      if (nextLength > maxBodyBytes) {
+        try {
+          await reader.cancel()
+        } catch {}
+        return jsonError(BODY_TOO_LARGE, 413)
+      }
+      if (nextLength > buffer.byteLength) {
+        const nextBuffer = new Uint8Array(
+          Math.min(maxBodyBytes, Math.max(buffer.byteLength * 2, nextLength)),
+        )
+        nextBuffer.set(buffer.subarray(0, byteLength))
+        buffer = nextBuffer
+      }
+      buffer.set(value, byteLength)
+      byteLength = nextLength
+    }
+    return new TextDecoder().decode(buffer.subarray(0, byteLength))
+  } finally {
+    reader.releaseLock()
   }
-  return new TextDecoder().decode(buffer)
 }
 
 export async function guardAiRequest(
@@ -64,7 +84,13 @@ export async function guardAiRequest(
   let uid: string
   try {
     uid = await verify(token)
-  } catch {
+  } catch (error) {
+    if (error instanceof FirebaseSigningKeyUnavailableError) {
+      return {
+        ok: false,
+        response: jsonError("Authentication service is temporarily unavailable. Please try again.", 503),
+      }
+    }
     return { ok: false, response: jsonError(SIGN_IN_TO_USE_AI, 401) }
   }
 

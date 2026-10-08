@@ -7,6 +7,18 @@ const FIREBASE_JWKS_URL =
 
 let remoteJwks: JWTVerifyGetKey | null = null
 
+export class FirebaseSigningKeyUnavailableError extends Error {
+  constructor(cause?: unknown) {
+    super("Firebase signing keys are temporarily unavailable", { cause })
+    this.name = "FirebaseSigningKeyUnavailableError"
+  }
+}
+
+function isSigningKeyAvailabilityError(error: unknown): boolean {
+  if (typeof error !== "object" || error === null || !("code" in error)) return false
+  return error.code === "ERR_JWKS_FETCH" || error.code === "ERR_JWKS_TIMEOUT"
+}
+
 function defaultJwks(): JWTVerifyGetKey {
   if (!remoteJwks) {
     remoteJwks = createRemoteJWKSet(new URL(FIREBASE_JWKS_URL))
@@ -25,13 +37,19 @@ export async function verifyFirebaseIdToken(
   options: VerifyFirebaseIdTokenOptions = {},
 ): Promise<string> {
   const projectId = options.projectId ?? firebaseConfig.projectId
-  const { payload } = await jwtVerify(token, options.jwks ?? defaultJwks(), {
-    issuer: `https://securetoken.google.com/${projectId}`,
-    audience: projectId,
-    currentDate: options.currentDate,
-  })
-  if (!payload.sub) {
+  let uid: string | undefined
+  try {
+    uid = (await jwtVerify(token, options.jwks ?? defaultJwks(), {
+      issuer: `https://securetoken.google.com/${projectId}`,
+      audience: projectId,
+      currentDate: options.currentDate,
+    })).payload.sub
+  } catch (error) {
+    if (isSigningKeyAvailabilityError(error)) throw new FirebaseSigningKeyUnavailableError(error)
+    throw error
+  }
+  if (!uid) {
     throw new Error("Firebase ID token is missing a subject")
   }
-  return payload.sub
+  return uid
 }

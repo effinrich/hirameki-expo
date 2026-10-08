@@ -24,4 +24,12 @@ describe("createRateLimiter", () => {
     expect(limiter.allow("u1", 99)).toBe(false)
     expect(limiter.allow("u1", 100)).toBe(true)
   })
+
+  test("preserves active uid windows during an expired-entry sweep", () => {
+    const limiter = createRateLimiter(1, 10)
+    expect(limiter.allow("baseline", 0)).toBe(true)
+    expect(limiter.allow("active", 9)).toBe(true)
+    expect(limiter.allow("sweeper", 10)).toBe(true)
+    expect(limiter.allow("active", 11)).toBe(false)
+  })
 })

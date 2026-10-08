@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { BODY_TOO_LARGE, RATE_LIMITED, SIGN_IN_TO_USE_AI } from "./consts"
 import { guardAiRequest } from "./ai-guard"
+import { FirebaseSigningKeyUnavailableError } from "./firebase-id-token"
 import { createRateLimiter } from "./rate-limit"
 
 function request(init: { auth?: string; body?: string; contentLength?: string }): Request {
@@ -48,6 +49,45 @@ describe("guardAiRequest", () => {
       verifyToken: async () => "uid",
     })
     expect(await readError(result)).toEqual({ status: 413, error: BODY_TOO_LARGE })
+  })
+
+  test("cancels an oversized streamed body without a Content-Length", async () => {
+    let cancelled = false
+    let index = 0
+    const chunks = [new Uint8Array(15), new Uint8Array(15)]
+    const body = new ReadableStream<Uint8Array>(
+      {
+        pull(controller) {
+          if (index < chunks.length) controller.enqueue(chunks[index++])
+        },
+        cancel() {
+          cancelled = true
+        },
+      },
+      { highWaterMark: 0 },
+    )
+    const streamedRequest = {
+      headers: new Headers({ Authorization: ["Bearer", "unit-test"].join(" ") }),
+      body,
+    } as Request
+
+    const result = await guardAiRequest(streamedRequest, 20, {
+      verifyToken: async () => "uid",
+    })
+
+    expect(await readError(result)).toEqual({ status: 413, error: BODY_TOO_LARGE })
+    expect(cancelled).toBe(true)
+  })
+
+  test("returns 503 when Firebase signing keys are unavailable", async () => {
+    const result = await guardAiRequest(request({ auth: ["Bearer", "unit-test"].join(" ") }), 1024, {
+      verifyToken: async () => {
+        throw new FirebaseSigningKeyUnavailableError()
+      },
+    })
+    expect(result.ok).toBe(false)
+    if (result.ok) throw new Error("expected failure")
+    expect(result.response.status).toBe(503)
   })
 
   test("returns 429 after the per-uid limit", async () => {
