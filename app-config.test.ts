@@ -6,10 +6,18 @@ const root = process.cwd()
 
 const appConfig = JSON.parse(readFileSync(join(root, "app.json"), "utf8")) as {
   expo: {
-    ios?: { bundleIdentifier?: string }
-    android?: { package?: string }
+    ios?: {
+      bundleIdentifier?: string
+      infoPlist?: Record<string, string>
+    }
+    android?: { package?: string; permissions?: string[] }
     extra?: { eas?: { projectId?: string } }
+    plugins?: Array<string | [string, Record<string, unknown>]>
   }
+}
+
+function pluginName(plugin: string | [string, Record<string, unknown>]): string {
+  return typeof plugin === "string" ? plugin : plugin[0]
 }
 
 const easConfig = JSON.parse(readFileSync(join(root, "eas.json"), "utf8")) as {
@@ -31,5 +39,20 @@ describe("native app config", () => {
 
   test("EAS project id matches the Expo project created by eas init", () => {
     expect(appConfig.expo.extra?.eas?.projectId).toBe("aadbbbca-4f32-452e-a2ac-5433e9d6be1f")
+  })
+
+  test("registers expo-speech-recognition with mic and speech-recognition usage strings", () => {
+    const plugin = appConfig.expo.plugins?.find(
+      (entry) => pluginName(entry) === "expo-speech-recognition",
+    )
+    expect(Array.isArray(plugin)).toBe(true)
+    const config = (plugin as [string, Record<string, string>])[1]
+    expect(config.microphonePermission).toMatch(/microphone/i)
+    expect(config.speechRecognitionPermission).toMatch(/speech recognition/i)
+    expect(appConfig.expo.ios?.infoPlist?.NSMicrophoneUsageDescription).toMatch(/microphone/i)
+    expect(appConfig.expo.ios?.infoPlist?.NSSpeechRecognitionUsageDescription).toMatch(
+      /speech recognition/i,
+    )
+    expect(appConfig.expo.android?.permissions).toContain("RECORD_AUDIO")
   })
 })
