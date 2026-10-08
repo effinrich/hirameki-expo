@@ -8,6 +8,7 @@ import {
   type Firestore,
 } from "firebase/firestore"
 import * as lite from "firebase/firestore/lite"
+
 import firebaseConfig from "../firebase-applet-config.json"
 
 const PROJECT_ID = "demo-untangle"

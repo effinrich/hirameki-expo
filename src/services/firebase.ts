@@ -1,6 +1,7 @@
 import { initializeApp } from "firebase/app"
 import { GoogleAuthProvider, getAuth } from "firebase/auth"
 import { doc, getDocFromServer, getFirestore } from "firebase/firestore"
+
 import firebaseConfig from "../../firebase-applet-config.json"
 import { logWarn } from "../shared/utils/logger"
 

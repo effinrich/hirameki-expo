@@ -1,6 +1,6 @@
+import { User } from "firebase/auth"
 import React from "react"
 import { Alert, Pressable, Text, View } from "react-native"
-import { User } from "firebase/auth"
 
 interface MainAccountButtonProps {
   user: User | null

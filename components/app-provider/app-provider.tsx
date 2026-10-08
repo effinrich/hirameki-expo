@@ -1,5 +1,6 @@
-import React, { ReactNode, useEffect, useMemo } from "react"
 import * as SplashScreen from "expo-splash-screen"
+import React, { ReactNode, useEffect, useMemo } from "react"
+
 import { AppContext } from "../../hooks/app-context"
 import { useAppData } from "../../hooks/use-app-data"
 import { useAuthSession } from "../../hooks/use-auth-session"

@@ -1,16 +1,17 @@
-import { useEffect, useState } from "react"
 import { User } from "firebase/auth"
+import { useEffect, useState } from "react"
+
 import { INITIAL_SEED_TASKS } from "../../data/seed-data"
-import { MicroTask } from "../../types"
 import {
   deleteTaskFromFirestore,
   saveTaskToFirestore,
   subscribeToUserTasks,
 } from "../../services/tasks"
+import { MicroTask } from "../../types"
 import { TASKS_STORAGE_KEY } from "../consts/storage-keys"
 import { NewTaskInput } from "../types/task"
-import { readStoredList, writeStoredList } from "../utils/storage"
 import { logError } from "../utils/logger"
+import { readStoredList, writeStoredList } from "../utils/storage"
 import { createTask, toggleTaskCompleted, toggleTaskSubstep } from "../utils/task"
 
 const WRITE_ERROR_MESSAGE = "It may have been undone, so check your tasks and try again."

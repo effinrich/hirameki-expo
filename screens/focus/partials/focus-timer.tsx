@@ -1,8 +1,9 @@
 import React from "react"
 import { Text, View } from "react-native"
-import { Check, Pause, Play } from "../../../theme/icons"
+
 import { Button } from "../../../components/button/button"
 import { useAccessibleAnnouncement } from "../../../hooks/use-accessible-announcement"
+import { Check, Pause, Play } from "../../../theme/icons"
 import { formatTimer, spokenTime } from "../utils"
 
 interface FocusTimerProps {

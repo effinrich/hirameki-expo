@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react"
 import { User } from "firebase/auth"
+import { useEffect, useState } from "react"
+
 import { friendlySignInError, signInWithGoogle, signOutUser } from "../services/auth"
 import { auth, testFirestoreConnection } from "../services/firebase"
 import { logError } from "../shared/utils/logger"

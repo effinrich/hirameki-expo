@@ -1,6 +1,6 @@
+import { NonRetriableError, type OfflineConfig } from "@tanstack/offline-transactions"
 import { FirebaseError } from "firebase/app"
 import { doc, writeBatch, type DocumentData, type Firestore } from "firebase/firestore"
-import { NonRetriableError, type OfflineConfig } from "@tanstack/offline-transactions"
 
 type OfflineMutationFn = OfflineConfig["mutationFns"][string]
 

@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test"
+
 import type { MicroTask } from "../../services/api"
 import { INITIAL_SEED_TASKS } from "../../src/data/seed-data"
 import { arrivalGreetingFor } from "./utils"

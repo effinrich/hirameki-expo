@@ -7,6 +7,7 @@ import {
   useWindowDimensions,
 } from "react-native"
 import { useReducedMotion } from "react-native-reanimated"
+
 import { PAGES } from "./consts"
 
 function announce(next: number) {

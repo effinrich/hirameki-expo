@@ -1,7 +1,8 @@
 import React from "react"
 import { Pressable, Text, View } from "react-native"
-import { Check } from "../../theme/icons"
+
 import colors from "../../theme/colors"
+import { Check } from "../../theme/icons"
 
 interface OptionRowProps {
   label: string

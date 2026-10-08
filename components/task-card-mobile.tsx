@@ -1,9 +1,10 @@
 import React from "react"
 import { Alert, Pressable, Text, View } from "react-native"
-import { Check, Play, Trash2 } from "../theme/icons"
-import * as Haptics from "../utils/haptics"
+
 import { MicroTask } from "../services/api"
 import colors from "../theme/colors"
+import { Check, Play, Trash2 } from "../theme/icons"
+import * as Haptics from "../utils/haptics"
 import { Button } from "./button/button"
 
 interface TaskCardMobileProps {

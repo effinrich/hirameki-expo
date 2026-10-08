@@ -1,6 +1,7 @@
 import React from "react"
-import { MicroTask } from "../../../types"
+
 import { getCategoryStyle } from "../../../data/categories"
+import { MicroTask } from "../../../types"
 
 interface DopamineTrackerProps {
   tasks: MicroTask[]

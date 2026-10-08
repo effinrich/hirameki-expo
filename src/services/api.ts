@@ -1,8 +1,8 @@
 import { SIGN_IN_TO_USE_AI } from "../shared/consts/ai"
+import { createUnstickPayload } from "../shared/utils/unstick-payload"
 import { MicroTask, PriorityLevel, UnstickResult } from "../types"
 import { resolveWebApiUrl } from "./api-url"
 import { auth } from "./firebase"
-import { createUnstickPayload } from "../shared/utils/unstick-payload"
 
 function asRecord(value: unknown): Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)

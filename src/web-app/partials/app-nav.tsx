@@ -1,4 +1,5 @@
 import React from "react"
+
 import { NAV_ITEMS } from "../consts"
 import { ActiveView } from "../types"
 

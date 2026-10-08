@@ -1,7 +1,8 @@
 import React, { useState } from "react"
+
 import { SIGN_IN_TO_USE_AI } from "../../../shared/consts/ai"
-import { EnergyLevel } from "../../../types"
 import { useAudioRecorder } from "../../../shared/hooks/use-audio-recorder"
+import { EnergyLevel } from "../../../types"
 import { ALL_AREAS } from "./consts"
 import { BrainDumpInputProps, BrainDumpTemplate } from "./types"
 import { buildUntanglePayload } from "./utils"

@@ -1,5 +1,6 @@
-import React from "react"
 import { Check, X } from "lucide-react"
+import React from "react"
+
 import { useModalDialog } from "../../../../shared/hooks/use-modal-dialog"
 import { SORT_OPTIONS } from "../consts"
 import { SortOption } from "../types"

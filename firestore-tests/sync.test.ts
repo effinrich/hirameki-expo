@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test"
+
 import { createCollection, type StorageApi } from "@tanstack/db"
 import {
   NonRetriableError,
@@ -16,14 +17,15 @@ import {
   collection,
   setDoc,
 } from "firebase/firestore"
+
 import type { MicroTask } from "../services/api"
-import { INITIAL_SEED_TASKS } from "../src/data/seed-data"
 import { fromParkingDoc, fromTaskDoc, toParkingDoc, toTaskDoc } from "../services/db/doc-shapes"
 import { firestoreCollectionOptions } from "../services/db/firestore-collection"
 import { firestoreMutationFn } from "../services/db/firestore-writer"
 import { migrateGuestData } from "../services/db/migrate-guest-data"
 import { singleContextLeader } from "../services/db/single-context-leader"
 import type { ParkedThought } from "../services/db/types"
+import { INITIAL_SEED_TASKS } from "../src/data/seed-data"
 import { disposeApps, signedInUser, type TestUser } from "./emulator"
 
 let user: TestUser

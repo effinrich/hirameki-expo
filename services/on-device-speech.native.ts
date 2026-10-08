@@ -3,6 +3,7 @@ import {
   isRecognitionAvailable,
   supportsOnDeviceRecognition,
 } from "expo-speech-recognition"
+
 import { canUseOnDevice, type SpeechCapability } from "./speech-capability"
 
 type Subscription = { remove: () => void }

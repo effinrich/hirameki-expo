@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from "react"
 import confetti from "canvas-confetti"
-import { AmbientSoundType, MicroTask } from "../../../types"
+import React, { useEffect, useState } from "react"
+
 import { ambientEngine } from "../../../services/ambient"
 import { soundService } from "../../../services/sound"
+import { AmbientSoundType, MicroTask } from "../../../types"
 import { FOCUS_COMPLETE_CONFETTI } from "./consts"
 import { getTaskFocusSeconds } from "./utils"
 

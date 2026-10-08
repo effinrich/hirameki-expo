@@ -1,9 +1,11 @@
 "use dom"
 
-import { StrictMode, useEffect, useState } from "react"
-import type { DOMProps } from "expo/dom"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import type { DOMProps } from "expo/dom"
+import { StrictMode, useEffect, useState } from "react"
+
 import App from "../src/web-app/app"
+
 import "../src/index.css"
 
 const queryClient = new QueryClient()

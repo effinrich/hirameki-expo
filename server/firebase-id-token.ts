@@ -1,4 +1,5 @@
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from "jose"
+
 import firebaseConfig from "../firebase-applet-config.json"
 
 // Google's public JWKS for Firebase Auth ID tokens. No service-account secret.

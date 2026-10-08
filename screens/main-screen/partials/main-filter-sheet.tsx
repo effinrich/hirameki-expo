@@ -1,5 +1,6 @@
 import React from "react"
 import { Modal, ScrollView, Text, View } from "react-native"
+
 import { Button } from "../../../components/button/button"
 import { OptionRow } from "../../../components/option-row/option-row"
 import { SORT_OPTIONS } from "../consts"

@@ -1,5 +1,6 @@
-import React from "react"
 import { Volume2 } from "lucide-react"
+import React from "react"
+
 import { AmbientSoundType } from "../../../../types"
 import { AMBIENT_SOUND_LABELS, AMBIENT_SOUND_TYPES } from "../consts"
 

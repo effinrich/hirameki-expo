@@ -1,12 +1,14 @@
-import React from "react"
-import { Platform, StatusBar } from "react-native"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { Slot } from "expo-router"
 import Head from "expo-router/head"
-import { SafeAreaProvider } from "react-native-safe-area-context"
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import * as SplashScreen from "expo-splash-screen"
+import React from "react"
+import { Platform, StatusBar } from "react-native"
+import { SafeAreaProvider } from "react-native-safe-area-context"
+
 import { AppProvider } from "../components/app-provider/app-provider"
 import { NativeStack } from "../components/native-stack/native-stack"
+
 import "../global.css"
 
 export { RouteErrorBoundary as ErrorBoundary } from "../components/route-error-boundary/route-error-boundary"

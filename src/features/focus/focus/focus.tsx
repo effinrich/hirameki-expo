@@ -1,5 +1,6 @@
-import React, { useState } from "react"
 import { CheckCircle2 } from "lucide-react"
+import React, { useState } from "react"
+
 import { useModalDialog } from "../../../shared/hooks/use-modal-dialog"
 import { useFocusSession, useParkingThought } from "./hooks"
 import { FocusAmbientBar } from "./partials/focus-ambient-bar"

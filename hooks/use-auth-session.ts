@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react"
 import * as Google from "expo-auth-session/providers/google"
 import { onAuthStateChanged, User } from "firebase/auth"
-import { auth, signInWithGoogleCredential, signOutUser } from "../services/firebase"
+import { useEffect, useState } from "react"
+
 import firebaseConfig from "../firebase-applet-config.json"
+import { auth, signInWithGoogleCredential, signOutUser } from "../services/firebase"
 
 export function useAuthSession() {
   const [user, setUser] = useState<User | null>(null)

@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react"
 import { User } from "firebase/auth"
-import { ParkingLotItem } from "../../types"
+import { useEffect, useState } from "react"
+
 import {
   deleteParkingItemFromFirestore,
   saveParkingItemToFirestore,
   subscribeToParkingLot,
 } from "../../services/parking-lot"
+import { ParkingLotItem } from "../../types"
 import { PARKING_LOT_STORAGE_KEY } from "../consts/storage-keys"
 import { createParkingLotItem } from "../utils/parking-lot"
 import { readStoredList, writeStoredList } from "../utils/storage"

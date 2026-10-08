@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react"
 import type { Collection } from "@tanstack/db"
 import type { OfflineExecutor } from "@tanstack/offline-transactions"
 import { randomUUID } from "expo-crypto"
 import type { User } from "firebase/auth"
+import { useEffect, useState } from "react"
+
 import type { MicroTask } from "../services/api"
 import { guestParkingLotCollection } from "../services/db/guest-parking-lot-collection"
 import { ensureGuestSeeded, guestTasksCollection } from "../services/db/guest-tasks-collection"
