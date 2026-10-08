@@ -18,7 +18,8 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.untangle.adhd",
       "infoPlist": {
-        "NSMicrophoneUsageDescription": "Untangle needs access to your microphone to transcribe ADHD brain dumps."
+        "NSMicrophoneUsageDescription": "Untangle needs access to your microphone to transcribe ADHD brain dumps.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
