@@ -13,7 +13,7 @@
   },
   "rules": {
     "no-underscore-dangle": ["warn", { "allow": ["_splat"] }],
-    "no-console": "warn",
+    "no-console": ["warn", { "allow": ["warn", "error"] }],
     "no-self-compare": "warn",
     "prefer-spread": "warn",
     "no-unused-vars": "warn",
@@ -85,5 +85,13 @@
     "web-build/**",
     "build/**",
     "coverage/**"
+  ],
+  "overrides": [
+    {
+      "files": ["scripts/**"],
+      "rules": {
+        "no-console": "off"
+      }
+    }
   ]
 }

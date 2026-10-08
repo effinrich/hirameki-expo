@@ -56,7 +56,7 @@ Also provide an even easier physical first step.`
 
     const parsed = JSON.parse(response.text || "{}")
     return Response.json(parsed)
-  } catch (err: any) {
+  } catch (err: unknown) {
     const locationResponse = responseForGeminiError(err)
     if (locationResponse) return locationResponse
     console.error("Error in /api/breakdown-task:", err)

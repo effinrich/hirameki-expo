@@ -59,7 +59,7 @@ Provide warm, compassionate ADHD-friendly reasoning and a 2-minute "Spark Challe
 
     const parsed = JSON.parse(response.text || "{}")
     return Response.json(parsed)
-  } catch (err: any) {
+  } catch (err: unknown) {
     const locationResponse = responseForGeminiError(err)
     if (locationResponse) return locationResponse
     console.error("Error in /api/unstick-me:", err)

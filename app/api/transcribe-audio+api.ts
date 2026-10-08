@@ -43,14 +43,14 @@ export async function POST(request: Request) {
 
     const transcription = response.text?.trim() || ""
     return Response.json({ text: transcription })
-  } catch (err: any) {
+  } catch (err: unknown) {
     const locationResponse = responseForGeminiError(err)
     if (locationResponse) return locationResponse
     console.error("Error in /api/transcribe-audio:", err)
     return Response.json(
       {
         error: "Audio transcription failed",
-        details: err?.message || String(err),
+        details: err instanceof Error ? err.message : String(err),
       },
       { status: 500 },
     )
