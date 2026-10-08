@@ -86,12 +86,12 @@ bunx wrangler secret put GEMINI_API_KEY
 bun run worker:deploy
 ```
 
-That runs `expo export -p web` and `wrangler deploy`. After the first deploy, Cloudflare prints a `*.workers.dev` URL. Do not commit that URL.
+That runs `expo export -p web`, copies the prerendered HTML from `dist/server` into `dist/client` (Expo's server export keeps `index.html` next to the API bundles), and `wrangler deploy`. After the first deploy, Cloudflare prints a `*.workers.dev` URL. Do not commit that URL.
 
-For a local Worker (API + previously exported `dist/client`):
+For a local Worker (API + exported web app):
 
 ```bash
-bun run build          # once, so / is the web app
+bun run worker:assets   # expo export + copy HTML into dist/client
 bun run worker:dev
 ```
 

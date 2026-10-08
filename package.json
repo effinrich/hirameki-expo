@@ -18,8 +18,9 @@
     "fmt:fix": "oxfmt --fix",
     "test": "bun test --path-ignore-patterns firestore-tests",
     "test:firestore": "npx -y firebase-tools@13 emulators:exec --only firestore,auth --project demo-untangle \"bun test --timeout 30000 firestore-tests\"",
+    "worker:assets": "bun run build && bun ./scripts/prepare-worker-assets.mjs",
     "worker:dev": "wrangler dev",
-    "worker:deploy": "bun run build && wrangler deploy"
+    "worker:deploy": "bun run worker:assets && wrangler deploy"
   },
   "dependencies": {
     "@expo/metro-runtime": "~4.0.1",
