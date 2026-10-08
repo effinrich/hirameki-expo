@@ -1,48 +1,89 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Alert } from "react-native"
 import { Audio } from "expo-av"
 import * as Haptics from "../utils/haptics"
 import { readAudioAsBase64 } from "../utils/audio"
 import { SIGN_IN_TO_USE_AI } from "../services/api-client"
 import { transcribeAudio } from "../services/api"
+import { OnDeviceSpeech } from "../services/on-device-speech"
 import { auth } from "../services/firebase"
+
+const MIC_DENIED_TITLE = "Microphone Needed"
+const MIC_DENIED_MESSAGE =
+  "Permission is required to dictate your brain dump. Enable the microphone in Settings and try again."
 
 export function useVoiceRecorder(onTranscribed: (text: string) => void) {
   const [isTranscribing, setIsTranscribing] = useState(false)
   const [isRecording, setIsRecording] = useState(false)
   const [recording, setRecording] = useState<Audio.Recording | null>(null)
+  const onDeviceRef = useRef(false)
 
-  // Start Audio Recording with expo-av
-  const startRecording = async () => {
+  const startOnDevice = async () => {
+    const granted = await OnDeviceSpeech.requestPermission()
+    if (!granted) {
+      Alert.alert(MIC_DENIED_TITLE, MIC_DENIED_MESSAGE)
+      return
+    }
+    OnDeviceSpeech.begin()
+    onDeviceRef.current = true
+    setIsRecording(true)
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+  }
+
+  const startServerRecording = async () => {
     if (!auth.currentUser) {
       Alert.alert(SIGN_IN_TO_USE_AI, "Sign in with Google to transcribe a brain dump.")
       return
     }
+    const permission = await Audio.requestPermissionsAsync()
+    if (!permission.granted) {
+      Alert.alert(MIC_DENIED_TITLE, MIC_DENIED_MESSAGE)
+      return
+    }
+
+    await Audio.setAudioModeAsync({
+      allowsRecordingIOS: true,
+      playsInSilentModeIOS: true,
+    })
+
+    const { recording: newRecording } = await Audio.Recording.createAsync(
+      Audio.RecordingOptionsPresets.HIGH_QUALITY,
+    )
+    onDeviceRef.current = false
+    setRecording(newRecording)
+    setIsRecording(true)
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+  }
+
+  const startRecording = async () => {
     try {
-      const permission = await Audio.requestPermissionsAsync()
-      if (!permission.granted) {
-        Alert.alert("Microphone Needed", "Permission is required to dictate your brain dump.")
+      if (OnDeviceSpeech.canUse(OnDeviceSpeech.probe())) {
+        await startOnDevice()
         return
       }
-
-      await Audio.setAudioModeAsync({
-        allowsRecordingIOS: true,
-        playsInSilentModeIOS: true,
-      })
-
-      const { recording: newRecording } = await Audio.Recording.createAsync(
-        Audio.RecordingOptionsPresets.HIGH_QUALITY,
-      )
-      setRecording(newRecording)
-      setIsRecording(true)
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+      await startServerRecording()
     } catch (err: unknown) {
       console.error("Failed to start recording", err)
     }
   }
 
-  // Stop Recording and Transcribe via Gemini 3.5 Transcribe
-  const stopRecording = async () => {
+  const stopOnDevice = async () => {
+    setIsRecording(false)
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+    setIsTranscribing(true)
+    try {
+      const text = await OnDeviceSpeech.finish()
+      if (text) onTranscribed(text)
+    } catch (err) {
+      console.error("Failed to transcribe on-device", err)
+      Alert.alert("Transcription Error", "Could not process speech on this device.")
+    } finally {
+      onDeviceRef.current = false
+      setIsTranscribing(false)
+    }
+  }
+
+  const stopServerRecording = async () => {
     if (!recording) return
     setIsRecording(false)
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
@@ -66,6 +107,14 @@ export function useVoiceRecorder(onTranscribed: (text: string) => void) {
     } finally {
       setIsTranscribing(false)
     }
+  }
+
+  const stopRecording = async () => {
+    if (onDeviceRef.current) {
+      await stopOnDevice()
+      return
+    }
+    await stopServerRecording()
   }
 
   return { isRecording, isTranscribing, startRecording, stopRecording }

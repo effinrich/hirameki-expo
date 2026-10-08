@@ -6,9 +6,9 @@ ADHD Brain Dump & Next Steps built as one **Expo SDK 52** / **Expo Router** app 
 
 ## Architecture & Shared Backend
 
-- **One app, two UIs**: On web, `app/index.web.tsx` (and the unsuffixed fallback) renders the React DOM UI in `src/` (Tailwind v4) through an Expo DOM component (`components/web-app.tsx`). On iOS/Android, `app/index.native.tsx` renders the React Native screens in `screens/` (NativeWind v4). Expo Router's web context still lists `*.native.tsx` files, so each native screen also has a `.web.tsx` stub that re-exports `WebApp` and Metro stubs `expo-av` / `expo-notifications` on web.
+- **One app, two UIs**: On web, `app/index.web.tsx` (and the unsuffixed fallback) renders the React DOM UI in `src/` (Tailwind v4) through an Expo DOM component (`components/web-app.tsx`). On iOS/Android, `app/index.native.tsx` renders the React Native screens in `screens/` (NativeWind v4). Expo Router's web context still lists `*.native.tsx` files, so each native screen also has a `.web.tsx` stub that re-exports `WebApp` and Metro stubs `expo-av` / `expo-notifications` / `expo-speech-recognition` on web.
 - **API routes**: `app/api/*+api.ts` (`/api/untangle`, `/api/breakdown-task`, `/api/unstick-me`, `/api/transcribe-audio`) run on the Expo server; `GEMINI_API_KEY` stays server-side. Each route requires a Firebase ID token (`Authorization: Bearer`) and rejects oversized bodies (20 KB JSON, 10 MB transcription). There is an in-memory per-uid rate limit (30 requests / 10 minutes) that is **per server instance only**. Native dev builds call them on the Metro host; release builds require a deployed endpoint in `EXPO_PUBLIC_API_BASE_URL` or `app.json` `extra.apiBaseUrl` and fail at startup if neither is set (see `services/api-client.ts`).
-- **Gemini 3.5 Transcribe**: Audio microphone recordings are transcribed into clean text.
+- **Voice**: Native iOS/Android transcribe on-device (`expo-speech-recognition`, free). If on-device recognition is unavailable, native falls back to `/api/transcribe-audio`. Web still records and posts to that route.
 - **Firebase Firestore**: Web and native use the same Firestore collection (`/users/{userId}/tasks`).
 - **Haptic Feedback**: Uses `expo-haptics` for dopamine rewards when completing steps.
 
@@ -62,6 +62,49 @@ npx eas-cli@latest build --platform ios --profile development
 
 ---
 
+## Deploy on Cloudflare Workers
+
+One Worker serves the exported web client (`dist/client`, SPA fallback to `index.html`) and the four AI routes under `/api/*`. Expo stays on SDK 52; the Worker imports the `+api.ts` handlers directly instead of using Expo's workerd adapter (SDK 54+).
+
+`vercel.json` and `api/index.js` stay in the repo so you can cut over when ready. Remove them after the Worker is the production host.
+
+### 1. Cloudflare account
+
+1. Create a Cloudflare account and a Workers Free (or Paid) plan. Durable Objects on the Free plan require the **SQLite** storage backend (`new_sqlite_classes` in `wrangler.jsonc`).
+2. From this repo:
+
+```bash
+bunx wrangler login
+bunx wrangler secret put GEMINI_API_KEY
+```
+
+3. In Google AI Studio / Cloud, set a **daily quota** on that Gemini key so a leaked or looping client cannot run up an unbounded bill.
+
+### 2. Deploy the web app and API together
+
+```bash
+bun run worker:deploy
+```
+
+That runs `expo export -p web`, copies the prerendered HTML from `dist/server` into `dist/client` (Expo's server export keeps `index.html` next to the API bundles), and `wrangler deploy`. After the first deploy, Cloudflare prints a `*.workers.dev` URL. Do not commit that URL.
+
+For a local Worker (API + exported web app):
+
+```bash
+bun run worker:assets   # expo export + copy HTML into dist/client
+bun run worker:dev
+```
+
+### 3. Point clients at the Worker
+
+- **Web**: same-origin after this deploy. Leave `EXPO_PUBLIC_API_BASE_URL` unset.
+- **Native release**: set `EXPO_PUBLIC_API_BASE_URL` to the Worker URL in EAS secrets / the build env. Do not put a `workers.dev` host in `app.json`.
+- Add the Worker hostname under Firebase Console → Authentication → Settings → Authorized domains.
+
+Gemini rejects requests from unsupported regions (`User location is not supported`). `wrangler.jsonc` pins the **API Worker** to `placement.region = "aws:us-east-1"` ([Placement](https://developers.cloudflare.com/workers/configuration/placement/)). Static assets still serve from the data center nearest the user (`run_worker_first` is only `/api/*`).
+
+---
+
 ## Directory Structure
 
 ```text
@@ -76,7 +119,9 @@ npx eas-cli@latest build --platform ios --profile development
 │   ├── [...rest].tsx  # Unknown paths. Web: components/web-app (HTTP 200); native: link home
 │   ├── _sitemap.tsx   # Replaces Expo's sitemap with [...rest]
 │   └── api/           # Gemini API routes (+api.ts)
-├── server/gemini.ts   # Shared Gemini client for API routes
+├── server/            # Shared AI guard, Firebase ID-token check, Gemini client
+├── worker/            # Cloudflare Worker: routes /api/* and CORS
+├── wrangler.jsonc     # Worker, static assets, SQLite Durable Object, placement
 ├── src/               # Web UI (React DOM, Tailwind v4)
 ├── screens/
 │   ├── main-screen/   # Brain-dump composer, task list, sort & filter sheet (+ hooks, partials)
@@ -90,7 +135,7 @@ npx eas-cli@latest build --platform ios --profile development
 │   ├── native-stack/  # Native Stack options (Focus/Unstick as modals)
 │   └── button/, text-field/, option-row/, screen/, status-banner/ # Native UI primitives
 ├── hooks/
-│   ├── use-voice-recorder.ts # Record, base64-encode, and transcribe audio
+│   ├── use-voice-recorder.ts # Native: on-device speech, else record-and-upload
 │   ├── use-app-data.ts # Picks guest or signed-in collections; writes, guest migration, sign-out cleanup
 │   ├── use-live-data.ts # useLiveQuery reads (tasks, one task, parked thoughts)
 │   └── use-auth-session.ts, use-onboarding-flag.ts # Google session; onboarding flag (AsyncStorage)
@@ -102,6 +147,7 @@ npx eas-cli@latest build --platform ios --profile development
 │   ├── haptics.ts     # Haptics wrapper
 │   └── focus-href.ts  # Typed link to the Focus modal
 ├── services/
+│   ├── on-device-speech.native.ts # On-device recognition (web stub beside it)
 │   ├── api.ts         # Native API calls (untangle, transcribe, unstick)
 │   ├── api-client.ts  # Base URL resolution, JSON checks, friendly ApiError
 │   ├── firebase.ts    # Firebase app, Firestore, Google sign-in

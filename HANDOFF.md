@@ -34,7 +34,7 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, `ap
 
 ### Web Architecture (`src/` + `app/api/`)
 
-- **Backend (**`app/api/`**)**: Expo Router API routes, one `+api.ts` file per endpoint, served by the Expo server (`web.output: "server"` in `app.json`). `GEMINI_API_KEY` is read server-side only. The shared Gemini client lives in `server/gemini.ts`.
+- **Backend (**`app/api/`**)**: Expo Router API routes, one `+api.ts` file per endpoint. Local Expo still serves them (`web.output: "server"` in `app.json`). Production hosting is a Cloudflare Worker (`worker/index.ts`) that imports those handlers and also serves `dist/client`. `GEMINI_API_KEY` is read lazily server-side only (`server/gemini.ts`). The Vercel adapter (`vercel.json`, `api/index.js`) remains until cutover.
   - Endpoints:
     - `POST /api/untangle` (`app/api/untangle+api.ts`): Slices raw brain dumps into categorized steps using `gemini-3.8-flash`.
     - `POST /api/transcribe-audio` (`app/api/transcribe-audio+api.ts`): Transcribes microphone audio payloads using `gemini-3.5-transcribe`.
@@ -67,7 +67,7 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, `ap
   - `app/onboarding.native.tsx` -> `screens/onboarding/onboarding.tsx` (web renders `components/web-app.tsx`): Three swipeable pages with Skip, ending in Start as guest or Sign in with Google.
   - Focus and Unstick open as native modals (swipe down or Close). `components/native-stack/native-stack.tsx` holds the Stack options.
 - **Native APIs**:
-  - `expo-av` for microphone recording (`hooks/use-voice-recorder.ts`) and `expo-file-system` for base64 encoding (`utils/audio.ts`).
+  - `expo-speech-recognition` for on-device dictation (`services/on-device-speech.native.ts`, wired in `hooks/use-voice-recorder.ts`). If the device has no on-device engine, the same hook records with `expo-av` and posts to `/api/transcribe-audio` (`utils/audio.ts` base64-encodes the file).
   - `expo-haptics` for tactile dopamine rewards upon completing tasks or starting focus mode.
   - `expo-notifications` for focus-sprint end notifications (`screens/focus/hooks.ts`).
 - **Shared Backend Client**: `services/api.ts` posts through `services/api-client.ts`. Dev builds call the Expo dev server API routes (`app/api/*`) on the Metro host (from `expo-constants` `hostUri`); release builds require a deployed endpoint in `EXPO_PUBLIC_API_BASE_URL` or `app.json` `extra.apiBaseUrl` and fail at startup if neither is set. Non-JSON or failed responses throw a typed `ApiError` with a user-facing message.
@@ -130,7 +130,7 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, `ap
 
 1. **Audio Base64 Encoding for Mobile Dictation**:
 
-- `utils/audio.ts` reads the recording with `FileSystem.readAsStringAsync(uri, { encoding: Base64 })`; `hooks/use-voice-recorder.ts` passes it to `transcribeAudio()`.
+- Native dictation prefers on-device recognition (`services/on-device-speech.native.ts`). The server path still uses `utils/audio.ts` + `transcribeAudio()` when on-device is unavailable.
 
 2. **Native Firestore Sync**:
 

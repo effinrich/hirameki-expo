@@ -1,7 +1,8 @@
 import { Type } from "@google/genai"
 import { guardAiRequest, parseJsonBody } from "../../server/ai-guard"
 import { JSON_BODY_MAX_BYTES } from "../../server/consts"
-import { ai, apiKey } from "../../server/gemini"
+import { getAi, getGeminiApiKey } from "../../server/gemini"
+import { responseForGeminiError } from "../../server/gemini-errors"
 
 interface DeconstructedTask {
   id: string
@@ -29,7 +30,7 @@ export async function POST(request: Request) {
       return Response.json({ error: "Please provide a brain dump text." }, { status: 400 })
     }
 
-    if (!apiKey) {
+    if (!getGeminiApiKey()) {
       // Graceful fallback for offline / mock dev mode if API key is not present
       const fallbackTasks = generateFallbackUntangle(rawDump)
       return Response.json({
@@ -56,7 +57,7 @@ User's raw brain dump:
 ${rawDump}
 """`
 
-    const response = await ai.models.generateContent({
+    const response = await getAi().models.generateContent({
       model: "gemini-3.8-flash",
       contents: prompt,
       config: {
@@ -146,6 +147,8 @@ ${rawDump}
 
     return Response.json(data)
   } catch (err: any) {
+    const locationResponse = responseForGeminiError(err)
+    if (locationResponse) return locationResponse
     console.error("Error in /api/untangle:", err)
     // Fallback if API call hits quota or fails
     const fallbackTasks = generateFallbackUntangle(body.rawDump || "")

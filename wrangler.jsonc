@@ -1,0 +1,37 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "untangle",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-10-08",
+  // nodejs_compat + this date populate process.env from vars/secrets
+  // (https://developers.cloudflare.com/workers/runtime-apis/nodejs/process/).
+  "compatibility_flags": ["nodejs_compat"],
+  // Pin API fetch handlers near a Gemini-supported US region. Smart Placement
+  // only considers locations the Worker has already run in, so a first request
+  // from an unsupported country would still fail. Static assets stay at the
+  // edge nearest the user.
+  // https://developers.cloudflare.com/workers/configuration/placement/
+  "placement": {
+    "region": "aws:us-east-1",
+  },
+  "assets": {
+    "directory": "./dist/client",
+    "not_found_handling": "single-page-application",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "RATE_LIMIT",
+        "class_name": "RateLimitDurableObject",
+      },
+    ],
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["RateLimitDurableObject"],
+    },
+  ],
+}

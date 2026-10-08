@@ -80,14 +80,30 @@ describe("guardAiRequest", () => {
   })
 
   test("returns 503 when Firebase signing keys are unavailable", async () => {
-    const result = await guardAiRequest(request({ auth: ["Bearer", "unit-test"].join(" ") }), 1024, {
-      verifyToken: async () => {
-        throw new FirebaseSigningKeyUnavailableError()
+    const result = await guardAiRequest(
+      request({ auth: ["Bearer", "unit-test"].join(" ") }),
+      1024,
+      {
+        verifyToken: async () => {
+          throw new FirebaseSigningKeyUnavailableError()
+        },
       },
-    })
+    )
     expect(result.ok).toBe(false)
     if (result.ok) throw new Error("expected failure")
     expect(result.response.status).toBe(503)
+  })
+
+  test("awaits an async RateLimiter used by the Worker Durable Object", async () => {
+    const rateLimiter = {
+      allow: async () => false,
+      reset() {},
+    }
+    const result = await guardAiRequest(request({ auth: "Bearer ok", body: "{}" }), 1024, {
+      verifyToken: async () => "uid-do",
+      rateLimiter,
+    })
+    expect(await readError(result)).toEqual({ status: 429, error: RATE_LIMITED })
   })
 
   test("returns 429 after the per-uid limit", async () => {

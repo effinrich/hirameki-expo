@@ -1,5 +1,5 @@
 export interface RateLimiter {
-  allow: (uid: string, now?: number) => boolean
+  allow: (uid: string, now?: number) => boolean | Promise<boolean>
   reset: () => void
 }
 

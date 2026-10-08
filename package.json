@@ -16,7 +16,11 @@
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
     "fmt:fix": "oxfmt --fix",
-    "test:firestore": "npx -y firebase-tools@13 emulators:exec --only firestore,auth --project demo-untangle \"bun test --timeout 30000 firestore-tests\""
+    "test": "bun test --path-ignore-patterns firestore-tests",
+    "test:firestore": "npx -y firebase-tools@13 emulators:exec --only firestore,auth --project demo-untangle \"bun test --timeout 30000 firestore-tests\"",
+    "worker:assets": "bun run build && bun ./scripts/prepare-worker-assets.mjs",
+    "worker:dev": "wrangler dev",
+    "worker:deploy": "bun run worker:assets && wrangler deploy"
   },
   "dependencies": {
     "@expo/metro-runtime": "~4.0.1",
@@ -39,6 +43,7 @@
     "expo-linking": "~7.0.0",
     "expo-notifications": "~0.29.14",
     "expo-router": "~4.0.0",
+    "expo-speech-recognition": "1.1.1",
     "expo-splash-screen": "~0.29.24",
     "expo-sqlite": "~15.1.4",
     "expo-status-bar": "~2.0.0",
@@ -70,6 +75,7 @@
     "oxlint": "^1.85.0",
     "tailwindcss": "^3.4.13",
     "tailwindcss-v4": "npm:tailwindcss@^4.3.3",
-    "typescript": "^5.3.3"
+    "typescript": "^5.3.3",
+    "wrangler": "^4.45.0"
   }
 }

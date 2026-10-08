@@ -1,7 +1,8 @@
 import { Type } from "@google/genai"
 import { guardAiRequest, parseJsonBody } from "../../server/ai-guard"
 import { JSON_BODY_MAX_BYTES } from "../../server/consts"
-import { ai, apiKey } from "../../server/gemini"
+import { getAi, getGeminiApiKey } from "../../server/gemini"
+import { responseForGeminiError } from "../../server/gemini-errors"
 
 // 2. Micro-breakdown of a single stuck task
 export async function POST(request: Request) {
@@ -17,7 +18,7 @@ export async function POST(request: Request) {
       return Response.json({ error: "Task title is required" }, { status: 400 })
     }
 
-    if (!apiKey) {
+    if (!getGeminiApiKey()) {
       return Response.json({
         microSteps: [
           `Open the exact app/tab for "${taskTitle}"`,
@@ -34,7 +35,7 @@ The task still feels too intimidating or huge.
 Break it down into 3-4 ridiculously tiny, friction-free steps that require almost zero willpower to start.
 Also provide an even easier physical first step.`
 
-    const response = await ai.models.generateContent({
+    const response = await getAi().models.generateContent({
       model: "gemini-3.8-flash",
       contents: prompt,
       config: {
@@ -56,6 +57,8 @@ Also provide an even easier physical first step.`
     const parsed = JSON.parse(response.text || "{}")
     return Response.json(parsed)
   } catch (err: any) {
+    const locationResponse = responseForGeminiError(err)
+    if (locationResponse) return locationResponse
     console.error("Error in /api/breakdown-task:", err)
     return Response.json({
       microSteps: [

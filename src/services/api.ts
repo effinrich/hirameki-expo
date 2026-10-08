@@ -1,5 +1,6 @@
 import { SIGN_IN_TO_USE_AI } from "../shared/consts/ai"
 import { MicroTask, UnstickResult } from "../types"
+import { resolveWebApiUrl } from "./api-url"
 import { auth } from "./firebase"
 import { createUnstickPayload } from "../shared/utils/unstick-payload"
 
@@ -36,7 +37,7 @@ export async function apiUntangleBrainDump(
   rawDump: string,
   userEnergyPreference: string = "all",
 ): Promise<UntangleResponse> {
-  const res = await fetch("/api/untangle", {
+  const res = await fetch(resolveWebApiUrl("/api/untangle"), {
     method: "POST",
     headers: await aiHeaders(),
     body: JSON.stringify({ rawDump, userEnergyPreference }),
@@ -90,7 +91,7 @@ export async function apiTranscribeAudio(
   audioBase64: string,
   mimeType: string,
 ): Promise<{ text: string }> {
-  const res = await fetch("/api/transcribe-audio", {
+  const res = await fetch(resolveWebApiUrl("/api/transcribe-audio"), {
     method: "POST",
     headers: await aiHeaders(),
     body: JSON.stringify({ audioBase64, mimeType }),
@@ -108,7 +109,7 @@ export async function apiBreakdownTask(
   taskTitle: string,
   currentFirstStep?: string,
 ): Promise<{ easierFirstStep: string; microSteps: string[] }> {
-  const res = await fetch("/api/breakdown-task", {
+  const res = await fetch(resolveWebApiUrl("/api/breakdown-task"), {
     method: "POST",
     headers: await aiHeaders(),
     body: JSON.stringify({ taskTitle, currentFirstStep }),
@@ -125,7 +126,7 @@ export async function apiUnstickMe(
   tasks: MicroTask[],
   currentMood: string,
 ): Promise<UnstickResult> {
-  const res = await fetch("/api/unstick-me", {
+  const res = await fetch(resolveWebApiUrl("/api/unstick-me"), {
     method: "POST",
     headers: await aiHeaders(),
     body: JSON.stringify(createUnstickPayload(tasks, currentMood)),

@@ -1,7 +1,8 @@
 import { Type } from "@google/genai"
 import { guardAiRequest, parseJsonBody } from "../../server/ai-guard"
 import { JSON_BODY_MAX_BYTES } from "../../server/consts"
-import { ai, apiKey } from "../../server/gemini"
+import { getAi, getGeminiApiKey } from "../../server/gemini"
+import { responseForGeminiError } from "../../server/gemini-errors"
 
 // 3. Unstick Me (Emergency Decision Helper)
 export async function POST(request: Request) {
@@ -17,7 +18,7 @@ export async function POST(request: Request) {
       return Response.json({ error: "No tasks provided" }, { status: 400 })
     }
 
-    if (!apiKey) {
+    if (!getGeminiApiKey()) {
       const easiest = tasks[0]
       return Response.json({
         chosenTaskId: easiest.id,
@@ -39,7 +40,7 @@ Pick the SINGLE best task for them right now. Bias heavily toward:
 2. High immediate dopamine/relief.
 Provide warm, compassionate ADHD-friendly reasoning and a 2-minute "Spark Challenge".`
 
-    const response = await ai.models.generateContent({
+    const response = await getAi().models.generateContent({
       model: "gemini-3.8-flash",
       contents: prompt,
       config: {
@@ -59,6 +60,8 @@ Provide warm, compassionate ADHD-friendly reasoning and a 2-minute "Spark Challe
     const parsed = JSON.parse(response.text || "{}")
     return Response.json(parsed)
   } catch (err: any) {
+    const locationResponse = responseForGeminiError(err)
+    if (locationResponse) return locationResponse
     console.error("Error in /api/unstick-me:", err)
     const first = body.tasks?.[0] || {
       id: "fallback",

@@ -19,7 +19,7 @@
       "bundleIdentifier": "com.untangle.adhd",
       "infoPlist": {
         "NSMicrophoneUsageDescription": "Untangle needs access to your microphone to transcribe ADHD brain dumps.",
-        "ITSAppUsesNonExemptEncryption": false
+        "NSSpeechRecognitionUsageDescription": "Untangle uses on-device speech recognition to turn your spoken brain dump into text."
       }
     },
     "android": {
@@ -45,6 +45,13 @@
         "expo-av",
         {
           "microphonePermission": "Allow Untangle to record your voice to transcribe brain dumps into steps."
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Untangle needs access to your microphone to transcribe ADHD brain dumps.",
+          "speechRecognitionPermission": "Untangle uses on-device speech recognition to turn your spoken brain dump into text."
         }
       ],
       [
