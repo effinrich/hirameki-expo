@@ -1,5 +1,4 @@
 import AsyncStorage from "@react-native-async-storage/async-storage"
-import { logWarn } from "../src/shared/utils/logger"
 
 import { logWarn } from "../src/shared/utils/logger"
 
