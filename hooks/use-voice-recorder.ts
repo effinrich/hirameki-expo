@@ -29,7 +29,8 @@ export function useVoiceRecorder(onTranscribed: (text: string) => void) {
     OnDeviceSpeech.begin()
     onDeviceRef.current = true
     setIsRecording(true)
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+    return
   }
 
   const startServerRecording = async () => {
@@ -54,7 +55,8 @@ export function useVoiceRecorder(onTranscribed: (text: string) => void) {
     onDeviceRef.current = false
     setRecording(newRecording)
     setIsRecording(true)
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+    return
   }
 
   const startRecording = async () => {
@@ -71,7 +73,7 @@ export function useVoiceRecorder(onTranscribed: (text: string) => void) {
 
   const stopOnDevice = async () => {
     setIsRecording(false)
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+    await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
     setIsTranscribing(true)
     try {
       const text = await OnDeviceSpeech.finish()
@@ -88,7 +90,7 @@ export function useVoiceRecorder(onTranscribed: (text: string) => void) {
   const stopServerRecording = async () => {
     if (!recording) return
     setIsRecording(false)
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+    await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
 
     try {
       await recording.stopAndUnloadAsync()
