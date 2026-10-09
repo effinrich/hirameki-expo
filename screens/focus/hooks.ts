@@ -46,9 +46,7 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
 
       const { status: existingStatus } = await Notifications.getPermissionsAsync()
       const status =
-        existingStatus === "granted"
-          ? existingStatus
-          : (await Notifications.requestPermissionsAsync()).status
+        existingStatus === "granted" ? existingStatus : (await Notifications.requestPermissionsAsync()).status
       if (cancelled || status !== "granted") return
 
       const notificationId = await Notifications.scheduleNotificationAsync({
@@ -96,7 +94,7 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
       }, 1000)
     } else if (secondsRemaining === 0) {
       setIsRunning(false)
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
     }
     return () => {
       if (interval) clearInterval(interval)
@@ -105,7 +103,7 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
 
   const toggleRunning = () => {
     setIsRunning(!isRunning)
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
   }
 
   return { secondsRemaining, isRunning, toggleRunning }

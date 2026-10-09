@@ -33,3 +33,4 @@ web-build/
 # Cloudflare Wrangler local state and secrets
 .wrangler
 .dev.vars
+!.vscode/settings.json

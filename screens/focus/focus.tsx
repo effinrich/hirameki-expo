@@ -8,13 +8,19 @@ import { useAppState } from "../../hooks/app-context"
 import { useParkedThoughts, useTask } from "../../hooks/use-live-data"
 import * as Haptics from "../../utils/haptics"
 import { useFocusTimer } from "./hooks"
+import { FocusCloseButton } from "./partials/focus-close-button"
 import { FocusParkingLot } from "./partials/focus-parking-lot"
 import { FocusTimer } from "./partials/focus-timer"
 import { parseFocusSeconds } from "./utils"
 
+const renderCloseButton = () => <FocusCloseButton />
+
 export default function Focus() {
   const router = useRouter()
-  const { id, minutes } = useLocalSearchParams<{ id: string; minutes?: string }>()
+  const { id, minutes } = useLocalSearchParams<{
+    id: string
+    minutes?: string
+  }>()
   const { setCompleted, parkThought, removeThought } = useAppState()
   const task = useTask(id)
   const thoughts = useParkedThoughts()
@@ -24,7 +30,7 @@ export default function Focus() {
 
   const complete = () => {
     if (task) setCompleted(task.id, true)
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
     router.back()
   }
 
@@ -32,7 +38,7 @@ export default function Focus() {
     if (!draft.trim()) return
     parkThought(draft)
     setDraft("")
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
   }
 
   const headerRight = useCallback(

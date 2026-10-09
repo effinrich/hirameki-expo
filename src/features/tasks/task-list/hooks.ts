@@ -70,10 +70,11 @@ export function useTaskCardActions({
   const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false)
   const [breakdownError, setBreakdownError] = useState<string | null>(null)
 
-  const handleComplete = () => {
+  const handleComplete = async () => {
     if (!task.completed) {
       soundService.playCompletionChime()
-      confetti(completionConfetti)
+      await confetti(completionConfetti)
+      return
     }
     onToggleComplete(task.id)
   }

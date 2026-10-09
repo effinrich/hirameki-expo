@@ -24,10 +24,19 @@ alwaysApply: true
 
 ## Verify every change
 
-- `bun run lint`: 0 errors (existing warnings may stay).
+- `bun run lint`: fix errors and warnings introduced by your changes; unrelated existing warnings in touched files may remain (see the hard rule below).
 - `bunx tsc --noEmit`: the root tsconfig.
+- `bun run fmt:fix`, then `bunx oxfmt --check`: clean.
 - Feature layout: `node .agents/skills/feature-based-architecture/scripts/validate.mjs`.
 - Web UI changes: exercise the changed flow in the browser with `bun run web`. Reuse a running server; do not start a second one.
+
+## Hard rule: zero type, style, and format findings
+
+Applies to every agent on every change, no exceptions.
+
+- Run the configured type, lint, and format checks. Fix errors and warnings introduced by your changes; oxlint warnings are advisory, so unrelated existing findings in touched files may remain—report them rather than expanding scope.
+- Do not add suppressions or downgrade rules to evade configured errors; any intentional exception must be narrowly scoped and justified.
+- Findings in files you did not touch: list them in your summary instead of passing over them.
 
 ## Known drift
 
