@@ -22,7 +22,6 @@ function substepText(sub: unknown): string {
 
 const PRIORITIES = new Set<PriorityLevel>(["high", "medium", "low"])
 
-
 type FetchFailure = Error & { status?: number }
 
 // Web API failures carry the HTTP status so a caller can say something true
