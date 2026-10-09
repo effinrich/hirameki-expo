@@ -1,25 +1,25 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Slot } from "expo-router";
-import Head from "expo-router/head";
-import * as SplashScreen from "expo-splash-screen";
-import React from "react";
-import { Platform, StatusBar } from "react-native";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { Slot } from "expo-router"
+import Head from "expo-router/head"
+import * as SplashScreen from "expo-splash-screen"
+import React from "react"
+import { Platform, StatusBar } from "react-native"
+import { SafeAreaProvider } from "react-native-safe-area-context"
 
-import { AppProvider } from "../components/app-provider/app-provider";
-import { NativeStack } from "../components/native-stack/native-stack";
+import { AppProvider } from "../components/app-provider/app-provider"
+import { NativeStack } from "../components/native-stack/native-stack"
 
-import "../global.css";
+import "../global.css"
 
-export { RouteErrorBoundary as ErrorBoundary } from "../components/route-error-boundary/route-error-boundary";
+export { RouteErrorBoundary as ErrorBoundary } from "../components/route-error-boundary/route-error-boundary"
 
-if (Platform.OS !== "web") SplashScreen.preventAutoHideAsync().catch(() => {});
+if (Platform.OS !== "web") SplashScreen.preventAutoHideAsync().catch(() => {})
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient()
 
-const TITLE = "Untangle - ADHD Brain Dump & Next Steps";
+const TITLE = "Untangle - ADHD Brain Dump & Next Steps"
 const DESCRIPTION =
-  "Turn chaotic thoughts and ADHD brain dumps into short, bite-sized steps with energy levels, dopamine rewards, and one-thing-at-a-time focus.";
+  "Turn chaotic thoughts and ADHD brain dumps into short, bite-sized steps with energy levels, dopamine rewards, and one-thing-at-a-time focus."
 
 export default function RootLayout() {
   if (Platform.OS === "web") {
@@ -40,7 +40,7 @@ export default function RootLayout() {
         </Head>
         <Slot />
       </>
-    );
+    )
   }
 
   return (
@@ -52,5 +52,5 @@ export default function RootLayout() {
         </AppProvider>
       </SafeAreaProvider>
     </QueryClientProvider>
-  );
+  )
 }
