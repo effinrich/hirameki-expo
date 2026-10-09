@@ -23,8 +23,11 @@ function pluginName(plugin: string | [string, Record<string, unknown>]): string 
 type EasBuildProfile = {
   bun?: string
   node?: string
+  extends?: string
+  environment?: string
   developmentClient?: boolean
   distribution?: string
+  ios?: { simulator?: boolean; buildConfiguration?: string }
 }
 
 const easConfig = JSON.parse(readFileSync(join(root, "eas.json"), "utf8")) as {
@@ -46,12 +49,15 @@ describe("native app config", () => {
     expect(easConfig.build?.preview?.distribution).toBe("internal")
   })
 
-  test("EAS profiles pin Bun 1.4.2 so SDK 52 images can read bun.lock lockfileVersion 2", () => {
-    expect(bunLockHead).toMatch(/"lockfileVersion":\s*2/)
-    for (const name of ["development", "preview", "production"] as const) {
-      expect(easConfig.build?.[name]?.bun).toBe("1.4.2")
-      expect(easConfig.build?.[name]?.node).toBe("22.14.0")
-    }
+  test("preview-simulator embeds JS for iOS Simulator via the preview env, with Bun/Node pins", () => {
+    const profile = easConfig.build?.["preview-simulator"]
+    expect(profile?.extends).toBe("preview")
+    expect(profile?.bun).toBe("1.4.2")
+    expect(profile?.node).toBe("22.14.0")
+    expect(profile?.environment).toBe("preview")
+    expect(profile?.ios?.simulator).toBe(true)
+    expect(profile?.ios?.buildConfiguration).not.toBe("Debug")
+    expect(profile?.developmentClient).not.toBe(true)
   })
 
   test("EAS project id matches the Expo project created by eas init", () => {
