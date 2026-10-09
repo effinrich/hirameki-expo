@@ -25,6 +25,7 @@ type EasBuildProfile = {
   node?: string
   developmentClient?: boolean
   distribution?: string
+  env?: Record<string, string>
 }
 
 const easConfig = JSON.parse(readFileSync(join(root, "eas.json"), "utf8")) as {
@@ -52,6 +53,13 @@ describe("native app config", () => {
       expect(easConfig.build?.[name]?.bun).toBe("1.4.2")
       expect(easConfig.build?.[name]?.node).toBe("22.14.0")
     }
+  })
+
+  test("EXPO_PUBLIC_API_BASE_URL lives in the Expo dashboard, not eas.json", () => {
+    for (const name of ["development", "preview", "production"] as const) {
+      expect(easConfig.build?.[name]?.env?.EXPO_PUBLIC_API_BASE_URL).toBeUndefined()
+    }
+    expect(JSON.stringify(appConfig.expo.extra ?? {})).not.toMatch(/apiBaseUrl/)
   })
 
   test("EAS project id matches the Expo project created by eas init", () => {

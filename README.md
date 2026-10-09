@@ -7,7 +7,7 @@ ADHD Brain Dump & Next Steps built as one **Expo SDK 52** / **Expo Router** app 
 ## Architecture & Shared Backend
 
 - **One app, two UIs**: On web, `app/index.web.tsx` (and the unsuffixed fallback) renders the React DOM UI in `src/` (Tailwind v4) through an Expo DOM component (`components/web-app.tsx`). On iOS/Android, `app/index.native.tsx` renders the React Native screens in `screens/` (NativeWind v4). Expo Router's web context still lists `*.native.tsx` files, so each native screen also has a `.web.tsx` stub that re-exports `WebApp` and Metro stubs `expo-av` / `expo-notifications` / `expo-speech-recognition` on web.
-- **API routes**: `app/api/*+api.ts` (`/api/untangle`, `/api/breakdown-task`, `/api/unstick-me`, `/api/transcribe-audio`) run on the Expo server; `GEMINI_API_KEY` stays server-side. Each route requires a Firebase ID token (`Authorization: Bearer`) and rejects oversized bodies (20 KB JSON, 10 MB transcription). There is an in-memory per-uid rate limit (30 requests / 10 minutes) that is **per server instance only**. Native dev builds call them on the Metro host; release builds require a deployed endpoint in `EXPO_PUBLIC_API_BASE_URL` or `app.json` `extra.apiBaseUrl` and fail at startup if neither is set (see `services/api-client.ts`).
+- **API routes**: `app/api/*+api.ts` (`/api/untangle`, `/api/breakdown-task`, `/api/unstick-me`, `/api/transcribe-audio`) run on the Expo server; `GEMINI_API_KEY` stays server-side. Each route requires a Firebase ID token (`Authorization: Bearer`) and rejects oversized bodies (20 KB JSON, 10 MB transcription). There is an in-memory per-uid rate limit (30 requests / 10 minutes) that is **per server instance only**. Native dev builds call them on the Metro host; native EAS release gets `EXPO_PUBLIC_API_BASE_URL` from the Expo dashboard (already set; not in `eas.json`).
 - **Voice**: Native iOS/Android transcribe on-device (`expo-speech-recognition`, free). If on-device recognition is unavailable, native falls back to `/api/transcribe-audio`. Web still records and posts to that route.
 - **Firebase Firestore**: Web and native use the same Firestore collection (`/users/{userId}/tasks`).
 - **Haptic Feedback**: Uses `expo-haptics` for dopamine rewards when completing steps.
@@ -98,7 +98,7 @@ bun run worker:dev
 ### 3. Point clients at the Worker
 
 - **Web**: same-origin after this deploy. Leave `EXPO_PUBLIC_API_BASE_URL` unset.
-- **Native release**: set `EXPO_PUBLIC_API_BASE_URL` to the Worker URL in EAS secrets / the build env. Do not put a `workers.dev` host in `app.json`.
+- **Native release**: `EXPO_PUBLIC_API_BASE_URL` is already set in the Expo dashboard (EAS Environment Variables). Do not put a Worker URL in `app.json` or `eas.json`.
 - Add the Worker hostname under Firebase Console → Authentication → Settings → Authorized domains.
 
 Gemini rejects requests from unsupported regions (`User location is not supported`). `wrangler.jsonc` pins the **API Worker** to `placement.region = "aws:us-east-1"` ([Placement](https://developers.cloudflare.com/workers/configuration/placement/)). Static assets still serve from the data center nearest the user (`run_worker_first` is only `/api/*`).

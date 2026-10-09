@@ -31,9 +31,9 @@ export function friendlyErrorMessage(error: unknown): string {
   return error instanceof ApiError ? error.message : FRIENDLY_MESSAGES["bad-response"]
 }
 
-// Dev builds talk to the Expo dev server's API routes (app/api/*) on the machine running Metro;
-// native release builds require EXPO_PUBLIC_API_BASE_URL or app.json extra.apiBaseUrl.
-// Web bundles this module too (native screens share its routes) and calls /api on its own origin.
+// Dev builds talk to the Expo dev server's API routes (app/api/*) on the machine running Metro.
+// Native EAS release already injects EXPO_PUBLIC_API_BASE_URL from the Expo dashboard
+// (not eas.json / app.json). Web bundles this module too and calls /api on its own origin.
 function resolveApiBaseUrl(): string {
   const override = process.env.EXPO_PUBLIC_API_BASE_URL
   if (override) return override.replace(/\/$/, "")
