@@ -5,12 +5,7 @@ import { JSON_BODY_MAX_BYTES } from "../../server/consts"
 import { getAi, getGeminiApiKey } from "../../server/gemini"
 import { responseForGeminiError } from "../../server/gemini-errors"
 import { logError } from "../../src/shared/utils/logger"
-
-function asRecord(value: unknown): Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : {}
-}
+import { asRecord, optionalString } from "../../src/shared/utils/unknown"
 
 interface DeconstructedTask {
   id: string
@@ -27,13 +22,10 @@ interface DeconstructedTask {
 export async function POST(request: Request) {
   const guarded = await guardAiRequest(request, JSON_BODY_MAX_BYTES)
   if (!guarded.ok) return guarded.response
-  const body = parseJsonBody(guarded.bodyText) as {
-    rawDump?: string
-    userEnergyPreference?: string
-  }
+  const body = asRecord(parseJsonBody(guarded.bodyText))
+  const rawDump = optionalString(body.rawDump)
+  const userEnergyPreference = optionalString(body.userEnergyPreference)
   try {
-    const { rawDump, userEnergyPreference } = body
-
     if (!rawDump || typeof rawDump !== "string" || !rawDump.trim()) {
       return Response.json({ error: "Please provide a brain dump text." }, { status: 400 })
     }
@@ -162,7 +154,7 @@ ${rawDump}
     if (locationResponse) return locationResponse
     logError("Error in /api/untangle:", err)
     // Fallback if API call hits quota or fails
-    const fallbackTasks = generateFallbackUntangle(body.rawDump || "")
+    const fallbackTasks = generateFallbackUntangle(rawDump || "")
     return Response.json({
       summary: "I've structured your brain dump into clean steps.",
       tasks: fallbackTasks,

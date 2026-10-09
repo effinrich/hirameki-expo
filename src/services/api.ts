@@ -1,35 +1,19 @@
 import { SIGN_IN_TO_USE_AI } from "../shared/consts/ai"
+import { asRecord, pickLiteral, stringOr } from "../shared/utils/unknown"
 import { createUnstickPayload } from "../shared/utils/unstick-payload"
-import { MicroTask, PriorityLevel, UnstickResult } from "../types"
+import { MicroTask, UnstickResult } from "../types"
 import { resolveWebApiUrl } from "./api-url"
 import { auth } from "./firebase"
 
-function asRecord(value: unknown): Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : {}
-}
-
-function stringOr(value: unknown, fallback: string): string {
-  return typeof value === "string" && value.length > 0 ? value : fallback
-}
-
 function substepText(sub: unknown): string {
   if (typeof sub === "string") return sub
-  const text = asRecord(sub).text
-  return typeof text === "string" ? text : ""
+  return stringOr(asRecord(sub).text, "")
 }
-
-const PRIORITIES = new Set<PriorityLevel>(["high", "medium", "low"])
-
-type FetchFailure = Error & { status?: number }
 
 // Web API failures carry the HTTP status so a caller can say something true
 // about a 503 (model busy) rather than a generic "something broke".
-function apiError(detail: string, res: Response): FetchFailure {
-  const error = new Error(detail) as FetchFailure
-  error.status = res.status
-  return error
+function apiError(detail: string, res: Response) {
+  return Object.assign(new Error(detail), { status: res.status })
 }
 
 export interface UntangleResponse {
@@ -40,9 +24,7 @@ export interface UntangleResponse {
 async function aiHeaders(): Promise<Record<string, string>> {
   const user = auth.currentUser
   if (!user) {
-    const error = new Error(SIGN_IN_TO_USE_AI) as FetchFailure
-    error.status = 401
-    throw error
+    throw Object.assign(new Error(SIGN_IN_TO_USE_AI), { status: 401 })
   }
   const token = await user.getIdToken()
   return {
@@ -77,9 +59,9 @@ export async function apiUntangleBrainDump(
       title: stringOr(t.title, "Untitled Action"),
       firstPhysicalStep: stringOr(t.firstPhysicalStep, "Open relevant tool or app"),
       estimatedMinutes: Number(t.estimatedMinutes) || 10,
-      energyLevel: stringOr(t.energyLevel, "medium") as MicroTask["energyLevel"],
+      energyLevel: pickLiteral(t.energyLevel, ["low", "medium", "high"], "medium"),
       category: stringOr(t.category, "Personal"),
-      priority: PRIORITIES.has(priority as PriorityLevel) ? (priority as PriorityLevel) : "medium",
+      priority: pickLiteral(priority, ["high", "medium", "low"], "medium"),
       whyItMatters: stringOr(t.whyItMatters, "Frees up mental RAM and eases overwhelm"),
       substeps: Array.isArray(t.substeps)
         ? t.substeps.map((sub: unknown, sIdx: number) => ({

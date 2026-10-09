@@ -25,18 +25,20 @@ export function useTasks(currentUser: User | null) {
 
   // When user is authenticated, migrate local tasks and listen to Firestore in real time
   useEffect(() => {
-    if (!currentUser) return
+    if (!currentUser) return undefined
 
     const localTasksJson = localStorage.getItem(TASKS_STORAGE_KEY)
     if (localTasksJson) {
       try {
         const localTasks: MicroTask[] = JSON.parse(localTasksJson)
-        localTasks.forEach((t) => {
-          saveTaskToFirestore(currentUser.uid, {
-            ...t,
-            userId: currentUser.uid,
-          })
-        })
+        void Promise.all(
+          localTasks.map((t) =>
+            saveTaskToFirestore(currentUser.uid, {
+              ...t,
+              userId: currentUser.uid,
+            }),
+          ),
+        ).catch((err) => logError("Failed to migrate local tasks:", err))
       } catch {
         // ignore
       }

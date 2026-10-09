@@ -41,14 +41,14 @@ export function useBrainDump(onUntangled: (tasks: MicroTask[]) => void) {
       return
     }
     setStatus({ state: "untangling" })
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
 
     try {
       const result = await untangleBrainDump(text)
       onUntangled(result.tasks)
       setText("")
       setStatus({ state: "idle" })
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
       AccessibilityInfo.announceForAccessibility(
         `Added ${result.tasks.length} ${result.tasks.length === 1 ? "step" : "steps"}`,
       )
@@ -58,7 +58,7 @@ export function useBrainDump(onUntangled: (tasks: MicroTask[]) => void) {
         kind: error instanceof ApiError ? error.kind : "unknown",
         message: friendlyErrorMessage(error),
       })
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
     }
   }
 
@@ -116,13 +116,13 @@ export function useTaskView(tasks: MicroTask[]) {
     sortBy,
     selectSort: (next: SortType) => {
       setSortBy(next)
-      Haptics.selectionAsync()
+      void Haptics.selectionAsync()
     },
     area: activeArea,
     areas,
     selectArea: (next: string) => {
       setArea(next)
-      Haptics.selectionAsync()
+      void Haptics.selectionAsync()
     },
     sheetOpen,
     openSheet: () => setSheetOpen(true),

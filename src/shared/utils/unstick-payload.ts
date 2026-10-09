@@ -22,7 +22,10 @@ function utf8ByteLength(value: string): number {
   return byteLength
 }
 
-export function createUnstickPayload(tasks: MicroTask[], currentMood: string) {
+export function createUnstickPayload(
+  tasks: Array<Pick<MicroTask, "id" | "title" | "estimatedMinutes" | "energyLevel">>,
+  currentMood: string,
+) {
   const candidates: UnstickTask[] = []
   for (const task of tasks) {
     const candidate = {

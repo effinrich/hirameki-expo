@@ -7,8 +7,9 @@ export function useModalDialog<T extends HTMLDialogElement>(isOpen: boolean) {
 
   useEffect(() => {
     const dialog = ref.current
-    if (!isOpen || !dialog) return
-    const restoreFocus = document.activeElement as HTMLElement | null
+    if (!isOpen || !dialog) return undefined
+    const restoreFocus =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
     if (!dialog.open) dialog.showModal()
     return () => {
       if (dialog.open) dialog.close()

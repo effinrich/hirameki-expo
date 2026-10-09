@@ -5,17 +5,16 @@ import { JSON_BODY_MAX_BYTES } from "../../server/consts"
 import { getAi, getGeminiApiKey } from "../../server/gemini"
 import { responseForGeminiError } from "../../server/gemini-errors"
 import { logError } from "../../src/shared/utils/logger"
+import { asRecord, optionalString } from "../../src/shared/utils/unknown"
 
 // 2. Micro-breakdown of a single stuck task
 export async function POST(request: Request) {
   const guarded = await guardAiRequest(request, JSON_BODY_MAX_BYTES)
   if (!guarded.ok) return guarded.response
-  const body = parseJsonBody(guarded.bodyText) as {
-    taskTitle?: string
-    currentFirstStep?: string
-  }
+  const body = asRecord(parseJsonBody(guarded.bodyText))
+  const taskTitle = optionalString(body.taskTitle)
+  const currentFirstStep = optionalString(body.currentFirstStep)
   try {
-    const { taskTitle, currentFirstStep } = body
     if (!taskTitle) {
       return Response.json({ error: "Task title is required" }, { status: 400 })
     }
@@ -64,7 +63,7 @@ Also provide an even easier physical first step.`
     logError("Error in /api/breakdown-task:", err)
     return Response.json({
       microSteps: [
-        `Open the tool or tab for ${body.taskTitle || "this task"}`,
+        `Open the tool or tab for ${taskTitle || "this task"}`,
         "Set a 3-minute timer on your phone just to glance at it",
         "Type or do one tiny sentence/click",
       ],

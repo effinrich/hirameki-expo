@@ -61,7 +61,7 @@ export const TaskList: React.FC<TaskListProps> = ({
   }
 
   const handleExportMarkdown = () => {
-    navigator.clipboard.writeText(
+    void navigator.clipboard.writeText(
       buildMarkdownPlan({ tasks, sortedTasks, sortBy, activeCount, completedCount }),
     )
     setCopiedNotification(true)

@@ -10,7 +10,7 @@ export function readStoredList<T>(key: string, fallback: T[], label: string): T[
   return fallback
 }
 
-export function writeStoredList<T>(key: string, items: T[]) {
+export function writeStoredList(key: string, items: readonly unknown[]) {
   try {
     localStorage.setItem(key, JSON.stringify(items))
   } catch (e) {

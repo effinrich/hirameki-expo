@@ -1,8 +1,9 @@
 import type { RateLimiter } from "../server/rate-limit"
+import { asArray, asRecord, optionalNumber } from "../src/shared/utils/unknown"
 import type { RateLimitNamespace } from "./types"
 
 export interface DurableObjectStorageLike {
-  get<T>(key: string): Promise<T | undefined>
+  get(key: string): Promise<unknown>
   put(key: string, value: unknown): Promise<void>
 }
 
@@ -23,6 +24,10 @@ export function nextRateLimitWindow(
   return { allowed: true, hits: [...recent, now] }
 }
 
+function numberHits(value: unknown): number[] {
+  return asArray(value).filter((hit): hit is number => typeof hit === "number")
+}
+
 export class RateLimitDurableObject {
   constructor(private readonly ctx: DurableObjectStateLike) {}
 
@@ -30,15 +35,11 @@ export class RateLimitDurableObject {
     if (request.method !== "POST") {
       return new Response("Method Not Allowed", { status: 405 })
     }
-    const body = (await request.json().catch(() => ({}))) as {
-      now?: number
-      maxHits?: number
-      windowMs?: number
-    }
-    const now = typeof body.now === "number" ? body.now : Date.now()
-    const maxHits = typeof body.maxHits === "number" ? body.maxHits : 30
-    const windowMs = typeof body.windowMs === "number" ? body.windowMs : 10 * 60 * 1000
-    const stored = (await this.ctx.storage.get<number[]>("hits")) ?? []
+    const body = asRecord(await request.json().catch(() => ({})))
+    const now = optionalNumber(body.now) ?? Date.now()
+    const maxHits = optionalNumber(body.maxHits) ?? 30
+    const windowMs = optionalNumber(body.windowMs) ?? 10 * 60 * 1000
+    const stored = numberHits(await this.ctx.storage.get("hits"))
     const result = nextRateLimitWindow(stored, now, maxHits, windowMs)
     await this.ctx.storage.put("hits", result.hits)
     return Response.json({ allowed: result.allowed })
@@ -61,7 +62,7 @@ export function createDurableObjectRateLimiter(
         }),
       )
       if (!response.ok) return false
-      const data = (await response.json()) as { allowed?: boolean }
+      const data = asRecord(await response.json())
       return data.allowed === true
     },
     reset() {},

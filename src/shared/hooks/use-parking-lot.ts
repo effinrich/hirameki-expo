@@ -21,7 +21,7 @@ export function useParkingLot(currentUser: User | null) {
 
   // When user is authenticated, listen to the Firestore parking lot
   useEffect(() => {
-    if (!currentUser) return
+    if (!currentUser) return undefined
 
     const unsubParking = subscribeToParkingLot(currentUser.uid, (remoteItems) => {
       if (remoteItems.length > 0) {

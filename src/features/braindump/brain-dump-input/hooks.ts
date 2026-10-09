@@ -42,13 +42,13 @@ export function useBrainDump({ onUntangle, isLoading, canUseAi }: BrainDumpInput
       setAudioError(SIGN_IN_TO_USE_AI)
       return
     }
-    recorder.startRecording()
+    void recorder.startRecording()
   }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!text.trim() || isLoading) return
-    onUntangle(buildUntanglePayload(text, selectedFocusCategory), energyPreference)
+    void onUntangle(buildUntanglePayload(text, selectedFocusCategory), energyPreference)
   }
 
   return {

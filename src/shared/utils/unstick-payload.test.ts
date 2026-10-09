@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test"
 
-import type { MicroTask } from "../../types"
 import { JSON_BODY_MAX_BYTES } from "../consts/ai"
 import { createUnstickPayload } from "./unstick-payload"
 
@@ -10,11 +9,11 @@ describe("createUnstickPayload", () => {
       id: `task-${index}`,
       title: `🧠 Task ${index}`,
       estimatedMinutes: 5,
-      energyLevel: "low",
+      energyLevel: "low" as const,
       firstPhysicalStep: "Open the relevant app",
       whyItMatters: "A long rationale ".repeat(100),
       substeps: [{ id: "substep", text: "Do a small step", completed: false }],
-    })) as MicroTask[]
+    }))
 
     const payload = createUnstickPayload(tasks, "tired")
     const body = JSON.stringify(payload)
@@ -35,10 +34,10 @@ describe("createUnstickPayload", () => {
         id: "large",
         title: "x".repeat(JSON_BODY_MAX_BYTES),
         estimatedMinutes: 5,
-        energyLevel: "low",
+        energyLevel: "low" as const,
       },
-      { id: "small", title: "Small task", estimatedMinutes: 5, energyLevel: "low" },
-    ] as MicroTask[]
+      { id: "small", title: "Small task", estimatedMinutes: 5, energyLevel: "low" as const },
+    ]
 
     expect(createUnstickPayload(tasks, "ready").tasks.map((task) => task.id)).toEqual(["small"])
   })

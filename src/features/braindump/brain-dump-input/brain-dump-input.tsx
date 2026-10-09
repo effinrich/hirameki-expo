@@ -29,7 +29,8 @@ export const BrainDumpInput: React.FC<BrainDumpInputProps> = ({
   // Blur bubbles from every child, so only collapse when focus has left the
   // composer entirely, not when it moves to one of the controls.
   const handleBlur = (event: React.FocusEvent<HTMLDivElement>) => {
-    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsFocused(false)
+    const related = event.relatedTarget
+    if (!(related instanceof Node) || !event.currentTarget.contains(related)) setIsFocused(false)
   }
 
   return (
