@@ -4,7 +4,6 @@ import { Platform } from "react-native"
 
 import { logError } from "../../src/shared/utils/logger"
 import * as Haptics from "../../utils/haptics"
-import { logError } from "../../src/shared/utils/logger"
 import { parseFocusSeconds } from "./utils"
 
 Notifications.setNotificationHandler({
