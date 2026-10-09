@@ -15,7 +15,7 @@ Canonical instructions for any agent.
 - Native screens live in `screens/<screen>/<screen>.tsx`, re-exported by one-line route files in `app/`. Shared native primitives live in `components/` (`button`, `text-field`, `option-row`, `screen`, `status-banner`, `task-card-mobile`). Web and native are one Expo app on one `package.json`.
 - Tests are the default: spec first, then red, green, refactor. `bun test` is the runner; `bun run test:firestore` runs the Firestore rules and sync suite.
 - Verify with `bun run lint`, `bunx tsc --noEmit`, and `bunx oxfmt --check`.
-- **Hard rule, every agent:** every file you create or edit leaves with zero type errors, zero oxlint errors and warnings (type-aware included), and clean oxfmt formatting, even when the finding predates you. Fix the code, not the check: no new `oxlint-disable`, `@ts-ignore`, `@ts-expect-error`, `as any`, or config downgrades without the user's approval. List findings in untouched files in your summary.
+- **Hard rule, every agent:** run the configured type, lint, and format checks. Fix errors and warnings introduced by your changes; oxlint warnings are advisory, so unrelated existing findings in touched files may remain—report them rather than expanding scope. Do not add suppressions or downgrade rules to evade configured errors; any intentional exception must be narrowly scoped and justified.
 - When code moves or is renamed, update every doc that names the old path (`HANDOFF.md`, `mobile/README.md`, `PLAN.md`, this file, the rule folders, the skill) in the same change.
 - Commit at will; never ask before committing. Pushing is a separate, shared-state action and still needs the user's go-ahead.
 

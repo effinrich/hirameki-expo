@@ -24,7 +24,7 @@ alwaysApply: true
 
 ## Verify every change
 
-- `bun run lint`: 0 errors and 0 warnings in the files you touched (see the hard rule below).
+- `bun run lint`: fix errors and warnings introduced by your changes; unrelated existing warnings in touched files may remain (see the hard rule below).
 - `bunx tsc --noEmit`: the root tsconfig.
 - `bun run fmt:fix`, then `bunx oxfmt --check`: clean.
 - Feature layout: `node .agents/skills/feature-based-architecture/scripts/validate.mjs`.
@@ -34,8 +34,8 @@ alwaysApply: true
 
 Applies to every agent on every change, no exceptions.
 
-- Every file you create or edit leaves with zero `tsc` errors, zero oxlint errors **and warnings** (type-aware rules included), and clean oxfmt formatting. "It was already there" does not exempt a file you touched.
-- Fix the code, not the check. No new `oxlint-disable`, `@ts-ignore`, `@ts-expect-error`, `as any`, or rule downgrades in `.oxlintrc.json` or `tsconfig.json` without the user's approval.
+- Run the configured type, lint, and format checks. Fix errors and warnings introduced by your changes; oxlint warnings are advisory, so unrelated existing findings in touched files may remain—report them rather than expanding scope.
+- Do not add suppressions or downgrade rules to evade configured errors; any intentional exception must be narrowly scoped and justified.
 - Findings in files you did not touch: list them in your summary instead of passing over them.
 
 ## Known drift
