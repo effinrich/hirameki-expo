@@ -69,7 +69,7 @@ export function useFocusSession({ task, isOpen, onCompleteTask, onClose }: Focus
 
   const complete = () => {
     soundService.playCompletionChime()
-    confetti(FOCUS_COMPLETE_CONFETTI)
+    void confetti(FOCUS_COMPLETE_CONFETTI)
     onCompleteTask(task.id)
     ambientEngine.stop()
     onClose()

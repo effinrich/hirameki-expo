@@ -1,6 +1,8 @@
 import { Plus, Search, SlidersHorizontal } from "lucide-react"
 import React from "react"
 
+import { matchLiteral } from "../../../../shared/utils/unknown"
+import { FILTER_TABS } from "../consts"
 import { FilterTab, SortOptionConfig } from "../types"
 
 interface TaskFilterBarProps {
@@ -54,7 +56,10 @@ export const TaskFilterBar: React.FC<TaskFilterBarProps> = ({
       <select
         id="filter-status"
         value={filterTab}
-        onChange={(e) => onFilterTabChange(e.target.value as FilterTab)}
+        onChange={(e) => {
+          const next = matchLiteral(e.target.value, FILTER_TABS)
+          if (next) onFilterTabChange(next)
+        }}
         className={CONTROL}
       >
         <option value="all">Active steps ({activeCount})</option>

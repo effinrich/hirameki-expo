@@ -8,12 +8,9 @@ import { useAppState } from "../../hooks/app-context"
 import { useParkedThoughts, useTask } from "../../hooks/use-live-data"
 import * as Haptics from "../../utils/haptics"
 import { useFocusTimer } from "./hooks"
-import { FocusCloseButton } from "./partials/focus-close-button"
 import { FocusParkingLot } from "./partials/focus-parking-lot"
 import { FocusTimer } from "./partials/focus-timer"
 import { parseFocusSeconds } from "./utils"
-
-const renderCloseButton = () => <FocusCloseButton />
 
 export default function Focus() {
   const router = useRouter()

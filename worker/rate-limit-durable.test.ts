@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test"
 
+import { asRecord, optionalNumber } from "../src/shared/utils/unknown"
 import {
   createDurableObjectRateLimiter,
   nextRateLimitWindow,
@@ -31,7 +32,7 @@ describe("RateLimitDurableObject", () => {
     const store = new Map<string, unknown>()
     const object = new RateLimitDurableObject({
       storage: {
-        get: async <T>(key: string) => store.get(key) as T | undefined,
+        get: async (key: string) => store.get(key),
         put: async (key, value) => {
           store.set(key, value)
         },
@@ -62,17 +63,13 @@ describe("createDurableObjectRateLimiter", () => {
       idFromName: (name) => name,
       get: (id) => ({
         fetch: async (request) => {
-          const body = (await request.json()) as {
-            now: number
-            maxHits: number
-            windowMs: number
-          }
+          const body = asRecord(await request.json())
           const uid = String(id)
           const result = nextRateLimitWindow(
             hitsByUid.get(uid) ?? [],
-            body.now,
-            body.maxHits,
-            body.windowMs,
+            optionalNumber(body.now) ?? 0,
+            optionalNumber(body.maxHits) ?? 0,
+            optionalNumber(body.windowMs) ?? 0,
           )
           hitsByUid.set(uid, result.hits)
           return Response.json({ allowed: result.allowed })

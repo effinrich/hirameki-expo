@@ -131,11 +131,11 @@ function outboxFor(
       firestoreWrite: firestoreMutationFn(user.db, {
         [collections.tasks.id]: {
           path: (key) => `users/${uid}/tasks/${key}`,
-          toDoc: (item) => toTaskDoc(item as unknown as MicroTask, uid),
+          toDoc: (item) => toTaskDoc(fromTaskDoc(item), uid),
         },
         [collections.parkingLot.id]: {
           path: (key) => `users/${uid}/parkingLot/${key}`,
-          toDoc: (item) => toParkingDoc(item as unknown as ParkedThought, uid),
+          toDoc: (item) => toParkingDoc(fromParkingDoc(item), uid),
         },
       }),
     },

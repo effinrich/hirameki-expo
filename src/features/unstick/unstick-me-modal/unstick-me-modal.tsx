@@ -5,6 +5,7 @@ import { apiUnstickMe } from "../../../services/api"
 import { SIGN_IN_TO_USE_AI } from "../../../shared/consts/ai"
 import { useModalDialog } from "../../../shared/hooks/use-modal-dialog"
 import { logError } from "../../../shared/utils/logger"
+import { errorStatus } from "../../../shared/utils/unknown"
 import { MicroTask, UnstickResult } from "../../../types"
 
 interface UnstickMeModalProps {
@@ -57,7 +58,7 @@ export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
       setResult(res)
     } catch (err) {
       logError(err)
-      const status = (err as { status?: number } | null)?.status
+      const status = errorStatus(err)
       const message = err instanceof Error ? err.message : ""
       setError(
         status === 401 || message === SIGN_IN_TO_USE_AI

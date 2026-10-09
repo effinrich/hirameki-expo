@@ -1,3 +1,4 @@
+import { asArray, asRecord, pickLiteral, stringOr } from "../src/shared/utils/unknown"
 import { createUnstickPayload } from "../src/shared/utils/unstick-payload"
 import { postJson } from "./api-client"
 
@@ -27,42 +28,53 @@ export interface UnstickResult {
   sparkChallenge: string
 }
 
+function substepText(sub: unknown): string {
+  if (typeof sub === "string") return sub
+  return stringOr(asRecord(sub).text, "")
+}
+
 export async function untangleBrainDump(
   rawDump: string,
   userEnergyPreference: string = "all",
 ): Promise<{ summary: string; tasks: MicroTask[] }> {
-  const data = await postJson<{ summary?: string; tasks?: Record<string, unknown>[] }>(
-    "/api/untangle",
-    { rawDump, userEnergyPreference },
-  )
+  const data = asRecord(await postJson("/api/untangle", { rawDump, userEnergyPreference }))
   return {
-    summary: data.summary ?? "",
-    tasks: (data.tasks || []).map((t: Record<string, unknown>, index: number) => ({
-      id: (t.id as string) || `task_${Date.now()}_${index}`,
-      title: (t.title as string) || "Untitled Action",
-      firstPhysicalStep: (t.firstPhysicalStep as string) || "Open relevant tool or app",
-      estimatedMinutes: Number(t.estimatedMinutes) || 10,
-      energyLevel: (t.energyLevel as MicroTask["energyLevel"]) || "medium",
-      category: (t.category as string) || "Personal",
-      priority: (t.priority as MicroTask["priority"]) || "medium",
-      whyItMatters: (t.whyItMatters as string) || "Frees up mental RAM",
-      substeps: Array.isArray(t.substeps)
-        ? t.substeps.map((sub: string | { text: string }, sIdx: number) => ({
-            id: `sub_${Date.now()}_${index}_${sIdx}`,
-            text: typeof sub === "string" ? sub : sub.text,
-            completed: false,
-          }))
-        : [],
-      completed: false,
-      createdAt: new Date().toISOString(),
-    })),
+    summary: stringOr(data.summary, ""),
+    tasks: asArray(data.tasks).map((raw, index) => {
+      const t = asRecord(raw)
+      return {
+        id: stringOr(t.id, `task_${Date.now()}_${index}`),
+        title: stringOr(t.title, "Untitled Action"),
+        firstPhysicalStep: stringOr(t.firstPhysicalStep, "Open relevant tool or app"),
+        estimatedMinutes: Number(t.estimatedMinutes) || 10,
+        energyLevel: pickLiteral(t.energyLevel, ["low", "medium", "high"], "medium"),
+        category: stringOr(t.category, "Personal"),
+        priority: pickLiteral(t.priority, ["high", "medium", "low"], "medium"),
+        whyItMatters: stringOr(t.whyItMatters, "Frees up mental RAM"),
+        substeps: Array.isArray(t.substeps)
+          ? t.substeps.map((sub, sIdx) => ({
+              id: `sub_${Date.now()}_${index}_${sIdx}`,
+              text: substepText(sub),
+              completed: false,
+            }))
+          : [],
+        completed: false,
+        createdAt: new Date().toISOString(),
+      }
+    }),
   }
 }
 
-export function transcribeAudio(audioBase64: string, mimeType: string = "audio/m4a") {
-  return postJson<{ text?: string }>("/api/transcribe-audio", { audioBase64, mimeType })
+export async function transcribeAudio(audioBase64: string, mimeType: string = "audio/m4a") {
+  const data = asRecord(await postJson("/api/transcribe-audio", { audioBase64, mimeType }))
+  return { text: typeof data.text === "string" ? data.text : undefined }
 }
 
-export function unstickMe(tasks: MicroTask[], currentMood: string) {
-  return postJson<UnstickResult>("/api/unstick-me", createUnstickPayload(tasks, currentMood))
+export async function unstickMe(tasks: MicroTask[], currentMood: string): Promise<UnstickResult> {
+  const data = asRecord(await postJson("/api/unstick-me", createUnstickPayload(tasks, currentMood)))
+  return {
+    chosenTaskId: stringOr(data.chosenTaskId, ""),
+    reasoning: stringOr(data.reasoning, ""),
+    sparkChallenge: stringOr(data.sparkChallenge, ""),
+  }
 }

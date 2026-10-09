@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test"
 
+import { asRecord, optionalString } from "../src/shared/utils/unknown"
 import { guardAiRequest } from "./ai-guard"
 import { BODY_TOO_LARGE, RATE_LIMITED, SIGN_IN_TO_USE_AI } from "./consts"
 import { FirebaseSigningKeyUnavailableError } from "./firebase-id-token"
@@ -19,8 +20,8 @@ function request(init: { auth?: string; body?: string; contentLength?: string })
 async function readError(result: Awaited<ReturnType<typeof guardAiRequest>>) {
   expect(result.ok).toBe(false)
   if (result.ok) throw new Error("expected failure")
-  const body = (await result.response.json()) as { error: string }
-  return { status: result.response.status, error: body.error }
+  const body = asRecord(await result.response.json())
+  return { status: result.response.status, error: optionalString(body.error) ?? "" }
 }
 
 describe("guardAiRequest", () => {
@@ -67,10 +68,11 @@ describe("guardAiRequest", () => {
       },
       { highWaterMark: 0 },
     )
-    const streamedRequest = {
-      headers: new Headers({ Authorization: ["Bearer", "unit-test"].join(" ") }),
+    const streamedRequest = new Request("http://localhost/api/untangle", {
+      method: "POST",
+      headers: { Authorization: ["Bearer", "unit-test"].join(" ") },
       body,
-    } as Request
+    })
 
     const result = await guardAiRequest(streamedRequest, 20, {
       verifyToken: async () => "uid",

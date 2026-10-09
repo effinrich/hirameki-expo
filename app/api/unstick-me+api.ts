@@ -5,17 +5,24 @@ import { JSON_BODY_MAX_BYTES } from "../../server/consts"
 import { getAi, getGeminiApiKey } from "../../server/gemini"
 import { responseForGeminiError } from "../../server/gemini-errors"
 import { logError } from "../../src/shared/utils/logger"
+import { asArray, asRecord, optionalNumber, optionalString } from "../../src/shared/utils/unknown"
 
 // 3. Unstick Me (Emergency Decision Helper)
 export async function POST(request: Request) {
   const guarded = await guardAiRequest(request, JSON_BODY_MAX_BYTES)
   if (!guarded.ok) return guarded.response
-  const body = parseJsonBody(guarded.bodyText) as {
-    tasks?: Array<{ id?: string; title?: string; estimatedMinutes?: number; energyLevel?: string }>
-    currentMood?: string
-  }
+  const body = asRecord(parseJsonBody(guarded.bodyText))
+  const currentMood = optionalString(body.currentMood)
+  const tasks = asArray(body.tasks).map((item) => {
+    const task = asRecord(item)
+    return {
+      id: optionalString(task.id),
+      title: optionalString(task.title),
+      estimatedMinutes: optionalNumber(task.estimatedMinutes),
+      energyLevel: optionalString(task.energyLevel),
+    }
+  })
   try {
-    const { tasks, currentMood } = body
     if (!tasks || !Array.isArray(tasks) || tasks.length === 0) {
       return Response.json({ error: "No tasks provided" }, { status: 400 })
     }
@@ -65,7 +72,7 @@ Provide warm, compassionate ADHD-friendly reasoning and a 2-minute "Spark Challe
     const locationResponse = responseForGeminiError(err)
     if (locationResponse) return locationResponse
     logError("Error in /api/unstick-me:", err)
-    const first = body.tasks?.[0] || {
+    const first = tasks[0] || {
       id: "fallback",
       title: "Start simplest item",
     }
