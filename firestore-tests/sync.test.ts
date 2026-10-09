@@ -66,11 +66,14 @@ function toggleableOnline(online: boolean): OnlineDetector & { goOnline: () => v
 }
 
 async function waitFor(check: () => boolean | Promise<boolean>, timeoutMs = 5000): Promise<void> {
-  const start = Date.now()
-  while (!(await check())) {
-    if (Date.now() - start > timeoutMs) throw new Error("Timed out waiting for condition")
+  const deadline = Date.now() + timeoutMs
+  const poll = async (): Promise<void> => {
+    if (await check()) return
+    if (Date.now() > deadline) throw new Error("Timed out waiting for condition")
     await new Promise((resolve) => setTimeout(resolve, 50))
+    await poll()
   }
+  await poll()
 }
 
 const task = (id: string, extra: Partial<MicroTask> = {}): MicroTask => ({
@@ -280,7 +283,7 @@ describe("offline outbox", () => {
 describe("guest migration", () => {
   test("is idempotent, never overwrites, and seeds only brand-new accounts", async () => {
     const fresh = await signedInUser("migrate")
-    const seeds = INITIAL_SEED_TASKS.map((seed) => ({ ...seed }))
+    const seeds = INITIAL_SEED_TASKS.map((seed) => structuredClone(seed))
     const guest = {
       tasks: [...seeds, task("guest_own")],
       thoughts: [{ id: "thought_guest", text: "Water plants", createdAt: "2026-09-29T12:00:00.000Z" }],

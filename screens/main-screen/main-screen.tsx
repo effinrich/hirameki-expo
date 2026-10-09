@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react"
+import React, { useCallback, useEffect, useRef, useState } from "react"
 import { Redirect, Stack, useRouter } from "expo-router"
 import { LoadingScreen } from "../../components/loading-screen/loading-screen"
 import { Screen } from "../../components/screen/screen"
@@ -35,6 +35,19 @@ export default function MainScreen() {
     setArrival(arrivalGreetingFor(tasks))
   }, [tasks, app.dataReady])
 
+  const headerRight = useCallback(
+    () => (
+      <MainAccountButton
+        user={app.user}
+        canSignIn={app.canSignIn}
+        onSignIn={app.signIn}
+        onSignOut={app.signOut}
+        hasUnsyncedChanges={app.hasUnsyncedChanges}
+      />
+    ),
+    [app.user, app.canSignIn, app.signIn, app.signOut, app.hasUnsyncedChanges],
+  )
+
   if (app.onboardingComplete === null) return <LoadingScreen />
   if (!app.onboardingComplete) return <Redirect href="/onboarding" />
   if (!app.dataReady) return <LoadingScreen />
@@ -44,19 +57,7 @@ export default function MainScreen() {
 
   return (
     <>
-      <Stack.Screen
-        options={{
-          headerRight: () => (
-            <MainAccountButton
-              user={app.user}
-              canSignIn={app.canSignIn}
-              onSignIn={app.signIn}
-              onSignOut={app.signOut}
-              hasUnsyncedChanges={app.hasUnsyncedChanges}
-            />
-          ),
-        }}
-      />
+      <Stack.Screen options={{ headerRight }} />
       <Screen>
         <MainGreeting greeting={arrival} openCount={view.openTasks.length} />
 

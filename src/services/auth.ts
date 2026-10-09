@@ -1,5 +1,6 @@
 import { User, signInWithPopup, signOut } from "firebase/auth"
 import { doc, getDoc, setDoc } from "firebase/firestore"
+import { logError } from "../shared/utils/logger"
 import { friendlySignInError } from "./auth-errors"
 import { auth, db, googleProvider } from "./firebase"
 
@@ -27,7 +28,7 @@ export async function signInWithGoogle(): Promise<User> {
 
     return user
   } catch (err) {
-    console.error("Sign in failed:", err)
+    logError("Sign in failed:", err)
     throw err
   }
 }

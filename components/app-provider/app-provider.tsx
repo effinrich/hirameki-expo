@@ -1,4 +1,4 @@
-import React, { ReactNode, useEffect } from "react"
+import React, { ReactNode, useEffect, useMemo } from "react"
 import * as SplashScreen from "expo-splash-screen"
 import { AppContext } from "../../hooks/app-context"
 import { useAppData } from "../../hooks/use-app-data"
@@ -24,9 +24,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(timeout)
   }, [])
 
-  return (
-    <AppContext.Provider value={{ ...session, ...data, ...onboarding }}>
-      {children}
-    </AppContext.Provider>
-  )
+  const value = useMemo(() => ({ ...session, ...data, ...onboarding }), [session, data, onboarding])
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>
 }

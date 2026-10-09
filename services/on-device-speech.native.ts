@@ -7,47 +7,64 @@ import { canUseOnDevice, type SpeechCapability } from "./speech-capability"
 
 type Subscription = { remove: () => void }
 
-export class OnDeviceSpeech {
-  static canUse = canUseOnDevice
+let committed = ""
+let interim = ""
+let listeners: Subscription[] = []
+let session: Promise<string> | null = null
+let resolveSession: ((text: string) => void) | null = null
 
-  private static committed = ""
-  private static interim = ""
-  private static listeners: Subscription[] = []
-  private static session: Promise<string> | null = null
-  private static resolveSession: ((text: string) => void) | null = null
+function combined(): string {
+  return [committed, interim].filter(Boolean).join(" ").trim()
+}
 
-  static probe(): SpeechCapability {
+function release(): void {
+  for (const listener of listeners) listener.remove()
+  listeners = []
+  resolveSession = null
+  session = null
+}
+
+function settle(text: string): void {
+  const resolve = resolveSession
+  release()
+  resolve?.(text)
+}
+
+export const OnDeviceSpeech = {
+  canUse: canUseOnDevice,
+
+  probe(): SpeechCapability {
     return {
       recognitionAvailable: isRecognitionAvailable(),
       onDeviceSupported: supportsOnDeviceRecognition(),
     }
-  }
+  },
 
-  static async requestPermission(): Promise<boolean> {
+  async requestPermission(): Promise<boolean> {
     const result = await ExpoSpeechRecognitionModule.requestMicrophonePermissionsAsync()
     return result.granted
-  }
+  },
 
-  static begin(): void {
-    this.release()
-    this.committed = ""
-    this.interim = ""
-    this.session = new Promise((resolve) => {
-      this.resolveSession = resolve
+  begin(): void {
+    release()
+    committed = ""
+    interim = ""
+    session = new Promise((resolve) => {
+      resolveSession = resolve
     })
 
-    this.listeners = [
+    listeners = [
       ExpoSpeechRecognitionModule.addListener("result", (event) => {
         const piece = event.results[0]?.transcript?.trim() ?? ""
         if (event.isFinal) {
-          if (piece) this.committed = this.committed ? `${this.committed} ${piece}` : piece
-          this.interim = ""
+          if (piece) committed = committed ? `${committed} ${piece}` : piece
+          interim = ""
         } else {
-          this.interim = piece
+          interim = piece
         }
       }),
       ExpoSpeechRecognitionModule.addListener("end", () => {
-        this.settle(this.combined())
+        settle(combined())
       }),
     ]
 
@@ -59,32 +76,17 @@ export class OnDeviceSpeech {
       addsPunctuation: true,
       iosTaskHint: "dictation",
     })
-  }
+  },
 
-  static finish(): Promise<string> {
+  finish(): Promise<string> {
     ExpoSpeechRecognitionModule.stop()
-    return this.session ?? Promise.resolve(this.combined())
-  }
+    return session ?? Promise.resolve(combined())
+  },
 
-  static abort(): void {
+  abort(): void {
     ExpoSpeechRecognitionModule.abort()
-    this.settle("")
-  }
+    settle("")
+  },
 
-  static release(): void {
-    for (const listener of this.listeners) listener.remove()
-    this.listeners = []
-    this.resolveSession = null
-    this.session = null
-  }
-
-  private static combined(): string {
-    return [this.committed, this.interim].filter(Boolean).join(" ").trim()
-  }
-
-  private static settle(text: string): void {
-    const resolve = this.resolveSession
-    this.release()
-    resolve?.(text)
-  }
+  release,
 }

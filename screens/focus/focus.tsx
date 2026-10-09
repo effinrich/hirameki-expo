@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import React, { useCallback, useState } from "react"
 import { Text, View } from "react-native"
 import { Stack, useLocalSearchParams, useRouter } from "expo-router"
 import { Button } from "../../components/button/button"
@@ -34,13 +34,14 @@ export default function Focus() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
   }
 
+  const headerRight = useCallback(
+    () => <Button label="Close" variant="ghost" onPress={() => router.back()} />,
+    [router],
+  )
+
   return (
     <>
-      <Stack.Screen
-        options={{
-          headerRight: () => <Button label="Close" variant="ghost" onPress={() => router.back()} />,
-        }}
-      />
+      <Stack.Screen options={{ headerRight }} />
       <Screen>
         <View className="gap-3">
           <Text className="text-title2 font-bold text-text-primary" accessibilityRole="header">

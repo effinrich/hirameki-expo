@@ -32,7 +32,8 @@ export function firestoreMutationFn(
       return { mutation, writer, ref: doc(firestore, writer.path(String(mutation.key))) }
     })
 
-    for (let start = 0; start < writes.length; start += BATCH_LIMIT) {
+    const commitFrom = async (start: number): Promise<void> => {
+      if (start >= writes.length) return
       const batch = writeBatch(firestore)
       for (const { mutation, writer, ref } of writes.slice(start, start + BATCH_LIMIT)) {
         if (mutation.type === "delete") batch.delete(ref)
@@ -46,6 +47,8 @@ export function firestoreMutationFn(
         }
         throw error
       }
+      await commitFrom(start + BATCH_LIMIT)
     }
+    await commitFrom(0)
   }
 }

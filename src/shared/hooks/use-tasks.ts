@@ -9,6 +9,7 @@ import {
 } from "../../services/tasks"
 import { TASKS_STORAGE_KEY } from "../consts/storage-keys"
 import { NewTaskInput } from "../types/task"
+import { logError } from "../utils/logger"
 import { readStoredList, writeStoredList } from "../utils/storage"
 import { createTask, toggleTaskCompleted, toggleTaskSubstep } from "../utils/task"
 
@@ -47,7 +48,7 @@ export function useTasks(currentUser: User | null) {
           setTasks(remoteTasks)
         }
       },
-      (err) => console.error("Tasks sync error:", err),
+      (err) => logError("Tasks sync error:", err),
     )
 
     return () => unsubTasks()

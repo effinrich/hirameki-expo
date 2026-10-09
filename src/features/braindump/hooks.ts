@@ -4,6 +4,7 @@ import { SIGN_IN_TO_USE_AI } from "../../shared/consts/ai"
 import { MicroTask } from "../../types"
 import { apiUntangleBrainDump } from "../../services/api"
 import { auth } from "../../services/firebase"
+import { logError } from "../../shared/utils/logger"
 
 function aiCallErrorMessage(error: unknown, fallback: string): string {
   const status = (error as { status?: number } | null)?.status
@@ -27,7 +28,7 @@ export function useUntangle(onUntangled: (tasks: MicroTask[]) => void) {
       onUntangled(data.tasks)
     },
     onError: (error) => {
-      console.error("Untangle failed:", error)
+      logError("Untangle failed:", error)
       setUntangleError(
         aiCallErrorMessage(error, "Couldn't reach Untangle right now. Your dump is still here."),
       )

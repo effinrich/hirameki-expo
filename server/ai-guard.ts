@@ -43,28 +43,31 @@ async function readCappedBody(request: Request, maxBodyBytes: number): Promise<s
 
   let buffer = new Uint8Array(Math.min(1024, maxBodyBytes))
   let byteLength = 0
-  try {
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) break
-      const nextLength = byteLength + value.byteLength
-      if (nextLength > maxBodyBytes) {
-        try {
-          await reader.cancel()
-        } catch {}
-        return jsonError(BODY_TOO_LARGE, 413)
-      }
-      if (nextLength > buffer.byteLength) {
-        const nextBuffer = new Uint8Array(
-          Math.min(maxBodyBytes, Math.max(buffer.byteLength * 2, nextLength)),
-        )
-        nextBuffer.set(buffer.subarray(0, byteLength))
-        buffer = nextBuffer
-      }
-      buffer.set(value, byteLength)
-      byteLength = nextLength
+
+  const readChunk = async (): Promise<string | Response> => {
+    const { done, value } = await reader.read()
+    if (done) return new TextDecoder().decode(buffer.subarray(0, byteLength))
+    const nextLength = byteLength + value.byteLength
+    if (nextLength > maxBodyBytes) {
+      try {
+        await reader.cancel()
+      } catch {}
+      return jsonError(BODY_TOO_LARGE, 413)
     }
-    return new TextDecoder().decode(buffer.subarray(0, byteLength))
+    if (nextLength > buffer.byteLength) {
+      const nextBuffer = new Uint8Array(
+        Math.min(maxBodyBytes, Math.max(buffer.byteLength * 2, nextLength)),
+      )
+      nextBuffer.set(buffer.subarray(0, byteLength))
+      buffer = nextBuffer
+    }
+    buffer.set(value, byteLength)
+    byteLength = nextLength
+    return readChunk()
+  }
+
+  try {
+    return await readChunk()
   } finally {
     reader.releaseLock()
   }

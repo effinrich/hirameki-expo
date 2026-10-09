@@ -3,7 +3,7 @@ import { AmbientSoundType } from "../types"
 
 class AmbientSoundEngine {
   private ctx: AudioContext | null = null
-  private currentSource: AudioNode | null = null
+  private currentSource: AudioBufferSourceNode | null = null
   private gainNode: GainNode | null = null
   private currentType: AmbientSoundType = "none"
   private volume: number = 0.4
@@ -11,7 +11,9 @@ class AmbientSoundEngine {
   private initContext(): AudioContext | null {
     if (typeof window === "undefined") return null
     if (!this.ctx) {
-      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext
+      const AudioCtx =
+        window.AudioContext ||
+        (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
       if (AudioCtx) {
         this.ctx = new AudioCtx()
         this.gainNode = this.ctx.createGain()
@@ -43,9 +45,9 @@ class AmbientSoundEngine {
   public stop() {
     if (this.currentSource) {
       try {
-        ;(this.currentSource as any).stop?.()
+        this.currentSource.stop()
         this.currentSource.disconnect()
-      } catch (e) {
+      } catch {
         // ignore
       }
       this.currentSource = null
