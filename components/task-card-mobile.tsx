@@ -1,9 +1,10 @@
 import React from "react"
 import { Alert, Pressable, Text, View } from "react-native"
-import { Check, Play, Trash2 } from "../theme/icons"
-import * as Haptics from "../utils/haptics"
+
 import { MicroTask } from "../services/api"
 import colors from "../theme/colors"
+import { Check, Play, Trash2 } from "../theme/icons"
+import * as Haptics from "../utils/haptics"
 import { Button } from "./button/button"
 
 interface TaskCardMobileProps {
@@ -16,7 +17,12 @@ interface TaskCardMobileProps {
 const ENERGY_LABEL = { low: "Low energy", medium: "Medium energy", high: "High energy" }
 const ENERGY_DOT = { low: "bg-success", medium: "bg-accent", high: "bg-danger" }
 
-export function TaskCardMobile({ task, onSetCompleted, onStartFocus, onDelete }: TaskCardMobileProps) {
+export function TaskCardMobile({
+  task,
+  onSetCompleted,
+  onStartFocus,
+  onDelete,
+}: TaskCardMobileProps) {
   const meta = `${task.category} · ${ENERGY_LABEL[task.energyLevel]} · ${task.estimatedMinutes} min`
 
   const toggle = () => {
@@ -32,12 +38,16 @@ export function TaskCardMobile({ task, onSetCompleted, onStartFocus, onDelete }:
     ])
 
   return (
-    <View className={`flex-row gap-2 p-3 rounded-2xl ${task.completed ? "bg-canvas border border-divider" : "bg-surface"}`}>
+    <View
+      className={`flex-row gap-2 p-3 rounded-2xl ${task.completed ? "bg-canvas border border-divider" : "bg-surface"}`}
+    >
       <Pressable
         onPress={toggle}
         accessibilityRole="checkbox"
         accessibilityLabel={task.title}
-        accessibilityHint={task.completed ? "Marks this step as not done" : "Marks this step as done"}
+        accessibilityHint={
+          task.completed ? "Marks this step as not done" : "Marks this step as done"
+        }
         accessibilityState={{ checked: task.completed }}
         className="w-11 h-11 items-center justify-center"
       >
@@ -54,7 +64,9 @@ export function TaskCardMobile({ task, onSetCompleted, onStartFocus, onDelete }:
         <View
           accessible
           accessibilityLabel={
-            task.completed ? `${task.title}, done` : `${meta}. First step: ${task.firstPhysicalStep}`
+            task.completed
+              ? `${task.title}, done`
+              : `${meta}. First step: ${task.firstPhysicalStep}`
           }
           className="gap-1"
         >
@@ -68,7 +80,10 @@ export function TaskCardMobile({ task, onSetCompleted, onStartFocus, onDelete }:
           {!task.completed && (
             <View className="flex-row items-center gap-2">
               <View className={`w-2 h-2 rounded-full ${ENERGY_DOT[task.energyLevel]}`} />
-              <Text className="text-footnote text-text-secondary shrink" style={{ fontVariant: ["tabular-nums"] }}>
+              <Text
+                className="text-footnote text-text-secondary shrink"
+                style={{ fontVariant: ["tabular-nums"] }}
+              >
                 {meta}
               </Text>
             </View>

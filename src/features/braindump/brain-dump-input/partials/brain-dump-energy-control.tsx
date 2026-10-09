@@ -1,4 +1,5 @@
 import React from "react"
+
 import { EnergyLevel } from "../../../../types"
 import { ENERGY_LABELS, ENERGY_LEVELS } from "../consts"
 

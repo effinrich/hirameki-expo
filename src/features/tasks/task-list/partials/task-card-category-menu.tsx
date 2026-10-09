@@ -1,7 +1,8 @@
-import React from "react"
 import { ChevronDown } from "lucide-react"
-import { MicroTask } from "../../../../types"
+import React from "react"
+
 import { DEFAULT_CATEGORIES, getCategoryStyle } from "../../../../data/categories"
+import { MicroTask } from "../../../../types"
 
 interface TaskCardCategoryMenuProps {
   task: MicroTask

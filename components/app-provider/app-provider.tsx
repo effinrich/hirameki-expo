@@ -1,5 +1,6 @@
-import React, { ReactNode, useEffect, useMemo } from "react"
 import * as SplashScreen from "expo-splash-screen"
+import React, { ReactNode, useEffect, useMemo } from "react"
+
 import { AppContext } from "../../hooks/app-context"
 import { useAppData } from "../../hooks/use-app-data"
 import { useAuthSession } from "../../hooks/use-auth-session"
@@ -12,8 +13,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const data = useAppData(session.user, session.authReady)
   const onboarding = useOnboardingFlag()
 
-  const ready =
-    session.authReady && data.dataReady && onboarding.onboardingComplete !== null
+  const ready = session.authReady && data.dataReady && onboarding.onboardingComplete !== null
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {})

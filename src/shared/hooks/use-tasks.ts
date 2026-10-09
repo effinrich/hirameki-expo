@@ -1,12 +1,13 @@
-import { useEffect, useState } from "react"
 import { User } from "firebase/auth"
+import { useEffect, useState } from "react"
+
 import { INITIAL_SEED_TASKS } from "../../data/seed-data"
-import { MicroTask } from "../../types"
 import {
   deleteTaskFromFirestore,
   saveTaskToFirestore,
   subscribeToUserTasks,
 } from "../../services/tasks"
+import { MicroTask } from "../../types"
 import { TASKS_STORAGE_KEY } from "../consts/storage-keys"
 import { NewTaskInput } from "../types/task"
 import { logError } from "../utils/logger"
@@ -168,8 +169,7 @@ export function useTasks(currentUser: User | null) {
     if (!currentUser) return
     const uid = currentUser.uid
     persist(
-      () =>
-        setTasks((cur) => [...cur, ...removed.filter((r) => !cur.some((c) => c.id === r.id))]),
+      () => setTasks((cur) => [...cur, ...removed.filter((r) => !cur.some((c) => c.id === r.id))]),
       () => removed.map((t) => deleteTaskFromFirestore(uid, t.id)),
     )
   }

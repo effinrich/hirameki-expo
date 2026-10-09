@@ -1,5 +1,6 @@
 import React from "react"
 import { Text, View } from "react-native"
+
 import colors from "../../theme/colors"
 import { CircleAlert } from "../../theme/icons"
 import { Button } from "../button/button"

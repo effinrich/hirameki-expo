@@ -1,13 +1,14 @@
+import { Audio } from "expo-av"
 import { useRef, useState } from "react"
 import { Alert } from "react-native"
-import { Audio } from "expo-av"
-import * as Haptics from "../utils/haptics"
-import { readAudioAsBase64 } from "../utils/audio"
-import { SIGN_IN_TO_USE_AI } from "../services/api-client"
+
 import { transcribeAudio } from "../services/api"
-import { OnDeviceSpeech } from "../services/on-device-speech"
+import { SIGN_IN_TO_USE_AI } from "../services/api-client"
 import { auth } from "../services/firebase"
+import { OnDeviceSpeech } from "../services/on-device-speech"
 import { logError } from "../src/shared/utils/logger"
+import { readAudioAsBase64 } from "../utils/audio"
+import * as Haptics from "../utils/haptics"
 
 const MIC_DENIED_TITLE = "Microphone Needed"
 const MIC_DENIED_MESSAGE =

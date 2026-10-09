@@ -1,5 +1,6 @@
-import React from "react"
 import { Plus, Search, SlidersHorizontal } from "lucide-react"
+import React from "react"
+
 import { FilterTab, SortOptionConfig } from "../types"
 
 interface TaskFilterBarProps {

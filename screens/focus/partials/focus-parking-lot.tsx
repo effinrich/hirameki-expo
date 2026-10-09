@@ -1,10 +1,11 @@
 import React from "react"
 import { Pressable, Text, View } from "react-native"
-import { X } from "../../../theme/icons"
+
 import { Button } from "../../../components/button/button"
 import { TextField } from "../../../components/text-field/text-field"
 import type { ParkedThought } from "../../../services/db/types"
 import colors from "../../../theme/colors"
+import { X } from "../../../theme/icons"
 
 interface FocusParkingLotProps {
   draft: string

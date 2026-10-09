@@ -1,5 +1,5 @@
-import React from "react"
 import { Loader2, Mic, MicOff } from "lucide-react"
+import React from "react"
 
 interface BrainDumpVoiceButtonProps {
   isRecording: boolean

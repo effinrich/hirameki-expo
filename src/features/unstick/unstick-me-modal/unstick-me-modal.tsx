@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from "react"
 import { ArrowRight, Check, Loader2, X } from "lucide-react"
-import { useModalDialog } from "../../../shared/hooks/use-modal-dialog"
-import { MicroTask, UnstickResult } from "../../../types"
-import { SIGN_IN_TO_USE_AI } from "../../../shared/consts/ai"
+import React, { useEffect, useState } from "react"
+
 import { apiUnstickMe } from "../../../services/api"
+import { SIGN_IN_TO_USE_AI } from "../../../shared/consts/ai"
+import { useModalDialog } from "../../../shared/hooks/use-modal-dialog"
 import { logError } from "../../../shared/utils/logger"
+import { MicroTask, UnstickResult } from "../../../types"
 
 interface UnstickMeModalProps {
   isOpen: boolean

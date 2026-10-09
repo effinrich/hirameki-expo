@@ -1,3 +1,7 @@
+// Expo resolves the React Native entrypoint at runtime, but Firebase's default type export omits it.
+// @ts-expect-error getReactNativePersistence is exported by @firebase/auth's react-native condition.
+import { getReactNativePersistence } from "@firebase/auth"
+import AsyncStorage from "@react-native-async-storage/async-storage"
 import { initializeApp } from "firebase/app"
 import {
   initializeAuth,
@@ -7,12 +11,9 @@ import {
   GoogleAuthProvider,
   signInWithCredential,
 } from "firebase/auth"
-// Expo resolves the React Native entrypoint at runtime, but Firebase's default type export omits it.
-// @ts-expect-error getReactNativePersistence is exported by @firebase/auth's react-native condition.
-import { getReactNativePersistence } from "@firebase/auth"
-import AsyncStorage from "@react-native-async-storage/async-storage"
 import { getFirestore, doc, getDoc, setDoc } from "firebase/firestore"
 import { Platform } from "react-native"
+
 import firebaseConfig from "../firebase-applet-config.json"
 import { logWarn } from "../src/shared/utils/logger"
 

@@ -1,5 +1,5 @@
-import { MicroTask } from "../../../types"
 import { NewTaskInput } from "../../../shared/types/task"
+import { MicroTask } from "../../../types"
 
 export interface TaskListProps {
   tasks: MicroTask[]

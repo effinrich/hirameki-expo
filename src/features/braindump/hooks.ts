@@ -1,10 +1,11 @@
-import { useState } from "react"
 import { useMutation } from "@tanstack/react-query"
-import { SIGN_IN_TO_USE_AI } from "../../shared/consts/ai"
-import { MicroTask } from "../../types"
+import { useState } from "react"
+
 import { apiUntangleBrainDump } from "../../services/api"
 import { auth } from "../../services/firebase"
+import { SIGN_IN_TO_USE_AI } from "../../shared/consts/ai"
 import { logError } from "../../shared/utils/logger"
+import { MicroTask } from "../../types"
 
 function aiCallErrorMessage(error: unknown, fallback: string): string {
   const status = (error as { status?: number } | null)?.status

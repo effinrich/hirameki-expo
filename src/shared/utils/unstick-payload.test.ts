@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test"
+
 import type { MicroTask } from "../../types"
 import { JSON_BODY_MAX_BYTES } from "../consts/ai"
 import { createUnstickPayload } from "./unstick-payload"
@@ -30,7 +31,12 @@ describe("createUnstickPayload", () => {
 
   test("skips a candidate that cannot fit and still includes later small tasks", () => {
     const tasks = [
-      { id: "large", title: "x".repeat(JSON_BODY_MAX_BYTES), estimatedMinutes: 5, energyLevel: "low" },
+      {
+        id: "large",
+        title: "x".repeat(JSON_BODY_MAX_BYTES),
+        estimatedMinutes: 5,
+        energyLevel: "low",
+      },
       { id: "small", title: "Small task", estimatedMinutes: 5, energyLevel: "low" },
     ] as MicroTask[]
 

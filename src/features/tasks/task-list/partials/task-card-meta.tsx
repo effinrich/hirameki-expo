@@ -1,4 +1,5 @@
 import React from "react"
+
 import { MicroTask } from "../../../../types"
 import { energyColors, priorityStyles } from "../consts"
 import { TaskCardCategoryMenu } from "./task-card-category-menu"

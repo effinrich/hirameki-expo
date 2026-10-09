@@ -1,5 +1,6 @@
-import { Platform } from "react-native"
 import * as ExpoHaptics from "expo-haptics"
+import { Platform } from "react-native"
+
 import { logWarn } from "../src/shared/utils/logger"
 
 export { ImpactFeedbackStyle, NotificationFeedbackType } from "expo-haptics"

@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test"
+
 import { canUseOnDevice } from "./speech-capability"
 
 describe("canUseOnDevice", () => {

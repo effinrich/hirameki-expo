@@ -1,5 +1,6 @@
 import React from "react"
 import { ActivityIndicator, View } from "react-native"
+
 import colors from "../../theme/colors"
 
 // Minimal boot placeholder for the window after the splash is force-hidden but before

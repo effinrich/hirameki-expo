@@ -1,5 +1,6 @@
-import React from "react"
 import { Pause, Play, RotateCcw } from "lucide-react"
+import React from "react"
+
 import { formatTimer } from "../utils"
 
 interface FocusTimerProps {

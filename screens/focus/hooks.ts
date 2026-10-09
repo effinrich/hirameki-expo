@@ -1,6 +1,8 @@
+import * as Notifications from "expo-notifications"
 import { useEffect, useRef, useState } from "react"
 import { Platform } from "react-native"
-import * as Notifications from "expo-notifications"
+
+import { logError } from "../../src/shared/utils/logger"
 import * as Haptics from "../../utils/haptics"
 import { logError } from "../../src/shared/utils/logger"
 import { parseFocusSeconds } from "./utils"

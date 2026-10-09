@@ -1,4 +1,5 @@
 import confetti from "canvas-confetti"
+
 import { EnergyLevel, PriorityLevel } from "../../../types"
 import { SortOptionConfig } from "./types"
 

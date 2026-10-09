@@ -1,5 +1,6 @@
-import React from "react"
 import { Check } from "lucide-react"
+import React from "react"
+
 import { MicroTask } from "../../../../types"
 
 interface TaskCardSubstepsProps {
@@ -12,10 +13,7 @@ export const TaskCardSubsteps: React.FC<TaskCardSubstepsProps> = ({ substeps, on
     <div className="mt-3 space-y-1">
       <p className="text-sm text-neutral-500">Steps</p>
       {substeps.map((sub) => (
-        <label
-          key={sub.id}
-          className="flex items-start gap-2.5 min-h-11 py-1 cursor-pointer"
-        >
+        <label key={sub.id} className="flex items-start gap-2.5 min-h-11 py-1 cursor-pointer">
           <input
             type="checkbox"
             checked={sub.completed}

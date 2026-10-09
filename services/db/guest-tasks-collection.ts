@@ -1,7 +1,8 @@
 import "./polyfills"
 import { createCollection, localStorageCollectionOptions } from "@tanstack/db"
-import type { MicroTask } from "../api"
+
 import { INITIAL_SEED_TASKS } from "../../src/data/seed-data"
+import type { MicroTask } from "../api"
 import { STORAGE_KEYS, deviceStorage, noStorageEvents } from "./storage"
 
 export const guestTasksCollection = createCollection(

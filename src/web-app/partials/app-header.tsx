@@ -1,6 +1,7 @@
-import React from "react"
-import { RotateCcw, Zap } from "lucide-react"
 import { User } from "firebase/auth"
+import { RotateCcw, Zap } from "lucide-react"
+import React from "react"
+
 import { ActiveView } from "../types"
 import { AppAuthStatus } from "./app-auth-status"
 import { AppNav } from "./app-nav"

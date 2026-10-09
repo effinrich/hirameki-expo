@@ -1,10 +1,11 @@
+import { useRouter } from "expo-router"
 import React, { useRef } from "react"
 import { ScrollView, View } from "react-native"
-import { useRouter } from "expo-router"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { ArrowRight } from "../../theme/icons"
+
 import { Button } from "../../components/button/button"
 import { useAppState } from "../../hooks/app-context"
+import { ArrowRight } from "../../theme/icons"
 import { PAGES } from "./consts"
 import { useOnboardingPager } from "./hooks"
 import { OnboardingDots } from "./partials/onboarding-dots"
@@ -24,7 +25,10 @@ export default function OnboardingScreen() {
   }
 
   return (
-    <View className="flex-1 bg-canvas" style={{ paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) }}>
+    <View
+      className="flex-1 bg-canvas"
+      style={{ paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) }}
+    >
       <View className="flex-row justify-end px-4 min-h-control">
         {!pager.isLast ? (
           <Button

@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test"
+
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type JWTVerifyGetKey } from "jose"
+
 import { FirebaseSigningKeyUnavailableError, verifyFirebaseIdToken } from "./firebase-id-token"
 
 const PROJECT = "test-project"

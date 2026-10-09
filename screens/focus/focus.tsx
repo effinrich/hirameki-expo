@@ -1,6 +1,7 @@
+import { Stack, useLocalSearchParams, useRouter } from "expo-router"
 import React, { useCallback, useState } from "react"
 import { Text, View } from "react-native"
-import { Stack, useLocalSearchParams, useRouter } from "expo-router"
+
 import { Button } from "../../components/button/button"
 import { Screen } from "../../components/screen/screen"
 import { useAppState } from "../../hooks/app-context"

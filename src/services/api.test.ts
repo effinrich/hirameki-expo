@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test"
+
 import { resolveWebApiUrl } from "./api-url"
 
 describe("resolveWebApiUrl", () => {

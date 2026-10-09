@@ -1,7 +1,8 @@
 import React, { forwardRef, useState } from "react"
 import { Text, TextInput, TextInputProps, View } from "react-native"
-import colors from "../../theme/colors"
+
 import { useAccessibleAnnouncement } from "../../hooks/use-accessible-announcement"
+import colors from "../../theme/colors"
 
 interface TextFieldProps extends Omit<TextInputProps, "placeholderTextColor"> {
   label: string

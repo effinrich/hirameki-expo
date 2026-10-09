@@ -1,5 +1,6 @@
-import React from "react"
 import { Check } from "lucide-react"
+import React from "react"
+
 import { useTaskCardActions } from "../hooks"
 import { TaskCardProps } from "../types"
 import { TaskCardActions } from "./task-card-actions"

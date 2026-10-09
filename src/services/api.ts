@@ -1,8 +1,26 @@
 import { SIGN_IN_TO_USE_AI } from "../shared/consts/ai"
+import { createUnstickPayload } from "../shared/utils/unstick-payload"
 import { MicroTask, PriorityLevel, UnstickResult } from "../types"
 import { resolveWebApiUrl } from "./api-url"
 import { auth } from "./firebase"
-import { createUnstickPayload } from "../shared/utils/unstick-payload"
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {}
+}
+
+function stringOr(value: unknown, fallback: string): string {
+  return typeof value === "string" && value.length > 0 ? value : fallback
+}
+
+function substepText(sub: unknown): string {
+  if (typeof sub === "string") return sub
+  const text = asRecord(sub).text
+  return typeof text === "string" ? text : ""
+}
+
+const PRIORITIES = new Set<PriorityLevel>(["high", "medium", "low"])
 
 function asRecord(value: unknown): Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)

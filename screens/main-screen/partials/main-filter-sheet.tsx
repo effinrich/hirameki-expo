@@ -1,5 +1,6 @@
 import React from "react"
 import { Modal, ScrollView, Text, View } from "react-native"
+
 import { Button } from "../../../components/button/button"
 import { OptionRow } from "../../../components/option-row/option-row"
 import { SORT_OPTIONS } from "../consts"
@@ -40,7 +41,11 @@ export function MainFilterSheet({
           <Button label="Done" variant="ghost" onPress={onClose} />
         </View>
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48, gap: 24 }}>
-          <View className="gap-3" accessibilityRole="radiogroup" accessibilityLabel="Sort by energy">
+          <View
+            className="gap-3"
+            accessibilityRole="radiogroup"
+            accessibilityLabel="Sort by energy"
+          >
             <Text className="text-callout font-semibold text-text-secondary">
               Match your energy
             </Text>

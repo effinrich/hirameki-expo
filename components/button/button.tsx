@@ -1,5 +1,6 @@
 import React from "react"
 import { ActivityIndicator, Pressable, Text } from "react-native"
+
 import colors from "../../theme/colors"
 import {
   CONTAINER_CLASSES,

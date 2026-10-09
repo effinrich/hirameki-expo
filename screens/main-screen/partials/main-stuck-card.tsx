@@ -1,7 +1,8 @@
 import React from "react"
 import { Pressable, Text, View } from "react-native"
-import { ChevronRight, Zap } from "../../../theme/icons"
+
 import colors from "../../../theme/colors"
+import { ChevronRight, Zap } from "../../../theme/icons"
 
 interface MainStuckCardProps {
   onPress: () => void
