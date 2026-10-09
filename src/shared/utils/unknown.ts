@@ -22,7 +22,7 @@ export function optionalNumber(value: unknown): number | undefined {
   return typeof value === "number" && Number.isFinite(value) ? value : undefined
 }
 
-export function pickLiteral<T extends string>(
+export function pickLiteral<const T extends string>(
   value: unknown,
   allowed: readonly T[],
   fallback: T,
@@ -34,7 +34,7 @@ export function pickLiteral<T extends string>(
   return fallback
 }
 
-export function matchLiteral<T extends string>(
+export function matchLiteral<const T extends string>(
   value: unknown,
   allowed: readonly T[],
 ): T | undefined {
