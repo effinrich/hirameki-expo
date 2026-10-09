@@ -1,4 +1,5 @@
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from "jose"
+
 import firebaseConfig from "../firebase-applet-config.json"
 
 // Google's public JWKS for Firebase Auth ID tokens. No service-account secret.
@@ -39,11 +40,13 @@ export async function verifyFirebaseIdToken(
   const projectId = options.projectId ?? firebaseConfig.projectId
   let uid: string | undefined
   try {
-    uid = (await jwtVerify(token, options.jwks ?? defaultJwks(), {
-      issuer: `https://securetoken.google.com/${projectId}`,
-      audience: projectId,
-      currentDate: options.currentDate,
-    })).payload.sub
+    uid = (
+      await jwtVerify(token, options.jwks ?? defaultJwks(), {
+        issuer: `https://securetoken.google.com/${projectId}`,
+        audience: projectId,
+        currentDate: options.currentDate,
+      })
+    ).payload.sub
   } catch (error) {
     if (isSigningKeyAvailabilityError(error)) throw new FirebaseSigningKeyUnavailableError(error)
     throw error

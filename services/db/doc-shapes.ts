@@ -1,4 +1,5 @@
 import type { DocumentData } from "firebase/firestore"
+
 import type { MicroTask } from "../api"
 import type { ParkedThought } from "./types"
 

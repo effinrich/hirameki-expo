@@ -20,6 +20,9 @@ expo-env.d.ts
 /android
 /ios
 
+# Older Expo web export default (current `expo export -p web` writes `dist/`)
+web-build/
+
 # Per-machine agent/session state: churns every run, meaningless on another machine
 .cursor/hooks/state/
 .omc/state/

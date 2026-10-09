@@ -1,10 +1,11 @@
 import React from "react"
 import { Pressable, Text, View } from "react-native"
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from "react-native-reanimated"
-import { ChevronDown, ChevronUp } from "../../../theme/icons"
-import { MicroTask } from "../../../services/api"
+
 import { TaskCardMobile } from "../../../components/task-card-mobile"
+import { MicroTask } from "../../../services/api"
 import colors from "../../../theme/colors"
+import { ChevronDown, ChevronUp } from "../../../theme/icons"
 
 interface MainTaskListProps {
   openTasks: MicroTask[]

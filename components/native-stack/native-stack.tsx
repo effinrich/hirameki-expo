@@ -1,5 +1,6 @@
-import React from "react"
 import { Stack } from "expo-router"
+import React from "react"
+
 import colors from "../../theme/colors"
 
 export function NativeStack() {

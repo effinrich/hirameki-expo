@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
+
 import { BrainDumpInput } from "../features/braindump/brain-dump-input/brain-dump-input"
 import { useUntangle } from "../features/braindump/hooks"
 import { UntangleSummary } from "../features/braindump/untangle-summary/untangle-summary"
-import { TaskList } from "../features/tasks/task-list/task-list"
 import { Focus } from "../features/focus/focus/focus"
-import { UnstickMeModal } from "../features/unstick/unstick-me-modal/unstick-me-modal"
 import { DopamineTracker } from "../features/stats/dopamine-tracker/dopamine-tracker"
+import { TaskList } from "../features/tasks/task-list/task-list"
+import { UnstickMeModal } from "../features/unstick/unstick-me-modal/unstick-me-modal"
 import { useParkingLot } from "../shared/hooks/use-parking-lot"
 import { useTasks } from "../shared/hooks/use-tasks"
 import { ErrorBoundary } from "../shared/ui/error-boundary/error-boundary"
@@ -95,9 +96,24 @@ export default function App() {
 
   const hasTasks = tasks.length > 0
 
+  const renderRootErrorFallback = useCallback(
+    ({ reset }: { error: Error; reset: () => void }) => <AppRootErrorFallback onRetry={reset} />,
+    [],
+  )
+  const closeFocus = useCallback(() => setFocusTask(null), [])
+  const renderFocusErrorFallback = useCallback(
+    () => <OverlayErrorFallback onClose={closeFocus} />,
+    [closeFocus],
+  )
+  const closeUnstick = useCallback(() => setIsUnstickOpen(false), [])
+  const renderUnstickErrorFallback = useCallback(
+    () => <OverlayErrorFallback onClose={closeUnstick} />,
+    [closeUnstick],
+  )
+
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-100 flex flex-col font-sans selection:bg-amber-400 selection:text-neutral-950">
-      <ErrorBoundary fallback={({ reset }) => <AppRootErrorFallback onRetry={reset} />}>
+      <ErrorBoundary fallback={renderRootErrorFallback}>
         <AppHeader
           activeView={activeView}
           onChangeView={setActiveView}
@@ -185,9 +201,7 @@ export default function App() {
 
         {/* Focus Radar Modal ("One Thing Mode") */}
         {focusTask && (
-          <ErrorBoundary
-            fallback={() => <OverlayErrorFallback onClose={() => setFocusTask(null)} />}
-          >
+          <ErrorBoundary fallback={renderFocusErrorFallback}>
             <Focus
               task={focusTask}
               isOpen={!!focusTask}
@@ -205,10 +219,7 @@ export default function App() {
         )}
 
         {/* Unstick Me Decision Assistant Modal */}
-        <ErrorBoundary
-          fallback={() => <OverlayErrorFallback onClose={() => setIsUnstickOpen(false)} />}
-          resetKeys={[isUnstickOpen]}
-        >
+        <ErrorBoundary fallback={renderUnstickErrorFallback} resetKeys={[isUnstickOpen]}>
           <UnstickMeModal
             isOpen={isUnstickOpen}
             onClose={() => setIsUnstickOpen(false)}

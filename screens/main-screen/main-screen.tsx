@@ -1,10 +1,12 @@
-import React, { useEffect, useRef, useState } from "react"
 import { Redirect, Stack, useRouter } from "expo-router"
+import React, { useCallback, useEffect, useRef, useState } from "react"
+
 import { LoadingScreen } from "../../components/loading-screen/loading-screen"
 import { Screen } from "../../components/screen/screen"
 import { StatusBanner } from "../../components/status-banner/status-banner"
 import { useAppState } from "../../hooks/app-context"
 import { useTasks } from "../../hooks/use-live-data"
+import { focusHref } from "../../utils/focus-href"
 import { EXAMPLE_DUMP } from "./consts"
 import { useBrainDump, useTaskView } from "./hooks"
 import { MainAccountButton } from "./partials/main-account-button"
@@ -16,7 +18,6 @@ import { MainListHeader } from "./partials/main-list-header"
 import { MainStuckCard } from "./partials/main-stuck-card"
 import { MainTaskList } from "./partials/main-task-list"
 import { MainTaskSkeleton } from "./partials/main-task-skeleton"
-import { focusHref } from "../../utils/focus-href"
 import { Greeting } from "./types"
 import { arrivalGreetingFor, viewSummary } from "./utils"
 
@@ -35,6 +36,19 @@ export default function MainScreen() {
     setArrival(arrivalGreetingFor(tasks))
   }, [tasks, app.dataReady])
 
+  const headerRight = useCallback(
+    () => (
+      <MainAccountButton
+        user={app.user}
+        canSignIn={app.canSignIn}
+        onSignIn={app.signIn}
+        onSignOut={app.signOut}
+        hasUnsyncedChanges={app.hasUnsyncedChanges}
+      />
+    ),
+    [app.user, app.canSignIn, app.signIn, app.signOut, app.hasUnsyncedChanges],
+  )
+
   if (app.onboardingComplete === null) return <LoadingScreen />
   if (!app.onboardingComplete) return <Redirect href="/onboarding" />
   if (!app.dataReady) return <LoadingScreen />
@@ -44,19 +58,7 @@ export default function MainScreen() {
 
   return (
     <>
-      <Stack.Screen
-        options={{
-          headerRight: () => (
-            <MainAccountButton
-              user={app.user}
-              canSignIn={app.canSignIn}
-              onSignIn={app.signIn}
-              onSignOut={app.signOut}
-              hasUnsyncedChanges={app.hasUnsyncedChanges}
-            />
-          ),
-        }}
-      />
+      <Stack.Screen options={{ headerRight }} />
       <Screen>
         <MainGreeting greeting={arrival} openCount={view.openTasks.length} />
 

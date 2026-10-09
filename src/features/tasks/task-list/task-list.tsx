@@ -1,7 +1,14 @@
 import React, { useMemo, useState } from "react"
+
 import { soundService } from "../../../services/sound"
 import { SORT_OPTIONS } from "./consts"
 import { useQuickAddForm } from "./hooks"
+import { QuickAddForm } from "./partials/quick-add-form"
+import { SortModal } from "./partials/sort-modal"
+import { TaskCard } from "./partials/task-card"
+import { TaskFilterBar } from "./partials/task-filter-bar"
+import { TaskListEmptyState } from "./partials/task-list-empty-state"
+import { TaskListFooter } from "./partials/task-list-footer"
 import { FilterTab, SortOption, TaskListProps } from "./types"
 import {
   buildMarkdownPlan,
@@ -10,12 +17,6 @@ import {
   getCategoryCounts,
   sortTasks,
 } from "./utils"
-import { QuickAddForm } from "./partials/quick-add-form"
-import { SortModal } from "./partials/sort-modal"
-import { TaskCard } from "./partials/task-card"
-import { TaskFilterBar } from "./partials/task-filter-bar"
-import { TaskListEmptyState } from "./partials/task-list-empty-state"
-import { TaskListFooter } from "./partials/task-list-footer"
 
 export const TaskList: React.FC<TaskListProps> = ({
   tasks,

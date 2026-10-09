@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test"
+
 import type { MicroTask } from "../../services/api"
 import { INITIAL_SEED_TASKS } from "../../src/data/seed-data"
 import { arrivalGreetingFor } from "./utils"
@@ -13,9 +14,7 @@ const startedSeed = (): MicroTask[] =>
     index === 0
       ? {
           ...task,
-          substeps: task.substeps.map((step, i) =>
-            i === 0 ? { ...step, completed: true } : step,
-          ),
+          substeps: task.substeps.map((step, i) => (i === 0 ? { ...step, completed: true } : step)),
         }
       : task,
   )

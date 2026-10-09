@@ -1,4 +1,5 @@
 import React from "react"
+
 import { BrandMark } from "./brand-mark"
 
 const BEATS: { name: string; detail: string }[] = [

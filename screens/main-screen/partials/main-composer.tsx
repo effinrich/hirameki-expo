@@ -1,10 +1,11 @@
 import React, { RefObject } from "react"
 import { Text, TextInput, View } from "react-native"
-import { Mic, Sparkles, Square } from "../../../theme/icons"
+
 import { Button } from "../../../components/button/button"
 import { StatusBanner } from "../../../components/status-banner/status-banner"
 import { TextField } from "../../../components/text-field/text-field"
 import { useAccessibleAnnouncement } from "../../../hooks/use-accessible-announcement"
+import { Mic, Sparkles, Square } from "../../../theme/icons"
 import { UntangleStatus } from "../types"
 
 interface MainComposerProps {

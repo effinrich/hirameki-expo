@@ -10,5 +10,22 @@
   "bracketSpacing": true,
   "arrowParens": "always",
   "endOfLine": "lf",
-  "ignorePatterns": ["node_modules", "dist", ".output", ".expo/**", ".nitro", "storybook-static/**"]
+  "sortImports": true,
+  "ignorePatterns": [
+    "node_modules",
+    "dist",
+    ".output",
+    ".expo/**",
+    ".nitro",
+    "storybook-static/**",
+    ".wrangler/**",
+    "ios/**",
+    "android/**",
+    "web-build/**",
+    "build/**",
+    "coverage/**",
+    ".commandcode/**",
+    "ContextPool/**",
+    ".agents/**"
+  ]
 }

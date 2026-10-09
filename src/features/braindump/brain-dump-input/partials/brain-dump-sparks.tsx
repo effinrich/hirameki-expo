@@ -1,4 +1,5 @@
 import React from "react"
+
 import { BRAIN_DUMP_TEMPLATES } from "../../../../data/seed-data"
 import { BrainDumpTemplate } from "../types"
 

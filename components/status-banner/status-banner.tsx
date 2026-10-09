@@ -1,8 +1,9 @@
 import React from "react"
 import { Pressable, Text, View } from "react-native"
-import { CircleAlert, WifiOff } from "../../theme/icons"
-import colors from "../../theme/colors"
+
 import { useAccessibleAnnouncement } from "../../hooks/use-accessible-announcement"
+import colors from "../../theme/colors"
+import { CircleAlert, WifiOff } from "../../theme/icons"
 
 interface StatusBannerProps {
   title: string

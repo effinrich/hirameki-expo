@@ -8,6 +8,7 @@ import {
   type DocumentData,
   type Firestore,
 } from "firebase/firestore"
+
 import type { MicroTask } from "../api"
 import { toParkingDoc, toTaskDoc } from "./doc-shapes"
 import { isUntouchedSeed } from "./seed-tasks"
@@ -19,7 +20,8 @@ type DocEntry = [path: string, data: DocumentData]
 
 /** Creates docs that don't exist yet; existing docs win, so reruns never duplicate or overwrite. */
 async function createMissing(firestore: Firestore, entries: DocEntry[]): Promise<void> {
-  for (let start = 0; start < entries.length; start += TRANSACTION_CHUNK) {
+  const commitFrom = async (start: number): Promise<void> => {
+    if (start >= entries.length) return
     const chunk = entries.slice(start, start + TRANSACTION_CHUNK)
     await runTransaction(firestore, async (transaction) => {
       const refs = chunk.map(([path]) => doc(firestore, path))
@@ -28,7 +30,9 @@ async function createMissing(firestore: Firestore, entries: DocEntry[]): Promise
         if (!snapshot.exists()) transaction.set(refs[index], chunk[index][1])
       })
     })
+    await commitFrom(start + TRANSACTION_CHUNK)
   }
+  await commitFrom(0)
 }
 
 /**

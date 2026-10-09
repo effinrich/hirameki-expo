@@ -1,3 +1,4 @@
+import { logError } from "../shared/utils/logger"
 import { auth } from "./firebase"
 
 // Error handling types and function required by Firebase Integration Skill
@@ -49,6 +50,6 @@ export function handleFirestoreError(
     operationType,
     path,
   }
-  console.error("Firestore Error: ", JSON.stringify(errInfo))
+  logError("Firestore Error: ", JSON.stringify(errInfo))
   throw new Error(JSON.stringify(errInfo))
 }

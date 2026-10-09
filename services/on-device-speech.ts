@@ -1,23 +1,23 @@
 import { canUseOnDevice, type SpeechCapability } from "./speech-capability"
 
-export class OnDeviceSpeech {
-  static canUse = canUseOnDevice
+export const OnDeviceSpeech = {
+  canUse: canUseOnDevice,
 
-  static probe(): SpeechCapability {
+  probe(): SpeechCapability {
     return { recognitionAvailable: false, onDeviceSupported: false }
-  }
+  },
 
-  static async requestPermission(): Promise<boolean> {
+  async requestPermission(): Promise<boolean> {
     return false
-  }
+  },
 
-  static begin(): void {}
+  begin(): void {},
 
-  static finish(): Promise<string> {
+  finish(): Promise<string> {
     return Promise.resolve("")
-  }
+  },
 
-  static abort(): void {}
+  abort(): void {},
 
-  static release(): void {}
+  release(): void {},
 }

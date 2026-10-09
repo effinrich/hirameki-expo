@@ -1,10 +1,12 @@
-import React, { useState } from "react"
 import confetti from "canvas-confetti"
-import { EnergyLevel, PriorityLevel } from "../../../types"
+import React, { useState } from "react"
+
+import { apiBreakdownTask } from "../../../services/api"
 import { soundService } from "../../../services/sound"
 import { SIGN_IN_TO_USE_AI } from "../../../shared/consts/ai"
-import { apiBreakdownTask } from "../../../services/api"
 import { NewTaskInput } from "../../../shared/types/task"
+import { logError } from "../../../shared/utils/logger"
+import { EnergyLevel, PriorityLevel } from "../../../types"
 import { completionConfetti, priorityCycle } from "./consts"
 import { TaskCardProps } from "./types"
 import { buildQuickAddTask } from "./utils"
@@ -101,7 +103,7 @@ export function useTaskCardActions({
       })
       setIsExpanded(true)
     } catch (err) {
-      console.error(err)
+      logError(err)
       const status = (err as { status?: number } | null)?.status
       const message = err instanceof Error ? err.message : ""
       setBreakdownError(

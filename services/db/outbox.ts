@@ -1,6 +1,7 @@
 import "./polyfills"
 import { startOfflineExecutor, type OfflineExecutor } from "@tanstack/offline-transactions"
 import { ReactNativeOnlineDetector } from "@tanstack/offline-transactions/dist/cjs/connectivity/ReactNativeOnlineDetector.cjs"
+
 import type { MicroTask } from "../api"
 import { db } from "../firebase"
 import { toParkingDoc, toTaskDoc } from "./doc-shapes"

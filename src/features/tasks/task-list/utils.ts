@@ -1,6 +1,6 @@
-import { EnergyLevel, MicroTask, PriorityLevel } from "../../../types"
 import { DEFAULT_CATEGORIES } from "../../../data/categories"
 import { NewTaskInput } from "../../../shared/types/task"
+import { EnergyLevel, MicroTask, PriorityLevel } from "../../../types"
 import { SORT_OPTIONS, energyValues, priorityValues } from "./consts"
 import { FilterTab, SortOption } from "./types"
 

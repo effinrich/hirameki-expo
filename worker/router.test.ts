@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test"
+
 import { API_PATHS, handleApiRequest } from "./router"
 
 function request(path: string, init: RequestInit = {}): Request {

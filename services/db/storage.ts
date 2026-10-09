@@ -39,7 +39,9 @@ export function removeDeviceKeys(prefix: string, keep?: string): void {
 
 export function prefixedStorageAdapter(prefix: string): StorageAdapter {
   const keys = async () =>
-    (await kv.getAllKeysAsync()).filter((key) => key.startsWith(prefix)).map((key) => key.slice(prefix.length))
+    (await kv.getAllKeysAsync())
+      .filter((key) => key.startsWith(prefix))
+      .map((key) => key.slice(prefix.length))
 
   return {
     get: (key) => kv.getItemAsync(prefix + key),
@@ -49,7 +51,7 @@ export function prefixedStorageAdapter(prefix: string): StorageAdapter {
     },
     keys,
     clear: async () => {
-      for (const key of await keys()) await kv.removeItemAsync(prefix + key)
+      await Promise.all((await keys()).map((key) => kv.removeItemAsync(prefix + key)))
     },
   }
 }

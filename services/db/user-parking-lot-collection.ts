@@ -1,5 +1,6 @@
 import "./polyfills"
 import { createCollection } from "@tanstack/db"
+
 import { db } from "../firebase"
 import { fromParkingDoc } from "./doc-shapes"
 import { firestoreCollectionOptions } from "./firestore-collection"

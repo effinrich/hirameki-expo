@@ -1,6 +1,8 @@
+import * as Notifications from "expo-notifications"
 import { useEffect, useRef, useState } from "react"
 import { Platform } from "react-native"
-import * as Notifications from "expo-notifications"
+
+import { logError } from "../../src/shared/utils/logger"
 import * as Haptics from "../../utils/haptics"
 import { parseFocusSeconds } from "./utils"
 
@@ -68,7 +70,7 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
     }
 
     updateScheduledNotification().catch((error) => {
-      console.error("Failed to update focus notification:", error)
+      logError("Failed to update focus notification:", error)
     })
 
     return () => {
@@ -80,7 +82,7 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
     return () => {
       if (notificationIdRef.current) {
         Notifications.cancelScheduledNotificationAsync(notificationIdRef.current).catch((error) => {
-          console.error("Failed to cancel focus notification:", error)
+          logError("Failed to cancel focus notification:", error)
         })
       }
     }

@@ -7,6 +7,7 @@ import Animated, {
   withRepeat,
   withTiming,
 } from "react-native-reanimated"
+
 import { useAccessibleAnnouncement } from "../../../hooks/use-accessible-announcement"
 import { SKELETON_ROWS } from "../consts"
 

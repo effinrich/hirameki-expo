@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test"
+
 import { createCollection, type StorageApi } from "@tanstack/db"
 import {
   NonRetriableError,
@@ -16,14 +17,15 @@ import {
   collection,
   setDoc,
 } from "firebase/firestore"
+
 import type { MicroTask } from "../services/api"
-import { INITIAL_SEED_TASKS } from "../src/data/seed-data"
 import { fromParkingDoc, fromTaskDoc, toParkingDoc, toTaskDoc } from "../services/db/doc-shapes"
 import { firestoreCollectionOptions } from "../services/db/firestore-collection"
 import { firestoreMutationFn } from "../services/db/firestore-writer"
 import { migrateGuestData } from "../services/db/migrate-guest-data"
 import { singleContextLeader } from "../services/db/single-context-leader"
 import type { ParkedThought } from "../services/db/types"
+import { INITIAL_SEED_TASKS } from "../src/data/seed-data"
 import { disposeApps, signedInUser, type TestUser } from "./emulator"
 
 let user: TestUser
@@ -66,11 +68,14 @@ function toggleableOnline(online: boolean): OnlineDetector & { goOnline: () => v
 }
 
 async function waitFor(check: () => boolean | Promise<boolean>, timeoutMs = 5000): Promise<void> {
-  const start = Date.now()
-  while (!(await check())) {
-    if (Date.now() - start > timeoutMs) throw new Error("Timed out waiting for condition")
+  const deadline = Date.now() + timeoutMs
+  const poll = async (): Promise<void> => {
+    if (await check()) return
+    if (Date.now() > deadline) throw new Error("Timed out waiting for condition")
     await new Promise((resolve) => setTimeout(resolve, 50))
+    await poll()
   }
+  await poll()
 }
 
 const task = (id: string, extra: Partial<MicroTask> = {}): MicroTask => ({
@@ -152,13 +157,19 @@ describe("firestore collection", () => {
     const { tasks } = userCollections(user.uid, cache)
     await tasks.preload()
 
-    await setDoc(doc(user.db, `users/${user.uid}/tasks/remote_1`), toTaskDoc(task("remote_1"), user.uid))
+    await setDoc(
+      doc(user.db, `users/${user.uid}/tasks/remote_1`),
+      toTaskDoc(task("remote_1"), user.uid),
+    )
     await waitFor(() => tasks.has("remote_1"))
     expect(tasks.get("remote_1")?.completedAt).toBeUndefined()
 
     await setDoc(
       doc(user.db, `users/${user.uid}/tasks/remote_1`),
-      toTaskDoc(task("remote_1", { completed: true, completedAt: "2026-09-29T13:00:00.000Z" }), user.uid),
+      toTaskDoc(
+        task("remote_1", { completed: true, completedAt: "2026-09-29T13:00:00.000Z" }),
+        user.uid,
+      ),
     )
     await waitFor(() => tasks.get("remote_1")?.completed === true)
 
@@ -202,7 +213,10 @@ describe("offline outbox", () => {
     const outbox = outboxFor(user.uid, collections, toggleableOnline(true))
     await outbox.waitForInit()
 
-    const tx = outbox.createOfflineTransaction({ mutationFnName: "firestoreWrite", autoCommit: false })
+    const tx = outbox.createOfflineTransaction({
+      mutationFnName: "firestoreWrite",
+      autoCommit: false,
+    })
     tx.mutate(() => collections.tasks.insert(task("outbox_1")))
     expect(collections.tasks.has("outbox_1")).toBe(true)
     await tx.commit()
@@ -215,14 +229,20 @@ describe("offline outbox", () => {
 
   test("a rules rejection rolls the optimistic change back verbatim", async () => {
     const collections = userCollections(user.uid, memoryStorage())
-    await setDoc(doc(user.db, `users/${user.uid}/tasks/keep_me`), toTaskDoc(task("keep_me"), user.uid))
+    await setDoc(
+      doc(user.db, `users/${user.uid}/tasks/keep_me`),
+      toTaskDoc(task("keep_me"), user.uid),
+    )
     await collections.tasks.preload()
     await waitFor(() => collections.tasks.has("keep_me"))
     const before = JSON.stringify(collections.tasks.get("keep_me"))
     const outbox = outboxFor(user.uid, collections, toggleableOnline(true))
     await outbox.waitForInit()
 
-    const update = outbox.createOfflineTransaction({ mutationFnName: "firestoreWrite", autoCommit: false })
+    const update = outbox.createOfflineTransaction({
+      mutationFnName: "firestoreWrite",
+      autoCommit: false,
+    })
     update.mutate(() =>
       collections.tasks.update("keep_me", (draft) => {
         draft.title = ""
@@ -234,7 +254,10 @@ describe("offline outbox", () => {
     // The SDK's own latency-compensated snapshot reverts once the server rejects the write.
     await waitFor(() => JSON.stringify(collections.tasks.get("keep_me")) === before)
 
-    const insert = outbox.createOfflineTransaction({ mutationFnName: "firestoreWrite", autoCommit: false })
+    const insert = outbox.createOfflineTransaction({
+      mutationFnName: "firestoreWrite",
+      autoCommit: false,
+    })
     insert.mutate(() => collections.tasks.insert(task("bad id!")))
     expect(collections.tasks.has("bad id!")).toBe(true)
     await expect(insert.commit()).rejects.toBeInstanceOf(NonRetriableError)
@@ -250,15 +273,24 @@ describe("offline outbox", () => {
     const offlineOutbox = outboxFor(user.uid, first, toggleableOnline(false), outboxData)
     await offlineOutbox.waitForInit()
 
-    const tx = offlineOutbox.createOfflineTransaction({ mutationFnName: "firestoreWrite", autoCommit: false })
+    const tx = offlineOutbox.createOfflineTransaction({
+      mutationFnName: "firestoreWrite",
+      autoCommit: false,
+    })
     tx.mutate(() =>
-      first.parkingLot.insert({ id: "thought_offline", text: "Call mum", createdAt: "2026-09-29T12:00:00.000Z" }),
+      first.parkingLot.insert({
+        id: "thought_offline",
+        text: "Call mum",
+        createdAt: "2026-09-29T12:00:00.000Z",
+      }),
     )
     void tx.commit().catch(() => {})
     await waitFor(() => outboxData.size > 0)
     offlineOutbox.dispose()
     await first.parkingLot.cleanup()
-    expect((await getDoc(doc(user.db, `users/${user.uid}/parkingLot/thought_offline`))).exists()).toBe(false)
+    expect(
+      (await getDoc(doc(user.db, `users/${user.uid}/parkingLot/thought_offline`))).exists(),
+    ).toBe(false)
 
     const second = userCollections(user.uid, memoryStorage())
     await second.parkingLot.preload()
@@ -280,10 +312,12 @@ describe("offline outbox", () => {
 describe("guest migration", () => {
   test("is idempotent, never overwrites, and seeds only brand-new accounts", async () => {
     const fresh = await signedInUser("migrate")
-    const seeds = INITIAL_SEED_TASKS.map((seed) => ({ ...seed }))
+    const seeds = INITIAL_SEED_TASKS.map((seed) => structuredClone(seed))
     const guest = {
       tasks: [...seeds, task("guest_own")],
-      thoughts: [{ id: "thought_guest", text: "Water plants", createdAt: "2026-09-29T12:00:00.000Z" }],
+      thoughts: [
+        { id: "thought_guest", text: "Water plants", createdAt: "2026-09-29T12:00:00.000Z" },
+      ],
     }
 
     await migrateGuestData(fresh.db, fresh.uid, guest)
@@ -302,6 +336,8 @@ describe("guest migration", () => {
 
     await deleteDoc(doc(fresh.db, `users/${fresh.uid}/tasks/seed-task-1`))
     await migrateGuestData(fresh.db, fresh.uid, guest)
-    expect((await getDoc(doc(fresh.db, `users/${fresh.uid}/tasks/seed-task-1`))).exists()).toBe(false)
+    expect((await getDoc(doc(fresh.db, `users/${fresh.uid}/tasks/seed-task-1`))).exists()).toBe(
+      false,
+    )
   })
 })

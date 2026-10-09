@@ -1,8 +1,10 @@
 import { Type } from "@google/genai"
+
 import { guardAiRequest, parseJsonBody } from "../../server/ai-guard"
 import { JSON_BODY_MAX_BYTES } from "../../server/consts"
 import { getAi, getGeminiApiKey } from "../../server/gemini"
 import { responseForGeminiError } from "../../server/gemini-errors"
+import { logError } from "../../src/shared/utils/logger"
 
 // 3. Unstick Me (Emergency Decision Helper)
 export async function POST(request: Request) {
@@ -59,10 +61,10 @@ Provide warm, compassionate ADHD-friendly reasoning and a 2-minute "Spark Challe
 
     const parsed = JSON.parse(response.text || "{}")
     return Response.json(parsed)
-  } catch (err: any) {
+  } catch (err: unknown) {
     const locationResponse = responseForGeminiError(err)
     if (locationResponse) return locationResponse
-    console.error("Error in /api/unstick-me:", err)
+    logError("Error in /api/unstick-me:", err)
     const first = body.tasks?.[0] || {
       id: "fallback",
       title: "Start simplest item",

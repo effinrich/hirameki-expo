@@ -1,5 +1,6 @@
-import { Platform } from "react-native"
 import Constants from "expo-constants"
+import { Platform } from "react-native"
+
 import { auth } from "./firebase"
 
 export type ApiErrorKind = "offline" | "server" | "bad-response" | "sign-in" | "rate-limited"

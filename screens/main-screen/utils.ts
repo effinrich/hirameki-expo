@@ -1,4 +1,5 @@
 import { caseWhen, eq, type lower } from "@tanstack/db"
+
 import { MicroTask } from "../../services/api"
 import { isUntouchedSeed } from "../../services/db/seed-tasks"
 import { ALL_AREAS, ENERGY_ORDER, SORT_OPTIONS } from "./consts"

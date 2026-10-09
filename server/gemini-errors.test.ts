@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test"
+
 import {
   GEMINI_LOCATION_UNSUPPORTED,
   isGeminiLocationUnsupported,

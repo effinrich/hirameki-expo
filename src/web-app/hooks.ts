@@ -1,7 +1,17 @@
-import { useEffect, useState } from "react"
 import { User } from "firebase/auth"
+import { useEffect, useState } from "react"
+
 import { friendlySignInError, signInWithGoogle, signOutUser } from "../services/auth"
 import { auth, testFirestoreConnection } from "../services/firebase"
+import { logError } from "../shared/utils/logger"
+
+async function handleSignOut() {
+  try {
+    await signOutUser()
+  } catch (err) {
+    logError("Sign out error:", err)
+  }
+}
 
 // Test Firestore connection on boot (required by Firebase integration skill)
 export function useFirestoreConnectionTest() {
@@ -35,16 +45,8 @@ export function useAuth() {
     try {
       await signInWithGoogle()
     } catch (err) {
-      console.error("Google sign in error:", err)
+      logError("Google sign in error:", err)
       setAuthError(friendlySignInError(err))
-    }
-  }
-
-  const handleSignOut = async () => {
-    try {
-      await signOutUser()
-    } catch (err) {
-      console.error("Sign out error:", err)
     }
   }
 

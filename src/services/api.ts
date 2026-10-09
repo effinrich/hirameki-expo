@@ -1,8 +1,26 @@
 import { SIGN_IN_TO_USE_AI } from "../shared/consts/ai"
-import { MicroTask, UnstickResult } from "../types"
+import { createUnstickPayload } from "../shared/utils/unstick-payload"
+import { MicroTask, PriorityLevel, UnstickResult } from "../types"
 import { resolveWebApiUrl } from "./api-url"
 import { auth } from "./firebase"
-import { createUnstickPayload } from "../shared/utils/unstick-payload"
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {}
+}
+
+function stringOr(value: unknown, fallback: string): string {
+  return typeof value === "string" && value.length > 0 ? value : fallback
+}
+
+function substepText(sub: unknown): string {
+  if (typeof sub === "string") return sub
+  const text = asRecord(sub).text
+  return typeof text === "string" ? text : ""
+}
+
+const PRIORITIES = new Set<PriorityLevel>(["high", "medium", "low"])
 
 type FetchFailure = Error & { status?: number }
 
@@ -49,37 +67,42 @@ export async function apiUntangleBrainDump(
   }
 
   const data = await res.json()
+  const rawTasks = Array.isArray(data.tasks) ? data.tasks : []
   // Format tasks with substep structure
-  const formattedTasks: MicroTask[] = (data.tasks || []).map((t: any, index: number) => ({
-    id: t.id || `task_${Date.now()}_${index}`,
-    title: t.title || "Untitled Action",
-    firstPhysicalStep: t.firstPhysicalStep || "Open relevant tool or app",
-    estimatedMinutes: Number(t.estimatedMinutes) || 10,
-    energyLevel: t.energyLevel || "medium",
-    category: t.category || "Personal",
-    priority: ["high", "medium", "low"].includes(t.priority) ? t.priority : "medium",
-    whyItMatters: t.whyItMatters || "Frees up mental RAM and eases overwhelm",
-    substeps: Array.isArray(t.substeps)
-      ? t.substeps.map((sub: string, sIdx: number) => ({
-          id: `sub_${Date.now()}_${index}_${sIdx}`,
-          text: typeof sub === "string" ? sub : (sub as any).text,
-          completed: false,
-        }))
-      : [
-          {
-            id: `sub_${Date.now()}_${index}_0`,
-            text: "Start with 2-minute timer",
+  const formattedTasks: MicroTask[] = rawTasks.map((raw: unknown, index: number) => {
+    const t = asRecord(raw)
+    const priority = t.priority
+    return {
+      id: stringOr(t.id, `task_${Date.now()}_${index}`),
+      title: stringOr(t.title, "Untitled Action"),
+      firstPhysicalStep: stringOr(t.firstPhysicalStep, "Open relevant tool or app"),
+      estimatedMinutes: Number(t.estimatedMinutes) || 10,
+      energyLevel: stringOr(t.energyLevel, "medium") as MicroTask["energyLevel"],
+      category: stringOr(t.category, "Personal"),
+      priority: PRIORITIES.has(priority as PriorityLevel) ? (priority as PriorityLevel) : "medium",
+      whyItMatters: stringOr(t.whyItMatters, "Frees up mental RAM and eases overwhelm"),
+      substeps: Array.isArray(t.substeps)
+        ? t.substeps.map((sub: unknown, sIdx: number) => ({
+            id: `sub_${Date.now()}_${index}_${sIdx}`,
+            text: substepText(sub),
             completed: false,
-          },
-          {
-            id: `sub_${Date.now()}_${index}_1`,
-            text: "Complete first micro piece",
-            completed: false,
-          },
-        ],
-    completed: false,
-    createdAt: new Date().toISOString(),
-  }))
+          }))
+        : [
+            {
+              id: `sub_${Date.now()}_${index}_0`,
+              text: "Start with 2-minute timer",
+              completed: false,
+            },
+            {
+              id: `sub_${Date.now()}_${index}_1`,
+              text: "Complete first micro piece",
+              completed: false,
+            },
+          ],
+      completed: false,
+      createdAt: new Date().toISOString(),
+    }
+  })
 
   return {
     summary: data.summary || "I've organized your thoughts into bite-sized momentum.",
