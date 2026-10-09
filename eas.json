@@ -5,6 +5,8 @@
   },
   "build": {
     "development": {
+      "bun": "1.4.2",
+      "node": "22.14.0",
       "distribution": "internal",
       "android": {
         "buildType": "apk",
@@ -16,11 +18,16 @@
       }
     },
     "preview": {
+      "bun": "1.4.2",
+      "node": "22.14.0",
       "distribution": "internal",
       "android": {
         "buildType": "apk"
       }
     },
-    "production": {}
+    "production": {
+      "bun": "1.4.2",
+      "node": "22.14.0"
+    }
   }
 }
