@@ -34,8 +34,6 @@ const easConfig = JSON.parse(readFileSync(join(root, "eas.json"), "utf8")) as {
   build?: Record<string, EasBuildProfile>
 }
 
-const bunLockHead = readFileSync(join(root, "bun.lock"), "utf8").slice(0, 80)
-
 describe("native app config", () => {
   test("reuses the existing iOS bundle identifier and Android package", () => {
     expect(appConfig.expo.ios?.bundleIdentifier).toBe("com.untangle.adhd")
