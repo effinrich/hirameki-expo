@@ -18,7 +18,7 @@ export const QuickAddForm: React.FC<QuickAddFormProps> = ({ form, categoryNames,
       <div className="text-xs font-semibold text-amber-300">Add a step</div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label htmlFor="quick-add-title" className="text-[11px] text-neutral-400 block mb-1">
+          <label htmlFor="quick-add-title" className="text-micro text-neutral-400 block mb-1">
             Step title
           </label>
           <input
@@ -32,7 +32,7 @@ export const QuickAddForm: React.FC<QuickAddFormProps> = ({ form, categoryNames,
           />
         </div>
         <div>
-          <label htmlFor="quick-add-first-step" className="text-[11px] text-neutral-400 block mb-1">
+          <label htmlFor="quick-add-first-step" className="text-micro text-neutral-400 block mb-1">
             First physical action (the spark)
           </label>
           <input
@@ -48,7 +48,7 @@ export const QuickAddForm: React.FC<QuickAddFormProps> = ({ form, categoryNames,
 
       <div className="flex flex-wrap items-center gap-3 pt-1">
         <div className="flex items-center gap-2">
-          <label htmlFor="quick-add-category" className="text-[11px] text-neutral-400">
+          <label htmlFor="quick-add-category" className="text-micro text-neutral-400">
             Category
           </label>
           <select
@@ -66,7 +66,7 @@ export const QuickAddForm: React.FC<QuickAddFormProps> = ({ form, categoryNames,
         </div>
 
         <div className="flex items-center gap-2">
-          <label htmlFor="quick-add-priority" className="text-[11px] text-neutral-400">
+          <label htmlFor="quick-add-priority" className="text-micro text-neutral-400">
             Priority
           </label>
           <select
@@ -82,7 +82,7 @@ export const QuickAddForm: React.FC<QuickAddFormProps> = ({ form, categoryNames,
         </div>
 
         <div className="flex items-center gap-2">
-          <label htmlFor="quick-add-minutes" className="text-[11px] text-neutral-400">
+          <label htmlFor="quick-add-minutes" className="text-micro text-neutral-400">
             Minutes
           </label>
           <input
@@ -97,7 +97,7 @@ export const QuickAddForm: React.FC<QuickAddFormProps> = ({ form, categoryNames,
         </div>
 
         <div className="flex items-center gap-2">
-          <label htmlFor="quick-add-energy" className="text-[11px] text-neutral-400">
+          <label htmlFor="quick-add-energy" className="text-micro text-neutral-400">
             Energy
           </label>
           <select

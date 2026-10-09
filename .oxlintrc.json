@@ -61,7 +61,7 @@
     ]
   },
   "options": {
-    "typeAware": false
+    "typeAware": true
   },
   "ignorePatterns": [
     "node_modules",
@@ -70,9 +70,7 @@
     ".tanstack/**",
     ".nitro",
     "storybook-static/**",
-    "**/routeTree.gen.ts",
-    "**/integrations/supabase/types.ts",
-    "eslint.config.migrate.mjs",
+    "**/build/**",
     ".opencode/**",
     ".agents/**",
     ".github/skills/**",

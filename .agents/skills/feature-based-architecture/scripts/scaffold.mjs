@@ -8,8 +8,8 @@
 //
 // Names must be kebab-case. Refuses to overwrite an existing component folder. Prints the created tree.
 
-import { mkdir, writeFile } from "node:fs/promises"
 import { existsSync } from "node:fs"
+import { mkdir, writeFile } from "node:fs/promises"
 import { resolve, join, basename, relative } from "node:path"
 
 const [featureArg, componentArg] = process.argv.slice(2)

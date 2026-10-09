@@ -93,7 +93,7 @@ Move code as-is; renames and logic rewrites belong in a separate change.
 4. Pure logic (filters, sorts, counts, formatters, payload builders) -> `utils.ts`, called from the component (inside `useMemo` if it already was).
 5. State plus the handlers that use it -> a named hook in `hooks.ts`. State that must survive a child unmounting stays in the parent (as a hook the parent calls).
 6. Each commented JSX section -> `partials/<name>.tsx`. The file is named after its component; a partial that only serves one parent carries that parent's name in its component name (`TaskCardActions` -> `task-card-actions.tsx`).
-7. Type-check, lint, and confirm the UI renders and behaves the same.
+7. Run the configured type, lint, and format checks. Fix errors and warnings introduced by your changes; oxlint warnings are advisory, so unrelated existing findings in touched files may remain and should be reported. Confirm the UI renders and behaves the same.
 
 ## New project
 

@@ -1,4 +1,5 @@
 # Taste
+
 - Expects audits/reviews to cover all surfaces and platforms, not just the slice the agent initially chooses (e.g. both the web UI and the native/mobile screens) — explicitly pushed back when a design checkup scoped itself to web only and asked for another pass over the screens. Confidence: 0.7
 - Wants the agent to commit changes proactively ("commit at will") without pausing to ask for confirmation first — treats a "don't commit unless asked" rule as wrong. Version control is the agent's to drive; pushing/other shared-state actions are a separate matter. Confidence: 0.85
 - Tests are the default, not optional: spec-driven development (SDD) and TDD (spec first, then red/green/refactor) drive the work, and every change is expected to arrive with test coverage appropriate to its layer. Never write or keep a rule that says the repo has no test runner, discourages adding test files, or asks permission before adding tests. Confidence: 0.95

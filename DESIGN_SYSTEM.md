@@ -62,7 +62,7 @@ Every category has a dedicated hue with subtle 10% opacity backdrops and crisp b
 | **Section Header** | `text-base font-semibold text-neutral-200`                            | Brain Dump, Step list            |
 | **Task Title**     | `text-sm font-semibold text-neutral-100 leading-snug`                 | Action step title                |
 | **Physical Step**  | `text-xs text-neutral-300 font-normal leading-relaxed`                | Immediate physical micro-action  |
-| **Micro-Label**    | `text-[10px]` or `text-[11px] font-semibold uppercase tracking-wider` | Section categories, battery cues |
+| **Micro-Label**    | `text-micro` (`10px` / `14px` leading). `font-semibold uppercase tracking-wider` stays at the call site | Section categories, battery cues |
 
 ---
 
