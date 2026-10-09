@@ -42,7 +42,7 @@ bun run start   # iOS/Android
 
 ### 3. Native Android / iOS builds
 
-`app.json` already has `ios.bundleIdentifier` and `android.package` (`com.untangle.adhd`). `eas.json` defines `development`, `preview`, and `production` profiles. Native `android/` and `ios/` dirs are generated (gitignored); do not commit them.
+`app.json` already has `ios.bundleIdentifier` and `android.package` (`com.untangle.adhd`). `eas.json` defines `development`, `preview`, `preview-simulator`, and `production` profiles. Native `android/` and `ios/` dirs are generated (gitignored); do not commit them.
 
 Local Android debug APK (needs JDK 17+ and Android SDK):
 
@@ -58,7 +58,13 @@ npx eas-cli@latest login
 npx eas-cli@latest build --platform ios --profile development
 ```
 
-`development` produces a debug simulator build; `preview` produces an internal installable build. Do not set `developmentClient` unless you also add `expo-dev-client` — local JS still uses Expo Go as above.
+`development` produces a debug simulator build (needs Metro); `preview` produces an internal installable build. For a Simulator `.app` with the JS bundle embedded (no packager):
+
+```bash
+npx eas-cli build -p ios --profile preview-simulator
+```
+
+EAS CLI offers to install the resulting `.app` on the Simulator; you can also extract the tar.gz and drag the `.app` onto the Simulator. No paid Apple Developer account is required. Do not set `developmentClient` unless you also add `expo-dev-client` — local JS still uses Expo Go as above.
 
 ---
 
