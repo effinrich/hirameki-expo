@@ -46,7 +46,9 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
 
       const { status: existingStatus } = await Notifications.getPermissionsAsync()
       const status =
-        existingStatus === "granted" ? existingStatus : (await Notifications.requestPermissionsAsync()).status
+        existingStatus === "granted"
+          ? existingStatus
+          : (await Notifications.requestPermissionsAsync()).status
       if (cancelled || status !== "granted") return
 
       const notificationId = await Notifications.scheduleNotificationAsync({

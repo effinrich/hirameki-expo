@@ -30,7 +30,7 @@ description: Where tests and stories go, how to run them, and how to verify chan
 - Feature layout: `node .agents/skills/feature-based-architecture/scripts/validate.mjs`.
 - Web UI changes: exercise the changed flow in the browser with `bun run web`. Reuse a running server; do not start a second one.
 
-## Hard rule: zero type, style, and format findings
+## Hard rule: no type or lint errors, clean formatting
 
 Applies to every agent on every change, no exceptions.
 
