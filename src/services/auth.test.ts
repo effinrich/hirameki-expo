@@ -1,6 +1,41 @@
-import { describe, expect, test } from "bun:test"
+import { afterEach, describe, expect, mock, test } from "bun:test"
 
 import { friendlySignInError } from "./auth-errors"
+
+const fakeUser = {
+  uid: "uid-1",
+  email: "ada@test.dev",
+  displayName: "Ada",
+  photoURL: "",
+}
+
+const signInWithPopupMock = mock(() => Promise.resolve({ user: fakeUser }))
+const getDocMock = mock(() => Promise.resolve({ exists: () => false }))
+const setDocMock = mock(() => Promise.resolve())
+const logErrorMock = mock((_message?: string, _err?: unknown) => {})
+const logWarnMock = mock((_message?: string, _err?: unknown) => {})
+
+mock.module("firebase/auth", () => ({
+  signInWithPopup: signInWithPopupMock,
+  signOut: mock(() => Promise.resolve()),
+}))
+
+mock.module("firebase/firestore", () => ({
+  doc: mock(() => ({ path: "users/uid-1" })),
+  getDoc: getDocMock,
+  setDoc: setDocMock,
+}))
+
+mock.module("./firebase", () => ({
+  auth: {},
+  db: {},
+  googleProvider: {},
+}))
+
+mock.module("../shared/utils/logger", () => ({
+  logError: logErrorMock,
+  logWarn: logWarnMock,
+}))
 
 describe("friendlySignInError", () => {
   test("rewrites auth/unauthorized-domain", () => {
@@ -16,5 +51,38 @@ describe("friendlySignInError", () => {
     expect(friendlySignInError({ code: "auth/popup-closed-by-user" })).toBe(
       "Google sign-in was cancelled.",
     )
+  })
+})
+
+describe("signInWithGoogle", () => {
+  afterEach(() => {
+    signInWithPopupMock.mockReset()
+    getDocMock.mockReset()
+    setDocMock.mockReset()
+    logErrorMock.mockReset()
+    logWarnMock.mockReset()
+    signInWithPopupMock.mockImplementation(() => Promise.resolve({ user: fakeUser }))
+    getDocMock.mockImplementation(() => Promise.resolve({ exists: () => false }))
+    setDocMock.mockImplementation(() => Promise.resolve())
+  })
+
+  test("auth succeeds + profile write throws => no sign-in error state", async () => {
+    const { signInWithGoogle } = await import("./auth")
+    const profileError = Object.assign(new Error("Missing or insufficient permissions."), {
+      code: "permission-denied",
+    })
+    setDocMock.mockImplementation(() => Promise.reject(profileError))
+
+    // useAuth only sets the sign-in banner when this promise rejects
+    let authError: string | null = null
+    const user = await signInWithGoogle().catch((err: unknown) => {
+      authError = friendlySignInError(err)
+      return null
+    })
+
+    expect(user?.uid).toBe(fakeUser.uid)
+    expect(authError).toBeNull()
+    expect(logErrorMock.mock.calls.some((call) => call[0] === "Sign in failed:")).toBe(false)
+    expect(logWarnMock.mock.calls.some((call) => call[0]?.includes("profile"))).toBe(true)
   })
 })
