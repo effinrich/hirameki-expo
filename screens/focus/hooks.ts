@@ -4,7 +4,8 @@ import { Platform } from "react-native"
 
 import { logError } from "../../src/shared/utils/logger"
 import * as Haptics from "../../utils/haptics"
-import { parseFocusSeconds } from "./utils"
+import { NotificationPermissionState } from "./types"
+import { focusStartMode, parseFocusSeconds, permissionStateFrom } from "./utils"
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -14,16 +15,69 @@ Notifications.setNotificationHandler({
   }),
 })
 
+// Reads the permission without prompting; only `request` shows the system alert.
+function useNotificationPermission() {
+  const [state, setState] = useState<NotificationPermissionState>(
+    Platform.OS === "web" ? "denied" : "checking",
+  )
+
+  useEffect(() => {
+    if (Platform.OS === "web") return undefined
+    let cancelled = false
+    Notifications.getPermissionsAsync()
+      .then((response) => {
+        if (!cancelled) setState(permissionStateFrom(response))
+      })
+      .catch((error) => {
+        logError("Failed to read notification permission:", error)
+        if (!cancelled) setState("denied")
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const request = async () => {
+    try {
+      setState(permissionStateFrom(await Notifications.requestPermissionsAsync()))
+    } catch (error) {
+      logError("Failed to request notification permission:", error)
+      setState("denied")
+    }
+  }
+
+  return { state, request }
+}
+
 // Countdown plus a local push notification scheduled for when the sprint ends
-export function useFocusTimer(title: string | undefined, minutes: string | undefined) {
+export function useFocusTimer(
+  title: string | undefined,
+  minutes: string | undefined,
+  hasTask: boolean,
+) {
+  const permission = useNotificationPermission()
+  const startMode = focusStartMode(permission.state, hasTask)
   const notificationIdRef = useRef<string | null>(null)
   const secondsRemainingRef = useRef(parseFocusSeconds(minutes))
 
   const [secondsRemaining, setSecondsRemaining] = useState(parseFocusSeconds(minutes))
-  const [isRunning, setIsRunning] = useState(true)
+  const [hasStarted, setHasStarted] = useState(false)
+  const [isRunning, setIsRunning] = useState(false)
   useEffect(() => {
     secondsRemainingRef.current = secondsRemaining
   }, [secondsRemaining])
+
+  useEffect(() => {
+    if (hasStarted || startMode !== "auto") return
+    setSecondsRemaining(parseFocusSeconds(minutes))
+    setHasStarted(true)
+    setIsRunning(true)
+  }, [hasStarted, startMode, minutes])
+
+  // A step deleted mid-sprint stops its countdown, which also cancels the notification.
+  useEffect(() => {
+    if (!hasTask) setIsRunning(false)
+  }, [hasTask])
 
   useEffect(() => {
     let cancelled = false
@@ -42,14 +96,7 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
       if (notificationIdRef.current) {
         await Notifications.cancelScheduledNotificationAsync(notificationIdRef.current)
       }
-      if (cancelled || secondsRemainingRef.current <= 0) return
-
-      const { status: existingStatus } = await Notifications.getPermissionsAsync()
-      const status =
-        existingStatus === Notifications.PermissionStatus.GRANTED
-          ? existingStatus
-          : (await Notifications.requestPermissionsAsync()).status
-      if (cancelled || status !== Notifications.PermissionStatus.GRANTED) return
+      if (cancelled || secondsRemainingRef.current <= 0 || permission.state !== "granted") return
 
       const notificationId = await Notifications.scheduleNotificationAsync({
         content: {
@@ -76,7 +123,7 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
     return () => {
       cancelled = true
     }
-  }, [isRunning, title])
+  }, [isRunning, title, permission.state])
 
   useEffect(() => {
     return () => {
@@ -103,10 +150,18 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
     }
   }, [isRunning, secondsRemaining])
 
+  // Before the first run, Start asks for permission; the answer flips startMode to "auto".
   const toggleRunning = () => {
-    setIsRunning(!isRunning)
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+    if (hasStarted) setIsRunning(!isRunning)
+    else if (startMode === "ask-first") void permission.request()
   }
 
-  return { secondsRemaining, isRunning, toggleRunning }
+  return {
+    secondsRemaining,
+    isRunning,
+    hasStarted,
+    needsPermission: startMode === "ask-first",
+    toggleRunning,
+  }
 }
