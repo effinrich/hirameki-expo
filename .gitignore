@@ -25,7 +25,10 @@ web-build/
 
 # Per-machine agent/session state: churns every run, meaningless on another machine
 .cursor/hooks/state/
-.omc/state/
+.omc/
+.claude/
+.qodo/
+.cursor/mcp.json.tokenade-original
 
 # Vercel CLI project link
 .vercel

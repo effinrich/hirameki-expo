@@ -55,7 +55,7 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, the
 - **Database & Auth (**`src/services/`**)**: `firebase.ts` initializes the app; `auth.ts`, `tasks.ts`, and `parking-lot.ts` hold sign-in and the Firestore reads and writes.
   - Firebase Authentication with Google Sign-In popup.
   - Cloud Firestore real-time listeners (`onSnapshot`) syncing to `/users/{userId}/tasks/{taskId}` and `/users/{userId}/parkingLot/{itemId}`.
-  - Verified and deployed `firestore.rules` enforcing user-scoped read/write invariants and field schemas (`firebase-blueprint.json`).
+  - Verified and deployed `firestore.rules` enforcing user-scoped read/write invariants and field schemas (`docs/firebase-blueprint.json`).
 
 ### Native Architecture (iOS/Android)
 
@@ -117,9 +117,11 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, the
 ├── postcss.config.js       # Tailwind v4 for src/index.css
 ├── tailwind.config.js      # NativeWind (Tailwind v3) theme for native
 ├── firebase-applet-config.json # Firestore & Firebase Auth credentials
-├── firebase-blueprint.json # Firestore schema definitions
 ├── firestore.rules         # Hardened Firestore security rules
-└── security_spec.md        # Dirty Dozen attack vectors & validation rules
+└── docs/
+    ├── firebase-blueprint.json # Firestore schema definitions
+    ├── security_spec.md    # Dirty Dozen attack vectors & validation rules
+    └── design/             # UI checkup and smell reports (md + html)
 ```
 
 ---

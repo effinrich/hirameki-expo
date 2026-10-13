@@ -1,6 +1,0 @@
-{
-  "name": "Untangle - ADHD Brain Dump & Next Steps",
-  "description": "Turn chaotic thoughts and ADHD brain dumps into short, bite-sized steps with energy levels, dopamine rewards, and single-task focus radar. Mobile first; the same app runs in the browser.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
