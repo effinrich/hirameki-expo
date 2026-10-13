@@ -5,6 +5,7 @@ import { Button } from "../../../components/button/button"
 import { StatusBanner } from "../../../components/status-banner/status-banner"
 import { TextField } from "../../../components/text-field/text-field"
 import { useAccessibleAnnouncement } from "../../../hooks/use-accessible-announcement"
+import { useStackedLayout } from "../../../hooks/use-stacked-layout"
 import { Mic, Sparkles, Square } from "../../../theme/icons"
 import { UntangleStatus } from "../types"
 import { composerBanner } from "../utils"
@@ -42,6 +43,7 @@ export function MainComposer({
 }: MainComposerProps) {
   const untangling = status.state === "untangling"
   const banner = composerBanner(status, signedIn)
+  const stacked = useStackedLayout()
   const signInAction = banner?.action === "sign-in"
   useAccessibleAnnouncement(isRecording ? "Listening. Tap Stop when you're done." : "")
 
@@ -68,7 +70,7 @@ export function MainComposer({
         </View>
       ) : null}
 
-      <View className="flex-row gap-3">
+      <View className={stacked ? "gap-3" : "flex-row gap-3"}>
         <Button
           label={isRecording ? "Stop" : "Speak"}
           loadingLabel="Transcribing…"
@@ -89,7 +91,7 @@ export function MainComposer({
           loading={untangling}
           disabled={isRecording || isTranscribing}
           onPress={onSubmit}
-          className="flex-1"
+          className={stacked ? "" : "flex-1"}
         />
       </View>
 

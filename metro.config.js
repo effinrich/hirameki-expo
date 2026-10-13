@@ -1,7 +1,8 @@
 const { getDefaultConfig } = require("expo/metro-config")
 const { withNativeWind } = require("nativewind/metro")
 
-const config = withNativeWind(getDefaultConfig(__dirname), { input: "./global.css" })
+// NativeWind defaults inlineRem to 14, which renders every rem class at 87.5% on native.
+const config = withNativeWind(getDefaultConfig(__dirname), { input: "./global.css", inlineRem: 16 })
 
 // Web renders the DOM app (Tailwind v4, cascade layers); NativeWind's unlayered v3 CSS would override it.
 const resolveRequest = config.resolver.resolveRequest

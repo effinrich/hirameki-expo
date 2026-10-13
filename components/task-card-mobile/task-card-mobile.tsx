@@ -1,11 +1,12 @@
 import React from "react"
-import { Alert, Pressable, Text, View, useWindowDimensions } from "react-native"
+import { Alert, Pressable, Text, View } from "react-native"
 
+import { useStackedLayout } from "../../hooks/use-stacked-layout"
 import { MicroTask } from "../../services/api"
 import colors from "../../theme/colors"
 import { ChevronRight } from "../../theme/icons"
 import * as Haptics from "../../utils/haptics"
-import { ENERGY_DOT, STACKED_FONT_SCALE } from "./consts"
+import { ENERGY_DOT } from "./consts"
 import { SwipeToDelete } from "./partials/swipe-to-delete"
 import { TaskCheckbox } from "./partials/task-checkbox"
 import { cardAccessibilityLabel, taskMeta } from "./utils"
@@ -25,7 +26,7 @@ export function TaskCardMobile({
   onStartFocus,
   onDelete,
 }: TaskCardMobileProps) {
-  const stacked = useWindowDimensions().fontScale >= STACKED_FONT_SCALE
+  const stacked = useStackedLayout()
 
   const toggle = () => {
     if (!task.completed) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
