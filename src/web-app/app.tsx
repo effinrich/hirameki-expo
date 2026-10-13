@@ -61,7 +61,7 @@ export default function App() {
   // A single delete is recoverable, so it gets undo rather than a confirm, and
   // the bar clears itself if the user moves on. Bulk delete keeps a confirm.
   useEffect(() => {
-    if (!undo) return
+    if (!undo) return undefined
     const timer = setTimeout(() => setUndo(null), 7000)
     return () => clearTimeout(timer)
   }, [undo])

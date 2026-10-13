@@ -48,7 +48,7 @@ export function useAppData(user: User | null, authReady: boolean) {
   const userId = user?.uid ?? null
 
   useEffect(() => {
-    if (!authReady) return
+    if (!authReady) return undefined
     let cancelled = false
     setDataReady(false)
     setSyncError(null)

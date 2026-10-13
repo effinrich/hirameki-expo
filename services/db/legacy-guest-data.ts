@@ -1,11 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { randomUUID } from "expo-crypto"
 
-import type { MicroTask } from "../api"
+import { fromParkingDoc, fromTaskDoc } from "./doc-shapes"
 import { guestParkingLotCollection } from "./guest-parking-lot-collection"
 import { guestTasksCollection } from "./guest-tasks-collection"
 import { STORAGE_KEYS, deviceStorage } from "./storage"
-import type { ParkedThought } from "./types"
 
 // Guest data from before the SQLite collections; imported once, then removed.
 const LEGACY_KEYS = {
@@ -16,11 +15,11 @@ const LEGACY_KEYS = {
 // Mirrors isValidId in firestore.rules, so imported items can later be copied to an account.
 const VALID_ID = /^[a-zA-Z0-9_-]{1,128}$/
 
-function parseList<T>(raw: string | null | undefined): T[] | null {
+function parseList(raw: string | null | undefined): unknown[] | null {
   if (raw == null) return null
   try {
     const value: unknown = JSON.parse(raw)
-    return Array.isArray(value) ? (value as T[]) : null
+    return Array.isArray(value) ? value : null
   } catch {
     return null
   }
@@ -43,8 +42,8 @@ function withUniqueIds<T extends { id: string }>(
 export async function importLegacyGuestData(): Promise<void> {
   const entries = await AsyncStorage.multiGet([LEGACY_KEYS.tasks, LEGACY_KEYS.parkingLot])
   const stored = new Map(entries)
-  const tasks = parseList<MicroTask>(stored.get(LEGACY_KEYS.tasks))
-  const thoughts = parseList<ParkedThought>(stored.get(LEGACY_KEYS.parkingLot))
+  const tasks = parseList(stored.get(LEGACY_KEYS.tasks))?.map(fromTaskDoc) ?? null
+  const thoughts = parseList(stored.get(LEGACY_KEYS.parkingLot))?.map(fromParkingDoc) ?? null
   if (!tasks && !thoughts) return
 
   await Promise.all([guestTasksCollection.preload(), guestParkingLotCollection.preload()])

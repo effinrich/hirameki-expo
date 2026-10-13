@@ -52,7 +52,7 @@ function resolveApiBaseUrl(): string {
 
 export const API_BASE_URL = resolveApiBaseUrl()
 
-export async function postJson<T>(path: string, body: unknown): Promise<T> {
+export async function postJson(path: string, body: unknown): Promise<unknown> {
   const user = auth.currentUser
   if (!user) {
     throw new ApiError("sign-in", SIGN_IN_TO_USE_AI, 401)
@@ -94,7 +94,8 @@ export async function postJson<T>(path: string, body: unknown): Promise<T> {
   }
 
   try {
-    return (await response.json()) as T
+    const data: unknown = await response.json()
+    return data
   } catch (error) {
     throw new ApiError("bad-response", error instanceof Error ? error.message : String(error))
   }

@@ -1,6 +1,7 @@
 import React from "react"
 
-import { EnergyLevel, PriorityLevel } from "../../../../types"
+import { matchLiteral } from "../../../../shared/utils/unknown"
+import { ENERGY_LEVELS, PRIORITY_LEVELS } from "../consts"
 import { QuickAddFormState } from "../hooks"
 
 interface QuickAddFormProps {
@@ -72,7 +73,10 @@ export const QuickAddForm: React.FC<QuickAddFormProps> = ({ form, categoryNames,
           <select
             id="quick-add-priority"
             value={form.newPriority}
-            onChange={(e) => form.setNewPriority(e.target.value as PriorityLevel)}
+            onChange={(e) => {
+              const next = matchLiteral(e.target.value, PRIORITY_LEVELS)
+              if (next) form.setNewPriority(next)
+            }}
             className="bg-neutral-950 border border-neutral-800 rounded-lg px-2.5 py-1 text-base text-neutral-200 focus-visible:ring-2 focus-visible:ring-amber-400"
           >
             <option value="high">High Priority</option>
@@ -103,7 +107,10 @@ export const QuickAddForm: React.FC<QuickAddFormProps> = ({ form, categoryNames,
           <select
             id="quick-add-energy"
             value={form.newEnergy}
-            onChange={(e) => form.setNewEnergy(e.target.value as EnergyLevel)}
+            onChange={(e) => {
+              const next = matchLiteral(e.target.value, ENERGY_LEVELS)
+              if (next) form.setNewEnergy(next)
+            }}
             className="bg-neutral-950 border border-neutral-800 rounded-lg px-2.5 py-1 text-base text-neutral-200 focus-visible:ring-2 focus-visible:ring-amber-400"
           >
             <option value="low">Low Energy</option>

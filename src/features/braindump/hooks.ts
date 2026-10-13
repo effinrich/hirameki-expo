@@ -5,10 +5,11 @@ import { apiUntangleBrainDump } from "../../services/api"
 import { auth } from "../../services/firebase"
 import { SIGN_IN_TO_USE_AI } from "../../shared/consts/ai"
 import { logError } from "../../shared/utils/logger"
+import { errorStatus } from "../../shared/utils/unknown"
 import { MicroTask } from "../../types"
 
 function aiCallErrorMessage(error: unknown, fallback: string): string {
-  const status = (error as { status?: number } | null)?.status
+  const status = errorStatus(error)
   const message = error instanceof Error ? error.message : ""
   if (status === 401 || message === SIGN_IN_TO_USE_AI) return SIGN_IN_TO_USE_AI
   if (status === 429) return "Too many AI requests. Try again in a few minutes."

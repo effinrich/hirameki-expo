@@ -63,7 +63,8 @@ export function useAudioRecorder({ onTranscription, onError }: UseAudioRecorderO
           reader.readAsDataURL(audioBlob)
           reader.onloadend = async () => {
             try {
-              const base64Audio = reader.result as string
+              const base64Audio = reader.result
+              if (typeof base64Audio !== "string") return
               const data = await apiTranscribeAudio(base64Audio, audioBlob.type || "audio/webm")
               if (data.text) {
                 onTranscription(data.text)

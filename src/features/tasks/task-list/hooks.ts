@@ -6,6 +6,7 @@ import { soundService } from "../../../services/sound"
 import { SIGN_IN_TO_USE_AI } from "../../../shared/consts/ai"
 import { NewTaskInput } from "../../../shared/types/task"
 import { logError } from "../../../shared/utils/logger"
+import { errorStatus } from "../../../shared/utils/unknown"
 import { EnergyLevel, PriorityLevel } from "../../../types"
 import { completionConfetti, priorityCycle } from "./consts"
 import { TaskCardProps } from "./types"
@@ -105,7 +106,7 @@ export function useTaskCardActions({
       setIsExpanded(true)
     } catch (err) {
       logError(err)
-      const status = (err as { status?: number } | null)?.status
+      const status = errorStatus(err)
       const message = err instanceof Error ? err.message : ""
       setBreakdownError(
         status === 401 || message === SIGN_IN_TO_USE_AI

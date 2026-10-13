@@ -2,78 +2,78 @@ import { describe, expect, test } from "bun:test"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
+import { asArray, asRecord, isRecord, optionalString } from "./src/shared/utils/unknown"
+
 const root = process.cwd()
 
-const appConfig = JSON.parse(readFileSync(join(root, "app.json"), "utf8")) as {
-  expo: {
-    ios?: {
-      bundleIdentifier?: string
-      infoPlist?: Record<string, string>
-    }
-    android?: { package?: string; permissions?: string[] }
-    extra?: { eas?: { projectId?: string } }
-    plugins?: Array<string | [string, Record<string, unknown>]>
-  }
+function readJson(path: string): unknown {
+  const value: unknown = JSON.parse(readFileSync(join(root, path), "utf8"))
+  return value
 }
 
-function pluginName(plugin: string | [string, Record<string, unknown>]): string {
-  return typeof plugin === "string" ? plugin : plugin[0]
+function pluginName(plugin: unknown): string {
+  if (typeof plugin === "string") return plugin
+  if (Array.isArray(plugin) && typeof plugin[0] === "string") return plugin[0]
+  return ""
 }
 
-type EasBuildProfile = {
-  bun?: string
-  node?: string
-  extends?: string
-  environment?: string
-  developmentClient?: boolean
-  distribution?: string
-  ios?: { simulator?: boolean; buildConfiguration?: string }
-}
+const appConfig = asRecord(readJson("app.json"))
+const expo = asRecord(appConfig.expo)
+const ios = asRecord(expo.ios)
+const android = asRecord(expo.android)
+const extra = asRecord(expo.extra)
+const eas = asRecord(extra.eas)
+const infoPlist = asRecord(ios.infoPlist)
 
-const easConfig = JSON.parse(readFileSync(join(root, "eas.json"), "utf8")) as {
-  build?: Record<string, EasBuildProfile>
-}
+const easConfig = asRecord(readJson("eas.json"))
+const build = asRecord(easConfig.build)
+const development = asRecord(build.development)
+const preview = asRecord(build.preview)
+const previewSimulator = asRecord(build["preview-simulator"])
+const previewIos = asRecord(previewSimulator.ios)
 
 describe("native app config", () => {
   test("reuses the existing iOS bundle identifier and Android package", () => {
-    expect(appConfig.expo.ios?.bundleIdentifier).toBe("com.untangle.adhd")
-    expect(appConfig.expo.android?.package).toBe("com.untangle.adhd")
+    expect(ios.bundleIdentifier).toBe("com.untangle.adhd")
+    expect(android.package).toBe("com.untangle.adhd")
   })
 
   test("eas.json defines development and preview profiles for EAS Build", () => {
-    expect(easConfig.build?.development).toBeDefined()
-    expect(easConfig.build?.preview).toBeDefined()
-    expect(easConfig.build?.development?.distribution).toBe("internal")
-    expect(easConfig.build?.preview?.distribution).toBe("internal")
+    expect(development).not.toEqual({})
+    expect(preview).not.toEqual({})
+    expect(development.distribution).toBe("internal")
+    expect(preview.distribution).toBe("internal")
   })
 
   test("preview-simulator embeds JS for iOS Simulator via the preview env, with Bun/Node pins", () => {
-    const profile = easConfig.build?.["preview-simulator"]
-    expect(profile?.extends).toBe("preview")
-    expect(profile?.bun).toBe("1.4.2")
-    expect(profile?.node).toBe("22.14.0")
-    expect(profile?.environment).toBe("preview")
-    expect(profile?.ios?.simulator).toBe(true)
-    expect(profile?.ios?.buildConfiguration).not.toBe("Debug")
-    expect(profile?.developmentClient).not.toBe(true)
+    expect(previewSimulator.extends).toBe("preview")
+    expect(previewSimulator.bun).toBe("1.4.2")
+    expect(previewSimulator.node).toBe("22.14.0")
+    expect(previewSimulator.environment).toBe("preview")
+    expect(previewIos.simulator).toBe(true)
+    expect(previewIos.buildConfiguration).not.toBe("Debug")
+    expect(previewSimulator.developmentClient).not.toBe(true)
   })
 
   test("EAS project id matches the Expo project created by eas init", () => {
-    expect(appConfig.expo.extra?.eas?.projectId).toBe("aadbbbca-4f32-452e-a2ac-5433e9d6be1f")
+    expect(eas.projectId).toBe("aadbbbca-4f32-452e-a2ac-5433e9d6be1f")
   })
 
   test("registers expo-speech-recognition with mic and speech-recognition usage strings", () => {
-    const plugin = appConfig.expo.plugins?.find(
+    const plugin = asArray(expo.plugins).find(
       (entry) => pluginName(entry) === "expo-speech-recognition",
     )
     expect(Array.isArray(plugin)).toBe(true)
-    const config = (plugin as [string, Record<string, string>])[1]
-    expect(config.microphonePermission).toMatch(/microphone/i)
-    expect(config.speechRecognitionPermission).toMatch(/speech recognition/i)
-    expect(appConfig.expo.ios?.infoPlist?.NSMicrophoneUsageDescription).toMatch(/microphone/i)
-    expect(appConfig.expo.ios?.infoPlist?.NSSpeechRecognitionUsageDescription).toMatch(
+    if (!Array.isArray(plugin)) throw new Error("expected plugin config array")
+    const config = plugin[1]
+    expect(isRecord(config)).toBe(true)
+    if (!isRecord(config)) throw new Error("expected plugin options")
+    expect(optionalString(config.microphonePermission)).toMatch(/microphone/i)
+    expect(optionalString(config.speechRecognitionPermission)).toMatch(/speech recognition/i)
+    expect(optionalString(infoPlist.NSMicrophoneUsageDescription)).toMatch(/microphone/i)
+    expect(optionalString(infoPlist.NSSpeechRecognitionUsageDescription)).toMatch(
       /speech recognition/i,
     )
-    expect(appConfig.expo.android?.permissions).toContain("RECORD_AUDIO")
+    expect(asArray(android.permissions)).toContain("RECORD_AUDIO")
   })
 })

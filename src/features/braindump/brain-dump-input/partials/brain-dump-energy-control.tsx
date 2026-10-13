@@ -1,5 +1,6 @@
 import React from "react"
 
+import { matchLiteral } from "../../../../shared/utils/unknown"
 import { EnergyLevel } from "../../../../types"
 import { ENERGY_LABELS, ENERGY_LEVELS } from "../consts"
 
@@ -21,7 +22,10 @@ export const BrainDumpEnergyControl: React.FC<BrainDumpEnergyControlProps> = ({
       <select
         id="dump-energy"
         value={energyPreference}
-        onChange={(e) => onChange(e.target.value as EnergyLevel)}
+        onChange={(e) => {
+          const next = matchLiteral(e.target.value, ENERGY_LEVELS)
+          if (next) onChange(next)
+        }}
         className="min-h-11 rounded-md border border-neutral-800 bg-neutral-950 px-3 text-base text-neutral-200 focus-visible:ring-2 focus-visible:ring-amber-400"
       >
         {ENERGY_LEVELS.map((level) => (

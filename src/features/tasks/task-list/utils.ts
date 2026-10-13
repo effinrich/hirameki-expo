@@ -130,7 +130,7 @@ export function buildQuickAddTask(fields: {
     firstPhysicalStep:
       fields.firstStep.trim() ||
       `Open the relevant app or physical tool for ${fields.title.trim()}`,
-    estimatedMinutes: Number(fields.minutes) || 5,
+    estimatedMinutes: fields.minutes || 5,
     energyLevel: fields.energy,
     category: fields.category.trim() || "Personal",
     priority: fields.priority,

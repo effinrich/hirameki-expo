@@ -18,9 +18,11 @@ export function useFirestoreConnectionTest() {
   const [connected, setConnected] = useState(false)
 
   useEffect(() => {
-    testFirestoreConnection().then((isConnected) => {
-      setConnected(isConnected)
-    })
+    void testFirestoreConnection()
+      .then((isConnected) => {
+        setConnected(isConnected)
+      })
+      .catch((err) => logError("Firestore connection test failed:", err))
   }, [])
 
   return connected

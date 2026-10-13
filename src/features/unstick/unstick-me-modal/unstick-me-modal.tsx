@@ -1,19 +1,11 @@
 import { ArrowRight, Check, Loader2, X } from "lucide-react"
-import React, { useEffect, useState } from "react"
+import React from "react"
 
-import { apiUnstickMe } from "../../../services/api"
 import { SIGN_IN_TO_USE_AI } from "../../../shared/consts/ai"
 import { useModalDialog } from "../../../shared/hooks/use-modal-dialog"
-import { logError } from "../../../shared/utils/logger"
-import { MicroTask, UnstickResult } from "../../../types"
-
-interface UnstickMeModalProps {
-  isOpen: boolean
-  onClose: () => void
-  tasks: MicroTask[]
-  onStartFocus: (task: MicroTask) => void
-  canUseAi: boolean
-}
+import { MOOD_OPTIONS } from "./consts"
+import { useUnstickMeModal } from "./hooks"
+import { UnstickMeModalProps } from "./types"
 
 export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
   isOpen,
@@ -22,69 +14,10 @@ export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
   onStartFocus,
   canUseAi,
 }) => {
-  const [mood, setMood] = useState("Paralyzed / cannot pick where to start")
-  const [loading, setLoading] = useState(false)
-  const [result, setResult] = useState<UnstickResult | null>(null)
-  const [error, setError] = useState<string | null>(null)
   const dialogRef = useModalDialog<HTMLDialogElement>(isOpen)
-
-  // A failed attempt must not follow the user into the next open.
-  useEffect(() => {
-    if (!isOpen) setError(null)
-  }, [isOpen])
+  const modal = useUnstickMeModal({ isOpen, onClose, tasks, onStartFocus, canUseAi })
 
   if (!isOpen) return null
-
-  const incompleteTasks = tasks.filter((t) => !t.completed)
-
-  const moodOptions = [
-    "Paralyzed / cannot pick where to start",
-    "Brain is completely fried (0% energy)",
-    "Restless, distracted, opening 15 tabs",
-    "Dreading a high-stakes thing",
-  ]
-
-  const handleDiagnose = async () => {
-    if (incompleteTasks.length === 0) return
-    if (!canUseAi) {
-      setError(SIGN_IN_TO_USE_AI)
-      return
-    }
-    setError(null)
-    setLoading(true)
-    try {
-      const res = await apiUnstickMe(incompleteTasks, mood)
-      setResult(res)
-    } catch (err) {
-      logError(err)
-      const status = (err as { status?: number } | null)?.status
-      const message = err instanceof Error ? err.message : ""
-      setError(
-        status === 401 || message === SIGN_IN_TO_USE_AI
-          ? SIGN_IN_TO_USE_AI
-          : status === 429
-            ? "Too many AI requests. Try again in a few minutes."
-            : status === 503
-              ? "Untangle's model is busy right now. Try again in a moment."
-              : "Couldn't reach Untangle right now. Try again in a moment.",
-      )
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const chosenTask =
-    incompleteTasks.find((t) => t.id === result?.chosenTaskId) || incompleteTasks[0]
-
-  const handleAcceptSpark = () => {
-    if (chosenTask) {
-      onStartFocus({
-        ...chosenTask,
-        estimatedMinutes: 2,
-      })
-      onClose()
-    }
-  }
 
   return (
     <dialog
@@ -111,14 +44,14 @@ export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
           </button>
         </div>
 
-        {incompleteTasks.length === 0 ? (
+        {modal.incompleteTasks.length === 0 ? (
           <div className="py-8 text-center">
             <p className="text-base text-neutral-200">Nothing left to pick from</p>
             <p className="mt-2 text-sm text-neutral-500">
               Every step is done. Add a brain dump, or take the rest.
             </p>
           </div>
-        ) : !result ? (
+        ) : !modal.result ? (
           <div>
             <p className="text-sm text-neutral-400">
               Deciding costs energy you may not have. Say how your brain feels and this picks the
@@ -130,8 +63,8 @@ export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
                 How does your brain feel right now?
               </legend>
               <div className="space-y-1">
-                {moodOptions.map((opt) => {
-                  const isSelected = mood === opt
+                {MOOD_OPTIONS.map((opt) => {
+                  const isSelected = modal.mood === opt
                   return (
                     <label
                       key={opt}
@@ -144,7 +77,7 @@ export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
                         name="mood"
                         value={opt}
                         checked={isSelected}
-                        onChange={() => setMood(opt)}
+                        onChange={() => modal.setMood(opt)}
                         className="peer sr-only"
                       />
                       <span
@@ -168,16 +101,16 @@ export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
               <output className="mt-4 block text-sm text-neutral-300">{SIGN_IN_TO_USE_AI}</output>
             )}
 
-            {error && (
+            {modal.error && (
               <div
                 role="alert"
                 className="mt-4 rounded-md border border-rose-500/40 bg-rose-950/40 p-3"
               >
-                <p className="text-sm text-rose-300">{error}</p>
+                <p className="text-sm text-rose-300">{modal.error}</p>
                 <button
                   type="button"
-                  onClick={handleDiagnose}
-                  disabled={loading}
+                  onClick={() => void modal.diagnose()}
+                  disabled={modal.loading}
                   className="mt-2 text-sm text-rose-300 underline underline-offset-2 hover:text-rose-200"
                 >
                   Try again
@@ -187,11 +120,11 @@ export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
 
             <button
               type="button"
-              onClick={handleDiagnose}
-              disabled={loading || !canUseAi}
+              onClick={() => void modal.diagnose()}
+              disabled={modal.loading || !canUseAi}
               className="w-full min-h-11 mt-4 rounded-md bg-amber-400 text-neutral-950 font-semibold text-base hover:bg-amber-300 disabled:opacity-60 transition-colors flex items-center justify-center gap-2"
             >
-              {loading && <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />}
+              {modal.loading && <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />}
               <span>Pick one for me</span>
             </button>
           </div>
@@ -199,26 +132,26 @@ export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
           <div className="space-y-4">
             <div className="rounded-md border border-neutral-800 p-4">
               <p className="text-sm text-neutral-500">Picked for you</p>
-              <h3 className="mt-1 text-lg text-neutral-100">{chosenTask.title}</h3>
-              <p className="mt-1 text-sm text-neutral-400">{result.reasoning}</p>
+              <h3 className="mt-1 text-lg text-neutral-100">{modal.chosenTask.title}</h3>
+              <p className="mt-1 text-sm text-neutral-400">{modal.result.reasoning}</p>
             </div>
 
             <div className="rounded-md border border-neutral-800 p-4">
               <p className="text-sm text-neutral-500">Two minutes, then you are free</p>
-              <p className="mt-1 text-base text-neutral-200">{result.sparkChallenge}</p>
+              <p className="mt-1 text-base text-neutral-200">{modal.result.sparkChallenge}</p>
             </div>
 
             <div className="flex gap-2 pt-1">
               <button
                 type="button"
-                onClick={() => setResult(null)}
+                onClick={() => modal.setResult(null)}
                 className="min-h-11 px-4 rounded-md border border-neutral-800 text-sm text-neutral-300 hover:text-neutral-100 transition-colors"
               >
                 Pick again
               </button>
               <button
                 type="button"
-                onClick={handleAcceptSpark}
+                onClick={modal.acceptSpark}
                 className="flex-1 min-h-11 rounded-md bg-amber-400 text-neutral-950 font-semibold text-base hover:bg-amber-300 transition-colors flex items-center justify-center gap-2"
               >
                 <span>Start the two minutes</span>

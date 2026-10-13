@@ -26,8 +26,8 @@ export function TaskCardMobile({
   const meta = `${task.category} · ${ENERGY_LABEL[task.energyLevel]} · ${task.estimatedMinutes} min`
 
   const toggle = () => {
-    if (!task.completed) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-    else Haptics.selectionAsync()
+    if (!task.completed) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+    else void Haptics.selectionAsync()
     onSetCompleted(task.id, !task.completed)
   }
 
@@ -103,7 +103,7 @@ export function TaskCardMobile({
             icon={Play}
             variant="secondary"
             onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+              void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
               onStartFocus(task)
             }}
             className="self-start"

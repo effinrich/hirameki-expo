@@ -16,7 +16,7 @@ export function useUnstick(openTasks: MicroTask[]) {
 
   const selectMood = (id: string) => {
     setMoodId(id)
-    Haptics.selectionAsync()
+    void Haptics.selectionAsync()
   }
 
   const pick = async () => {
@@ -28,11 +28,11 @@ export function useUnstick(openTasks: MicroTask[]) {
     }
     setLoading(true)
     setError(null)
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
     try {
       const picked = await unstickMe(openTasks, `${mood.label}: ${mood.description}`)
       setResult(picked)
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
       const task = openTasks.find((t) => t.id === picked.chosenTaskId)
       if (task) AccessibilityInfo.announceForAccessibility(`Picked: ${task.title}`)
     } catch (err) {
