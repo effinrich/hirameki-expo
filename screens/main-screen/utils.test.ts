@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test"
 import type { MicroTask } from "../../services/api"
 import { INITIAL_SEED_TASKS } from "../../src/data/seed-data"
 import { ALL_AREAS } from "./consts"
-import { arrivalGreetingFor, countOpen, doneTasksIn } from "./utils"
+import { arrivalGreetingFor, composerBanner, countOpen, doneTasksIn } from "./utils"
 
 const seeds = INITIAL_SEED_TASKS
 
@@ -80,5 +80,40 @@ describe("doneTasksIn", () => {
 
   test("area matching ignores case, like the open-steps filter", () => {
     expect(doneTasksIn([task("f", "home", true)], "Home").map((t) => t.id)).toEqual(["f"])
+  })
+})
+
+describe("composerBanner", () => {
+  const signInError = { state: "error", kind: "sign-in", message: "Sign in to use AI" } as const
+
+  test("idle and untangling show no banner", () => {
+    expect(composerBanner({ state: "idle" }, false)).toBeNull()
+    expect(composerBanner({ state: "untangling" }, false)).toBeNull()
+  })
+
+  test("a guest who needs to sign in gets a neutral banner that offers sign-in, not a retry", () => {
+    const banner = composerBanner(signInError, false)
+    expect(banner?.tone).toBe("info")
+    expect(banner?.action).toBe("sign-in")
+    expect(banner?.title).toBe("Sign in to use AI")
+  })
+
+  test("the sign-in banner goes away once the user is signed in", () => {
+    expect(composerBanner(signInError, true)).toBeNull()
+  })
+
+  test("offline shows the offline tone with a retry", () => {
+    const banner = composerBanner({ state: "error", kind: "offline", message: "No net." }, true)
+    expect(banner).toMatchObject({ tone: "offline", title: "You're offline", action: "retry" })
+  })
+
+  test("other failures show an error with a retry and keep the user's text", () => {
+    const banner = composerBanner({ state: "error", kind: "server", message: "Snag." }, true)
+    expect(banner).toMatchObject({
+      tone: "error",
+      title: "Couldn't untangle that",
+      action: "retry",
+    })
+    expect(banner?.message).toBe("Snag. Your text is still here.")
   })
 })

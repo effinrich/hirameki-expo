@@ -87,6 +87,9 @@ export default function MainScreen() {
           onStartRecording={dump.startRecording}
           onStopRecording={dump.stopRecording}
           onSubmit={dump.submit}
+          signedIn={!!app.user}
+          canSignIn={app.canSignIn}
+          onSignIn={app.signIn}
         />
 
         {hasTasks ? (

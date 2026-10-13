@@ -3,7 +3,7 @@ import { caseWhen, eq, type lower } from "@tanstack/db"
 import { MicroTask } from "../../services/api"
 import { isUntouchedSeed } from "../../services/db/seed-tasks"
 import { ALL_AREAS, ENERGY_ORDER, SORT_OPTIONS } from "./consts"
-import { Greeting, SortType } from "./types"
+import { ComposerBannerContent, Greeting, SortType, UntangleStatus } from "./types"
 
 type QueryExpression = Parameters<typeof lower>[0]
 
@@ -30,6 +30,47 @@ export function doneTasksIn(tasks: MicroTask[], area: string): MicroTask[] {
   return tasks.filter(
     (task) => task.completed && (area === ALL_AREAS || task.category.toLowerCase() === wanted),
   )
+}
+
+// Signing in is the way forward for a guest, so that case is guidance rather than a failure,
+// and retrying it would only repeat the same message.
+export function composerBanner(
+  status: UntangleStatus,
+  signedIn: boolean,
+): ComposerBannerContent | null {
+  if (status.state !== "error") return null
+  switch (status.kind) {
+    case "sign-in":
+      return signedIn
+        ? null
+        : {
+            tone: "info",
+            title: status.message,
+            message: "Untangle's AI needs a Google account. Your text is still here.",
+            action: "sign-in",
+          }
+    case "offline":
+      return {
+        tone: "offline",
+        title: "You're offline",
+        message: `${status.message} Your text is still here.`,
+        action: "retry",
+      }
+    case "server":
+    case "bad-response":
+    case "rate-limited":
+    case "unknown":
+      return {
+        tone: "error",
+        title: "Couldn't untangle that",
+        message: `${status.message} Your text is still here.`,
+        action: "retry",
+      }
+    default: {
+      const unhandled: never = status.kind
+      return unhandled
+    }
+  }
 }
 
 export function viewSummary(sortBy: SortType, area: string): string {

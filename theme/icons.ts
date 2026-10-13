@@ -8,6 +8,7 @@ export { default as ChevronRight } from "lucide-react-native/dist/esm/icons/chev
 export { default as ChevronUp } from "lucide-react-native/dist/esm/icons/chevron-up"
 export { default as CircleAlert } from "lucide-react-native/dist/esm/icons/circle-alert"
 export { default as Crosshair } from "lucide-react-native/dist/esm/icons/crosshair"
+export { default as Info } from "lucide-react-native/dist/esm/icons/info"
 export { default as ListTodo } from "lucide-react-native/dist/esm/icons/list-todo"
 export { default as Mic } from "lucide-react-native/dist/esm/icons/mic"
 export { default as Pause } from "lucide-react-native/dist/esm/icons/pause"
