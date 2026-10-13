@@ -2,7 +2,8 @@ import { describe, expect, test } from "bun:test"
 
 import type { MicroTask } from "../../services/api"
 import { INITIAL_SEED_TASKS } from "../../src/data/seed-data"
-import { arrivalGreetingFor } from "./utils"
+import { ALL_AREAS } from "./consts"
+import { arrivalGreetingFor, countOpen, doneTasksIn } from "./utils"
 
 const seeds = INITIAL_SEED_TASKS
 
@@ -39,5 +40,45 @@ describe("arrivalGreetingFor", () => {
 
   test("samples beside the user's own tasks greet as returning", () => {
     expect(arrivalGreetingFor([...seeds, ownTask("Call the dentist back")])).toBe("returning")
+  })
+})
+
+const task = (id: string, category: string, completed: boolean): MicroTask => ({
+  ...seeds[0],
+  id,
+  category,
+  completed,
+})
+
+const mixed = [
+  task("a", "Home", false),
+  task("b", "Work", false),
+  task("c", "Health", false),
+  task("d", "Home", true),
+  task("e", "Work", true),
+]
+
+describe("countOpen", () => {
+  test("counts every open step regardless of area", () => {
+    expect(countOpen(mixed)).toBe(3)
+  })
+
+  test("an empty or all-done list has nothing open", () => {
+    expect(countOpen([])).toBe(0)
+    expect(countOpen([task("d", "Home", true)])).toBe(0)
+  })
+})
+
+describe("doneTasksIn", () => {
+  test("all areas lists every done step", () => {
+    expect(doneTasksIn(mixed, ALL_AREAS).map((t) => t.id)).toEqual(["d", "e"])
+  })
+
+  test("an area lists only its own done steps", () => {
+    expect(doneTasksIn(mixed, "Home").map((t) => t.id)).toEqual(["d"])
+  })
+
+  test("area matching ignores case, like the open-steps filter", () => {
+    expect(doneTasksIn([task("f", "home", true)], "Home").map((t) => t.id)).toEqual(["f"])
   })
 })

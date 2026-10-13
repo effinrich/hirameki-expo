@@ -10,7 +10,7 @@ import { ApiError, SIGN_IN_TO_USE_AI, friendlyErrorMessage } from "../../service
 import * as Haptics from "../../utils/haptics"
 import { ALL_AREAS } from "./consts"
 import { SortType, UntangleStatus } from "./types"
-import { areasFor, energyRank } from "./utils"
+import { areasFor, doneTasksIn, energyRank } from "./utils"
 
 export function useBrainDump(onUntangled: (tasks: MicroTask[]) => void) {
   const { user } = useAppState()
@@ -110,7 +110,7 @@ export function useTaskView(tasks: MicroTask[]) {
       return sorted.orderBy(({ task }) => task.createdAt, "desc").orderBy(({ task }) => task.id)
     },
   })
-  const doneTasks = useMemo(() => tasks.filter((t) => t.completed), [tasks])
+  const doneTasks = useMemo(() => doneTasksIn(tasks, activeArea), [tasks, activeArea])
 
   return {
     sortBy,

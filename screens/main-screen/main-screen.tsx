@@ -19,7 +19,7 @@ import { MainStuckCard } from "./partials/main-stuck-card"
 import { MainTaskList } from "./partials/main-task-list"
 import { MainTaskSkeleton } from "./partials/main-task-skeleton"
 import { Greeting } from "./types"
-import { arrivalGreetingFor, viewSummary } from "./utils"
+import { arrivalGreetingFor, countOpen, viewSummary } from "./utils"
 
 export default function MainScreen() {
   const router = useRouter()
@@ -55,12 +55,13 @@ export default function MainScreen() {
 
   const untangling = dump.status.state === "untangling"
   const hasTasks = tasks.length > 0
+  const openCount = countOpen(tasks)
 
   return (
     <>
       <Stack.Screen options={{ headerRight }} />
       <Screen>
-        <MainGreeting greeting={arrival} openCount={view.openTasks.length} />
+        <MainGreeting greeting={arrival} openCount={openCount} />
 
         {app.signInError ? (
           <StatusBanner title="Sign-in didn't work" message={app.signInError} />
@@ -102,9 +103,7 @@ export default function MainScreen() {
           <MainEmptyState onTryExample={() => dump.fillExample(EXAMPLE_DUMP)} />
         ) : null}
 
-        {view.openTasks.length > 1 ? (
-          <MainStuckCard onPress={() => router.push("/unstick")} />
-        ) : null}
+        {openCount > 1 ? <MainStuckCard onPress={() => router.push("/unstick")} /> : null}
 
         {/* The list owns its own empty case (a filter that matches nothing, or
             every step done), so it only renders once there is something to list. */}

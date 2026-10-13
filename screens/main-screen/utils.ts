@@ -21,6 +21,17 @@ export function areasFor(tasks: MicroTask[]): string[] {
   return [ALL_AREAS, ...new Set(tasks.map((t) => t.category))]
 }
 
+export function countOpen(tasks: MicroTask[]): number {
+  return tasks.filter((task) => !task.completed).length
+}
+
+export function doneTasksIn(tasks: MicroTask[], area: string): MicroTask[] {
+  const wanted = area.toLowerCase()
+  return tasks.filter(
+    (task) => task.completed && (area === ALL_AREAS || task.category.toLowerCase() === wanted),
+  )
+}
+
 export function viewSummary(sortBy: SortType, area: string): string {
   const sortLabel = SORT_OPTIONS.find((o) => o.id === sortBy)?.label ?? ""
   return `${sortLabel} · ${area}`
