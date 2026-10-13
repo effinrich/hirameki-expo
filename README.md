@@ -146,7 +146,7 @@ Gemini rejects requests from unsupported regions (`User location is not supporte
 │   └── onboarding/    # Three-page intro, then guest or Google sign-in
 ├── components/
 │   ├── web-app.tsx    # 'use dom' entry for the web UI
-│   ├── task-card-mobile.tsx # Native task item with physical first action & haptics
+│   ├── task-card-mobile/ # Native task item: tap to focus, swipe to delete, haptics
 │   ├── app-provider/  # Native app state + splash hold
 │   ├── native-stack/  # Native Stack options (Focus/Unstick as modals)
 │   └── button/, text-field/, option-row/, screen/, status-banner/ # Native UI primitives

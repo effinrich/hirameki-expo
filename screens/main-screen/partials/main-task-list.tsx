@@ -2,7 +2,7 @@ import React from "react"
 import { Pressable, Text, View } from "react-native"
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from "react-native-reanimated"
 
-import { TaskCardMobile } from "../../../components/task-card-mobile"
+import { TaskCardMobile } from "../../../components/task-card-mobile/task-card-mobile"
 import { MicroTask } from "../../../services/api"
 import colors from "../../../theme/colors"
 import { ChevronDown, ChevronUp } from "../../../theme/icons"

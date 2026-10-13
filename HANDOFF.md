@@ -95,7 +95,7 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, the
 ├── server/gemini.ts        # Shared Gemini client for API routes
 ├── components/
 │   ├── web-app.tsx         # 'use dom' entry that mounts src/web-app/app.tsx
-│   ├── task-card-mobile.tsx
+│   ├── task-card-mobile/
 │   ├── app-provider/, native-stack/  # Native state provider and Stack config
 │   └── button/, text-field/, option-row/, screen/, status-banner/  # Native UI primitives
 ├── screens/                # Native UI: main-screen/, focus/, unstick/, onboarding/
