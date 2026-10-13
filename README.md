@@ -14,6 +14,16 @@ ADHD Brain Dump & Next Steps built as one **Expo SDK 52** / **Expo Router** app 
 
 ---
 
+## Layout: web vs native vs shared
+
+- **Web**: `src/` (React DOM). App shell `src/web-app/app.tsx`, features in `src/features/<feature>/<component>/`, rendered through `components/web-app.tsx`.
+- **Native**: `screens/<screen>/<screen>.tsx`, re-exported by `app/<route>.native.tsx`. App-level native code lives in root `components/`, `hooks/`, `services/`, `utils/`, and `theme/`.
+- **Shared**: `src/shared/` (mostly `src/shared/utils`) is imported by web, native, `server/`, `worker/`, and the API routes. API logic lives in `app/api/*+api.ts` and `server/`.
+- **Two Tailwind setups**: web uses Tailwind v4 (installed as `tailwindcss-v4`; `src/index.css`, `postcss.config.js` with `@tailwindcss/postcss`). Native uses NativeWind on Tailwind v3 (`tailwindcss`; `global.css`, `tailwind.config.js`, tokens in `theme/colors.js`). `metro.config.js` drops `global.css` from the web bundle so the two never mix.
+- **Two hosting targets**: production is the Cloudflare Worker (`worker/index.ts`, `wrangler.jsonc`; see below). The Vercel adapter (`api/index.js`, `vercel.json`) stays until cutover.
+
+---
+
 ## How to Run Locally
 
 ### 1. Install Dependencies
