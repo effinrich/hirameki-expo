@@ -8,7 +8,7 @@ import { useAppState } from "../../hooks/app-context"
 import { useTasks } from "../../hooks/use-live-data"
 import { focusHref } from "../../utils/focus-href"
 import { EXAMPLE_DUMP } from "./consts"
-import { useBrainDump, useTaskView } from "./hooks"
+import { useBrainDump, useDeleteWithUndo, useTaskView } from "./hooks"
 import { MainAccountButton } from "./partials/main-account-button"
 import { MainComposer } from "./partials/main-composer"
 import { MainEmptyState } from "./partials/main-empty-state"
@@ -18,6 +18,7 @@ import { MainListHeader } from "./partials/main-list-header"
 import { MainStuckCard } from "./partials/main-stuck-card"
 import { MainTaskList } from "./partials/main-task-list"
 import { MainTaskSkeleton } from "./partials/main-task-skeleton"
+import { MainUndoToast } from "./partials/main-undo-toast"
 import { Greeting } from "./types"
 import { arrivalGreetingFor, countOpen, viewSummary } from "./utils"
 
@@ -27,6 +28,7 @@ export default function MainScreen() {
   const dump = useBrainDump(app.addTasks)
   const tasks = useTasks()
   const view = useTaskView(tasks)
+  const undoable = useDeleteWithUndo(app.deleteTask, app.restoreTask)
   const [arrival, setArrival] = useState<Greeting>(null)
   const arrivalCaptured = useRef(false)
 
@@ -118,10 +120,12 @@ export default function MainScreen() {
             onToggleDone={view.toggleDone}
             onSetCompleted={app.setCompleted}
             onStartFocus={(task) => router.push(focusHref(task.id))}
-            onDelete={app.deleteTask}
+            onDelete={undoable.remove}
           />
         ) : null}
       </Screen>
+
+      <MainUndoToast task={undoable.deleted} onUndo={undoable.undo} />
 
       <MainFilterSheet
         visible={view.sheetOpen}

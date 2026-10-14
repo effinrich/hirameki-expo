@@ -14,7 +14,7 @@ interface MainTaskListProps {
   onToggleDone: () => void
   onSetCompleted: (id: string, completed: boolean) => void
   onStartFocus: (task: MicroTask) => void
-  onDelete: (id: string) => void
+  onDelete: (task: MicroTask) => void
 }
 
 export function MainTaskList({
