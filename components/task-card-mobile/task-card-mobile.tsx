@@ -6,10 +6,10 @@ import { MicroTask } from "../../services/api"
 import colors from "../../theme/colors"
 import { ChevronRight } from "../../theme/icons"
 import * as Haptics from "../../utils/haptics"
-import { ENERGY_DOT } from "./consts"
+import { ENERGY_DOT, STACKED_TITLE_LINES } from "./consts"
 import { SwipeToDelete } from "./partials/swipe-to-delete"
 import { TaskCheckbox } from "./partials/task-checkbox"
-import { cardAccessibilityLabel, taskMeta } from "./utils"
+import { cardAccessibilityLabel, compactTaskMeta, taskMeta } from "./utils"
 
 interface TaskCardMobileProps {
   task: MicroTask
@@ -45,9 +45,27 @@ export function TaskCardMobile({
     onStartFocus(task)
   }
 
+  const meta = (
+    <View className="flex-row items-center gap-2">
+      <View className={`w-2 h-2 rounded-full ${ENERGY_DOT[task.energyLevel]}`} />
+      <Text
+        numberOfLines={stacked ? 1 : undefined}
+        adjustsFontSizeToFit={stacked}
+        minimumFontScale={0.7}
+        className="text-footnote text-text-secondary shrink"
+        style={{ fontVariant: ["tabular-nums"] }}
+      >
+        {stacked ? compactTaskMeta(task) : taskMeta(task)}
+      </Text>
+    </View>
+  )
+
+  const checkbox = <TaskCheckbox title={task.title} checked={task.completed} onToggle={toggle} />
+
   const details = (
     <View className="flex-1 gap-1">
       <Text
+        numberOfLines={stacked ? STACKED_TITLE_LINES : undefined}
         className={`text-body font-semibold ${
           task.completed ? "text-text-tertiary line-through" : "text-text-primary"
         }`}
@@ -56,15 +74,7 @@ export function TaskCardMobile({
       </Text>
       {!task.completed && (
         <>
-          <View className="flex-row items-center gap-2">
-            <View className={`w-2 h-2 rounded-full ${ENERGY_DOT[task.energyLevel]}`} />
-            <Text
-              className="text-footnote text-text-secondary shrink"
-              style={{ fontVariant: ["tabular-nums"] }}
-            >
-              {taskMeta(task)}
-            </Text>
-          </View>
+          {stacked ? null : meta}
           <Text className="text-subhead text-text-secondary" numberOfLines={2}>
             <Text className="font-semibold text-accent-text">First step: </Text>
             {task.firstPhysicalStep}
@@ -81,7 +91,22 @@ export function TaskCardMobile({
           task.completed ? "bg-canvas border border-divider" : "bg-surface"
         }`}
       >
-        <TaskCheckbox title={task.title} checked={task.completed} onToggle={toggle} />
+        {/* Stacked, the meta shares the checkbox row instead of taking lines of its own. The
+            card's accessibility label already reads it, so this copy is hidden. */}
+        {stacked && !task.completed ? (
+          <View className="flex-row items-center gap-2">
+            {checkbox}
+            <View
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              className="flex-1"
+            >
+              {meta}
+            </View>
+          </View>
+        ) : (
+          checkbox
+        )}
 
         {task.completed ? (
           <View
