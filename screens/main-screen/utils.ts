@@ -2,7 +2,15 @@ import { caseWhen, eq, type lower } from "@tanstack/db"
 
 import { MicroTask } from "../../services/api"
 import { isUntouchedSeed } from "../../services/db/seed-tasks"
-import { ALL_AREAS, ENERGY_ORDER, SORT_OPTIONS, UNDO_MS, UNDO_SCREEN_READER_MS } from "./consts"
+import {
+  ALL_AREAS,
+  ENERGY_ORDER,
+  MANUAL_STEP_DEFAULTS,
+  MANUAL_TITLE_MAX,
+  SORT_OPTIONS,
+  UNDO_MS,
+  UNDO_SCREEN_READER_MS,
+} from "./consts"
 import { ComposerBannerContent, Greeting, SortType, UntangleStatus } from "./types"
 
 type QueryExpression = Parameters<typeof lower>[0]
@@ -98,4 +106,20 @@ export function undoDurationMs(screenReaderOn: boolean): number {
 
 export function deletedAnnouncement(task: MicroTask): string {
   return `Deleted ${task.title}. Undo is available at the bottom of the screen.`
+}
+
+// The typed step is its own first physical action. The id is a placeholder: addTasks assigns
+// the stored id.
+export function buildManualTask(text: string, now = new Date()): MicroTask {
+  const title = text.trim().slice(0, MANUAL_TITLE_MAX)
+  return {
+    id: `manual_${now.getTime()}`,
+    title,
+    firstPhysicalStep: title,
+    ...MANUAL_STEP_DEFAULTS,
+    whyItMatters: "",
+    substeps: [],
+    completed: false,
+    createdAt: now.toISOString(),
+  }
 }

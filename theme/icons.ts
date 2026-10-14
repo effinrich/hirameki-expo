@@ -13,6 +13,7 @@ export { default as ListTodo } from "lucide-react-native/dist/esm/icons/list-tod
 export { default as Mic } from "lucide-react-native/dist/esm/icons/mic"
 export { default as Pause } from "lucide-react-native/dist/esm/icons/pause"
 export { default as Play } from "lucide-react-native/dist/esm/icons/play"
+export { default as Plus } from "lucide-react-native/dist/esm/icons/plus"
 export { default as RotateCcw } from "lucide-react-native/dist/esm/icons/rotate-ccw"
 export { default as SlidersHorizontal } from "lucide-react-native/dist/esm/icons/sliders-horizontal"
 export { default as Sparkles } from "lucide-react-native/dist/esm/icons/sparkles"

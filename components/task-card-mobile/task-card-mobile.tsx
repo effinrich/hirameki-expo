@@ -5,6 +5,7 @@ import { useStackedLayout } from "../../hooks/use-stacked-layout"
 import { MicroTask } from "../../services/api"
 import colors from "../../theme/colors"
 import { ChevronRight } from "../../theme/icons"
+import { distinctFirstStep } from "../../utils/first-step"
 import * as Haptics from "../../utils/haptics"
 import { ENERGY_DOT, STACKED_TITLE_LINES } from "./consts"
 import { SwipeToDelete } from "./partials/swipe-to-delete"
@@ -27,6 +28,7 @@ export function TaskCardMobile({
   onDelete,
 }: TaskCardMobileProps) {
   const stacked = useStackedLayout()
+  const firstStep = distinctFirstStep(task)
 
   const toggle = () => {
     if (!task.completed) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
@@ -75,10 +77,12 @@ export function TaskCardMobile({
       {!task.completed && (
         <>
           {stacked ? null : meta}
-          <Text className="text-subhead text-text-secondary" numberOfLines={2}>
-            <Text className="font-semibold text-accent-text">First step: </Text>
-            {task.firstPhysicalStep}
-          </Text>
+          {firstStep ? (
+            <Text className="text-subhead text-text-secondary" numberOfLines={2}>
+              <Text className="font-semibold text-accent-text">First step: </Text>
+              {firstStep}
+            </Text>
+          ) : null}
         </>
       )}
     </View>

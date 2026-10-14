@@ -10,6 +10,7 @@ import { focusHref } from "../../utils/focus-href"
 import { EXAMPLE_DUMP } from "./consts"
 import { useBrainDump, useDeleteWithUndo, useTaskView } from "./hooks"
 import { MainAccountButton } from "./partials/main-account-button"
+import { MainAddStep } from "./partials/main-add-step"
 import { MainComposer } from "./partials/main-composer"
 import { MainEmptyState } from "./partials/main-empty-state"
 import { MainFilterSheet } from "./partials/main-filter-sheet"
@@ -20,7 +21,7 @@ import { MainTaskList } from "./partials/main-task-list"
 import { MainTaskSkeleton } from "./partials/main-task-skeleton"
 import { MainUndoToast } from "./partials/main-undo-toast"
 import { Greeting } from "./types"
-import { arrivalGreetingFor, countOpen, viewSummary } from "./utils"
+import { arrivalGreetingFor, buildManualTask, countOpen, viewSummary } from "./utils"
 
 export default function MainScreen() {
   const router = useRouter()
@@ -93,6 +94,8 @@ export default function MainScreen() {
           canSignIn={app.canSignIn}
           onSignIn={app.signIn}
         />
+
+        <MainAddStep onAdd={(text) => app.addTasks([buildManualTask(text)])} />
 
         {hasTasks ? (
           <MainListHeader

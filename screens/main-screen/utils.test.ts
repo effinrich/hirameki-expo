@@ -5,6 +5,7 @@ import { INITIAL_SEED_TASKS } from "../../src/data/seed-data"
 import { ALL_AREAS } from "./consts"
 import {
   arrivalGreetingFor,
+  buildManualTask,
   composerBanner,
   countOpen,
   deletedAnnouncement,
@@ -163,5 +164,29 @@ describe("deletedAnnouncement", () => {
     expect(deletedAnnouncement({ ...seeds[0], title: "Call the dentist" })).toBe(
       "Deleted Call the dentist. Undo is available at the bottom of the screen.",
     )
+  })
+})
+
+describe("buildManualTask", () => {
+  const now = new Date("2026-10-14T11:00:00.000Z")
+
+  test("uses the typed step as the title and first step, with gentle defaults", () => {
+    expect(buildManualTask("  Call the pharmacy  ", now)).toEqual({
+      id: `manual_${now.getTime()}`,
+      title: "Call the pharmacy",
+      firstPhysicalStep: "Call the pharmacy",
+      estimatedMinutes: 5,
+      energyLevel: "low",
+      category: "Personal",
+      priority: "medium",
+      whyItMatters: "",
+      substeps: [],
+      completed: false,
+      createdAt: "2026-10-14T11:00:00.000Z",
+    })
+  })
+
+  test("keeps the title within the 300 characters Firestore accepts", () => {
+    expect(buildManualTask("x".repeat(400), now).title).toHaveLength(300)
   })
 })

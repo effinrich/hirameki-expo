@@ -36,6 +36,12 @@ describe("cardAccessibilityLabel", () => {
     )
   })
 
+  test("an open step whose first step repeats the title reads it once", () => {
+    expect(cardAccessibilityLabel({ ...task, firstPhysicalStep: "call the dentist " })).toBe(
+      "Call the dentist. Health · Low energy · 3 min",
+    )
+  })
+
   test("a done step reads its title and that it's done", () => {
     expect(cardAccessibilityLabel({ ...task, completed: true })).toBe("Call the dentist, done")
   })

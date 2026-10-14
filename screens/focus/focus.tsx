@@ -7,6 +7,7 @@ import { LoadingScreen } from "../../components/loading-screen/loading-screen"
 import { Screen } from "../../components/screen/screen"
 import { useAppState } from "../../hooks/app-context"
 import { useParkedThoughts, useTask } from "../../hooks/use-live-data"
+import { distinctFirstStep } from "../../utils/first-step"
 import * as Haptics from "../../utils/haptics"
 import { useFocusTimer } from "./hooks"
 import { FocusMissingTask } from "./partials/focus-missing-task"
@@ -26,6 +27,7 @@ export default function Focus() {
   const sprintMinutes = minutes ?? String(task?.estimatedMinutes ?? 10)
   const timer = useFocusTimer(task?.title, sprintMinutes, !!task)
   const [draft, setDraft] = useState("")
+  const firstStep = task ? distinctFirstStep(task) : null
 
   // A cold deep link into Focus has nothing to go back to.
   const close = useCallback(
@@ -63,10 +65,12 @@ export default function Focus() {
               <Text className="text-title2 font-bold text-text-primary" accessibilityRole="header">
                 {task.title}
               </Text>
-              <View className="p-4 rounded-2xl bg-raised gap-1">
-                <Text className="text-footnote font-semibold text-accent-text">First step</Text>
-                <Text className="text-body text-text-primary">{task.firstPhysicalStep}</Text>
-              </View>
+              {firstStep ? (
+                <View className="p-4 rounded-2xl bg-raised gap-1">
+                  <Text className="text-footnote font-semibold text-accent-text">First step</Text>
+                  <Text className="text-body text-text-primary">{firstStep}</Text>
+                </View>
+              ) : null}
             </View>
 
             <FocusTimer
