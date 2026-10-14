@@ -50,7 +50,7 @@ function resolveApiBaseUrl(): string {
   return ""
 }
 
-export const API_BASE_URL = resolveApiBaseUrl()
+const API_BASE_URL = resolveApiBaseUrl()
 
 export async function postJson(path: string, body: unknown): Promise<unknown> {
   const user = auth.currentUser

@@ -9,7 +9,7 @@ export const API_PATHS = [
   "/api/transcribe-audio",
 ] as const
 
-export function normalizePath(pathname: string): string {
+function normalizePath(pathname: string): string {
   if (pathname.length > 1 && pathname.endsWith("/")) return pathname.slice(0, -1)
   return pathname
 }
