@@ -3,7 +3,15 @@ import { describe, expect, test } from "bun:test"
 import type { MicroTask } from "../../services/api"
 import { INITIAL_SEED_TASKS } from "../../src/data/seed-data"
 import { ALL_AREAS } from "./consts"
-import { arrivalGreetingFor, composerBanner, countOpen, doneTasksIn } from "./utils"
+import {
+  arrivalGreetingFor,
+  composerBanner,
+  countOpen,
+  deletedAnnouncement,
+  doneTasksIn,
+  snapshotTask,
+  undoDurationMs,
+} from "./utils"
 
 const seeds = INITIAL_SEED_TASKS
 
@@ -115,5 +123,45 @@ describe("composerBanner", () => {
       action: "retry",
     })
     expect(banner?.message).toBe("Snag. Your text is still here.")
+  })
+})
+
+describe("snapshotTask", () => {
+  const doneTask: MicroTask = {
+    ...seeds[0],
+    completed: true,
+    completedAt: "2026-10-14T10:00:00.000Z",
+    substeps: [
+      { id: "a", text: "Open the app", completed: true },
+      { id: "b", text: "Tap send", completed: false },
+    ],
+  }
+
+  test("keeps every field needed to restore the task exactly", () => {
+    expect(snapshotTask(doneTask)).toEqual(doneTask)
+  })
+
+  test("does not share substeps with the live task", () => {
+    const snapshot = snapshotTask(doneTask)
+    expect(snapshot.substeps).not.toBe(doneTask.substeps)
+    expect(snapshot.substeps[0]).not.toBe(doneTask.substeps[0])
+  })
+})
+
+describe("undoDurationMs", () => {
+  test("offers undo for 5 seconds", () => {
+    expect(undoDurationMs(false)).toBe(5_000)
+  })
+
+  test("gives screen reader users longer to reach the Undo button", () => {
+    expect(undoDurationMs(true)).toBeGreaterThan(undoDurationMs(false))
+  })
+})
+
+describe("deletedAnnouncement", () => {
+  test("names the deleted step and says it can be undone", () => {
+    expect(deletedAnnouncement({ ...seeds[0], title: "Call the dentist" })).toBe(
+      "Deleted Call the dentist. Undo is available at the bottom of the screen.",
+    )
   })
 })

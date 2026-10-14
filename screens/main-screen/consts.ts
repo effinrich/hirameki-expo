@@ -22,3 +22,8 @@ export const EXAMPLE_DUMP =
   "Need to call the dentist, the kitchen is a mess, reply to Jordan about the budget, and renew my car insurance before Friday."
 
 export const SKELETON_ROWS = [0, 1, 2]
+
+export const UNDO_MS = 5_000
+
+// VoiceOver users have to find the toast before they can act on it.
+export const UNDO_SCREEN_READER_MS = 10_000

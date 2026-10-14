@@ -86,6 +86,20 @@ describe("tasks", () => {
     await deleteDoc(ref)
   })
 
+  test("undoing a delete re-creates the task with its original id and createdAt", async () => {
+    const task = {
+      ...sampleTask,
+      id: "undo_task",
+      completed: true,
+      completedAt: "2026-09-29T13:00:00.000Z",
+    }
+    const ref = taskRef(alice, alice.uid, task.id)
+    await setDoc(ref, toTaskDoc(task, alice.uid))
+    await deleteDoc(ref)
+    await setDoc(ref, toTaskDoc(task, alice.uid))
+    expect((await getDoc(ref)).data()).toEqual(toTaskDoc(task, alice.uid))
+  })
+
   test("ghost fields are denied", async () => {
     const data = { ...toTaskDoc({ ...sampleTask, id: "ghost" }, alice.uid), isAdmin: true }
     await expect(setDoc(taskRef(alice, alice.uid, "ghost"), data)).rejects.toThrow()

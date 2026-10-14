@@ -1,5 +1,5 @@
 import React from "react"
-import { Alert, Pressable, Text, View } from "react-native"
+import { Pressable, Text, View } from "react-native"
 
 import { useStackedLayout } from "../../hooks/use-stacked-layout"
 import { MicroTask } from "../../services/api"
@@ -15,7 +15,7 @@ interface TaskCardMobileProps {
   task: MicroTask
   onSetCompleted: (id: string, completed: boolean) => void
   onStartFocus: (task: MicroTask) => void
-  onDelete: (id: string) => void
+  onDelete: (task: MicroTask) => void
 }
 
 const DELETE_ACTION = [{ name: "delete", label: "Delete" }]
@@ -34,16 +34,11 @@ export function TaskCardMobile({
     onSetCompleted(task.id, !task.completed)
   }
 
+  // Swipe and the VoiceOver action both delete straight away; the screen offers Undo.
   const deleteNow = () => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
-    onDelete(task.id)
+    onDelete(task)
   }
-
-  const confirmDelete = () =>
-    Alert.alert("Delete this step?", task.title, [
-      { text: "Cancel", style: "cancel" },
-      { text: "Delete", style: "destructive", onPress: () => onDelete(task.id) },
-    ])
 
   const startFocus = () => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
@@ -93,7 +88,7 @@ export function TaskCardMobile({
             accessible
             accessibilityLabel={cardAccessibilityLabel(task)}
             accessibilityActions={DELETE_ACTION}
-            onAccessibilityAction={confirmDelete}
+            onAccessibilityAction={deleteNow}
             className="flex-1 py-2.5 pr-2"
           >
             {details}
@@ -105,7 +100,7 @@ export function TaskCardMobile({
             accessibilityLabel={cardAccessibilityLabel(task)}
             accessibilityHint="Starts focus on this step"
             accessibilityActions={DELETE_ACTION}
-            onAccessibilityAction={confirmDelete}
+            onAccessibilityAction={deleteNow}
             className="flex-1 flex-row items-center gap-2 py-2.5 pr-1 active:opacity-70"
           >
             {details}

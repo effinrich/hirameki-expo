@@ -59,3 +59,24 @@ describe("ensureGuestSeeded", () => {
     expect(JSON.stringify(INITIAL_SEED_TASKS)).toBe(originalSeeds)
   })
 })
+
+describe("restoring a deleted guest task", () => {
+  test("re-inserting the snapshot brings back the same task in the same place", async () => {
+    await ensureGuestSeeded()
+    const byNewest = () =>
+      guestTasksCollection.toArray
+        .toSorted((a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id))
+        .map((task) => task.id)
+    const before = byNewest()
+    const target = guestTasksCollection.get(before[1])
+    if (!target) throw new Error("seed task missing")
+    const snapshot: typeof target = JSON.parse(JSON.stringify(target))
+
+    await guestTasksCollection.delete(target.id).isPersisted.promise
+    expect(guestTasksCollection.has(target.id)).toBe(false)
+
+    await guestTasksCollection.insert(snapshot).isPersisted.promise
+    expect(guestTasksCollection.get(target.id)).toEqual(snapshot)
+    expect(byNewest()).toEqual(before)
+  })
+})

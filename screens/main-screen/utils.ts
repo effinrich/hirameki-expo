@@ -2,7 +2,7 @@ import { caseWhen, eq, type lower } from "@tanstack/db"
 
 import { MicroTask } from "../../services/api"
 import { isUntouchedSeed } from "../../services/db/seed-tasks"
-import { ALL_AREAS, ENERGY_ORDER, SORT_OPTIONS } from "./consts"
+import { ALL_AREAS, ENERGY_ORDER, SORT_OPTIONS, UNDO_MS, UNDO_SCREEN_READER_MS } from "./consts"
 import { ComposerBannerContent, Greeting, SortType, UntangleStatus } from "./types"
 
 type QueryExpression = Parameters<typeof lower>[0]
@@ -85,4 +85,17 @@ export function arrivalGreetingFor(tasks: MicroTask[]): Greeting {
   const open = tasks.filter((task) => !task.completed)
   if (open.length === 0) return null
   return open.every(isUntouchedSeed) ? "samples" : "returning"
+}
+
+// Hermes has no structuredClone; tasks are plain JSON data.
+export function snapshotTask(task: MicroTask): MicroTask {
+  return JSON.parse(JSON.stringify(task))
+}
+
+export function undoDurationMs(screenReaderOn: boolean): number {
+  return screenReaderOn ? UNDO_SCREEN_READER_MS : UNDO_MS
+}
+
+export function deletedAnnouncement(task: MicroTask): string {
+  return `Deleted ${task.title}. Undo is available at the bottom of the screen.`
 }
