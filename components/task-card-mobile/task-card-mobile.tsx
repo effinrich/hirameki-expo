@@ -1,13 +1,16 @@
 import React from "react"
-import { Text, View } from "react-native"
+import { Pressable, Text, View } from "react-native"
 
 import { useStackedLayout } from "../../hooks/use-stacked-layout"
 import { MicroTask } from "../../services/api"
+import colors from "../../theme/colors"
+import { ChevronRight } from "../../theme/icons"
 import { distinctFirstStep } from "../../utils/first-step"
 import * as Haptics from "../../utils/haptics"
 import { ENERGY_DOT, STACKED_TITLE_LINES } from "./consts"
+import { SwipeToDelete } from "./partials/swipe-to-delete"
 import { TaskCheckbox } from "./partials/task-checkbox"
-import { compactTaskMeta, taskMeta } from "./utils"
+import { cardAccessibilityLabel, compactTaskMeta, taskMeta } from "./utils"
 
 interface TaskCardMobileProps {
   task: MicroTask
@@ -31,6 +34,17 @@ export function TaskCardMobile({
     if (!task.completed) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
     else void Haptics.selectionAsync()
     onSetCompleted(task.id, !task.completed)
+  }
+
+  // Swipe and the VoiceOver action both delete straight away; the screen offers Undo.
+  const deleteNow = () => {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+    onDelete(task)
+  }
+
+  const startFocus = () => {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+    onStartFocus(task)
   }
 
   const meta = (
