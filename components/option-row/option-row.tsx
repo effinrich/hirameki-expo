@@ -19,16 +19,18 @@ export function OptionRow({
   onSelect,
   role = "radio",
 }: OptionRowProps) {
+  // The selected border is 1pt thicker, so its padding is 1pt less: selecting a row must not
+  // change its height and nudge the rows below it.
   return (
     <Pressable
       onPress={onSelect}
       accessibilityRole={role}
       accessibilityLabel={description ? `${label}. ${description}` : label}
       accessibilityState={{ checked: selected, selected }}
-      className={`min-h-cta flex-row items-center gap-3 px-4 py-3 rounded-2xl active:opacity-80 ${
+      className={`min-h-cta flex-row items-center gap-3 rounded-2xl active:opacity-80 ${
         selected
-          ? "bg-accent-muted border-2 border-accent"
-          : "bg-raised border border-border-control"
+          ? "bg-accent-muted border-2 border-accent px-[15px] py-[11px]"
+          : "bg-raised border border-border-control px-4 py-3"
       }`}
     >
       <View
