@@ -6,7 +6,7 @@
     "description": "Turn a chaotic brain dump into short steps you can start in two minutes. An energy level on every step, a two-minute focus timer, and no streaks, no guilt. Mobile first; the same app runs in the browser.",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": "untangle",
+    "scheme": ["untangle", "com.untangle.adhd"],
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "splash": {
@@ -19,7 +19,13 @@
       "bundleIdentifier": "com.untangle.adhd",
       "infoPlist": {
         "NSMicrophoneUsageDescription": "Untangle needs access to your microphone to transcribe ADHD brain dumps.",
-        "NSSpeechRecognitionUsageDescription": "Untangle uses on-device speech recognition to turn your spoken brain dump into text."
+        "NSSpeechRecognitionUsageDescription": "Untangle uses on-device speech recognition to turn your spoken brain dump into text.",
+        "CFBundleURLTypes": [
+          {
+            "CFBundleURLName": "google-oauth",
+            "CFBundleURLSchemes": ["untangle", "com.untangle.adhd"]
+          }
+        ]
       }
     },
     "android": {
@@ -28,6 +34,17 @@
         "backgroundColor": "#0a0a0a"
       },
       "package": "com.untangle.adhd",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "category": ["BROWSABLE", "DEFAULT"],
+          "data": [
+            {
+              "scheme": "com.untangle.adhd"
+            }
+          ]
+        }
+      ],
       "permissions": [
         "RECORD_AUDIO",
         "android.permission.RECORD_AUDIO",
