@@ -34,8 +34,8 @@ const previewIos = asRecord(previewSimulator.ios)
 
 describe("native app config", () => {
   test("reuses the existing iOS bundle identifier and Android package", () => {
-    expect(ios.bundleIdentifier).toBe("com.untangle.adhd")
-    expect(android.package).toBe("com.untangle.adhd")
+    expect(ios.bundleIdentifier).toBe("app.untangle.adhd")
+    expect(android.package).toBe("app.untangle.adhd")
   })
 
   test("eas.json defines development and preview profiles for EAS Build", () => {

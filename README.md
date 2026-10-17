@@ -52,7 +52,7 @@ bun run start   # iOS/Android
 
 ### 3. Native Android / iOS builds
 
-`app.json` already has `ios.bundleIdentifier` and `android.package` (`com.untangle.adhd`). `eas.json` defines `development`, `preview`, `preview-simulator`, and `production` profiles. Native `android/` and `ios/` dirs are generated (gitignored); do not commit them.
+`app.json` already has `ios.bundleIdentifier` and `android.package` (`app.untangle.adhd`). `eas.json` defines `development`, `preview`, `preview-simulator`, and `production` profiles. Native `android/` and `ios/` dirs are generated (gitignored); do not commit them.
 
 Local Android debug APK (needs JDK 17+ and Android SDK):
 
