@@ -1,21 +1,39 @@
 {
   "cli": {
-    "version": ">= 25.1.1",
-    "appVersionSource": "remote"
+    "version": ">= 13.2.0",
+    "appVersionSource": "local"
   },
   "build": {
     "development": {
-      "developmentClient": true,
-      "distribution": "internal"
+      "bun": "1.4.2",
+      "node": "22.14.0",
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk",
+        "gradleCommand": ":app:assembleDebug"
+      },
+      "ios": {
+        "simulator": true,
+        "buildConfiguration": "Debug"
+      }
     },
     "preview": {
-      "distribution": "internal"
+      "bun": "1.4.2",
+      "node": "22.14.0",
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      }
     },
-    "production": {
-      "autoIncrement": true
-    }
-  },
-  "submit": {
+    "preview-simulator": {
+      "extends": "preview",
+      "bun": "1.4.2",
+      "node": "22.14.0",
+      "environment": "preview",
+      "ios": {
+        "simulator": true
+      }
+    },
     "production": {}
   }
 }

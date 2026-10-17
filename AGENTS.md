@@ -20,7 +20,7 @@ Canonical instructions for any agent.
 
 - Prioritize small, readable files: component files are markup plus wiring; types, consts, hooks, and helpers go in sibling files.
 - Sibling files beside a component are unprefixed (`types.ts`, `consts.ts`, `hooks.ts`, `utils.ts`), never `task-list.types.ts`.
-- Keep the feature-based-architecture skill agent-agnostic and self-contained (no Claude-only paths, tool names, or plugin wrappers); the user reuses it across models and keeps a portable copy outside the repo, which must stay identical to the repo copy.
+- Keep the feature-based-architecture skill generic, self-contained, and agent-agnostic so it works across models and stays free of project-specific names. Source of truth is GitHub effinrich/agent-skills (`skills/feature-based-architecture`); install with `npx skills add effinrich/agent-skills --skill feature-based-architecture -g`. Skill copies stay identical to that repo. Project agent files (AGENTS.md, CLAUDE.md, .cursor/rules, .windsurf/rules) are copied per project from templates/agent-workflow and stay project-specific.
 - Name a screen's folder and file after its feature (`focus/focus.tsx`), not a descriptive variant like `focus-radar-modal`.
 
 ## Learned Workspace Facts
