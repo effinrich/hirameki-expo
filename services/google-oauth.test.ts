@@ -3,8 +3,8 @@ import { describe, expect, test } from "bun:test"
 import { GoogleOAuth } from "./google-oauth"
 
 const WEB_CLIENT_ID = "81719345451-dt8098tskkth14i9a8j8k7k5uo0b4eom.apps.googleusercontent.com"
-const ANDROID_CLIENT_ID = "81719345451-96lunkk746i0m6bqsurcvn805ubjj12r.apps.googleusercontent.com"
-const IOS_CLIENT_ID = "81719345451-bvf2o6c9m25nt9hl8in8sr0m6j3f97kq.apps.googleusercontent.com"
+const ANDROID_CLIENT_ID = "81719345451-4jnm4sl8bpbgtdvbrcmvncor101jm463.apps.googleusercontent.com"
+const IOS_CLIENT_ID = "81719345451-1vsd0h54sld1tv5l9bhqepb1cj0s3vpj.apps.googleusercontent.com"
 
 describe("GoogleOAuth", () => {
   test("reads platform client IDs from firebase-applet-config alongside the web ID", () => {
