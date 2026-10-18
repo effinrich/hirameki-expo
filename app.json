@@ -16,7 +16,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.untangle.adhd",
+      "bundleIdentifier": "app.untangle.adhd",
       "infoPlist": {
         "NSMicrophoneUsageDescription": "Untangle needs access to your microphone to transcribe ADHD brain dumps.",
         "NSSpeechRecognitionUsageDescription": "Untangle uses on-device speech recognition to turn your spoken brain dump into text.",
@@ -33,7 +33,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0a0a0a"
       },
-      "package": "com.untangle.adhd",
+      "package": "app.untangle.adhd",
       "intentFilters": [
         {
           "action": "VIEW",

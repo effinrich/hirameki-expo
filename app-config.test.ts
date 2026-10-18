@@ -33,9 +33,9 @@ const previewSimulator = asRecord(build["preview-simulator"])
 const previewIos = asRecord(previewSimulator.ios)
 
 describe("native app config", () => {
-  test("reuses the existing iOS bundle identifier and Android package", () => {
-    expect(ios.bundleIdentifier).toBe("com.untangle.adhd")
-    expect(android.package).toBe("com.untangle.adhd")
+  test("uses app.untangle.adhd as the iOS bundle identifier and Android package", () => {
+    expect(ios.bundleIdentifier).toBe("app.untangle.adhd")
+    expect(android.package).toBe("app.untangle.adhd")
   })
 
   test("registers the Google OAuth redirect scheme expo-auth-session sends", () => {

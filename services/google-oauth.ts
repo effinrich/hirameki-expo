@@ -1,6 +1,6 @@
 import appConfig from "../app.json"
 import firebaseConfig from "../firebase-applet-config.json"
-import { asArray, asRecord } from "../src/shared/utils/unknown"
+import { asRecord, optionalString } from "../src/shared/utils/unknown"
 
 type GoogleIdTokenAuthRequestConfig = {
   clientId: string
@@ -34,17 +34,17 @@ export class GoogleOAuth {
 
   static nativeScheme(): string {
     const expo = asRecord(appConfig.expo)
-    const schemes = asArray(expo.scheme).filter(
-      (entry): entry is string => typeof entry === "string",
-    )
-    return schemes.find((scheme) => scheme.includes(".")) ?? ""
+    const ios = asRecord(expo.ios)
+    const android = asRecord(expo.android)
+    return optionalString(ios.bundleIdentifier) ?? optionalString(android.package) ?? ""
   }
 
   /**
-   * Registered native Google redirect. SDK 52 `Google.ts` uses
+   * Redirect URI expo-auth-session's Google provider sends on iOS and Android
+   * standalone/bare builds. SDK 52 `Google.ts` uses
    * `makeRedirectUri({ native: "${Application.applicationId}:/oauthredirect" })`
    * and leaves `com.googleusercontent.apps.${guid}:/oauthredirect` commented out.
-   * The OAuth scheme is `app.untangle.adhd` (see `expo.scheme`).
+   * `Application.applicationId` is `app.untangle.adhd` (bundle ID / package).
    */
   static nativeRedirectUri(): string {
     return `${GoogleOAuth.nativeScheme()}:/oauthredirect`
