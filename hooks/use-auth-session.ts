@@ -10,9 +10,10 @@ export function useAuthSession() {
   const [authReady, setAuthReady] = useState(false)
   const [signInError, setSignInError] = useState<string | null>(null)
 
-  const [request, response, promptAsync] = Google.useIdTokenAuthRequest(
-    GoogleOAuth.idTokenAuthRequestConfig(),
-  )
+  const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
+    ...GoogleOAuth.idTokenAuthRequestConfig(),
+    redirectUri: GoogleOAuth.nativeRedirectUri(),
+  })
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (u) => {

@@ -22,9 +22,9 @@ describe("GoogleOAuth", () => {
     })
   })
 
-  test("native redirect uses the bundle-id scheme, not a reversed client ID", () => {
-    expect(GoogleOAuth.nativeScheme()).toBe("com.untangle.adhd")
-    expect(GoogleOAuth.nativeRedirectUri()).toBe("com.untangle.adhd:/oauthredirect")
+  test("native redirect uses the app.untangle.adhd scheme, not a reversed client ID", () => {
+    expect(GoogleOAuth.nativeScheme()).toBe("app.untangle.adhd")
+    expect(GoogleOAuth.nativeRedirectUri()).toBe("app.untangle.adhd:/oauthredirect")
     expect(GoogleOAuth.nativeRedirectUri()).not.toContain("googleusercontent.apps")
   })
 })

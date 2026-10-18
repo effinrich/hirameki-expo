@@ -6,7 +6,7 @@
     "description": "Turn a chaotic brain dump into short steps you can start in two minutes. An energy level on every step, a two-minute focus timer, and no streaks, no guilt. Mobile first; the same app runs in the browser.",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": ["untangle", "com.untangle.adhd"],
+    "scheme": ["untangle", "app.untangle.adhd"],
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "splash": {
@@ -23,7 +23,7 @@
         "CFBundleURLTypes": [
           {
             "CFBundleURLName": "google-oauth",
-            "CFBundleURLSchemes": ["untangle", "com.untangle.adhd"]
+            "CFBundleURLSchemes": ["untangle", "app.untangle.adhd"]
           }
         ]
       }
@@ -40,7 +40,7 @@
           "category": ["BROWSABLE", "DEFAULT"],
           "data": [
             {
-              "scheme": "com.untangle.adhd"
+              "scheme": "app.untangle.adhd"
             }
           ]
         }
