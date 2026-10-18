@@ -2,17 +2,17 @@ import * as Google from "expo-auth-session/providers/google"
 import { onAuthStateChanged, User } from "firebase/auth"
 import { useEffect, useState } from "react"
 
-import firebaseConfig from "../firebase-applet-config.json"
 import { auth, signInWithGoogleCredential, signOutUser } from "../services/firebase"
+import { GoogleOAuth } from "../services/google-oauth"
 
 export function useAuthSession() {
   const [user, setUser] = useState<User | null>(null)
   const [authReady, setAuthReady] = useState(false)
   const [signInError, setSignInError] = useState<string | null>(null)
 
-  const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
-    clientId: firebaseConfig.oAuthClientId,
-  })
+  const [request, response, promptAsync] = Google.useIdTokenAuthRequest(
+    GoogleOAuth.idTokenAuthRequestConfig(),
+  )
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (u) => {
