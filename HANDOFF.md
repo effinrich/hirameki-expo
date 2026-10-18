@@ -67,7 +67,7 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, `ap
   - `app/onboarding.tsx` -> `screens/onboarding/onboarding.tsx` (native only; web renders `components/web-app.tsx`): Three swipeable pages with Skip, ending in Start as guest or Sign in with Google.
   - Focus and Unstick open as native modals (swipe down or Close). `components/native-stack/native-stack.tsx` holds the Stack options.
 - **Native APIs**:
-  - `expo-av` for microphone recording (`hooks/use-voice-recorder.ts`) and `expo-file-system` for base64 encoding (`utils/audio.ts`).
+  - `expo-audio` for microphone recording (`hooks/use-voice-recorder.ts`) and `expo-file-system` for base64 encoding (`utils/audio.ts`).
   - `expo-haptics` for tactile dopamine rewards upon completing tasks or starting focus mode.
   - `expo-notifications` for focus-sprint end notifications (`screens/focus/hooks.ts`).
 - **Shared Backend Client**: `services/api.ts` posts through `services/api-client.ts`. Dev builds call the Expo dev server API routes (`app/api/*`) on the Metro host (from `expo-constants` `hostUri`); release builds require a deployed endpoint in `EXPO_PUBLIC_API_BASE_URL` or `app.json` `extra.apiBaseUrl` and fail at startup if neither is set. Non-JSON or failed responses throw a typed `ApiError` with a user-facing message.

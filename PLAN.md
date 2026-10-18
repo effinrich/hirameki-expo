@@ -16,7 +16,7 @@ The goal is to implement the Phase 1 tasks for the Expo universal app (web, iOS,
 
 **Task 1: Audio Base64 Encoding for Mobile Dictation**
 
-- **Description**: Read the audio file recorded by `expo-av` using `expo-file-system` to get a Base64 string, then pass it to `transcribeAudio` and update the brain dump text.
+- **Description**: Read the audio file recorded by `expo-audio` using `expo-file-system` to get a Base64 string, then pass it to `transcribeAudio` and update the brain dump text.
 - **Acceptance Criteria**:
   - `expo-file-system` is installed and used to read the file.
   - Recording stops, is converted to Base64, and is sent to the backend.
@@ -56,7 +56,7 @@ The goal is to implement the Phase 1 tasks for the Expo universal app (web, iOS,
 ## Risks and Mitigations
 
 - **Auth Provider Mismatch**: Google Auth often requires platform-specific client IDs for iOS and Android. **Mitigation**: We will use the web client ID as a proxy via `expo-auth-session` for Expo Go compatibility, relying on the `oAuthClientId` in `firebase-applet-config.json`.
-- **Audio Format Issues**: The backend expects `audio/m4a`. Expo AV records in `m4a` format by default on iOS, but we must ensure Android also records in an acceptable format. **Mitigation**: Use `Audio.RecordingOptionsPresets.HIGH_QUALITY` which defaults to m4a/aac on iOS and Android.
+- **Audio Format Issues**: The backend expects `audio/m4a`. **Mitigation**: Use `RecordingPresets.HIGH_QUALITY` from `expo-audio`, which records `.m4a` / AAC on iOS and Android.
 
 ## Open Questions
 
