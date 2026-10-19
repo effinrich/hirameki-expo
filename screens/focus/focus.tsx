@@ -53,48 +53,53 @@ export default function Focus() {
     [close],
   )
 
-  if (!ready) return <LoadingScreen />
-
   return (
     <>
       <Stack.Screen options={{ headerRight }} />
-      <Screen>
-        {task ? (
-          <>
-            <View className="gap-3">
-              <Text className="text-title2 font-bold text-text-primary" accessibilityRole="header">
-                {task.title}
-              </Text>
-              {firstStep ? (
-                <View className="p-4 rounded-2xl bg-raised gap-1">
-                  <Text className="text-footnote font-semibold text-accent-text">First step</Text>
-                  <Text className="text-body text-text-primary">{firstStep}</Text>
-                </View>
-              ) : null}
-            </View>
+      {!ready ? (
+        <LoadingScreen />
+      ) : (
+        <Screen>
+          {task ? (
+            <>
+              <View className="gap-3">
+                <Text
+                  className="text-title2 font-bold text-text-primary"
+                  accessibilityRole="header"
+                >
+                  {task.title}
+                </Text>
+                {firstStep ? (
+                  <View className="p-4 rounded-2xl bg-raised gap-1">
+                    <Text className="text-footnote font-semibold text-accent-text">First step</Text>
+                    <Text className="text-body text-text-primary">{firstStep}</Text>
+                  </View>
+                ) : null}
+              </View>
 
-            <FocusTimer
-              secondsRemaining={timer.secondsRemaining}
-              totalSeconds={parseFocusSeconds(sprintMinutes)}
-              isRunning={timer.isRunning}
-              hasStarted={timer.hasStarted}
-              needsPermission={timer.needsPermission}
-              onToggleRunning={timer.toggleRunning}
-              onComplete={complete}
-            />
+              <FocusTimer
+                secondsRemaining={timer.secondsRemaining}
+                totalSeconds={parseFocusSeconds(sprintMinutes)}
+                isRunning={timer.isRunning}
+                hasStarted={timer.hasStarted}
+                needsPermission={timer.needsPermission}
+                onToggleRunning={timer.toggleRunning}
+                onComplete={complete}
+              />
 
-            <FocusParkingLot
-              draft={draft}
-              onChangeDraft={setDraft}
-              thoughts={thoughts}
-              onPark={park}
-              onRemove={removeThought}
-            />
-          </>
-        ) : (
-          <FocusMissingTask onGoHome={close} />
-        )}
-      </Screen>
+              <FocusParkingLot
+                draft={draft}
+                onChangeDraft={setDraft}
+                thoughts={thoughts}
+                onPark={park}
+                onRemove={removeThought}
+              />
+            </>
+          ) : (
+            <FocusMissingTask onGoHome={close} />
+          )}
+        </Screen>
+      )}
     </>
   )
 }
