@@ -28,7 +28,6 @@
     "@tanstack/offline-transactions": "1.0.56",
     "@tanstack/react-db": "0.4.1",
     "@tanstack/react-query": "^5.59.0",
-    "ai": "^7.0.143",
     "canvas-confetti": "^1.9.4",
     "expo": "~52.0.0",
     "expo-asset": "~11.0.5",
@@ -69,13 +68,15 @@
     "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^22.14.0",
     "@types/react": "~18.3.12",
+    "ai": "^7.0.143",
     "oxfmt": "^0.70.0",
     "oxlint": "^1.85.0",
     "oxlint-tsgolint": "^7.0.2003",
     "tailwindcss": "^3.4.13",
     "tailwindcss-v4": "npm:tailwindcss@^4.3.3",
     "typescript": "^5.3.3",
-    "wrangler": "^4.45.0"
+    "wrangler": "^4.45.0",
+    "zod": "^4.1.8"
   },
   "engines": {
     "node": "22.x"
