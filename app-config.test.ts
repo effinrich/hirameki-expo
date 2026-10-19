@@ -33,7 +33,7 @@ const previewSimulator = asRecord(build["preview-simulator"])
 const previewIos = asRecord(previewSimulator.ios)
 
 describe("native app config", () => {
-  test("reuses the existing iOS bundle identifier and Android package", () => {
+  test("pins the iOS bundle identifier and Android package", () => {
     expect(ios.bundleIdentifier).toBe("app.untangle.adhd")
     expect(android.package).toBe("app.untangle.adhd")
   })
