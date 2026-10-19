@@ -21,6 +21,10 @@ export function toggleTaskSubstep(task: MicroTask, substepId: string): MicroTask
   }
 }
 
+export function distinctFirstStep(title: string, firstPhysicalStep: string): string {
+  return firstPhysicalStep === title ? "" : firstPhysicalStep
+}
+
 export function createTask(input: NewTaskInput, userId: string | undefined): MicroTask {
   return {
     ...input,
