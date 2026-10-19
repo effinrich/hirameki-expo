@@ -1,6 +1,7 @@
 import { Check } from "lucide-react"
 import React from "react"
 
+import { distinctFirstStep } from "../../../../../utils/first-step"
 import { useTaskCardActions } from "../hooks"
 import { TaskCardProps } from "../types"
 import { TaskCardActions } from "./task-card-actions"
@@ -35,6 +36,8 @@ export const TaskCard: React.FC<TaskCardProps> = ({
 
   const completedSubstepsCount = task.substeps.filter((s) => s.completed).length
   const totalSubsteps = task.substeps.length
+  // A manually added step reuses its own text as the first step; showing it twice adds nothing.
+  const firstStep = distinctFirstStep(task)
 
   return (
     <li className="group flex items-start gap-3 py-4">
@@ -76,7 +79,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
           />
         </div>
 
-        {!task.completed && <TaskCardFirstStep firstPhysicalStep={task.firstPhysicalStep} />}
+        {!task.completed && firstStep && <TaskCardFirstStep firstPhysicalStep={firstStep} />}
 
         {task.whyItMatters && !task.completed && (
           <p className="mt-1 text-sm text-neutral-500">{task.whyItMatters}</p>
