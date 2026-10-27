@@ -1,5 +1,5 @@
 ---
-description: What this repo is. Web app, mobile app, backend, data layer, and dev commands.
+description: What this repo is. Web UI, native screens, API, data layer, and dev commands.
 alwaysApply: true
 ---
 
@@ -7,23 +7,22 @@ alwaysApply: true
 
 ## Apps
 
-- **Web**: Vite + React at the repo root. UI in `src/`; Express backend in `server.ts`, with one router per endpoint in `routes/` mounted under `/api` and the shared Gemini client in `routes/gemini.ts`.
-- **Mobile**: Expo (Expo Router + NativeWind) in `mobile/`, with its own `package.json`, `node_modules`, and `tsconfig.json`. oxlint ignores `mobile/**` and the root tsconfig excludes `mobile`. Screens live in `mobile/screens/<screen>/<screen>.tsx`; route files in `mobile/app/` are one-line re-exports of those screens (`unstick.tsx` still holds its own screen code).
-- **Data**: Firebase (Auth + Firestore), not Convex. Web: `src/services/firebase.ts`, `auth.ts`, `tasks.ts`, `parking-lot.ts`; mobile: `mobile/services/firebase.ts`. Rules: `firestore.rules`. Ignore Convex, Supabase, or Prisma guidance here.
+This repo is one Expo Router app at the root. There is no Vite app, no Express `server.ts` / `routes/`, and no separate `mobile/` package.
 
-## Web source layout
+- **Web**: React DOM in `src/`, mounted by `components/web-app.tsx` (`'use dom'`). Features in `src/features/<feature>/<component>/`. App shell: `src/web-app/app.tsx`. Existing app-level code stays in `src/services/`, `src/types/`, `src/data/`; new cross-feature code goes in `src/shared/`.
+- **Native**: `screens/<screen>/<screen>.tsx`, re-exported by `app/*.tsx` when not on web. Shared native code in `components/`, `hooks/`, `services/`, `theme/`, `utils/`.
+- **API**: `app/api/*+api.ts`; shared Gemini client in `server/gemini.ts`.
+- **Data**: Firebase (Auth + Firestore), not Convex. Web: `src/services/{firebase,auth,tasks,parking-lot}.ts`. Native: `services/firebase.ts` and `services/db/`. Rules: `firestore.rules`. Ignore Convex, Supabase, or Prisma guidance here.
 
-- Features: `src/features/<feature>/<component>/` (`braindump`, `focus`, `stats`, `tasks`, `unstick`).
-- Worked example: `src/features/tasks/task-list/` (`task-list.tsx`, `types.ts`, `consts.ts`, `hooks.ts`, `utils.ts`, `partials/`).
-- Focus screen: `src/features/focus/focus/focus.tsx`. App shell: `src/app/app.tsx`.
-- Existing app-level code stays in `src/services/`, `src/types/`, `src/data/`; new cross-feature code goes in `src/shared/`.
+Web and native are parallel implementations. Keep JSON contracts aligned; do not merge the trees in a feature change.
 
-## Commands (root `package.json`, run with bun)
+## Commands (root `package.json`, bun)
 
-- `bun run dev` / `bun run start`: `tsx server.ts`, serves the API and the Vite app on port 3000 (or `PORT`).
-- `bun run build` / `bun run preview`: Vite build and preview.
-- `bun run lint` / `bun run lint:fix`: oxlint. `bun run fmt` / `bun run fmt:fix`: oxfmt.
-- Mobile (`mobile/package.json`): `start`, `android`, `ios`, `web` (all `expo start`), run inside `mobile/`.
+- `bun run web`: web UI + API (Expo; commonly port 8081).
+- `bun run start` / `android` / `ios`: native.
+- `bun run lint` / `lint:fix`: oxlint. `bun run fmt` / `fmt:fix`: oxfmt.
+- `bunx tsc --noEmit`: one app, root tsconfig. Do not point tsc at `mobile/`.
+- Firestore rules: `bun run test:firestore` (needs Java).
 
 ## Secrets
 

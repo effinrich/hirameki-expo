@@ -71,14 +71,11 @@ From root `package.json`:
 There is no `bun run dev`, no root Express `server.ts`, and no
 `mobile/package.json`.
 
-## Doc drift
+## Older docs
 
-Treat these as historical if they disagree with the tree:
-
-- `AGENTS.md` and `.cursor/rules/10-project-context.mdc` describe Vite +
-  Express and a `mobile/` app.
-- `HANDOFF.md` Phase 2 items may already exist in `services/db/`.
-- Port 3000 appears in old notes; Expo web is not that script.
+`AGENTS.md` and the rule folders match this tree. `HANDOFF.md` Phase 2
+items may already exist in `services/db/`. Port 3000 appears in old notes;
+Expo web is `bun run web`.
 
 When you move a file, update every doc that names the old path in the same
-change, including those stale files if you touched the path they name.
+change.

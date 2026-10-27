@@ -4,15 +4,16 @@ description: >
   Maps an Untangle change onto the live Expo surfaces: web UI in src/,
   native screens, Expo Router API routes, and Firebase / TanStack DB.
   Use when scoping or implementing a feature, deciding web vs native
-  vs API vs data, or reconciling stale AGENTS.md / HANDOFF.md paths.
-  Do not use for a question about one file, for jev-explain, or for
-  installing TypeSafe. Do not invent a Vite app or a mobile/ package.
+  vs API vs data, or checking which tree (src/ vs screens/) a change
+  belongs in. Do not use for a question about one file, for jev-explain,
+  or for installing TypeSafe. Do not invent a Vite app or a mobile/
+  package.
 ---
 
 # Untangle surfaces
 
-The live repo is one Expo Router app. Agents that follow stale docs create
-files no runtime will load. Read the tree first, then this map.
+Follow `AGENTS.md`. The repo is one Expo Router app. Read this map for
+paths; do not create `mobile/` or `server.ts`.
 
 ## When to read more
 
