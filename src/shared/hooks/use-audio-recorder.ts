@@ -1,5 +1,13 @@
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { useAudioRecorder as useExpoAudioRecorder, useAudioRecorderState } from "expo-audio"
 import { apiTranscribeAudio } from "../../services/api"
+import {
+  RECORDING_PRESET,
+  recordingErrorMessage,
+  releaseRecorder,
+  startRecorder,
+  stopRecorder,
+} from "../../../utils/audio"
 
 interface UseAudioRecorderOptions {
   onTranscription: (text: string) => void
@@ -7,109 +15,59 @@ interface UseAudioRecorderOptions {
 }
 
 export function useAudioRecorder({ onTranscription, onError }: UseAudioRecorderOptions) {
-  const [isRecording, setIsRecording] = useState(false)
+  const recorder = useExpoAudioRecorder(RECORDING_PRESET)
+  const recorderState = useAudioRecorderState(recorder, 250)
   const [isTranscribing, setIsTranscribing] = useState(false)
-  const [recordingSeconds, setRecordingSeconds] = useState(0)
+  const [isRecording, setIsRecording] = useState(false)
+  const busyRef = useRef(false)
 
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null)
-  const audioChunksRef = useRef<Blob[]>([])
-  const timerIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  useEffect(() => {
+    return () => {
+      void releaseRecorder(recorder)
+    }
+  }, [recorder])
 
   const startRecording = useCallback(async () => {
+    if (busyRef.current || isRecording || isTranscribing) return
+    busyRef.current = true
     try {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        throw new Error("Microphone access is not supported in this browser.")
-      }
-
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      audioChunksRef.current = []
-
-      // Determine supported mime type
-      const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
-        ? "audio/webm;codecs=opus"
-        : MediaRecorder.isTypeSupported("audio/webm")
-          ? "audio/webm"
-          : MediaRecorder.isTypeSupported("audio/mp4")
-            ? "audio/mp4"
-            : ""
-
-      const options = mimeType ? { mimeType } : undefined
-      const mediaRecorder = new MediaRecorder(stream, options)
-
-      mediaRecorder.ondataavailable = (event) => {
-        if (event.data && event.data.size > 0) {
-          audioChunksRef.current.push(event.data)
-        }
-      }
-
-      mediaRecorder.onstop = async () => {
-        // Clean up tracks
-        stream.getTracks().forEach((track) => track.stop())
-
-        const audioBlob = new Blob(audioChunksRef.current, {
-          type: mediaRecorder.mimeType || "audio/webm",
-        })
-
-        if (audioBlob.size === 0) {
-          return
-        }
-
-        // Send to Gemini 3.5 Transcribe
-        setIsTranscribing(true)
-        try {
-          const reader = new FileReader()
-          reader.readAsDataURL(audioBlob)
-          reader.onloadend = async () => {
-            try {
-              const base64Audio = reader.result as string
-              const data = await apiTranscribeAudio(base64Audio, audioBlob.type || "audio/webm")
-              if (data.text) {
-                onTranscription(data.text)
-              }
-            } catch (err) {
-              console.error("Transcription error:", err)
-              if (onError) onError((err instanceof Error && err.message) || "Transcription failed")
-            } finally {
-              setIsTranscribing(false)
-            }
-          }
-        } catch (err) {
-          setIsTranscribing(false)
-          if (onError) onError((err instanceof Error && err.message) || "Error processing audio")
-        }
-      }
-
-      mediaRecorder.start(250) // collect in 250ms chunks
-      mediaRecorderRef.current = mediaRecorder
+      await startRecorder(recorder)
       setIsRecording(true)
-      setRecordingSeconds(0)
-
-      timerIntervalRef.current = setInterval(() => {
-        setRecordingSeconds((prev) => prev + 1)
-      }, 1000)
     } catch (err) {
-      console.error("Microphone error:", err)
       setIsRecording(false)
-      if (onError) onError((err instanceof Error && err.message) || "Could not access microphone")
+      try {
+        await releaseRecorder(recorder)
+      } catch {
+        // already released
+      }
+      onError?.(recordingErrorMessage(err, "Could not access microphone"))
+    } finally {
+      busyRef.current = false
     }
-  }, [onTranscription, onError])
+  }, [isRecording, isTranscribing, onError, recorder])
 
-  const stopRecording = useCallback(() => {
-    if (timerIntervalRef.current) {
-      clearInterval(timerIntervalRef.current)
-      timerIntervalRef.current = null
-    }
-
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
-      mediaRecorderRef.current.stop()
-    }
+  const stopRecording = useCallback(async () => {
+    if ((!isRecording && !recorder.isRecording) || busyRef.current) return
+    busyRef.current = true
     setIsRecording(false)
-  }, [])
+    try {
+      const payload = await stopRecorder(recorder)
+      setIsTranscribing(true)
+      const data = await apiTranscribeAudio(payload.base64, payload.mimeType)
+      if (data.text) onTranscription(data.text)
+      else onError?.("Nothing to transcribe. Try speaking a bit longer.")
+    } catch (err) {
+      onError?.(recordingErrorMessage(err, "Could not process audio."))
+    } finally {
+      setIsTranscribing(false)
+      busyRef.current = false
+    }
+  }, [isRecording, onError, onTranscription, recorder])
 
   return {
     isRecording,
     isTranscribing,
-    recordingSeconds,
+    recordingSeconds: Math.floor(recorderState.durationMillis / 1000),
     startRecording,
     stopRecording,
   }

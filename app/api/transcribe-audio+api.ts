@@ -14,9 +14,8 @@ export async function POST(request: Request) {
       })
     }
 
-    const cleanMime = mimeType || "audio/webm"
-    // Clean data if it contains data URI prefix
-    const base64Data = audioBase64.replace(/^data:audio\/\w+;base64,/, "")
+    const cleanMime = String(mimeType || "audio/webm").split(";")[0].trim() || "audio/webm"
+    const base64Data = String(audioBase64).replace(/^data:.*?;base64,/, "")
 
     const response = await ai.models.generateContent({
       model: "gemini-3.5-transcribe",
