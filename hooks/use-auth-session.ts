@@ -44,5 +44,6 @@ export function useAuthSession() {
     signIn,
     signOut: signOutUser,
     signInError,
+    clearSignInError: () => setSignInError(null),
   }
 }

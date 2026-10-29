@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react"
-import { Text } from "react-native"
+import { Text, View } from "react-native"
 import { Redirect, Stack, useRouter } from "expo-router"
 import { Screen } from "../../components/screen/screen"
 import { StatusBanner } from "../../components/status-banner/status-banner"
@@ -39,6 +39,26 @@ export default function MainScreen() {
   const untangling = dump.status.state === "untangling"
   const hasTasks = tasks.length > 0
 
+  // Single dismissible banner slot: at most one shows at a time, syncError first
+  // since it's a data-safety issue (unsynced change may be undone).
+  // gstack-shortcut(dec-ios-design-review-home-density): priority order isn't
+  // specified by the report, chosen for data-safety over sign-in friction.
+  const bannerProps = app.syncError
+    ? {
+        title: "A change didn't save",
+        message: `It may have been undone, so check your tasks and try again. (${app.syncError})`,
+        actionLabel: "Dismiss",
+        onAction: app.clearSyncError,
+      }
+    : app.signInError
+      ? {
+          title: "Sign-in didn't work",
+          message: app.signInError,
+          actionLabel: "Dismiss",
+          onAction: app.clearSignInError,
+        }
+      : null
+
   return (
     <>
       <Stack.Screen
@@ -62,18 +82,7 @@ export default function MainScreen() {
           </Text>
         ) : null}
 
-        {app.signInError ? (
-          <StatusBanner title="Sign-in didn't work" message={app.signInError} />
-        ) : null}
-
-        {app.syncError ? (
-          <StatusBanner
-            title="A change didn't save"
-            message={`It may have been undone, so check your tasks and try again. (${app.syncError})`}
-            actionLabel="Dismiss"
-            onAction={app.clearSyncError}
-          />
-        ) : null}
+        {bannerProps ? <StatusBanner {...bannerProps} /> : null}
 
         <MainComposer
           inputRef={dump.inputRef}
@@ -88,33 +97,38 @@ export default function MainScreen() {
           onSubmit={dump.submit}
         />
 
-        {hasTasks ? (
-          <MainListHeader
-            count={view.openTasks.length}
-            summary={viewSummary(view.sortBy, view.area)}
-            onOpenSheet={view.openSheet}
+        {/* One anchored section for everything below the composer, instead of each
+            block (header/skeleton/empty/stuck card/list) floating as its own
+            equal-weight item in the screen's scroll stack. */}
+        <View className="gap-4 pt-4 border-t border-divider">
+          {hasTasks ? (
+            <MainListHeader
+              count={view.openTasks.length}
+              summary={viewSummary(view.sortBy, view.area)}
+              onOpenSheet={view.openSheet}
+            />
+          ) : null}
+
+          {untangling ? <MainTaskSkeleton /> : null}
+
+          {!hasTasks && !untangling ? (
+            <MainEmptyState onTryExample={() => dump.fillExample(EXAMPLE_DUMP)} />
+          ) : null}
+
+          {view.openTasks.length > 1 ? (
+            <MainStuckCard onPress={() => router.push("/unstick")} />
+          ) : null}
+
+          <MainTaskList
+            openTasks={view.openTasks}
+            doneTasks={view.doneTasks}
+            showDone={view.showDone}
+            onToggleDone={view.toggleDone}
+            onSetCompleted={app.setCompleted}
+            onStartFocus={(task) => router.push(focusHref(task.id))}
+            onDelete={app.deleteTask}
           />
-        ) : null}
-
-        {untangling ? <MainTaskSkeleton /> : null}
-
-        {!hasTasks && !untangling ? (
-          <MainEmptyState onTryExample={() => dump.fillExample(EXAMPLE_DUMP)} />
-        ) : null}
-
-        {view.openTasks.length > 1 ? (
-          <MainStuckCard onPress={() => router.push("/unstick")} />
-        ) : null}
-
-        <MainTaskList
-          openTasks={view.openTasks}
-          doneTasks={view.doneTasks}
-          showDone={view.showDone}
-          onToggleDone={view.toggleDone}
-          onSetCompleted={app.setCompleted}
-          onStartFocus={(task) => router.push(focusHref(task.id))}
-          onDelete={app.deleteTask}
-        />
+        </View>
       </Screen>
 
       <MainFilterSheet
