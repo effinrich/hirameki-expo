@@ -1,5 +1,19 @@
 @import "tailwindcss-v4";
 
+/* Tailwind v4 preflight dropped the v3 default of `cursor: pointer` on buttons/links
+   (browsers ship `cursor: default` on <button>). Restore it globally here so it can't
+   regress again from per-component fixes or future Tailwind upgrades. */
+@layer base {
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="link"],
+  input[type="submit"]:not(:disabled),
+  input[type="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
 @layer utilities {
   /* Hide scrollbar for Chrome, Safari and Opera */
   .no-scrollbar::-webkit-scrollbar {
