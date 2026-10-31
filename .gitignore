@@ -18,3 +18,7 @@ _workspace_*/
 expo-env.d.ts
 # @end expo-cli
 /.playwright-cli
+android
+ios
+.kilo
+.omc/state
