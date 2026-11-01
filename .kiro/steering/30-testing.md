@@ -6,8 +6,10 @@ inclusion: always
 
 ## Tests and stories
 
-- When they exist, tests and stories sit beside the component in its folder: `focus/focus.test.tsx`, `focus/focus.stories.tsx`.
-- The repo has no test runner and no test script. Do not invent one or add test files unless asked. Firestore rules tests are the exception: `bun run test:firestore`.
+- The repo runs its tests through Storybook's interaction tests: each story's `play` function is the test. So everything from primitive components up to full screens needs a story, and every story exercises its behavior with an interaction test.
+- A story sits beside its component in the same folder, named after it: `focus/focus.stories.tsx`.
+- Keep pages and screens as thin wrappers around an imported "dumb" UI component. The wrapper holds only the business logic, props, and data fetching; the dumb component takes that data as props and renders it. This lets a story render the dumb component with fixture props and test it in isolation.
+- Firestore rules tests are the exception, run on their own: `bun run test:firestore`.
 
 ## Verify every change
 

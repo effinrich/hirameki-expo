@@ -1,6 +1,6 @@
-# Agent instructions
+﻿# Agent instructions
 
-Canonical instructions for any agent. `CLAUDE.md` is only `@AGENTS.md`. `.cursor/rules/` and `.windsurf/rules/` mirror this file for tools that do not load it (`00-core-principles`, `10-project-context`, `20-frontend`, `30-testing`). Change a rule here, in both rule folders, and in the same edit.
+Canonical instructions for any agent. `CLAUDE.md` is only `@AGENTS.md`. `.cursor/rules/` mirrors this file for tools that do not load it (`00-core-principles`, `10-project-context`, `20-frontend`, `30-testing`). Change a rule here and in the `.cursor/rules/` copy in the same edit.
 
 > **Architecture skill, required:** follow the feature-based-architecture skill for new projects and for structural refactors (creating, moving, or splitting a component or feature file, or extracting types/consts/hooks/helpers). Use `.agents/skills/feature-based-architecture/SKILL.md` in this repo; outside it, the same skill is installed at `~/.agents/skills/feature-based-architecture/SKILL.md`.
 
@@ -12,6 +12,23 @@ This repo is **one Expo Router app** at the root (`package.json` `"main": "expo-
 - **Native**: screens in `screens/<screen>/<screen>.tsx`, re-exported by `app/*.tsx` when `Platform.OS !== "web"`. Shared native code lives in `components/`, `hooks/`, `services/`, `theme/`, `utils/`.
 - **API**: Expo Router routes in `app/api/*+api.ts` (`untangle`, `transcribe-audio`, `breakdown-task`, `unstick-me`). Shared Gemini client: `server/gemini.ts`. `GEMINI_API_KEY` stays server-side.
 - **Data**: Firebase Auth + Firestore, not Convex. Web: `src/services/{firebase,auth,tasks,parking-lot}.ts`. Native: `services/firebase.ts` and `services/db/` (TanStack DB, guest SQLite cache, offline outbox). Rules: `firestore.rules`.
+
+### Firebase projects (deploy trap)
+
+`firebase-applet-config.json` is a **template**: AI Studio rewrites `projectId`/`authDomain`/`storageBucket` at applet build time. So two Firebase projects are live, both with the same `firestoreDatabaseId` (`ai-studio-remixtangleadhdb-0e6f0f3e-...`), which is why a rules deploy to the wrong project silently "succeeds" and changes nothing:
+
+- **Live applet** (https://untangle-adhd-brain-dump-micro-task-planner.ai.studio/) runs against `gen-lang-client-0667057417` (the id baked into the deployed bundle).
+- **Local `bun run web` / native builds** read the committed file as-is: `auth-synth-503906`.
+
+Do NOT "fix" `projectId` in the committed JSON — it is overridden for the live applet and load-bearing for local/native. To deploy Firestore rules to the LIVE applet, target that project AND the named database explicitly (no `.firebaserc` exists, so a bare `firebase deploy` resolves ambiguously):
+
+```
+npx -y firebase-tools@13 deploy \
+  --only "firestore:ai-studio-remixtangleadhdb-0e6f0f3e-28a1-4517-8b78-5d76b556f7c7" \
+  --project gen-lang-client-0667057417
+```
+
+A successful release prints `compiled successfully` + `released rules firestore.rules to cloud.firestore`. If those lines are absent, the deploy hit nothing. (The Firebase Web `apiKey` in the config is public by design — Firestore rules do the gating — so it is not a secret.)
 
 Web and native are parallel implementations of the same product, not copies. Keep JSON contracts aligned; do not merge the two trees in a feature change.
 
@@ -52,12 +69,6 @@ Web and native are parallel implementations of the same product, not copies. Kee
 | --- | --- | --- | --- |
 | 2026-10-24 | Harness v2 first build | all | No agents or orchestrator existed; `jev-explain` stayed in place |
 | 2026-10-24 | AGENTS.md is the single source of truth | docs | CLAUDE.md imports only this file; rules and harness follow the live Expo tree |
-
-## Learned User Preferences
-
-- Prioritize small, readable files: component files are markup plus wiring; types, consts, hooks, and helpers go in sibling files.
-- Keep the feature-based-architecture skill generic, self-contained, and agent-agnostic so it works across models and stays free of project-specific names. Source of truth is GitHub effinrich/agent-skills (`skills/feature-based-architecture`); install with `npx skills add effinrich/agent-skills --skill feature-based-architecture -g`. Skill copies stay identical to that repo. Project agent files (AGENTS.md, CLAUDE.md, .cursor/rules, .windsurf/rules) are copied per project from templates/agent-workflow and stay project-specific.
-- Use the TypeSafe skill (`.agents/skills/typesafe-ai`) for typed judgments (routing, ranking, extraction, verification) instead of ad-hoc LLM prompt-and-parse when that fits.
 
 ## Learned Workspace Facts
 

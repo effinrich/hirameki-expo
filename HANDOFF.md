@@ -1,12 +1,12 @@
-# PROJECT HANDOFF & AGENT BRIEFING: TANGLE (ADHD Brain Dump & Priority Flow)
+﻿# PROJECT HANDOFF & AGENT BRIEFING: TANGLE (ADHD Brain Dump & Priority Flow)
 
 **Date**: September 28, 2026  
 **Primary Architect**: Google AI Studio Build Agent  
 **Current User / Owner**: [richtillman@gmail.com](mailto:richtillman@gmail.com)  
 **Applet ID**: `0e6f0f3e-28a1-4517-8b78-5d76b556f7c7`  
 **Firestore Database**: `ai-studio-remixtangleadhdb-0e6f0f3e-28a1-4517-8b78-5d76b556f7c7`  
-**Firebase Project**: `auth-synth-503906`  
-**Auth Domain**: `auth-synth-503906.firebaseapp.com`
+**Firebase Project (live applet)**: `gen-lang-client-0667057417` — AI Studio rewrites this at build time; the committed `firebase-applet-config.json` says `auth-synth-503906`, which is what local `bun run web` / native builds use. Deploy Firestore rules to the live project explicitly (see AGENTS.md > Data > Firebase projects).  
+**Auth Domain (live applet)**: `gen-lang-client-0667057417.firebaseapp.com`
 
 ---
 
@@ -82,44 +82,44 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, `ap
 ## 3. Key Files & Directory Map
 
 ```text
-├── app/                    # Expo Router routes
-│   ├── _layout.tsx         # Web: Head + Slot; native: splash hold, AppProvider, NativeStack
-│   ├── +html.tsx           # Web document shell
-│   ├── index.tsx           # Web: components/web-app; native: screens/main-screen
-│   ├── focus.tsx           # Web: components/web-app; native: screens/focus/focus
-│   ├── unstick.tsx         # Web: components/web-app; native: screens/unstick/unstick
-│   ├── onboarding.tsx      # Web: components/web-app; native: screens/onboarding/onboarding
-│   ├── [...rest].tsx       # Unknown paths. Web: components/web-app (HTTP 200); native: link home
-│   ├── _sitemap.tsx        # Replaces Expo's sitemap with [...rest]
-│   └── api/                # untangle, transcribe-audio, breakdown-task, unstick-me (+api.ts)
-├── server/gemini.ts        # Shared Gemini client for API routes
-├── components/
-│   ├── web-app.tsx         # 'use dom' entry that mounts src/web-app/app.tsx
-│   ├── task-card-mobile.tsx
-│   ├── app-provider/, native-stack/  # Native state provider and Stack config
-│   └── button/, text-field/, option-row/, screen/, status-banner/  # Native UI primitives
-├── screens/                # Native UI: main-screen/, focus/, unstick/, onboarding/
-├── hooks/                  # Native: voice recorder, auth session, task/parking-lot stores, onboarding flag
-├── theme/                  # Native: colors.js tokens, icons.ts
-├── utils/                  # audio.ts (base64), haptics.ts, focus-href.ts (native)
-├── services/               # api.ts, api-client.ts, firebase.ts, storage.ts (native)
-├── public/images/          # Static web assets
-├── src/                    # Web UI (React DOM + Tailwind v4)
-│   ├── web-app/app.tsx     # Main web application container
-│   ├── types/index.ts      # Universal TypeScript interfaces (MicroTask, EnergyLevel, etc.)
-│   ├── data/               # categories.ts, seed-data.ts
-│   ├── services/           # api, firebase, auth, tasks, parking-lot, ambient, sound
-│   ├── shared/             # Cross-feature hooks, types, consts, utils
-│   └── features/           # braindump/, focus/, stats/, tasks/, unstick/
-├── app.json                # Expo config (web server output, permissions)
-├── package.json            # Single dependency manifest (bun.lock)
-├── metro.config.js         # NativeWind for native; drops global.css on web
-├── postcss.config.js       # Tailwind v4 for src/index.css
-├── tailwind.config.js      # NativeWind (Tailwind v3) theme for native
-├── firebase-applet-config.json # Firestore & Firebase Auth credentials
-├── firebase-blueprint.json # Firestore schema definitions
-├── firestore.rules         # Hardened Firestore security rules
-└── security_spec.md        # Dirty Dozen attack vectors & validation rules
+â”œâ”€â”€ app/                    # Expo Router routes
+â”‚   â”œâ”€â”€ _layout.tsx         # Web: Head + Slot; native: splash hold, AppProvider, NativeStack
+â”‚   â”œâ”€â”€ +html.tsx           # Web document shell
+â”‚   â”œâ”€â”€ index.tsx           # Web: components/web-app; native: screens/main-screen
+â”‚   â”œâ”€â”€ focus.tsx           # Web: components/web-app; native: screens/focus/focus
+â”‚   â”œâ”€â”€ unstick.tsx         # Web: components/web-app; native: screens/unstick/unstick
+â”‚   â”œâ”€â”€ onboarding.tsx      # Web: components/web-app; native: screens/onboarding/onboarding
+â”‚   â”œâ”€â”€ [...rest].tsx       # Unknown paths. Web: components/web-app (HTTP 200); native: link home
+â”‚   â”œâ”€â”€ _sitemap.tsx        # Replaces Expo's sitemap with [...rest]
+â”‚   â””â”€â”€ api/                # untangle, transcribe-audio, breakdown-task, unstick-me (+api.ts)
+â”œâ”€â”€ server/gemini.ts        # Shared Gemini client for API routes
+â”œâ”€â”€ components/
+â”‚   â”œâ”€â”€ web-app.tsx         # 'use dom' entry that mounts src/web-app/app.tsx
+â”‚   â”œâ”€â”€ task-card-mobile.tsx
+â”‚   â”œâ”€â”€ app-provider/, native-stack/  # Native state provider and Stack config
+â”‚   â””â”€â”€ button/, text-field/, option-row/, screen/, status-banner/  # Native UI primitives
+â”œâ”€â”€ screens/                # Native UI: main-screen/, focus/, unstick/, onboarding/
+â”œâ”€â”€ hooks/                  # Native: voice recorder, auth session, task/parking-lot stores, onboarding flag
+â”œâ”€â”€ theme/                  # Native: colors.js tokens, icons.ts
+â”œâ”€â”€ utils/                  # audio.ts (base64), haptics.ts, focus-href.ts (native)
+â”œâ”€â”€ services/               # api.ts, api-client.ts, firebase.ts, storage.ts (native)
+â”œâ”€â”€ public/images/          # Static web assets
+â”œâ”€â”€ src/                    # Web UI (React DOM + Tailwind v4)
+â”‚   â”œâ”€â”€ web-app/app.tsx     # Main web application container
+â”‚   â”œâ”€â”€ types/index.ts      # Universal TypeScript interfaces (MicroTask, EnergyLevel, etc.)
+â”‚   â”œâ”€â”€ data/               # categories.ts, seed-data.ts
+â”‚   â”œâ”€â”€ services/           # api, firebase, auth, tasks, parking-lot, ambient, sound
+â”‚   â”œâ”€â”€ shared/             # Cross-feature hooks, types, consts, utils
+â”‚   â””â”€â”€ features/           # braindump/, focus/, stats/, tasks/, unstick/
+â”œâ”€â”€ app.json                # Expo config (web server output, permissions)
+â”œâ”€â”€ package.json            # Single dependency manifest (bun.lock)
+â”œâ”€â”€ metro.config.js         # NativeWind for native; drops global.css on web
+â”œâ”€â”€ postcss.config.js       # Tailwind v4 for src/index.css
+â”œâ”€â”€ tailwind.config.js      # NativeWind (Tailwind v3) theme for native
+â”œâ”€â”€ firebase-applet-config.json # Firestore & Firebase Auth credentials
+â”œâ”€â”€ firebase-blueprint.json # Firestore schema definitions
+â”œâ”€â”€ firestore.rules         # Hardened Firestore security rules
+â””â”€â”€ security_spec.md        # Dirty Dozen attack vectors & validation rules
 ```
 
 ---
