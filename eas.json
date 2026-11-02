@@ -26,6 +26,9 @@
       "android": {
         "buildType": "apk"
       },
+      "ios": {
+        "scheme": "Untangle"
+      },
       "channel": "preview"
     },
     "preview-simulator": {
