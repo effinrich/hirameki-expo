@@ -16,10 +16,11 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.untangle.adhd",
+      "bundleIdentifier": "app.gethira.ios",
       "infoPlist": {
         "NSMicrophoneUsageDescription": "Untangle needs access to your microphone to transcribe ADHD brain dumps.",
-        "NSSpeechRecognitionUsageDescription": "Untangle uses on-device speech recognition to turn your spoken brain dump into text."
+        "NSSpeechRecognitionUsageDescription": "Untangle uses on-device speech recognition to turn your spoken brain dump into text.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
@@ -27,7 +28,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0a0a0a"
       },
-      "package": "com.untangle.adhd",
+      "package": "app.gethira.android",
       "permissions": [
         "RECORD_AUDIO",
         "android.permission.RECORD_AUDIO",
