@@ -3,7 +3,7 @@
 **Status:** briefed (launch #2) · **Cluster:** C02 ADHD planner app · **Date:** 2026-10-19
 **Planned URL:** `/blog/adhd-planner-app`
 **Keyword source:** DataForSEO, Oct 17 2026 (US English). **SERP source:** live US Google top 10 (desktop) via DataForSEO SERP API, Oct 17 2026, for "adhd planner app", "adhd planner" and "best adhd planner".
-**Allowed Hirameki claim:** a brain-dump-first ADHD app that turns what's in your head into a plan, on web, iOS and Android. Everything else is [TO SUPPLY].
+**Allowed Hira claim:** a brain-dump-first ADHD app that turns what's in your head into a plan, on web, iOS and Android. Everything else is [TO SUPPLY].
 
 ---
 
@@ -11,7 +11,7 @@
 
 | | |
 |---|---|
-| **Page** | A buyer's guide: what an ADHD planner app should do, an 8-point checklist, and a dated comparison of 5–6 apps, with Hirameki as one entry. |
+| **Page** | A buyer's guide: what an ADHD planner app should do, an 8-point checklist, and a dated comparison of 5–6 apps, with Hira as one entry. |
 | **Primary term** | adhd planner app (320/mo, KD 10, CPC $2.72, competition MEDIUM, intent informational) |
 | **Supporting terms** | best adhd planner app (90, KD 0, $1.81) · best digital planner for adhd adults (90, KD 0, $2.10) · adhd planner digital (30, KD 0, $1.69) · adhd planner app for adults (30, KD 4, $3.61) · adhd planner for adults app (10, KD blank, $1.55) · adhd planner app reddit (10, KD blank) · best planner app for adhd reddit (10, KD 0) |
 | **Mention naturally** | adhd planner (8,100, KD 9) and adhd planner for adults (1,900, KD 7). Their main page is `/blog/best-adhd-planner` (cluster C04, launch #7), which links here. |
@@ -33,16 +33,16 @@ Sunday evening. There's a half-used paper planner in a drawer. They search "best
 3. What's the best ADHD planner app for adults? (Answer by need, not with one absolute winner.)
 4. Is a digital ADHD planner better than paper?
 5. Which ADHD planner apps work on the web as well as on a phone?
-6. Is there a free ADHD planner app? (Verified facts only; Hirameki's pricing is [TO SUPPLY].)
+6. Is there a free ADHD planner app? (Verified facts only; Hira's pricing is [TO SUPPLY].)
 7. What do Reddit users recommend? (Summarise linked threads; no invented quotes.)
 
 ## 5. Outline
 
 **H1: How to choose an ADHD planner app (8-point checklist + comparison)**
-*Last-updated date; disclosure that Hirameki is our app.*
+*Last-updated date; disclosure that Hira is our app.*
 
 **H2: The short answer**
-*Pick by need: brain-dump-first → Hirameki; visual timeline → e.g. Tiimo or Structured; calendar-first → e.g. Morgen; simple lists → e.g. Todoist. Answer-ready.*
+*Pick by need: brain-dump-first → Hira; visual timeline → e.g. Tiimo or Structured; calendar-first → e.g. Morgen; simple lists → e.g. Todoist. Answer-ready.*
 
 **H2: What is an ADHD planner app?**
 *A 50-word definition. No medical claims: "designed around common planning struggles", not "treats".*
@@ -59,9 +59,9 @@ Sunday evening. There's a half-used paper planner in a drawer. They search "best
 - **H3: Works where you plan (phone, web) with clear pricing and privacy**
 
 **H2: ADHD planner apps compared**
-*A table of 5–6 apps × the 8 checklist points, plus platforms, free option, price (dated). Competitor cells verified from vendor pages on publish day. Hirameki cells: "brain-dump-first, turns it into a plan" and "web, iOS, Android", then [TO SUPPLY] for every other cell.*
-- **H3: Hirameki.** *Allowed claim + [TO SUPPLY: screenshot of a dump becoming a plan; the launch features that map to checklist points].*
-- **H3–H3: one short entry per competitor** (*candidates from the SERPs: Tiimo, Structured, Morgen, Todoist, Saner.AI, a Notion ADHD template*). *Link to `/blog/tiimo-alternatives` from the Tiimo entry.*
+*A table of 5–6 apps × the 8 checklist points, plus platforms, free option, price (dated). Competitor cells verified from vendor pages on publish day. Hira cells: "brain-dump-first, turns it into a plan" and "web, iOS, Android", then [TO SUPPLY] for every other cell.*
+- **H3: Hira.** *Allowed claim + [TO SUPPLY: screenshot of a dump becoming a plan; the launch features that map to checklist points].*
+- **H3–H3: one short entry per competitor** (*candidate pool from the SERPs: Tiimo, Structured, Morgen, Todoist, Saner.AI, a Notion ADHD template — prune to 4–5 competitors so the table stays 5–6 apps including Hira*). *Link to `/blog/tiimo-alternatives` from the Tiimo entry.*
 
 **H2: Digital vs. paper ADHD planners**
 *Fair, 150–250 words. Link `/blog/best-adhd-planner` and the planned printable at `/free-adhd-planner-printable`.*
@@ -80,7 +80,7 @@ Sunday evening. There's a half-used paper planner in a drawer. They search "best
 | Slot | Owner |
 |---|---|
 | [TO SUPPLY: 3 screenshots, web and mobile: dump → plan → next action] | Rich |
-| [TO SUPPLY: which checklist points Hirameki meets at launch, factually] | Rich |
+| [TO SUPPLY: which checklist points Hira meets at launch, factually] | Rich |
 | [TO SUPPLY: setup steps/time for a new user] | Rich |
 | [TO SUPPLY: price, free option, trial] | Rich |
 | [TO SUPPLY: privacy line] | Rich |
@@ -96,7 +96,7 @@ Sunday evening. There's a half-used paper planner in a drawer. They search "best
 
 - **Title A:** How to Choose an ADHD Planner App: 8-Point Checklist + Comparison (2026)
 - **Title B:** The Best ADHD Planner App for You: An Honest Guide for Adults
-- **Meta A:** What should an ADHD planner app actually do? Use our 8-point checklist, then compare Hirameki, Tiimo, Structured and more on setup, platforms and price.
+- **Meta A:** What should an ADHD planner app actually do? Use our 8-point checklist, then compare Hira, Tiimo, Structured and more on setup, platforms and price.
 - **Meta B:** Paper planner gathering dust? Here's how to pick an ADHD planner app that fits how you think, from brain-dump-first apps to visual timelines.
 
 ## 9. Length
@@ -105,7 +105,7 @@ Sunday evening. There's a half-used paper planner in a drawer. They search "best
 
 ## 10. The one thing that would make it the best result
 
-A reusable 8-point checklist applied honestly to each app in a dated table. The ranking pages are vendor listicles that rank their own product first; none gives readers a way to judge for themselves.
+A reusable 8-point checklist applied honestly to each app in a dated table. Most ranking pages are vendor-written listicles that rank their own product first; the SERP also has Reddit, YouTube and older roundups, but none of those give readers a reusable way to judge for themselves.
 
 ## 11. Answer-ready block
 
@@ -116,7 +116,7 @@ An ADHD planner app is a digital planner designed around common ADHD planning st
 Look for capture without sorting, little or no setup, help deciding what comes first, time estimates or reminders, task breakdown, support for starting and keeping going, easy re-planning when the day slips, and availability where you plan (phone and web), with clear pricing and privacy terms.
 
 **Is a digital ADHD planner better than a paper one?**
-Neither is better for everyone. Paper planners are screen-free and good for reflection, but they can't remind you or re-plan for you. Digital ADHD planner apps can turn a messy list into a plan and follow you across devices. Hirameki, for example, is a brain-dump-first ADHD app on web, iOS and Android.
+Neither is better for everyone. Paper planners are screen-free and good for reflection, but they can't remind you or re-plan for you. Digital ADHD planner apps can turn a messy list into a plan and follow you across devices. Hira, for example, is a brain-dump-first ADHD app on web, iOS and Android.
 
 ---
 **Gaps:** People Also Ask data wasn't available from the SERP endpoint used. Reddit terms in this cluster total 20/mo (DataForSEO, Oct 17 2026), so the Reddit section is for trust, not traffic.

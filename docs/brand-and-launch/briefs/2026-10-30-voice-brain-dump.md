@@ -3,7 +3,7 @@
 **Status:** briefed (launch #5a: after `/blog/amplify-planner-alternatives`, before `/blog/brain-dump-apps`) · **Cluster:** C15 Voice brain dump · **Date:** 2026-10-30
 **Planned URL:** `/blog/voice-brain-dump`
 **Keyword source:** no volume/KD/CPC data. These terms are not in the Oct 17 2026 DataForSEO CSV and no paid lookup was run. Query evidence is Google autocomplete (US English, pulled Oct 30 2026), web search results, and Reddit, all checked Oct 30 2026.
-**Allowed Hirameki claims:** a brain-dump-first ADHD app that turns what's in your head into a plan, on web, iOS and Android. **Hirameki has voice capture** (Rich confirmed this Oct 30 2026). How voice works and anything about photo capture are [TO SUPPLY]. Never cite untangleadhd.app; it is a different, unrelated app.
+**Allowed Hira claims:** a brain-dump-first ADHD app that turns what's in your head into a plan, on web, iOS and Android. **Hira has voice capture** (Rich confirmed this Oct 30 2026). How voice works and anything about photo capture are [TO SUPPLY]. Never cite untangleadhd.app; it is a different, unrelated app.
 
 ---
 
@@ -11,7 +11,7 @@
 
 | | |
 |---|---|
-| **Page** | A practical how-to: how to do a brain dump out loud, when voice beats typing or paper, and what has to happen after the dump so it becomes a plan. Hirameki's voice capture is the worked example. |
+| **Page** | A practical how-to: how to do a brain dump out loud, when voice beats typing or paper, and what has to happen after the dump so it becomes a plan. Hira's voice capture is the worked example. |
 | **Primary term** | voice brain dump (volume unknown. It is Google's first autocomplete suggestion for itself and for "brain dump voice". getdoable.app has a feature page with this exact title.) |
 | **Supporting terms** (all from autocomplete, Oct 30 2026, volume unknown) | voice memo brain dump · brain dump voice memos and notes · voice to do list app · best voice to do list app · voice to text to do list app · voice note to do list app · voice memo to do list app · voice activated to do list app · voice to task app · voice notes adhd |
 | **Checked, no autocomplete** | "talk to text brain dump", "voice to do app adhd", "speak brain dump". Use these phrasings in body copy only, not headings. |
@@ -22,7 +22,7 @@
 
 ## 2. Angle
 
-Talking is the fastest way to get everything out. But a voice dump that stays a recording or a raw transcript is just a new pile. The page covers both halves: how to talk it out well, and how the dump becomes a short plan you can act on. That second half is Hirameki's job.
+Talking is the fastest way to get everything out. But a voice dump that stays a recording or a raw transcript is just a new pile. The page covers both halves: how to talk it out well, and how the dump becomes a short plan you can act on. That second half is Hira's job.
 
 ## 3. Reader and moment
 
@@ -47,7 +47,7 @@ It's 11pm, or they're on a walk or in the car, with too many open loops in their
 4. What's the difference between a voice brain dump and voice memos? (Memos pile up. A dump is a deliberate session that ends in a plan.)
 5. What app turns a voice brain dump into tasks or a to-do list? (Covers the "voice to do list app" intent.)
 6. Do I need to organize while I talk? (No.)
-7. Is voice brain dumping private? (A checklist of what to ask: on-device vs cloud, whether audio is kept, AI training. Hirameki's facts are [TO SUPPLY].)
+7. Is voice brain dumping private? (A checklist of what to ask: on-device vs cloud, whether audio is kept, AI training. Hira's facts are [TO SUPPLY].)
 8. What if voice doesn't work for me? (Type or use paper; link `/blog/how-to-brain-dump`.)
 
 ## 6. Outline
@@ -59,17 +59,17 @@ It's 11pm, or they're on a walk or in the car, with too many open loops in their
 
 **H2: Why talking works for ADHD brains (and when it doesn't)**
 - **H3: Faster than typing, and it works on the move.** *Speed, hands-free use, low friction to start. Cite the research summary (spoken vs written about even, small effects) instead of overclaiming.*
-- **H3: When to type or write instead.** *Shared spaces, needing to reflect, the "I just ramble" problem. Quote the r/ADHD_Programmers thread sentiment, paraphrased and linked.*
+- **H3: When to type or write instead.** *Shared spaces, needing to reflect, the "I just ramble" problem. Quote the r/ProductivityApps mic-dump complaint from §4, paraphrased and linked.*
 
 **H2: How to do a voice brain dump in 5 minutes**
 *Numbered steps: pick a spot, set a 2–5 minute limit, talk without sorting, use prompts, then review once.*
 - **H3: What to say: a prompt list.** *Tasks, follow-ups, promises to people, worries, errands, ideas, dates. Make this copyable. It's the asset people will share.*
 
 **H2: After the dump: turning a ramble into a plan**
-*The core section. Raw transcript → pull out the tasks → drop or park the non-tasks → pick today's few. Warn that "40 new tasks is a different pile, not a plan". Show one worked example: a spoken ramble on the left, the resulting plan on the right ([TO SUPPLY] real Hirameki output).*
+*The core section. Raw transcript → pull out the tasks → drop or park the non-tasks → pick today's few. Warn that "40 new tasks is a different pile, not a plan". Show one worked example: a spoken ramble on the left, the resulting plan on the right ([TO SUPPLY] real Hira output).*
 
-**H2: Voice brain dump with Hirameki**
-*How voice capture works in Hirameki: [TO SUPPLY: flow, whether it transcribes then structures, languages, offline, length limit, platforms where voice works (web/iOS/Android), whether audio is stored]. Screenshot or GIF. Disclose that it's our app. CTA.*
+**H2: Voice brain dump with Hira**
+*How voice capture works in Hira: [TO SUPPLY: flow, whether it transcribes then structures, languages, offline, length limit, platforms where voice works (web/iOS/Android), whether audio is stored]. Screenshot or GIF. Disclose that it's our app. CTA.*
 
 **H2: Choosing a voice brain dump or voice to-do app: 6 things to check**
 *Tap-to-talk speed; what happens after the transcript (raw text vs tasks vs plan); platforms, including web; offline; privacy (on-device vs cloud, audio kept or not, AI training); price or free limits. Name 3–4 competitors briefly with facts verified on publish day, and link `/blog/brain-dump-apps` ("brain dump apps compared") for the full roundup.*
@@ -83,13 +83,13 @@ It's 11pm, or they're on a walk or in the car, with too many open loops in their
 
 | Slot | Owner |
 |---|---|
-| [TO SUPPLY: how Hirameki voice capture works: tap/hold, live transcript or after, then structures into the plan?] | Rich |
+| [TO SUPPLY: how Hira voice capture works: tap/hold, live transcript or after, then structures into the plan?] | Rich |
 | [TO SUPPLY: languages supported for voice] | Rich |
 | [TO SUPPLY: offline support for voice (any platform?)] | Rich |
 | [TO SUPPLY: voice available on web, iOS and Android, or only some?] | Rich |
 | [TO SUPPLY: transcription on-device or cloud; is audio stored or deleted; used for AI training?] | Rich |
 | [TO SUPPLY: length limit per dump; any free-tier voice limit; pricing] | Rich |
-| [TO SUPPLY: one real example: a spoken ramble (anonymised) → the resulting Hirameki plan, plus a screenshot/GIF of the mic flow] | Rich |
+| [TO SUPPLY: one real example: a spoken ramble (anonymised) → the resulting Hira plan, plus a screenshot/GIF of the mic flow] | Rich |
 | [TO SUPPLY: author name/bio; optional beta-tester quote about voice, with permission] | Rich |
 | Research citation on spoken vs written expression (Frattaroli 2006 meta-analysis, via yuho.io/voicebraindump.com). Writer to check the primary source. | Writer |
 | Competitor facts (platforms, on-device or not, free limits), dated | Writer, on publish day |
@@ -99,7 +99,7 @@ No ratings, user stats, pricing or testimonials exist yet. Don't imply any.
 ## 8. Internal links
 
 **Out:** `/` (anchor "brain dump app") · `/blog/how-to-brain-dump` · `/blog/brain-dump-apps` ("brain dump apps compared") · `/blog/adhd-planner-app` · [web app URL]
-**In:** `/blog/brain-dump-apps` (the voice-capture note in the Hirameki entry and the checklist "input methods" point) · `/blog/how-to-brain-dump` ("prefer talking? try a voice brain dump") · `/` (voice mention in the how-it-works section, once confirmed) · later `/blog/best-adhd-apps`
+**In:** `/blog/brain-dump-apps` (the voice-capture note in the Hira entry and the checklist "input methods" point) · `/blog/how-to-brain-dump` ("prefer talking? try a voice brain dump") · `/` (voice mention in the how-it-works section, once confirmed) · later `/blog/best-adhd-apps`
 
 ## 9. Titles and meta descriptions
 
@@ -125,7 +125,7 @@ A voice brain dump is when you say everything on your mind out loud, in any orde
 Neither is better for everyone. Research on putting thoughts into words finds that speaking and writing give about the same, modest benefit. Talking is faster and works while walking or driving. Writing is better in shared spaces or when you want to reflect. Many people talk to capture, then read the transcript to decide what to act on.
 
 **What app turns a voice brain dump into a to-do list?**
-Look for an app that does more than transcribe, so that you end up with tasks rather than a wall of text. Hirameki, a brain-dump-first ADHD app on web, iOS and Android, lets you dump by voice and turns what you said into a plan. [TO SUPPLY: confirm wording once the voice flow is documented.] Check privacy (on-device vs cloud transcription) and any free-tier voice limits before you choose.
+Look for an app that does more than transcribe, so that you end up with tasks rather than a wall of text. Hira, a brain-dump-first ADHD app on web, iOS and Android, lets you dump by voice and turns what you said into a plan. [TO SUPPLY: confirm wording once the voice flow is documented.] Check privacy (on-device vs cloud transcription) and any free-tier voice limits before you choose.
 
 ---
 **Gaps:** no search volumes, KD or CPC for any voice term (none in the Oct 17 DataForSEO CSV, and no paid lookup was run). People Also Ask isn't directly available, so the questions above come from competitor FAQs (vibe.us), web search, autocomplete and Reddit. Top-10 rankings for "voice brain dump" weren't pulled from a live SERP. The competitors listed above come from web search, Oct 30 2026.

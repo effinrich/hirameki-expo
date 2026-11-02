@@ -39,14 +39,13 @@ Every hit gets one of three outcomes: rename it, keep it with a reason (bundle I
 > **Chosen ID root (Rich, Nov 2):** `app.gethira` (reverse-DNS of gethira.app). Since the app is unreleased, use iOS bundle ID `app.gethira`, Android `applicationId` and `namespace` `app.gethira`, and `app.gethira.*` packages. Exception: any ID already shipped to TestFlight external or Play keeps its old value. Lock this in once gethira.app is registered.
 
 - [ ] Before changing native IDs, register matching Google OAuth clients (iOS bundle ID; Android package name and signing certificate), update `iosClientId` and `androidClientId` in `firebase-applet-config.json`, and configure the new native callback scheme in `app.json`. `services/google-oauth.ts` derives the redirect URI from the bundle/package ID, so verify `app.gethira:/oauthredirect` and complete Google sign-in on both native platforms before merging the ID migration.
-
-- [ ] **Bundle ID: KEEP it unchanged if the app has ever been released** (TestFlight external or App Store). A new ID would create a new app, losing reviews, users, IAP and push tokens. Rename it only if it was never released. **DECISION FOR RICH: released or not?**
+- [ ] **Bundle ID:** use `app.gethira` (Nov 2: the app is unreleased). Exception: if an ID has already shipped to TestFlight external or the App Store, keep that old value — a new ID would create a new app and lose reviews, users, IAP and push tokens.
 
 ### Android
 - [ ] `strings.xml` `app_name` and every localized `values-*/strings.xml`
 - [ ] `android:label` on the application, activities and shortcuts
 - [ ] Play listing: title `Hira: ADHD Brain Dump`, short and full description, graphics (Rich publishes)
-- [ ] **`applicationId`: same caveat as iOS.** If it's on Play, keep it, because changing it creates a new app. `namespace` and Kotlin packages can change separately and optionally. **DECISION FOR RICH.**
+- [ ] **`applicationId`:** same as iOS — use `app.gethira` unless it has already shipped to Play (changing a shipped ID creates a new app). `namespace` and Kotlin packages can change separately and optionally.
 
 ### Backend, API and services
 - [ ] user-visible API strings and error messages, the OpenAPI `info.title`
@@ -55,13 +54,13 @@ Every hit gets one of three outcomes: rename it, keep it with a reason (bundle I
 - [ ] analytics app or project names (PostHog, Amplitude and similar): rename the display name only and keep the project IDs
 - [ ] crash reporting (Sentry, Crashlytics): rename the project display names and keep the DSNs and keys
 - [ ] env vars and config: add `APP_NAME=Hira` and `APP_DOMAIN`. For `UNTANGLE_*` vars, add a `HIRA_*` alias that falls back to the old name, then remove the old names in a later PR. Coordinate with Vercel/hosting env settings.
-- [ ] deep links and URL schemes: **add** `hira://` and **keep** `untangle://` as a working alias. Add universal/app links for gethira.app only after registration (AASA and `assetlinks.json`).
+- [ ] deep links and URL schemes: **add** `hira://` and **keep** both live aliases, `untangle://` and `app.untangle.adhd`. Add universal/app links for gethira.app only after registration (AASA and `assetlinks.json`).
 - [ ] support email domain: `support@gethira.app` after registration; forward the old address
 - [ ] repo and package names (npm scope, Xcode target, Gradle module, repo name): **OPTIONAL and RISKY.** Do this last, in a separate PR, and only if Rich approves.
 
 ## 4. Grep and verify (required before each PR)
 ```bash
-rg -n -i 'untangle|hirameki|ひらめき' --hidden -g '!node_modules' -g '!.git' -g '!*.lock' -g '!Pods' -g '!build'
+rg -n -i 'un-?tangle|hirameki|ひらめき' --hidden -g '!node_modules' -g '!.git' -g '!*.lock' -g '!Pods' -g '!build'
 ```
 - [ ] Every remaining hit is listed in the PR description with a reason (bundle ID, alias, origin copy).
 - [ ] Builds, tests and lint pass on all platforms.
@@ -75,7 +74,7 @@ rg -n -i 'untangle|hirameki|ひらめき' --hidden -g '!node_modules' -g '!.git'
 - Name the slots consistently so the logo drop is a single PR.
 
 ## 6. Landing page
-- It already exists at `/workspace/hirameki-site`: static, deployed on Vercel project **hira-site**.
+- It already exists outside this repo (source not committed here; confirm the current checkout location with Rich): static, deployed on Vercel project **hira-site**.
 - [ ] Check that its copy follows §1 (Hira; Hirameki only in the origin story).
 - [ ] Hook up gethira.app as the Vercel domain after registration.
 - [ ] Add the shared OG image and favicon once the logo arrives.

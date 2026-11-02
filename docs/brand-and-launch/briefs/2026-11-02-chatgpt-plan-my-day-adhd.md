@@ -3,7 +3,7 @@
 **Status:** briefed (launch #6a: after `/blog/brain-dump-apps`, before `/blog/best-adhd-planner`) · **Cluster:** C19 ChatGPT / AI planner for ADHD · **Date:** 2026-11-02
 **Planned URL:** `/blog/chatgpt-adhd-planning`
 **Keyword source:** no volume/KD/CPC data. The Oct 17 2026 DataForSEO CSV contains zero ChatGPT/AI terms, and no paid lookup was run ($0 spent). Query evidence is Google autocomplete (US English, pulled Nov 2 2026), web search results (standing in for People Also Ask, which isn't directly available), and Reddit, all checked Nov 2 2026.
-**Allowed Hirameki claims:** a brain-dump-first ADHD app on web, iOS and Android (web launched first; all three updated in tandem). **Hirameki uses AI to turn a dump into a task list** (Rich confirmed Nov 2 2026). **Hirameki has voice capture** (confirmed Oct 30 2026). Which model/provider runs the AI, privacy and data handling, pricing, ratings, stats and testimonials are [TO SUPPLY]. Never cite untangleadhd.app; it is a different, unrelated app. Use "Hirameki" throughout (not "Hira").
+**Allowed Hira claims:** a brain-dump-first ADHD app on web, iOS and Android (web launched first; all three updated in tandem). **Hira uses AI to turn a dump into a task list** (Rich confirmed Nov 2 2026). **Hira has voice capture** (confirmed Oct 30 2026). Which model/provider runs the AI, privacy and data handling, pricing, ratings, stats and testimonials are [TO SUPPLY]. Never cite untangleadhd.app; it is a different, unrelated app. Use "Hira" throughout. Hirameki and Untangle are retired names; update any remaining older wording before publication.
 
 ---
 
@@ -11,7 +11,7 @@
 
 | | |
 |---|---|
-| **Page** | A fair, practical guide: how to get ChatGPT to plan an ADHD day (copyable prompts), what it honestly can't do, and when a dedicated brain-dump app is the better tool. Hirameki is one option, disclosed as ours. |
+| **Page** | A fair, practical guide: how to get ChatGPT to plan an ADHD day (copyable prompts), what it honestly can't do, and when a dedicated brain-dump app is the better tool. Hira is one option, disclosed as ours. |
 | **Primary term** | can chatgpt plan my day (+ "with ADHD" in H1/title). Volume unknown. Autocomplete for "chatgpt plan my day" returns: chatgpt plan my day · can chatgpt plan my day · using chatgpt to plan my day. |
 | **Supporting terms** (autocomplete, Nov 2 2026, volume unknown) | chatgpt adhd prompts · chatgpt prompts for adhd · best chatgpt prompts for adhd · chatgpt prompts for adults with adhd · chatgpt adhd coach prompt · chatgpt adhd hacks · chatgpt adhd reddit · can chatgpt help with adhd · ai for adhd · ai for adhd adults · ai planner for adhd · best ai planner for adhd · ai planner app adhd · ai adhd planner · free ai adhd planner · ai scheduler for adhd |
 | **Exclude** | "chatgpt adhd diagnosis / test / prompt for adhd diagnosis" (medical; mention once that ChatGPT can't diagnose, link nowhere). "ai for adhd lindsay scola / book" (a book title). "chatgpt adhd mode / skill" (unclear meaning; don't target). "neurolist ai planner" (competitor brand). |
@@ -44,7 +44,7 @@ Morning, or the night before, with too much in their head. They've seen Reddit p
 3. How do I set ChatGPT up so I don't re-explain myself every day? (Custom instructions / Memory / a Project; verify current names.)
 4. Can ChatGPT remind me to do things? (Honest answer: Scheduled Tasks exist with limits and on certain plans; it isn't a task list or reminder app. Writer verifies current state.)
 5. Where does ChatGPT fall short for ADHD? (No persistent checkable list, starting each session, re-prompting, long chats lose detail, generic or over-full plans, agrees with you, privacy.)
-6. Is it safe to put my brain dump into ChatGPT? (Data controls, training opt-out, what not to paste. Hirameki's own facts [TO SUPPLY].)
+6. Is it safe to put my brain dump into ChatGPT? (Data controls, training opt-out, what not to paste. Hira's own facts [TO SUPPLY].)
 7. ChatGPT vs an AI planner app for ADHD: which is better? (Depends on the bottleneck; table.)
 8. Can ChatGPT diagnose ADHD? (No. One line, no link.)
 
@@ -60,7 +60,7 @@ Morning, or the night before, with too much in their head. They've seen Reddit p
 
 **H2: 8 ChatGPT prompts for planning an ADHD day (copy and paste)**
 *Each prompt in a copy block with one line on when to use it. Writer to test every prompt in ChatGPT on publish day and note the date and plan tested (free vs Plus). Starting set, written fresh for us:*
-- **H3: 1. The set-up block (paste once, or put it in custom instructions).** "I have ADHD. Keep answers short, max 3 actions. Every first step must take under 5 minutes. Make decisions for me instead of giving options. Don't lecture me about discipline. Tell me if a plan is too full."
+- **H3: 1. The set-up block (paste once, or put it in custom instructions).** "I have ADHD. Keep answers short, max 3 actions. Every first step must take under 2 minutes. Make decisions for me instead of giving options. Don't lecture me about discipline. Tell me if a plan is too full."
 - **H3: 2. The brain dump sorter.** "Here's everything in my head, in no order: [dump]. Pull out the actual tasks. Sort them into today, this week, later, and let go. Ask me at most 2 questions."
 - **H3: 3. The realistic day.** "Fixed things today: [times]. I have about [X] hours of usable focus and my energy is [low/medium/high]. Pick at most 3 tasks from 'today', put them in order with rough times, and leave a third of the day empty."
 - **H3: 4. The first step.** "For each of the 3, give me the first physical action I can do in under 2 minutes."
@@ -82,13 +82,13 @@ Morning, or the night before, with too much in their head. They've seen Reddit p
 
 **H2: When a brain-dump app does it better**
 *Decision table: your bottleneck → ChatGPT / AI planner app / both. E.g. "I enjoy talking things through" → ChatGPT; "I lose the plan by lunch" → an app that keeps the list; "time blindness" → visual planner (Tiimo); "I need check-ins" → coach apps (Flourish). Name competitors fairly with publish-day facts.*
-- **H3: Same dump, two tools.** *Side-by-side: one anonymised dump → ChatGPT output vs Hirameki's task list ([TO SUPPLY] real example + screenshot). This is the page's centerpiece.*
+- **H3: Same dump, two tools.** *Side-by-side: one anonymised dump → ChatGPT output vs Hira's task list ([TO SUPPLY] real example + screenshot). This is the page's centerpiece.*
 
-**H2: Hirameki: dump it, get the list, keep the list**
-*Disclose it's our app. Type or talk ([link `/blog/voice-brain-dump`]), AI turns the dump into a task list, the list stays on web, iOS and Android. [TO SUPPLY: what the list contains (priorities? first steps? due dates?), reminders yes/no, sync/account, model/provider, privacy, pricing.] Don't claim check-ins, reminders or scheduling unless Rich confirms.*
+**H2: Hira: dump it, get the list, keep the list**
+*Disclose it's our app. Type or talk ([link `/blog/voice-brain-dump`]), AI turns the dump into a task list in an app that keeps the list (available on web, iOS and Android). [TO SUPPLY: what the list contains (priorities? first steps? due dates?), reminders yes/no, sync/account, model/provider, privacy, pricing.] Don't claim check-ins, reminders, scheduling or cross-device sync unless Rich confirms.*
 
 **H2: Use both: a simple workflow**
-*Dump into Hirameki; use ChatGPT for a tough task breakdown or the dreaded email; keep the list in one place.*
+*Dump into Hira; use ChatGPT for a tough task breakdown or the dreaded email; keep the list in one place.*
 
 **H2: FAQ**
 *The 8 questions, FAQPage schema.*
@@ -99,9 +99,9 @@ Morning, or the night before, with too much in their head. They've seen Reddit p
 
 | Slot | Owner |
 |---|---|
-| [TO SUPPLY: which model/provider runs Hirameki's AI (or a public-safe description)] | Rich |
+| [TO SUPPLY: which model/provider runs Hira's AI (or a public-safe description)] | Rich |
 | [TO SUPPLY: privacy/data handling for dumps: where stored, encrypted, sent to a third-party model, retained by the provider, used for training, deletion] | Rich |
-| [TO SUPPLY: one real example: an anonymised dump (typed or spoken) → the task list Hirameki produced, plus screenshots on web and phone] | Rich |
+| [TO SUPPLY: one real example: an anonymised dump (typed or spoken) → the task list Hira produced, plus screenshots on web and phone] | Rich |
 | [TO SUPPLY: what the generated list contains (grouping, priority, first steps, today vs later) and whether you can edit/re-run it] | Rich |
 | [TO SUPPLY: reminders/notifications yes or no; sync across web/iOS/Android; account required] | Rich |
 | [TO SUPPLY: pricing/free tier; any AI usage limits] | Rich |
@@ -116,7 +116,7 @@ No ratings, user stats, pricing or testimonials exist yet. Don't imply any. Don'
 ## 8. Internal links
 
 **Out:** `/` ("brain dump app") · `/blog/how-to-brain-dump` · `/blog/voice-brain-dump` · `/blog/brain-dump-apps` ("brain dump apps compared") · `/blog/adhd-planner-app` ("how to choose an ADHD planner app") · `/blog/tiimo-alternatives` (from the Tiimo mention) · `/blog/adhd-overwhelm` once live · [web app URL]
-**In:** `/blog/adhd-planner-app` ("can ChatGPT do this instead?") · `/blog/brain-dump-apps` (AI note in the Hirameki entry) · `/blog/how-to-brain-dump` ("what to do with the dump: ChatGPT prompts") · `/blog/tiimo-alternatives` (AI Co-Planner row) · later `/blog/best-adhd-apps`, `/blog/adhd-overwhelm`
+**In:** `/blog/adhd-planner-app` ("can ChatGPT do this instead?") · `/blog/brain-dump-apps` (AI note in the Hira entry) · `/blog/how-to-brain-dump` ("what to do with the dump: ChatGPT prompts") · `/blog/tiimo-alternatives` (AI Co-Planner row) · later `/blog/best-adhd-apps`, `/blog/adhd-overwhelm`
 
 ## 9. Titles and meta descriptions
 
@@ -131,7 +131,7 @@ No ratings, user stats, pricing or testimonials exist yet. Don't imply any. Don'
 
 ## 11. The one thing that would make it the best result
 
-The same real dump run through ChatGPT and through Hirameki, side by side, with prompts the writer actually tested on a dated ChatGPT plan. Flourish has good prompts but jumps to its own coach; PlanBot has no prompts; nobody shows both outputs or gives a fair, current account of ChatGPT's Memory/Projects/Scheduled Tasks.
+The same real dump run through ChatGPT and through Hira, side by side, with prompts the writer actually tested on a dated ChatGPT plan. Flourish has good prompts but jumps to its own coach; PlanBot has no prompts; nobody shows both outputs or gives a fair, current account of ChatGPT's Memory/Projects/Scheduled Tasks.
 
 ## 12. Answer-ready block
 
@@ -142,7 +142,7 @@ Yes, for the thinking part. Paste in everything on your mind, tell it your fixed
 Try: "Here's everything in my head, in no order: [dump]. Pull out the tasks, sort them into today, this week, later and let go, then pick at most 3 for today with a first step under 2 minutes each. Leave a third of the day empty." Add one line about how you work ("keep it short, make the decisions for me") so you get a usable plan, not a wall of text.
 
 **When is a brain-dump app better than ChatGPT for ADHD?**
-When the problem is keeping the plan, not making it. If you lose ChatGPT's plan by lunch, or retyping context every morning is the step you skip, an app that turns a dump into a saved task list removes that work. Hirameki, a brain-dump ADHD app on web, iOS and Android, uses AI to turn a typed or spoken dump into a task list that stays put. [TO SUPPLY: confirm wording; add reminders only if they exist.]
+When the problem is keeping the plan, not making it. If you lose ChatGPT's plan by lunch, or retyping context every morning is the step you skip, an app that turns a dump into a saved task list removes that work. Hira, a brain-dump ADHD app on web, iOS and Android, uses AI to turn a typed or spoken dump into a task list that stays put. [TO SUPPLY: confirm wording; add reminders only if they exist.]
 
 ---
 **Gaps:** no search volumes, KD or CPC for any term (the Oct 17 DataForSEO CSV has no ChatGPT/AI terms; no paid lookup run; $0 spent). People Also Ask wasn't directly available; questions come from autocomplete, web search, competitor FAQs and Reddit. No live top-10 SERP pulled. ChatGPT feature facts change often and must be verified on publish day.

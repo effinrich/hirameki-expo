@@ -4,7 +4,7 @@ Planning docs for the brand rename and the launch/SEO content plan. Docs only: n
 
 ## Brand facts
 
-- **Name:** the app is now **Hira** (formerly Untangle, briefly Hirameki). Older docs below still say Hirameki; Hira is current.
+- **Name:** the app is now **Hira** (formerly Untangle, briefly Hirameki). Hirameki and Untangle are retired.
 - **Domain:** `gethira.app` (**not yet registered**; keep it in config, not hard-coded).
 - **ID root:** `app.gethira`
 - **Landing page:** its source lives outside this repo for now, in the Vercel project `hira-site`.
