@@ -27,6 +27,8 @@ Every hit gets one of three outcomes: rename it, keep it with a reason (bundle I
 - [ ] in-app copy: onboarding, empty states, settings and About (put the origin story here)
 
 ### iOS
+> **Expo source of truth (iOS and Android):** Make persistent native branding changes in `app.json` (`expo.name`, `ios.bundleIdentifier`, `android.package`, URL schemes, `ios.infoPlist` and plugin permission settings). The `ios/` and `android/` directories are generated and gitignored; do not rely on editing their files directly. Use Expo config plugins for native-only settings, then regenerate the native projects to verify the resulting values.
+
 - [ ] `CFBundleDisplayName` / `INFOPLIST_KEY_CFBundleDisplayName` = `Hira`
 - [ ] `CFBundleName` where it's user-visible
 - [ ] Info.plist permission strings (`NS*UsageDescription`: microphone, speech, notifications, calendar, photos and so on). Replace "Untangle" with "Hira".
