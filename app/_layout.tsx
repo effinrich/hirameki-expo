@@ -14,7 +14,7 @@ if (Platform.OS !== "web") SplashScreen.preventAutoHideAsync().catch(() => {})
 
 const queryClient = new QueryClient()
 
-const TITLE = "Untangle - ADHD Brain Dump & Micro-Task Planner"
+const TITLE = "Hira - ADHD Brain Dump & Micro-Task Planner"
 const DESCRIPTION =
   "Turn chaotic thoughts and ADHD brain dumps into short, bite-sized micro-tasks with energy levels, dopamine rewards, and single-task focus radar."
 
