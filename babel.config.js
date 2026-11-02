@@ -5,9 +5,6 @@
       ['babel-preset-expo', { jsxImportSource: 'nativewind' }],
       'nativewind/babel'
     ],
-    plugins: [
-      ['babel-plugin-react-compiler', { target: '18' }],
-      'react-native-reanimated/plugin'
-    ]
+    plugins: ['react-native-reanimated/plugin']
   }
 }
