@@ -6,7 +6,7 @@
     "description": "Turn a chaotic brain dump into short steps you can start in two minutes. An energy level on every step, a two-minute focus timer, and no streaks, no guilt. Mobile first; the same app runs in the browser.",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": ["hira", "untangle"],
+    "scheme": "hira",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "splash": {
