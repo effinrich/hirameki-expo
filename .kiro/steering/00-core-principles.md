@@ -1,6 +1,5 @@
 ---
-trigger: always_on
-description: How to work in this repo. File layout, file size, docs, refactors, and git.
+inclusion: always
 ---
 
 # Core principles
@@ -25,5 +24,5 @@ Follow the feature-based-architecture skill for new projects and structural refa
 
 - Refactors move code; they do not change behavior. A behavior change is its own change, called what it is.
 - Refactor incrementally: bring the files you touch into line and leave untouched files where they are.
-- When a file moves or is renamed, update every doc that names the old path in the same change (`AGENTS.md`, `HANDOFF.md`, `PLAN.md`, `mobile/README.md`, these rules, the skill). No follow-up.
+- When a file moves or is renamed, update every doc that names the old path in the same change (`AGENTS.md`, `HANDOFF.md`, `PLAN.md`, `README.md`, these rules). No follow-up.
 - Do not commit or push unless the user asks.
