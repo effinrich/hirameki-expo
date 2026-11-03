@@ -301,6 +301,8 @@ describe("offline outbox", () => {
     await waitFor(async () =>
       (await getDoc(doc(user.db, `users/${user.uid}/tasks/restore_me`))).exists(),
     )
+    expect(collections.tasks.get("restore_me")?.createdAt).toBe(task("restore_me").createdAt)
+    expect(collections.tasks.get("restore_me")?.title).toBe(task("restore_me").title)
 
     outbox.dispose()
     await collections.tasks.cleanup()
