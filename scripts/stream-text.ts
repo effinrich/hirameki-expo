@@ -1,6 +1,6 @@
 import { streamText } from "ai"
 
-const model = process.env.AI_GATEWAY_MODEL ?? "openai/gpt-6-astra"
+const model = process.env.AI_GATEWAY_MODEL ?? "openai/gpt-4.1-mini"
 
 const { textStream } = streamText({
   model,
