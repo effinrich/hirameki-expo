@@ -159,7 +159,7 @@ export function useDeleteWithUndo(
     onDelete(task.id)
     setDeleted(snapshot)
     AccessibilityInfo.announceForAccessibility(deletedAnnouncement(snapshot))
-void AccessibilityInfo.isScreenReaderEnabled().catch(() => false).then((screenReaderOn) => {
+    void AccessibilityInfo.isScreenReaderEnabled().catch(() => false).then((screenReaderOn) => {
       if (generation.current !== current) return
       timer.current = setTimeout(() => setDeleted(null), undoDurationMs(screenReaderOn))
     })
