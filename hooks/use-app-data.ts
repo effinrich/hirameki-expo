@@ -135,6 +135,16 @@ export function useAppData(user: User | null, authReady: boolean) {
 
   const deleteTask = (id: string) => write(({ tasks }) => tasks.delete(id))
 
+  // Undo re-inserts the deleted task as it was (same id and createdAt, so the same place in the
+  // list). The outbox runs transactions in order, so Firestore sees the delete, then the create.
+  const restoreTask = (task: MicroTask) => {
+    if (source.tasks.has(task.id)) {
+      logWarn("restoreTask skipped: task already present, undo restored nothing", task.id)
+      return
+    }
+    write(({ tasks }) => tasks.insert(task))
+  }
+
   const parkThought = (text: string) => {
     const trimmed = text.trim()
     if (!trimmed) return
@@ -158,6 +168,7 @@ export function useAppData(user: User | null, authReady: boolean) {
     addTasks,
     setCompleted,
     deleteTask,
+    restoreTask,
     parkThought,
     removeThought,
   }

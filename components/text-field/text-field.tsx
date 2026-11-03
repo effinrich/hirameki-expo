@@ -46,7 +46,7 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
           onBlur?.(event)
         }}
         className={`bg-field rounded-xl px-4 text-body text-text-primary ${
-          multiline ? "min-h-[120px] py-3" : "min-h-control py-2"
+          multiline ? "min-h-[120px] max-h-[200px] py-3" : "min-h-control py-2"
         } ${borderClass} ${className}`}
       />
       {error ? (

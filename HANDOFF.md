@@ -30,7 +30,7 @@ Untangle is a neurodivergent-friendly productivity workspace designed around:
 
 ## 2. Current Architecture & Implementation State
 
-The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, `app/index.web.tsx` (and the unsuffixed fallback) renders the React DOM UI in `src/` through an Expo DOM component (`components/web-app.tsx`); on iOS/Android, `app/index.native.tsx` renders the React Native screens in `screens/`. API routes, config, and the lockfile are shared.
+The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, the unsuffixed `app/index.tsx` renders the React DOM UI in `src/` through an Expo DOM component (`components/web-app.tsx`); on iOS/Android, `app/index.native.tsx` renders the React Native screens in `screens/`. API routes, config, and the lockfile are shared.
 
 ### Web Architecture (`src/` + `app/api/`)
 
@@ -55,13 +55,13 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, `ap
 - **Database & Auth (**`src/services/`**)**: `firebase.ts` initializes the app; `auth.ts`, `tasks.ts`, and `parking-lot.ts` hold sign-in and the Firestore reads and writes.
   - Firebase Authentication with Google Sign-In popup.
   - Cloud Firestore real-time listeners (`onSnapshot`) syncing to `/users/{userId}/tasks/{taskId}` and `/users/{userId}/parkingLot/{itemId}`.
-  - Verified and deployed `firestore.rules` enforcing user-scoped read/write invariants and field schemas (`firebase-blueprint.json`).
+  - Verified and deployed `firestore.rules` enforcing user-scoped read/write invariants and field schemas (`docs/firebase-blueprint.json`).
 
 ### Native Architecture (iOS/Android)
 
 - **Framework**: Expo SDK 52 with Expo Router (`app/`) and NativeWind v4 (Tailwind).
 - **Core Screens** (route files in `app/` re-export screens from `screens/`):
-  - `app/index.native.tsx` -> `screens/main-screen/main-screen.tsx` (web: `app/index.web.tsx` and the unsuffixed fallback render `components/web-app.tsx`): Brain-dump composer (type or speak), task list, and one Sort and filter sheet for energy order and life area. Redirects to onboarding until it is completed.
+  - `app/index.native.tsx` -> `screens/main-screen/main-screen.tsx` (web: the unsuffixed `app/index.tsx` renders `components/web-app.tsx`): Brain-dump composer (type or speak), task list, and one Sort and filter sheet for energy order and life area. Redirects to onboarding until it is completed.
   - `app/focus.native.tsx` -> `screens/focus/focus.tsx` (on web `/focus`, `/unstick`, and unknown paths render `components/web-app.tsx`, like the old SPA fallback): Fullscreen One Thing sprint with timer and mental parking lot.
   - `app/unstick.native.tsx` -> `screens/unstick/unstick.tsx`: Pick a mood, and `/api/unstick-me` chooses the easiest open step, then starts a 2-minute Focus.
   - `app/onboarding.native.tsx` -> `screens/onboarding/onboarding.tsx` (web renders `components/web-app.tsx`): Three swipeable pages with Skip, ending in Start as guest or Sign in with Google.
@@ -85,17 +85,17 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, `ap
 ├── app/                    # Expo Router routes
 │   ├── _layout.tsx         # Web: Head + Slot; native: splash hold, AppProvider, NativeStack
 │   ├── +html.tsx           # Web document shell
-│   ├── index.tsx / index.web.tsx / index.native.tsx
-│   ├── focus.tsx / focus.web.tsx / focus.native.tsx
-│   ├── unstick.tsx / unstick.web.tsx / unstick.native.tsx
-│   ├── onboarding.tsx / onboarding.web.tsx / onboarding.native.tsx
+│   ├── index.tsx / index.native.tsx
+│   ├── focus.tsx / focus.native.tsx
+│   ├── unstick.tsx / unstick.native.tsx
+│   ├── onboarding.tsx / onboarding.native.tsx
 │   ├── [...rest].tsx       # Unknown paths. Web: components/web-app (HTTP 200); native: link home
 │   ├── _sitemap.tsx        # Replaces Expo's sitemap with [...rest]
 │   └── api/                # untangle, transcribe-audio, breakdown-task, unstick-me (+api.ts)
 ├── server/gemini.ts        # Shared Gemini client for API routes
 ├── components/
 │   ├── web-app.tsx         # 'use dom' entry that mounts src/web-app/app.tsx
-│   ├── task-card-mobile.tsx
+│   ├── task-card-mobile/
 │   ├── app-provider/, native-stack/  # Native state provider and Stack config
 │   └── button/, text-field/, option-row/, screen/, status-banner/  # Native UI primitives
 ├── screens/                # Native UI: main-screen/, focus/, unstick/, onboarding/
@@ -117,9 +117,11 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, `ap
 ├── postcss.config.js       # Tailwind v4 for src/index.css
 ├── tailwind.config.js      # NativeWind (Tailwind v3) theme for native
 ├── firebase-applet-config.json # Firestore & Firebase Auth credentials
-├── firebase-blueprint.json # Firestore schema definitions
 ├── firestore.rules         # Hardened Firestore security rules
-└── security_spec.md        # Dirty Dozen attack vectors & validation rules
+└── docs/
+    ├── firebase-blueprint.json # Firestore schema definitions
+    ├── security_spec.md    # Dirty Dozen attack vectors & validation rules
+    └── design/             # UI checkup and smell reports (md + html)
 ```
 
 ---

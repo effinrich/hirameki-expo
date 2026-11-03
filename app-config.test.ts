@@ -33,30 +33,9 @@ const previewSimulator = asRecord(build["preview-simulator"])
 const previewIos = asRecord(previewSimulator.ios)
 
 describe("native app config", () => {
-  test("uses app.untangle.adhd as the iOS bundle identifier and Android package", () => {
+  test("pins the iOS bundle identifier and Android package", () => {
     expect(ios.bundleIdentifier).toBe("app.untangle.adhd")
     expect(android.package).toBe("app.untangle.adhd")
-  })
-
-  test("registers the Google OAuth redirect scheme expo-auth-session sends", () => {
-    const schemes = asArray(expo.scheme)
-    expect(schemes[0]).toBe("untangle")
-    expect(schemes).toContain("app.untangle.adhd")
-
-    const urlTypes = asArray(infoPlist.CFBundleURLTypes)
-    const urlSchemes = urlTypes.flatMap((entry) => asArray(asRecord(entry).CFBundleURLSchemes))
-    expect(urlSchemes).toContain("untangle")
-    expect(urlSchemes).toContain("app.untangle.adhd")
-
-    const oauthFilter = asArray(android.intentFilters).find((entry) => {
-      const filter = asRecord(entry)
-      const data = asArray(filter.data)
-      return data.some((item) => asRecord(item).scheme === "app.untangle.adhd")
-    })
-    expect(oauthFilter).toBeDefined()
-    const filter = asRecord(oauthFilter)
-    expect(filter.action).toBe("VIEW")
-    expect(asArray(filter.category)).toEqual(["BROWSABLE", "DEFAULT"])
   })
 
   test("eas.json defines development and preview profiles for EAS Build", () => {

@@ -5,8 +5,10 @@ import { Button } from "../../../components/button/button"
 import { StatusBanner } from "../../../components/status-banner/status-banner"
 import { TextField } from "../../../components/text-field/text-field"
 import { useAccessibleAnnouncement } from "../../../hooks/use-accessible-announcement"
+import { useStackedLayout } from "../../../hooks/use-stacked-layout"
 import { Mic, Sparkles, Square } from "../../../theme/icons"
 import { UntangleStatus } from "../types"
+import { composerBanner } from "../utils"
 
 interface MainComposerProps {
   inputRef: RefObject<TextInput>
@@ -19,6 +21,9 @@ interface MainComposerProps {
   onStartRecording: () => void
   onStopRecording: () => void
   onSubmit: () => void
+  signedIn: boolean
+  canSignIn: boolean
+  onSignIn: () => void
 }
 
 export function MainComposer({
@@ -32,8 +37,14 @@ export function MainComposer({
   onStartRecording,
   onStopRecording,
   onSubmit,
+  signedIn,
+  canSignIn,
+  onSignIn,
 }: MainComposerProps) {
   const untangling = status.state === "untangling"
+  const banner = composerBanner(status, signedIn)
+  const stacked = useStackedLayout()
+  const signInAction = banner?.action === "sign-in"
   useAccessibleAnnouncement(isRecording ? "Listening. Tap Stop when you're done." : "")
 
   return (
@@ -59,7 +70,7 @@ export function MainComposer({
         </View>
       ) : null}
 
-      <View className="flex-row gap-3">
+      <View className={stacked ? "gap-3" : "flex-row gap-3"}>
         <Button
           label={isRecording ? "Stop" : "Speak"}
           loadingLabel="Transcribing…"
@@ -80,27 +91,17 @@ export function MainComposer({
           loading={untangling}
           disabled={isRecording || isTranscribing}
           onPress={onSubmit}
-          className="flex-1"
+          className={stacked ? "" : "flex-1"}
         />
       </View>
 
-      {status.state === "error" ? (
+      {banner ? (
         <StatusBanner
-          tone={status.kind === "offline" ? "offline" : "error"}
-          title={
-            status.kind === "offline"
-              ? "You're offline"
-              : status.kind === "sign-in"
-                ? status.message
-                : "Couldn't untangle that"
-          }
-          message={
-            status.kind === "sign-in"
-              ? "Google sign-in is in the header. Your text is still here."
-              : `${status.message} Your text is still here.`
-          }
-          actionLabel="Try again"
-          onAction={onSubmit}
+          tone={banner.tone}
+          title={banner.title}
+          message={banner.message}
+          actionLabel={signInAction ? (canSignIn ? "Sign in with Google" : undefined) : "Try again"}
+          onAction={signInAction ? onSignIn : onSubmit}
         />
       ) : null}
     </View>

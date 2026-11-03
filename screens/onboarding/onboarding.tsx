@@ -60,7 +60,7 @@ export default function OnboardingScreen() {
         ))}
       </ScrollView>
 
-      <View className="px-4 gap-3">
+      <View className="px-6 gap-3">
         <OnboardingDots count={PAGES.length} index={pager.index} />
         {pager.isLast ? (
           <>

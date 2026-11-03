@@ -8,8 +8,9 @@ import { useAppState } from "../../hooks/app-context"
 import { useTasks } from "../../hooks/use-live-data"
 import { focusHref } from "../../utils/focus-href"
 import { EXAMPLE_DUMP } from "./consts"
-import { useBrainDump, useTaskView } from "./hooks"
+import { useBrainDump, useDeleteWithUndo, useTaskView } from "./hooks"
 import { MainAccountButton } from "./partials/main-account-button"
+import { MainAddStep } from "./partials/main-add-step"
 import { MainComposer } from "./partials/main-composer"
 import { MainEmptyState } from "./partials/main-empty-state"
 import { MainFilterSheet } from "./partials/main-filter-sheet"
@@ -18,8 +19,9 @@ import { MainListHeader } from "./partials/main-list-header"
 import { MainStuckCard } from "./partials/main-stuck-card"
 import { MainTaskList } from "./partials/main-task-list"
 import { MainTaskSkeleton } from "./partials/main-task-skeleton"
+import { MainUndoToast } from "./partials/main-undo-toast"
 import { Greeting } from "./types"
-import { arrivalGreetingFor, viewSummary } from "./utils"
+import { arrivalGreetingFor, buildManualTask, countOpen, viewSummary } from "./utils"
 
 export default function MainScreen() {
   const router = useRouter()
@@ -27,6 +29,7 @@ export default function MainScreen() {
   const dump = useBrainDump(app.addTasks)
   const tasks = useTasks()
   const view = useTaskView(tasks)
+  const undoable = useDeleteWithUndo(app.deleteTask, app.restoreTask)
   const [arrival, setArrival] = useState<Greeting>(null)
   const arrivalCaptured = useRef(false)
 
@@ -55,12 +58,13 @@ export default function MainScreen() {
 
   const untangling = dump.status.state === "untangling"
   const hasTasks = tasks.length > 0
+  const openCount = countOpen(tasks)
 
   return (
     <>
       <Stack.Screen options={{ headerRight }} />
       <Screen>
-        <MainGreeting greeting={arrival} openCount={view.openTasks.length} />
+        <MainGreeting greeting={arrival} openCount={openCount} />
 
         {app.signInError ? (
           <StatusBanner title="Sign-in didn't work" message={app.signInError} />
@@ -86,7 +90,12 @@ export default function MainScreen() {
           onStartRecording={dump.startRecording}
           onStopRecording={dump.stopRecording}
           onSubmit={dump.submit}
+          signedIn={!!app.user}
+          canSignIn={app.canSignIn}
+          onSignIn={app.signIn}
         />
+
+        <MainAddStep onAdd={(text) => app.addTasks([buildManualTask(text)])} />
 
         {hasTasks ? (
           <MainListHeader
@@ -102,9 +111,7 @@ export default function MainScreen() {
           <MainEmptyState onTryExample={() => dump.fillExample(EXAMPLE_DUMP)} />
         ) : null}
 
-        {view.openTasks.length > 1 ? (
-          <MainStuckCard onPress={() => router.push("/unstick")} />
-        ) : null}
+        {openCount > 1 ? <MainStuckCard onPress={() => router.push("/unstick")} /> : null}
 
         {/* The list owns its own empty case (a filter that matches nothing, or
             every step done), so it only renders once there is something to list. */}
@@ -116,10 +123,12 @@ export default function MainScreen() {
             onToggleDone={view.toggleDone}
             onSetCompleted={app.setCompleted}
             onStartFocus={(task) => router.push(focusHref(task.id))}
-            onDelete={app.deleteTask}
+            onDelete={undoable.remove}
           />
         ) : null}
       </Screen>
+
+      <MainUndoToast task={undoable.deleted} onUndo={undoable.undo} />
 
       <MainFilterSheet
         visible={view.sheetOpen}

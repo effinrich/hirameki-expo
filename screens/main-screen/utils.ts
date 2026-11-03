@@ -2,8 +2,16 @@ import { caseWhen, eq, type lower } from "@tanstack/db"
 
 import { MicroTask } from "../../services/api"
 import { isUntouchedSeed } from "../../services/db/seed-tasks"
-import { ALL_AREAS, ENERGY_ORDER, SORT_OPTIONS } from "./consts"
-import { Greeting, SortType } from "./types"
+import {
+  ALL_AREAS,
+  ENERGY_ORDER,
+  MANUAL_STEP_DEFAULTS,
+  MANUAL_TITLE_MAX,
+  SORT_OPTIONS,
+  UNDO_MS,
+  UNDO_SCREEN_READER_MS,
+} from "./consts"
+import { ComposerBannerContent, Greeting, SortType, UntangleStatus } from "./types"
 
 type QueryExpression = Parameters<typeof lower>[0]
 
@@ -21,6 +29,58 @@ export function areasFor(tasks: MicroTask[]): string[] {
   return [ALL_AREAS, ...new Set(tasks.map((t) => t.category))]
 }
 
+export function countOpen(tasks: MicroTask[]): number {
+  return tasks.filter((task) => !task.completed).length
+}
+
+export function doneTasksIn(tasks: MicroTask[], area: string): MicroTask[] {
+  const wanted = area.toLowerCase()
+  return tasks.filter(
+    (task) => task.completed && (area === ALL_AREAS || task.category.toLowerCase() === wanted),
+  )
+}
+
+// Signing in is the way forward for a guest, so that case is guidance rather than a failure,
+// and retrying it would only repeat the same message.
+export function composerBanner(
+  status: UntangleStatus,
+  signedIn: boolean,
+): ComposerBannerContent | null {
+  if (status.state !== "error") return null
+  switch (status.kind) {
+    case "sign-in":
+      return signedIn
+        ? null
+        : {
+            tone: "info",
+            title: status.message,
+            message: "Untangle's AI needs a Google account. Your text is still here.",
+            action: "sign-in",
+          }
+    case "offline":
+      return {
+        tone: "offline",
+        title: "You're offline",
+        message: `${status.message} Your text is still here.`,
+        action: "retry",
+      }
+    case "server":
+    case "bad-response":
+    case "rate-limited":
+    case "unknown":
+      return {
+        tone: "error",
+        title: "Couldn't untangle that",
+        message: `${status.message} Your text is still here.`,
+        action: "retry",
+      }
+    default: {
+      const unhandled: never = status.kind
+      return unhandled
+    }
+  }
+}
+
 export function viewSummary(sortBy: SortType, area: string): string {
   const sortLabel = SORT_OPTIONS.find((o) => o.id === sortBy)?.label ?? ""
   return `${sortLabel} · ${area}`
@@ -33,4 +93,33 @@ export function arrivalGreetingFor(tasks: MicroTask[]): Greeting {
   const open = tasks.filter((task) => !task.completed)
   if (open.length === 0) return null
   return open.every(isUntouchedSeed) ? "samples" : "returning"
+}
+
+// Hermes has no structuredClone; tasks are plain JSON data.
+export function snapshotTask(task: MicroTask): MicroTask {
+  return JSON.parse(JSON.stringify(task))
+}
+
+export function undoDurationMs(screenReaderOn: boolean): number {
+  return screenReaderOn ? UNDO_SCREEN_READER_MS : UNDO_MS
+}
+
+export function deletedAnnouncement(task: MicroTask): string {
+  return `Deleted ${task.title}. Undo is available at the bottom of the screen.`
+}
+
+// The typed step is its own first physical action. The id is a placeholder: addTasks assigns
+// the stored id.
+export function buildManualTask(text: string, now = new Date()): MicroTask {
+  const title = text.trim().slice(0, MANUAL_TITLE_MAX)
+  return {
+    id: `manual_${now.getTime()}`,
+    title,
+    firstPhysicalStep: title,
+    ...MANUAL_STEP_DEFAULTS,
+    whyItMatters: "",
+    substeps: [],
+    completed: false,
+    createdAt: now.toISOString(),
+  }
 }

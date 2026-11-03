@@ -266,6 +266,46 @@ describe("offline outbox", () => {
     await collections.tasks.cleanup()
   })
 
+  test("delete then re-insert the same task id through the outbox", async () => {
+    const collections = userCollections(user.uid, memoryStorage())
+    await collections.tasks.preload()
+    const outbox = outboxFor(user.uid, collections, toggleableOnline(true))
+    await outbox.waitForInit()
+
+    const insert = outbox.createOfflineTransaction({
+      mutationFnName: "firestoreWrite",
+      autoCommit: false,
+    })
+    insert.mutate(() => collections.tasks.insert(task("restore_me")))
+    await insert.commit()
+    await waitFor(async () =>
+      (await getDoc(doc(user.db, `users/${user.uid}/tasks/restore_me`))).exists(),
+    )
+
+    const remove = outbox.createOfflineTransaction({
+      mutationFnName: "firestoreWrite",
+      autoCommit: false,
+    })
+    remove.mutate(() => collections.tasks.delete("restore_me"))
+    await remove.commit()
+    await waitFor(
+      async () => !(await getDoc(doc(user.db, `users/${user.uid}/tasks/restore_me`))).exists(),
+    )
+
+    const reinsert = outbox.createOfflineTransaction({
+      mutationFnName: "firestoreWrite",
+      autoCommit: false,
+    })
+    reinsert.mutate(() => collections.tasks.insert(task("restore_me")))
+    await reinsert.commit()
+    await waitFor(async () =>
+      (await getDoc(doc(user.db, `users/${user.uid}/tasks/restore_me`))).exists(),
+    )
+
+    outbox.dispose()
+    await collections.tasks.cleanup()
+  })
+
   test("writes made offline survive a restart and replay when back online", async () => {
     const outboxData = new Map<string, string>()
     const first = userCollections(user.uid, memoryStorage())

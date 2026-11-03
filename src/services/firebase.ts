@@ -6,7 +6,7 @@ import firebaseConfig from "../../firebase-applet-config.json"
 import { logWarn } from "../shared/utils/logger"
 
 // Initialize Firebase
-export const app = initializeApp(firebaseConfig)
+const app = initializeApp(firebaseConfig)
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId)
 export const auth = getAuth(app)
 export const googleProvider = new GoogleAuthProvider()

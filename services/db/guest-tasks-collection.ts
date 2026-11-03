@@ -22,8 +22,9 @@ export async function ensureGuestSeeded(): Promise<void> {
   await guestTasksCollection.preload()
   if (guestTasksCollection.size === 0) {
     const createdAt = new Date().toISOString()
+    // Hermes has no structuredClone; seed tasks are plain JSON data.
     const seeds = INITIAL_SEED_TASKS.map((task) => {
-      const copy = structuredClone(task)
+      const copy: MicroTask = JSON.parse(JSON.stringify(task))
       copy.createdAt = createdAt
       return copy
     })

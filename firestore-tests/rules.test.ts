@@ -11,6 +11,7 @@ import {
   updateDoc,
 } from "firebase/firestore/lite"
 
+import { buildManualTask } from "../screens/main-screen/utils"
 import type { MicroTask } from "../services/api"
 import { toParkingDoc, toTaskDoc } from "../services/db/doc-shapes"
 import { anonymousLiteDb, disposeApps, signedInUser, type TestUser } from "./emulator"
@@ -72,6 +73,11 @@ describe("tasks", () => {
     )
   })
 
+  test("a manually added native step (no why, no substeps) is accepted", async () => {
+    const task = { ...buildManualTask("Call the pharmacy"), id: "manual_task" }
+    await setDoc(taskRef(alice, alice.uid, task.id), toTaskDoc(task, alice.uid))
+  })
+
   test("native-shaped task create, update, delete are accepted", async () => {
     const ref = taskRef(alice, alice.uid, sampleTask.id)
     await setDoc(ref, toTaskDoc(sampleTask, alice.uid))
@@ -84,6 +90,20 @@ describe("tasks", () => {
     )
     await setDoc(ref, toTaskDoc({ ...sampleTask, completed: false }, alice.uid))
     await deleteDoc(ref)
+  })
+
+  test("undoing a delete re-creates the task with its original id and createdAt", async () => {
+    const task = {
+      ...sampleTask,
+      id: "undo_task",
+      completed: true,
+      completedAt: "2026-09-29T13:00:00.000Z",
+    }
+    const ref = taskRef(alice, alice.uid, task.id)
+    await setDoc(ref, toTaskDoc(task, alice.uid))
+    await deleteDoc(ref)
+    await setDoc(ref, toTaskDoc(task, alice.uid))
+    expect((await getDoc(ref)).data()).toEqual(toTaskDoc(task, alice.uid))
   })
 
   test("ghost fields are denied", async () => {

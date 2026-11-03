@@ -6,6 +6,7 @@ import { Button } from "../../components/button/button"
 import { OptionRow } from "../../components/option-row/option-row"
 import { Screen } from "../../components/screen/screen"
 import { StatusBanner } from "../../components/status-banner/status-banner"
+import { useAppState } from "../../hooks/app-context"
 import { useOpenTasks } from "../../hooks/use-live-data"
 import { SIGN_IN_TO_USE_AI } from "../../services/api-client"
 import { Play, RotateCcw, Sparkles } from "../../theme/icons"
@@ -16,6 +17,7 @@ import { UnstickResultCard } from "./partials/unstick-result-card"
 
 export default function UnstickScreen() {
   const router = useRouter()
+  const { signIn, canSignIn } = useAppState()
   const openTasks = useOpenTasks()
   const unstick = useUnstick(openTasks)
 
@@ -99,7 +101,13 @@ export default function UnstickScreen() {
             </View>
 
             {!unstick.canUseAi ? (
-              <StatusBanner title={SIGN_IN_TO_USE_AI} message="Sign in with Google first." />
+              <StatusBanner
+                tone="info"
+                title={SIGN_IN_TO_USE_AI}
+                message="Untangle's AI needs a Google account to pick a step for you."
+                actionLabel={canSignIn ? "Sign in with Google" : undefined}
+                onAction={signIn}
+              />
             ) : null}
 
             {unstick.error ? (
