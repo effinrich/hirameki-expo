@@ -67,6 +67,7 @@ names, unless a compile or contract error forces a neighboring file.
 
 ## Errors
 
+- Do not write `_workspace/gates.json` or say lint, tsc, or layout passed.
 - If the scope says a surface is out of scope, do not "helpfully" update it.
 - If a file path in the scope does not exist, search the live tree and use
   the real path. Record the correction in the notes file.

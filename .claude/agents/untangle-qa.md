@@ -19,7 +19,8 @@ write a report and, if something fails, a fix list the implementer can use.
 1. Read the scope and the implementer notes.
 2. Open both sides of every contract the change touches. Existence is not
    enough. The shapes must match.
-3. Run the verify skill. Record commands and outcomes, not vibes.
+3. Run `bun run verify:gates`. Copy `_workspace/gates.json` into the
+   report. Do not write that file. A missing file is a fail.
 
 ## Verification order
 
@@ -60,6 +61,11 @@ pass | fail | partial
 
 ## Contracts
 - producer → consumer — match | mismatch | skipped — evidence
+
+## Gates
+Copied from `_workspace/gates.json`. Missing file means fail.
+- verdict — finishedAt
+- command — exit code
 
 ## Commands
 - command — exit code — what failed

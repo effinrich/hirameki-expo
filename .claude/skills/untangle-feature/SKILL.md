@@ -100,8 +100,10 @@ pass.
    the end, call `untangle-qa` (one-shot).
 2. Prompt includes scope path, notes path, and
    `.claude/skills/untangle-verify/SKILL.md`.
-3. Wait for the report file. Do not treat "I linted in my head" as a
-   report.
+3. QA runs `bun run verify:gates` and quotes `_workspace/gates.json`.
+   A report that does not quote that file is not a pass. The
+   implementer does not write the file. Do not treat "I linted in my
+   head" as a report.
 
 ## Step 4 — Fix loop
 

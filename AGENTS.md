@@ -48,7 +48,7 @@ Web and native are parallel implementations of the same product, not copies. Kee
 - `bun run start` / `android` / `ios`: native.
 - `bun run lint` / `lint:fix`: oxlint. `bun run fmt` / `fmt:fix`: oxfmt.
 - `bunx tsc --noEmit`: one app, root tsconfig. Do not point tsc at `mobile/`.
-- Feature layout: `node .agents/skills/feature-based-architecture/scripts/validate.mjs`.
+- `bun run verify:gates`: lint, tsc, and feature layout. Writes `_workspace/gates.json`. Those three are pass only when that file says pass.
 - Firestore rules: `bun run test:firestore` (needs Java).
 - Web UI changes: exercise the changed flow in the browser against the running Expo web server. Reuse it; do not start a second one.
 - Do not commit or push unless asked.
@@ -63,12 +63,16 @@ Web and native are parallel implementations of the same product, not copies. Kee
 
 **Invoke when:** the user asks to add, change, ship, implement, or port an Untangle feature, or to rerun, update, fix, patch, or improve a previous feature result. Use the `untangle-feature` skill. Answer a simple question directly.
 
+**Voice:** Ponytail stays on full. It shortens how an agent writes. It does not decide done.
+
 **Changelog:**
 
 | Date | Change | Target | Why |
 | --- | --- | --- | --- |
 | 2026-10-24 | Harness v2 first build | all | No agents or orchestrator existed; `jev-explain` stayed in place |
 | 2026-10-24 | AGENTS.md is the single source of truth | docs | CLAUDE.md imports only this file; rules and harness follow the live Expo tree |
+| 2026-11-05 | `bun run verify:gates` owns the lint, tsc, and layout verdict | gates | Agents were able to report pass without a command result |
+| 2026-11-05 | Ponytail stays on full | voice | Optional voice let agents drift back to long replies |
 
 ## Learned Workspace Facts
 

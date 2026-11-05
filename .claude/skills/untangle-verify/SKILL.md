@@ -33,10 +33,10 @@ Do not treat `fetchJson<T>()` or `as` casts as proof the wire shape is T.
 Run from the repo root. Existing oxlint warnings may stay; errors may not.
 
 ```bash
-bun run lint
-bunx tsc --noEmit
-node .agents/skills/feature-based-architecture/scripts/validate.mjs
+bun run verify:gates
 ```
+
+That script runs lint, `tsc --noEmit`, and the feature-layout check, then writes `_workspace/gates.json`. Quote that file. Do not write it yourself. A missing file, or a verdict other than `pass`, is a fail for these three checks. Re-run the script to confirm a file you did not just produce.
 
 - There is no separate mobile tsconfig. Do not point tsc at `mobile/`.
 - If `firestore.rules` or `firestore-tests/` changed, also run
