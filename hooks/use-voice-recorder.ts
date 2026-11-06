@@ -1,6 +1,11 @@
 import { useState } from "react"
 import { Alert } from "react-native"
-import { Audio } from "expo-av"
+import {
+  RecordingPresets,
+  requestRecordingPermissionsAsync,
+  setAudioModeAsync,
+  useAudioRecorder,
+} from "expo-audio"
 import * as Haptics from "../utils/haptics"
 import { readAudioAsBase64 } from "../utils/audio"
 import { transcribeAudio } from "../services/api"
@@ -8,26 +13,23 @@ import { transcribeAudio } from "../services/api"
 export function useVoiceRecorder(onTranscribed: (text: string) => void) {
   const [isTranscribing, setIsTranscribing] = useState(false)
   const [isRecording, setIsRecording] = useState(false)
-  const [recording, setRecording] = useState<Audio.Recording | null>(null)
+  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY)
 
-  // Start Audio Recording with expo-av
   const startRecording = async () => {
     try {
-      const permission = await Audio.requestPermissionsAsync()
+      const permission = await requestRecordingPermissionsAsync()
       if (!permission.granted) {
         Alert.alert("Microphone Needed", "Permission is required to dictate your brain dump.")
         return
       }
 
-      await Audio.setAudioModeAsync({
-        allowsRecordingIOS: true,
-        playsInSilentModeIOS: true,
+      await setAudioModeAsync({
+        allowsRecording: true,
+        playsInSilentMode: true,
       })
 
-      const { recording: newRecording } = await Audio.Recording.createAsync(
-        Audio.RecordingOptionsPresets.HIGH_QUALITY,
-      )
-      setRecording(newRecording)
+      await recorder.prepareToRecordAsync()
+      recorder.record()
       setIsRecording(true)
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
     } catch (err: unknown) {
@@ -35,15 +37,14 @@ export function useVoiceRecorder(onTranscribed: (text: string) => void) {
     }
   }
 
-  // Stop Recording and Transcribe via Gemini 3.5 Transcribe
   const stopRecording = async () => {
-    if (!recording) return
+    if (!isRecording) return
     setIsRecording(false)
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
 
     try {
-      await recording.stopAndUnloadAsync()
-      const uri = recording.getURI()
+      await recorder.stop()
+      const uri = recorder.uri
       if (!uri) return
 
       setIsTranscribing(true)
@@ -53,7 +54,6 @@ export function useVoiceRecorder(onTranscribed: (text: string) => void) {
       if (response && response.text) {
         onTranscribed(response.text)
       }
-      setRecording(null)
     } catch (err) {
       console.error("Failed to transcribe", err)
       Alert.alert("Transcription Error", "Could not process audio.")

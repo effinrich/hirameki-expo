@@ -1,5 +1,5 @@
 import { Platform } from "react-native"
-import * as FileSystem from "expo-file-system"
+import { File } from "expo-file-system"
 
 export async function readAudioAsBase64(uri: string): Promise<string> {
   if (Platform.OS === "web") {
@@ -19,7 +19,5 @@ export async function readAudioAsBase64(uri: string): Promise<string> {
       reader.readAsDataURL(blob)
     })
   }
-  return FileSystem.readAsStringAsync(uri, {
-    encoding: FileSystem.EncodingType.Base64,
-  })
+  return new File(uri).base64()
 }

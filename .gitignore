@@ -22,3 +22,6 @@ android
 ios
 .kilo
 .omc/state
+
+# tokenade — legacy per-project embedding model cache (now global)
+.fastembed_cache/

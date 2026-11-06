@@ -1,7 +1,6 @@
 import React, { useState } from "react"
-import { Text, View } from "react-native"
+import { Pressable, Text, View } from "react-native"
 import { Stack, useLocalSearchParams, useRouter } from "expo-router"
-import { Button } from "../../components/button/button"
 import { Screen } from "../../components/screen/screen"
 import { useAppState } from "../../hooks/app-context"
 import { useParkedThoughts, useTask } from "../../hooks/use-live-data"
@@ -38,7 +37,16 @@ export default function Focus() {
     <>
       <Stack.Screen
         options={{
-          headerRight: () => <Button label="Close" variant="ghost" onPress={() => router.back()} />,
+          headerRight: () => (
+            <Pressable
+              onPress={() => router.back()}
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+              className="min-h-touch justify-center px-1 active:opacity-70"
+            >
+              <Text className="text-body font-semibold text-on-accent">Close</Text>
+            </Pressable>
+          ),
         }}
       />
       <Screen>

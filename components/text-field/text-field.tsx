@@ -1,5 +1,5 @@
 import React, { forwardRef, useState } from "react"
-import { Text, TextInput, TextInputProps, View } from "react-native"
+import { Text, TextInput, type TextInputInstance, type TextInputProps, View } from "react-native"
 import colors from "../../theme/colors"
 
 interface TextFieldProps extends Omit<TextInputProps, "placeholderTextColor"> {
@@ -8,7 +8,7 @@ interface TextFieldProps extends Omit<TextInputProps, "placeholderTextColor"> {
   error?: string
 }
 
-export const TextField = forwardRef<TextInput, TextFieldProps>(function TextField(
+export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function TextField(
   { label, helper, error, multiline, onFocus, onBlur, className = "", ...inputProps },
   ref,
 ) {
