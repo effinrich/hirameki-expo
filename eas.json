@@ -27,7 +27,7 @@
         "buildType": "apk"
       },
       "ios": {
-        "scheme": "Untangle"
+        "scheme": "Hira"
       },
       "channel": "preview"
     },

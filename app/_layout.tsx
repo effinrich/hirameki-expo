@@ -25,10 +25,17 @@ export default function RootLayout() {
         <Head>
           <title>{TITLE}</title>
           <meta name="description" content={DESCRIPTION} />
+          <meta name="application-name" content="Hira" />
+          <meta name="apple-mobile-web-app-title" content="Hira" />
           <meta property="og:title" content={TITLE} />
+          <meta property="og:site_name" content="Hira" />
           <meta property="og:description" content={DESCRIPTION} />
           <meta property="og:type" content="website" />
+          <meta property="og:image" content="/og-image.png" />
           <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={TITLE} />
+          <meta name="twitter:image" content="/og-image.png" />
+          <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         </Head>
         <Slot />
       </>

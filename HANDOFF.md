@@ -16,9 +16,9 @@
 
 Traditional to-do apps fail individuals with ADHD and executive dysfunction because they demand high upfront organization, trigger decision paralysis, and show overwhelming walls of text with zero initiation friction reduction.
 
-### The Solution: Untangle
+### The Solution: Hira
 
-Untangle is a neurodivergent-friendly productivity workspace designed around:
+Hira is a neurodivergent-friendly productivity workspace designed around:
 
 1. **Frictionless Brain Dumping**: Voice dictation or free-form text dumps without initial organization.
 2. **AI Micro-Step & Priority Area Slicing**: Automatically decomposes messy thoughts into concrete tasks categorized by priority areas (**Work**, **Personal**, **Health**, **Finance / Admin**, **Errands**, **Creative**) with explicit **"Immediate Physical First Steps"** (e.g. _"Pick up the blue mug by your monitor"_ or _"Open Chrome and search for John's email"_).

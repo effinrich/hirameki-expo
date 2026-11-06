@@ -14,7 +14,7 @@ export function useUntangle(onUntangled: (tasks: MicroTask[]) => void) {
       onUntangled(data.tasks)
     },
     onError: (error) => {
-      console.error("Untangle failed:", error)
+      console.error("Break-down failed:", error)
     },
   })
 

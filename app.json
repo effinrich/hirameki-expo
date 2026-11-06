@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Untangle",
+    "name": "Hira",
     "slug": "untangle",
     "version": "1.0.0",
     "description": "Turn a chaotic brain dump into short steps you can start in two minutes. An energy level on every step, a two-minute focus timer, and no streaks, no guilt. Mobile first; the same app runs in the browser.",
@@ -8,12 +8,6 @@
     "icon": "./assets/icon.png",
     "scheme": "hira",
     "userInterfaceStyle": "dark",
-    "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#0a0a0a"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "app.gethira.ios",
@@ -25,11 +19,11 @@
       }
     },
     "android": {
-      "label": "Hira",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0a0a0a"
       },
+      "label": "Hira",
       "package": "app.gethira.android",
       "permissions": [
         "RECORD_AUDIO",
@@ -45,7 +39,7 @@
     "plugins": [
       "expo-router",
       [
-        "expo-av",
+        "expo-audio",
         {
           "microphonePermission": "Allow Hira to record your voice to transcribe brain dumps into steps."
         }
@@ -59,11 +53,13 @@
           "backgroundColor": "#0a0a0a"
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-status-bar",
+      "expo-web-browser",
+      "expo-asset"
     ],
     "experiments": {
-      "typedRoutes": true,
-      "reactCompiler": false
+      "typedRoutes": true
     },
     "extra": {
       "eas": {

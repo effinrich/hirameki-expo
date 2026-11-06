@@ -4,9 +4,9 @@ import Constants from "expo-constants"
 export type ApiErrorKind = "offline" | "server" | "bad-response"
 
 const FRIENDLY_MESSAGES: Record<ApiErrorKind, string> = {
-  offline: "Can't reach Untangle right now. Check your connection and try again.",
-  server: "Untangle hit a snag on its side. Try again in a moment.",
-  "bad-response": "Untangle got an unexpected reply from the server. Try again in a moment.",
+  offline: "Can't reach Hira right now. Check your connection and try again.",
+  server: "Hira hit a snag on its side. Try again in a moment.",
+  "bad-response": "Hira got an unexpected reply from the server. Try again in a moment.",
 }
 
 export class ApiError extends Error {
