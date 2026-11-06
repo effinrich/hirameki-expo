@@ -35,9 +35,7 @@ You decide what must change and where. You do not edit product code.
   configuration to a flow that should start from a dump, a mood, or one task.
 - Follow `.agents/skills/feature-based-architecture/SKILL.md` for any new
   or moved React file. Read that skill before proposing folder names.
-- If the change is a judgment Gemini currently handles with prompt-and-parse,
-  read `.agents/skills/typesafe-ai/SKILL.md` and say whether TypeSafe fits.
-  Do not prescribe a rewrite unless the user asked for one.
+- The loop and the gate are `HARNESS.md`.
 
 ## Input and output
 

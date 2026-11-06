@@ -61,7 +61,7 @@ Web and native are parallel implementations of the same product, not copies. Kee
 
 **Goal:** Ship product changes on the live Expo surfaces (web, native, API, data) and verify contracts, not only compile.
 
-**Invoke when:** the user asks to add, change, ship, implement, or port an Untangle feature, or to rerun, update, fix, patch, or improve a previous feature result. Use the `untangle-feature` skill. Answer a simple question directly.
+**Invoke when:** the user asks to add, change, ship, implement, or port an Untangle feature, or to rerun, update, fix, patch, or improve a previous feature result. Follow `HARNESS.md`. Answer a simple question directly.
 
 **Voice:** Ponytail stays on full. It shortens how an agent writes. It does not decide done.
 
@@ -73,6 +73,7 @@ Web and native are parallel implementations of the same product, not copies. Kee
 | 2026-10-24 | AGENTS.md is the single source of truth | docs | CLAUDE.md imports only this file; rules and harness follow the live Expo tree |
 | 2026-11-05 | `bun run verify:gates` owns the lint, tsc, and layout verdict | gates | Agents were able to report pass without a command result |
 | 2026-11-05 | Ponytail stays on full | voice | Optional voice let agents drift back to long replies |
+| 2026-11-06 | Loop lives in `HARNESS.md` | harness | Feature, surfaces, verify, TypeSafe, and jev-explain skills were a second harness |
 
 ## Learned Workspace Facts
 

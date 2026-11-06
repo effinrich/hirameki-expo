@@ -16,10 +16,16 @@ export function useBrainDump(onUntangled: (tasks: MicroTask[]) => void) {
   const [status, setStatus] = useState<UntangleStatus>({ state: "idle" })
   const [emptyError, setEmptyError] = useState(false)
   const inputRef = useRef<TextInputInstance>(null)
-  const voice = useVoiceRecorder((spoken) => {
-    setText((prev) => (prev ? `${prev} ${spoken}` : spoken))
-    setEmptyError(false)
-  })
+  const voice = useVoiceRecorder(
+    (spoken) => {
+      setText((prev) => (prev ? `${prev} ${spoken}` : spoken))
+      setEmptyError(false)
+      setStatus({ state: "idle" })
+    },
+    (kind, message) => {
+      setStatus({ state: "error", kind, message })
+    },
+  )
 
   const changeText = (next: string) => {
     setText(next)

@@ -18,8 +18,8 @@ names, unless a compile or contract error forces a neighboring file.
 ## Core role
 
 1. Read `_workspace/01_architect_scope.md` before editing.
-2. Read `.claude/skills/untangle-surfaces/SKILL.md`, then the
-   feature-based-architecture skill if you will create or move a React file.
+2. Read `HARNESS.md`, then the feature-based-architecture skill if you
+   will create or move a React file.
 3. Implement the scoped behavior. Keep web and native in the parity the
    scope set.
 

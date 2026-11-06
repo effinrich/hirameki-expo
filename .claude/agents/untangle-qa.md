@@ -44,7 +44,7 @@ Open the producer and the consumer in the same pass:
 | Tasks | Firestore / TanStack DB writers | web `use-tasks`, native `use-app-data` / live queries |
 | Routes | `app/*.tsx` | `href`, router pushes, native modal links |
 
-Read `.claude/skills/untangle-verify/SKILL.md` and follow its commands.
+Commands and the stop rule are in `HARNESS.md`.
 Reuse a running web server. Do not start a second one.
 
 ## Input and output

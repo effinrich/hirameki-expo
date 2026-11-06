@@ -83,7 +83,7 @@ export function MainComposer({
       {status.state === "error" ? (
         <StatusBanner
           tone={status.kind === "offline" ? "offline" : "error"}
-          title={status.kind === "offline" ? "You're offline" : "Couldn't break that down"}
+          title={status.kind === "offline" ? "You're offline" : "Something went wrong"}
           message={`${status.message} Your text is still here.`}
           actionLabel="Try again"
           onAction={onSubmit}
