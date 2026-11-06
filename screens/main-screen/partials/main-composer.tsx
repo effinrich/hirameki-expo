@@ -59,7 +59,7 @@ export function MainComposer({
         <Button
           label={isRecording ? "Stop" : "Speak"}
           loadingLabel="Transcribing…"
-          accessibilityHint={isRecording ? undefined : "Record your thoughts instead of typing"}
+          accessibilityHint={isRecording ? "Stops the recording and starts transcription" : "Record your thoughts instead of typing"}
           icon={isRecording ? Square : Mic}
           variant="secondary"
           size="lg"

@@ -21,15 +21,17 @@ const googleScheme = googleReversedIosScheme(process.env.EXPO_PUBLIC_GOOGLE_IOS_
 // Primary: hira:// — keep untangle:// as a working alias (branding migration §3).
 const baseScheme = appJson.expo.scheme
 const legacyAlias = "untangle"
-// Android OAuth redirect is `${android.package}:/oauthredirect` (see hooks/google-oauth.ts).
-// That package must be a registered scheme or the OS never returns into the app.
-const androidPackage = appJson.expo?.android?.package
+// Android OAuth redirect is `${android.package}:/oauthredirect` (hooks/google-oauth.ts).
+// Must stay registered as a scheme; use the same fallback the redirect helper uses.
+const DEFAULT_ANDROID_PACKAGE = "app.gethira.android"
+const androidPackage =
+  appJson.expo?.android?.package || DEFAULT_ANDROID_PACKAGE
 
 const primary = asSchemeList(baseScheme)
 const schemes = [
   ...(primary.length > 0 ? primary : [DEFAULT_SCHEME]),
   ...(legacyAlias ? [legacyAlias] : []),
-  ...(androidPackage ? [androidPackage] : []),
+  androidPackage,
   ...(googleScheme ? [googleScheme] : []),
 ]
 
