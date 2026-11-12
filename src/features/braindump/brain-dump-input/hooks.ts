@@ -82,7 +82,9 @@ export function useBrainDumpShortcuts({
   enabled?: boolean
 }) {
   const onSubmitRef = useRef(onSubmit)
-  onSubmitRef.current = onSubmit
+  useEffect(() => {
+    onSubmitRef.current = onSubmit
+  }, [onSubmit])
 
   useEffect(() => {
     if (!enabled) return
