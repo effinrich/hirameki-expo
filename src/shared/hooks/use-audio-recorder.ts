@@ -107,6 +107,7 @@ export function useAudioRecorder({ onTranscription, onError }: UseAudioRecorderO
         setRecordingSeconds((prev) => prev + 1)
       }, 1000)
     } catch (err) {
+      if (generationRef.current !== generation) return
       logError("Microphone error:", err)
       setIsRecording(false)
       if (onError) onError((err instanceof Error && err.message) || "Could not access microphone")
