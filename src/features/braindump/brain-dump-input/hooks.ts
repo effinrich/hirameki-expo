@@ -75,13 +75,20 @@ export function useBrainDump({ onUntangle, isLoading, canUseAi }: BrainDumpInput
 export function useBrainDumpShortcuts({
   textareaRef,
   onSubmit,
+  enabled = true,
 }: {
   textareaRef: React.RefObject<HTMLTextAreaElement | null>
   onSubmit: () => void
+  enabled?: boolean
 }) {
   useEffect(() => {
+    if (!enabled) return
+
     const onKeyDown = (event: KeyboardEvent) => {
-      const action = matchDumpShortcut(event, { dialogOpen: hasOpenDialog() })
+      const action = matchDumpShortcut(event, {
+        dialogOpen: hasOpenDialog(),
+        composerVisible: enabled,
+      })
       if (!action) return
 
       switch (action) {
@@ -108,5 +115,5 @@ export function useBrainDumpShortcuts({
 
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
-  }, [onSubmit, textareaRef])
+  }, [enabled, onSubmit, textareaRef])
 }

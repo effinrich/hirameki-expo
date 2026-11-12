@@ -65,4 +65,14 @@ describe("matchDumpShortcut", () => {
     expect(matchDumpShortcut(event({ key: "/", isComposing: true }))).toBe(null)
     expect(matchDumpShortcut(event({ key: "/", defaultPrevented: true }))).toBe(null)
   })
+
+  test("ignores shortcuts while the composer is hidden", () => {
+    expect(matchDumpShortcut(event({ key: "/" }), { composerVisible: false })).toBe(null)
+    expect(
+      matchDumpShortcut(event({ key: "Enter", metaKey: true }), { composerVisible: false }),
+    ).toBe(null)
+    expect(matchDumpShortcut(event({ key: "k", metaKey: true }), { composerVisible: false })).toBe(
+      null,
+    )
+  })
 })

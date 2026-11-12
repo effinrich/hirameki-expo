@@ -26,9 +26,10 @@ export function hasOpenDialog(
 
 export function matchDumpShortcut(
   event: DumpShortcutEvent,
-  options: { dialogOpen?: boolean } = {},
+  options: { dialogOpen?: boolean; composerVisible?: boolean } = {},
 ): DumpShortcut | null {
   if (event.defaultPrevented || event.isComposing || options.dialogOpen) return null
+  if (options.composerVisible === false) return null
 
   const key = event.key
   const mod = event.metaKey || event.ctrlKey

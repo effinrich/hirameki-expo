@@ -154,6 +154,7 @@ export default function App() {
               onUntangle={handleUntangle}
               isUntangling={isUntangling}
               canUseAi={!!currentUser}
+              composerVisible={panes.showDump}
             />
           }
           summary={

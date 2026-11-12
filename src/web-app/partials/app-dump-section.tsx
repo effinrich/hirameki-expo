@@ -8,6 +8,7 @@ interface AppDumpSectionProps {
   onUntangle: (rawDump: string, energyPreference: string) => Promise<void>
   isUntangling: boolean
   canUseAi: boolean
+  composerVisible: boolean
 }
 
 export const AppDumpSection: React.FC<AppDumpSectionProps> = ({
@@ -15,6 +16,7 @@ export const AppDumpSection: React.FC<AppDumpSectionProps> = ({
   onUntangle,
   isUntangling,
   canUseAi,
+  composerVisible,
 }) => {
   return (
     <section id="braindump-section" className="space-y-4">
@@ -27,7 +29,12 @@ export const AppDumpSection: React.FC<AppDumpSectionProps> = ({
         </p>
       )}
       <ErrorBoundary>
-        <BrainDumpInput onUntangle={onUntangle} isLoading={isUntangling} canUseAi={canUseAi} />
+        <BrainDumpInput
+          onUntangle={onUntangle}
+          isLoading={isUntangling}
+          canUseAi={canUseAi}
+          composerVisible={composerVisible}
+        />
       </ErrorBoundary>
     </section>
   )

@@ -4,6 +4,8 @@ export interface BrainDumpInputProps {
   onUntangle: (rawDump: string, energyPreference: string) => Promise<void>
   isLoading: boolean
   canUseAi: boolean
+  /** Off when the composer is CSS-hidden (Steps/Momentum). Defaults on. */
+  composerVisible?: boolean
 }
 
 export type BrainDumpTemplate = (typeof BRAIN_DUMP_TEMPLATES)[0]
