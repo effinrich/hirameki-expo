@@ -24,7 +24,21 @@ describe("resolveWebOrigin", () => {
     expect(resolveWebOrigin("hira.example", "http://localhost:8081")).toBe("http://localhost:8081")
   })
 
+  test("falls back when EXPO_PUBLIC_APP_URL is an opaque origin", () => {
+    expect(resolveWebOrigin("about:blank", "http://localhost:8081")).toBe("http://localhost:8081")
+    expect(resolveWebOrigin("data:text/plain,hi", "http://localhost:8081")).toBe(
+      "http://localhost:8081",
+    )
+  })
+
   test("does not hard-code a production hostname", () => {
-    expect(resolveWebOrigin()).toBeUndefined()
+    const previous = process.env.EXPO_PUBLIC_APP_URL
+    delete process.env.EXPO_PUBLIC_APP_URL
+    try {
+      expect(resolveWebOrigin()).toBeUndefined()
+    } finally {
+      if (previous === undefined) delete process.env.EXPO_PUBLIC_APP_URL
+      else process.env.EXPO_PUBLIC_APP_URL = previous
+    }
   })
 })

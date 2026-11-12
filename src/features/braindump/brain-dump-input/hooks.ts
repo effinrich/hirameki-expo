@@ -93,6 +93,7 @@ export function useBrainDumpShortcuts({
       const action = matchDumpShortcut(event, {
         dialogOpen: hasOpenDialog(),
         composerVisible: enabled,
+        dumpTarget: textareaRef.current,
       })
       if (!action) return
 

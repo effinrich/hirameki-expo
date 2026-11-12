@@ -26,7 +26,11 @@ export function hasOpenDialog(
 
 export function matchDumpShortcut(
   event: DumpShortcutEvent,
-  options: { dialogOpen?: boolean; composerVisible?: boolean } = {},
+  options: {
+    dialogOpen?: boolean
+    composerVisible?: boolean
+    dumpTarget?: DumpShortcutEvent["target"]
+  } = {},
 ): DumpShortcut | null {
   if (event.defaultPrevented || event.isComposing || options.dialogOpen) return null
   if (options.composerVisible === false) return null
@@ -36,7 +40,8 @@ export function matchDumpShortcut(
 
   if (key === "Escape") return "blur"
   if (mod && !event.altKey && key === "Enter") return "submit"
-  if (mod && !event.altKey && (key === "k" || key === "K") && !isEditableTarget(event.target)) {
+  if (mod && !event.altKey && (key === "k" || key === "K")) {
+    if (isEditableTarget(event.target) && event.target !== options.dumpTarget) return null
     return "focus"
   }
   if (key === "/" && !mod && !event.altKey && !isEditableTarget(event.target)) return "focus"

@@ -46,11 +46,15 @@ describe("matchDumpShortcut", () => {
   })
 
   test("focuses the dump with Cmd/Ctrl+K", () => {
+    const dump = { tagName: "TEXTAREA" }
     expect(matchDumpShortcut(event({ key: "k", metaKey: true }))).toBe("focus")
     expect(matchDumpShortcut(event({ key: "K", ctrlKey: true }))).toBe("focus")
     expect(matchDumpShortcut(event({ key: "k", metaKey: true, target: { tagName: "INPUT" } }))).toBe(
       null,
     )
+    expect(
+      matchDumpShortcut(event({ key: "k", metaKey: true, target: dump }), { dumpTarget: dump }),
+    ).toBe("focus")
   })
 
   test("submits with Cmd/Ctrl+Enter", () => {

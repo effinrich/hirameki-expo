@@ -15,7 +15,20 @@ export function useAudioRecorder({ onTranscription, onError }: UseAudioRecorderO
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const audioChunksRef = useRef<Blob[]>([])
+  const streamRef = useRef<MediaStream | null>(null)
   const timerIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  const clearTimer = () => {
+    if (timerIntervalRef.current) {
+      clearInterval(timerIntervalRef.current)
+      timerIntervalRef.current = null
+    }
+  }
+
+  const stopTracks = () => {
+    streamRef.current?.getTracks().forEach((track) => track.stop())
+    streamRef.current = null
+  }
 
   const startRecording = useCallback(async () => {
     try {
@@ -24,6 +37,7 @@ export function useAudioRecorder({ onTranscription, onError }: UseAudioRecorderO
       }
 
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      streamRef.current = stream
       audioChunksRef.current = []
 
       // Determine supported mime type
@@ -45,8 +59,8 @@ export function useAudioRecorder({ onTranscription, onError }: UseAudioRecorderO
       }
 
       mediaRecorder.onstop = async () => {
-        // Clean up tracks
         stream.getTracks().forEach((track) => track.stop())
+        if (streamRef.current === stream) streamRef.current = null
 
         const audioBlob = new Blob(audioChunksRef.current, {
           type: mediaRecorder.mimeType || "audio/webm",
@@ -98,14 +112,24 @@ export function useAudioRecorder({ onTranscription, onError }: UseAudioRecorderO
   }, [onTranscription, onError])
 
   const stopRecording = useCallback(() => {
-    if (timerIntervalRef.current) {
-      clearInterval(timerIntervalRef.current)
-      timerIntervalRef.current = null
-    }
-
+    clearTimer()
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
       mediaRecorderRef.current.stop()
     }
+    setIsRecording(false)
+  }, [])
+
+  const cancelRecording = useCallback(() => {
+    clearTimer()
+    const recorder = mediaRecorderRef.current
+    if (recorder) {
+      recorder.ondataavailable = null
+      recorder.onstop = null
+      if (recorder.state !== "inactive") recorder.stop()
+      mediaRecorderRef.current = null
+    }
+    audioChunksRef.current = []
+    stopTracks()
     setIsRecording(false)
   }, [])
 
@@ -115,5 +139,6 @@ export function useAudioRecorder({ onTranscription, onError }: UseAudioRecorderO
     recordingSeconds,
     startRecording,
     stopRecording,
+    cancelRecording,
   }
 }
