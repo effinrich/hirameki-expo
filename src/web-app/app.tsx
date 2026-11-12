@@ -137,6 +137,7 @@ export default function App() {
             generated plan; on mobile it stays stacked above the list. */}
         <WorkspaceLayout
           twoPane={panes.twoPane}
+          dumpVisible={panes.showDump}
           status={
             <>
               {hasTasks ? (
@@ -148,14 +149,12 @@ export default function App() {
             </>
           }
           dump={
-            panes.showDump ? (
-              <AppDumpSection
-                untangleError={untangleError}
-                onUntangle={handleUntangle}
-                isUntangling={isUntangling}
-                canUseAi={!!currentUser}
-              />
-            ) : null
+            <AppDumpSection
+              untangleError={untangleError}
+              onUntangle={handleUntangle}
+              isUntangling={isUntangling}
+              canUseAi={!!currentUser}
+            />
           }
           summary={
             panes.showDump && aiSummary ? (

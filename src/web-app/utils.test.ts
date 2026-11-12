@@ -42,4 +42,9 @@ describe("workspacePanes", () => {
       showMomentum: true,
     })
   })
+
+  test("Workspace and Brain Dump both keep the composer mounted", () => {
+    expect(panes("all", true).showDump).toBe(true)
+    expect(panes("dump", true).showDump).toBe(true)
+  })
 })
