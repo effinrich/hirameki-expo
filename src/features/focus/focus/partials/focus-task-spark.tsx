@@ -3,24 +3,39 @@ import { MicroTask } from "../../../../types"
 
 interface FocusTaskSparkProps {
   task: MicroTask
+  compact: boolean
+  titleId: string
+  sparkId: string
 }
 
-// Task title plus the first physical step: the spark
-export const FocusTaskSpark: React.FC<FocusTaskSparkProps> = ({ task }) => {
+// Task title plus the first physical step: the spark. Hero before Start, compact after.
+export const FocusTaskSpark: React.FC<FocusTaskSparkProps> = ({
+  task,
+  compact,
+  titleId,
+  sparkId,
+}) => {
   return (
-    <>
-      <h2 className="text-xl md:text-2xl font-bold text-neutral-100 max-w-lg mb-3 tracking-tight">
+    <div
+      className={`w-full text-left rounded-xl border border-amber-400/25 bg-neutral-950/70 ${
+        compact ? "p-3.5" : "p-5 md:p-6"
+      }`}
+    >
+      <h2
+        id={titleId}
+        className={`font-medium text-neutral-400 ${compact ? "text-xs" : "text-sm"} leading-snug`}
+      >
         {task.title}
       </h2>
-
-      <div className="w-full max-w-md bg-neutral-950/80 border border-amber-400/30 rounded-xl p-3.5 mb-6 text-left">
-        <span className="text-[11px] font-semibold text-amber-400 uppercase tracking-wider block">
-          Your First Physical Action Right Now:
-        </span>
-        <p className="text-sm text-neutral-200 mt-1 font-medium leading-relaxed">
-          {task.firstPhysicalStep}
-        </p>
-      </div>
-    </>
+      <span className="block mt-2 text-xs font-medium text-amber-300">First physical step</span>
+      <p
+        id={sparkId}
+        className={`mt-1 font-semibold text-neutral-50 leading-snug text-pretty ${
+          compact ? "text-base md:text-lg" : "text-2xl md:text-3xl"
+        }`}
+      >
+        {task.firstPhysicalStep}
+      </p>
+    </div>
   )
 }

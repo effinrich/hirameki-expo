@@ -1,6 +1,6 @@
 import React from "react"
 import { Text, View } from "react-native"
-import { Check, Pause, Play } from "../../../theme/icons"
+import { Pause, Play } from "../../../theme/icons"
 import { Button } from "../../../components/button/button"
 import { formatTimer, spokenTime } from "../utils"
 
@@ -9,19 +9,22 @@ interface FocusTimerProps {
   totalSeconds: number
   isRunning: boolean
   onToggleRunning: () => void
-  onComplete: () => void
 }
 
+// Cockpit timer: only rendered after Start, below the spark
 export function FocusTimer({
   secondsRemaining,
   totalSeconds,
   isRunning,
   onToggleRunning,
-  onComplete,
 }: FocusTimerProps) {
   const timeUp = secondsRemaining <= 0
   const progress = totalSeconds > 0 ? 1 - secondsRemaining / totalSeconds : 1
-  const status = timeUp ? "Time's up. Nice work." : isRunning ? "Focusing" : "Paused"
+  const status = timeUp
+    ? "Time's up. Keep going or finish when you're ready."
+    : isRunning
+      ? "Focusing"
+      : "Paused"
 
   return (
     <View className="gap-6">
@@ -45,27 +48,15 @@ export function FocusTimer({
         </View>
       </View>
 
-      <View className="flex-row flex-wrap gap-3">
-        {!timeUp ? (
-          <Button
-            label={isRunning ? "Pause" : "Resume"}
-            icon={isRunning ? Pause : Play}
-            variant="secondary"
-            size="lg"
-            onPress={onToggleRunning}
-            className="flex-1 min-w-[140px]"
-          />
-        ) : null}
+      {!timeUp ? (
         <Button
-          label="Mark done"
-          accessibilityHint="Completes this step and closes focus"
-          icon={Check}
-          variant="success"
+          label={isRunning ? "Pause" : "Resume"}
+          icon={isRunning ? Pause : Play}
+          variant="secondary"
           size="lg"
-          onPress={onComplete}
-          className="flex-1 min-w-[140px]"
+          onPress={onToggleRunning}
         />
-      </View>
+      ) : null}
     </View>
   )
 }

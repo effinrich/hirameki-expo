@@ -5,6 +5,7 @@ import { Button } from "../../../components/button/button"
 import { TextField } from "../../../components/text-field/text-field"
 import type { ParkedThought } from "../../../services/db/types"
 import colors from "../../../theme/colors"
+import { PARKING_LOT_LABEL } from "../consts"
 
 interface FocusParkingLotProps {
   draft: string
@@ -24,7 +25,7 @@ export function FocusParkingLot({
   return (
     <View className="gap-4 p-4 rounded-2xl bg-surface">
       <Text className="text-title3 font-bold text-text-primary" accessibilityRole="header">
-        Parking lot
+        {PARKING_LOT_LABEL}
       </Text>
       <TextField
         label="Park a distracting thought"

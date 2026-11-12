@@ -1,8 +1,10 @@
-import React, { useState } from "react"
-import { CheckCircle2 } from "lucide-react"
+import React, { useId } from "react"
+import { useFocusDialog } from "../use-focus-dialog"
 import { useFocusSession, useParkingThought } from "./hooks"
 import { FocusAmbientBar } from "./partials/focus-ambient-bar"
+import { FocusFinish } from "./partials/focus-finish"
 import { FocusParkingLot } from "./partials/focus-parking-lot"
+import { FocusStartCue } from "./partials/focus-start-cue"
 import { FocusTaskSpark } from "./partials/focus-task-spark"
 import { FocusTimer } from "./partials/focus-timer"
 import { FocusTopBar } from "./partials/focus-top-bar"
@@ -18,59 +20,86 @@ export const Focus: React.FC<FocusProps> = ({
   onDeleteParkingLotItem,
 }) => {
   const session = useFocusSession({ task, isOpen, onCompleteTask, onClose })
-  const { parkingThought, setParkingThought, handleAddThought } =
-    useParkingThought(onAddParkingLotItem)
-  const [showParkingLot, setShowParkingLot] = useState(false)
+  const lot = useParkingThought(onAddParkingLotItem)
+  const dialogRef = useFocusDialog({
+    isOpen,
+    onEscape: session.leave,
+    initialFocusKey: `${session.hasStarted}-${session.isClaimPending}`,
+  })
+  const titleId = useId()
+  const sparkId = useId()
+  const parkingLotId = useId()
 
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-950/95 backdrop-blur-md">
-      <div className="relative w-full max-w-2xl bg-neutral-900 border border-neutral-800 rounded-2xl p-6 md:p-8 shadow-2xl flex flex-col items-center text-center">
-        <FocusTopBar
-          showParkingLot={showParkingLot}
-          parkingLotCount={parkingLot.length}
-          onToggleParkingLot={() => setShowParkingLot(!showParkingLot)}
-          onClose={session.close}
-        />
-
-        <FocusTaskSpark task={task} />
-
-        <FocusTimer
-          secondsRemaining={session.secondsRemaining}
-          isRunning={session.isRunning}
-          onToggleRunning={session.toggleRunning}
-          onAddMinutes={session.addMinutes}
-          onReset={session.resetTimer}
-        />
-
-        <FocusAmbientBar
-          ambientSound={session.ambientSound}
-          volume={session.volume}
-          onChangeSound={session.changeAmbientSound}
-          onChangeVolume={session.changeVolume}
-        />
-
-        {/* Mark Done / Finish button */}
-        <button
-          type="button"
-          onClick={session.complete}
-          className="w-full max-w-md py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 active:scale-[0.99]"
-        >
-          <CheckCircle2 className="w-4 h-4" />
-          <span>I Finished This! (Claim Dopamine)</span>
-        </button>
-
-        {showParkingLot && (
-          <FocusParkingLot
-            parkingLot={parkingLot}
-            parkingThought={parkingThought}
-            onChangeThought={setParkingThought}
-            onAddThought={handleAddThought}
-            onDeleteItem={onDeleteParkingLotItem}
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      aria-describedby={sparkId}
+      className="m-auto w-[calc(100%-2rem)] max-w-2xl max-h-[calc(100dvh-2rem)] p-0 overflow-hidden bg-neutral-900 text-neutral-100 border border-neutral-800 rounded-2xl shadow-2xl backdrop:bg-neutral-950/95 backdrop:backdrop-blur-md"
+    >
+      <div className="max-h-[calc(100dvh-2rem)] flex flex-col">
+        {/* Pinned header: the spark stays visible while the body (and parking lot) scrolls */}
+        <div className="shrink-0 px-5 pt-5 md:px-8 md:pt-7">
+          <FocusTopBar
+            showParkingLot={lot.isParkingLotOpen}
+            parkingLotCount={parkingLot.length}
+            parkingLotId={parkingLotId}
+            onToggleParkingLot={lot.toggleParkingLot}
+            onLeave={session.leave}
           />
-        )}
+          <FocusTaskSpark
+            task={task}
+            compact={session.hasStarted}
+            titleId={titleId}
+            sparkId={sparkId}
+          />
+        </div>
+
+        <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-5 md:px-8 md:pb-8 flex flex-col items-center text-center">
+          {session.hasStarted ? (
+            <>
+              <FocusTimer
+                secondsRemaining={session.secondsRemaining}
+                isRunning={session.isRunning}
+                onToggleRunning={session.toggleRunning}
+                onAddMinutes={session.addMinutes}
+                onReset={session.resetTimer}
+              />
+              <FocusAmbientBar
+                ambientSound={session.ambientSound}
+                volume={session.volume}
+                onChangeSound={session.changeAmbientSound}
+                onChangeVolume={session.changeVolume}
+              />
+            </>
+          ) : (
+            !session.isClaimPending && (
+              <FocusStartCue sprintMinutes={session.sprintMinutes} onStart={session.start} />
+            )
+          )}
+
+          <FocusFinish
+            quiet={!session.hasStarted}
+            isPending={session.isClaimPending}
+            onClaim={session.claim}
+            onUndo={session.undoClaim}
+          />
+
+          {lot.isParkingLotOpen && (
+            <FocusParkingLot
+              id={parkingLotId}
+              inputRef={lot.inputRef}
+              parkingLot={parkingLot}
+              parkingThought={lot.parkingThought}
+              onChangeThought={lot.setParkingThought}
+              onAddThought={lot.handleAddThought}
+              onDeleteItem={onDeleteParkingLotItem}
+            />
+          )}
+        </div>
       </div>
-    </div>
+    </dialog>
   )
 }

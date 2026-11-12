@@ -1,14 +1,17 @@
-import React, { useState } from "react"
-import { Text, View } from "react-native"
+import React, { useRef, useState } from "react"
 import { Stack, useLocalSearchParams, useRouter } from "expo-router"
 import { Button } from "../../components/button/button"
 import { Screen } from "../../components/screen/screen"
 import { useAppState } from "../../hooks/app-context"
 import { useParkedThoughts, useTask } from "../../hooks/use-live-data"
 import * as Haptics from "../../utils/haptics"
-import { useFocusTimer } from "./hooks"
+import { useClaimUndo, useFocusTimer } from "./hooks"
+import { FocusFinish } from "./partials/focus-finish"
 import { FocusParkingLot } from "./partials/focus-parking-lot"
+import { FocusSpark } from "./partials/focus-spark"
+import { FocusStartCue } from "./partials/focus-start-cue"
 import { FocusTimer } from "./partials/focus-timer"
+import { ClaimCommitReason } from "./types"
 import { parseFocusSeconds } from "./utils"
 
 export default function Focus() {
@@ -18,13 +21,31 @@ export default function Focus() {
   const task = useTask(id)
   const thoughts = useParkedThoughts()
   const sprintMinutes = minutes ?? String(task?.estimatedMinutes ?? 10)
-  const { secondsRemaining, isRunning, toggleRunning } = useFocusTimer(task?.title, sprintMinutes)
+  const sprintSeconds = parseFocusSeconds(sprintMinutes)
+  const timer = useFocusTimer(task?.title, sprintMinutes)
+  const resumeAfterUndoRef = useRef(false)
   const [draft, setDraft] = useState("")
 
-  const complete = () => {
+  const claimUndo = useClaimUndo((reason: ClaimCommitReason) => {
     if (task) setCompleted(task.id, true)
+    if (reason !== "unmount") router.back()
+  })
+
+  const claim = () => {
+    resumeAfterUndoRef.current = timer.isRunning
+    timer.setIsRunning(false)
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-    router.back()
+    claimUndo.claim()
+  }
+
+  const undoClaim = () => {
+    claimUndo.undo()
+    if (resumeAfterUndoRef.current) timer.setIsRunning(true)
+  }
+
+  const leave = () => {
+    if (claimUndo.isPending) claimUndo.commit("leave")
+    else router.back()
   }
 
   const park = () => {
@@ -38,28 +59,32 @@ export default function Focus() {
     <>
       <Stack.Screen
         options={{
-          headerRight: () => <Button label="Close" variant="ghost" onPress={() => router.back()} />,
+          headerRight: () => <Button label="Leave focus" variant="ghost" onPress={leave} />,
         }}
       />
       <Screen>
-        <View className="gap-3">
-          <Text className="text-title2 font-bold text-text-primary" accessibilityRole="header">
-            {task?.title ?? "Your next step"}
-          </Text>
-          {task ? (
-            <View className="p-4 rounded-2xl bg-raised gap-1">
-              <Text className="text-footnote font-semibold text-accent-text">First step</Text>
-              <Text className="text-body text-text-primary">{task.firstPhysicalStep}</Text>
-            </View>
-          ) : null}
-        </View>
+        <FocusSpark
+          title={task?.title ?? "Your next step"}
+          firstPhysicalStep={task?.firstPhysicalStep}
+          compact={timer.hasStarted}
+        />
 
-        <FocusTimer
-          secondsRemaining={secondsRemaining}
-          totalSeconds={parseFocusSeconds(sprintMinutes)}
-          isRunning={isRunning}
-          onToggleRunning={toggleRunning}
-          onComplete={complete}
+        {timer.hasStarted ? (
+          <FocusTimer
+            secondsRemaining={timer.secondsRemaining}
+            totalSeconds={sprintSeconds}
+            isRunning={timer.isRunning}
+            onToggleRunning={timer.toggleRunning}
+          />
+        ) : !claimUndo.isPending ? (
+          <FocusStartCue sprintMinutes={sprintSeconds / 60} onStart={timer.start} />
+        ) : null}
+
+        <FocusFinish
+          quiet={!timer.hasStarted}
+          isPending={claimUndo.isPending}
+          onClaim={claim}
+          onUndo={undoClaim}
         />
 
         <FocusParkingLot
