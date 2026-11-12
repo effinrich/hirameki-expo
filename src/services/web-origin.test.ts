@@ -19,7 +19,12 @@ describe("resolveWebOrigin", () => {
     expect(resolveWebOrigin("", "")).toBeUndefined()
   })
 
+  test("falls back when EXPO_PUBLIC_APP_URL is not a URL", () => {
+    expect(resolveWebOrigin("///", "http://localhost:8081")).toBe("http://localhost:8081")
+    expect(resolveWebOrigin("hira.example", "http://localhost:8081")).toBe("http://localhost:8081")
+  })
+
   test("does not hard-code a production hostname", () => {
-    expect(resolveWebOrigin(undefined, undefined)).toBeUndefined()
+    expect(resolveWebOrigin()).toBeUndefined()
   })
 })

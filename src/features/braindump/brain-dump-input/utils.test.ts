@@ -48,12 +48,16 @@ describe("matchDumpShortcut", () => {
   test("focuses the dump with Cmd/Ctrl+K", () => {
     expect(matchDumpShortcut(event({ key: "k", metaKey: true }))).toBe("focus")
     expect(matchDumpShortcut(event({ key: "K", ctrlKey: true }))).toBe("focus")
+    expect(matchDumpShortcut(event({ key: "k", metaKey: true, target: { tagName: "INPUT" } }))).toBe(
+      null,
+    )
   })
 
   test("submits with Cmd/Ctrl+Enter", () => {
     expect(matchDumpShortcut(event({ key: "Enter", metaKey: true }))).toBe("submit")
     expect(matchDumpShortcut(event({ key: "Enter", ctrlKey: true }))).toBe("submit")
     expect(matchDumpShortcut(event({ key: "Enter" }))).toBe(null)
+    expect(matchDumpShortcut(event({ key: "Enter", metaKey: true, altKey: true }))).toBe(null)
   })
 
   test("blurs with Escape", () => {

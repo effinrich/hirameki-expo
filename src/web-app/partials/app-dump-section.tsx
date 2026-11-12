@@ -28,7 +28,7 @@ export const AppDumpSection: React.FC<AppDumpSectionProps> = ({
           {untangleError}
         </p>
       )}
-      <ErrorBoundary>
+      <ErrorBoundary resetKeys={[composerVisible]}>
         <BrainDumpInput
           onUntangle={onUntangle}
           isLoading={isUntangling}

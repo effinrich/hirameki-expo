@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
 
 import { useBrainDump, useBrainDumpShortcuts } from "./hooks"
 import { BrainDumpAreaFilter } from "./partials/brain-dump-area-filter"
@@ -28,6 +28,10 @@ export const BrainDumpInput: React.FC<BrainDumpInputProps> = ({
     enabled: composerVisible,
   })
 
+  useEffect(() => {
+    if (!composerVisible) stopRecording()
+  }, [composerVisible, stopRecording])
+
   // Collapsed to a single row until someone actually wants it. That keeps the
   // composer above the list, so an untangle result lands below where the eye
   // already is, without the composer eating the whole first screen.
@@ -52,7 +56,7 @@ export const BrainDumpInput: React.FC<BrainDumpInputProps> = ({
             value={dump.text}
             onChange={(e) => dump.editText(e.target.value)}
             aria-label="Brain dump"
-            aria-keyshortcuts="Control+K Meta+K Control+Enter Meta+Enter Slash Escape"
+            aria-keyshortcuts="Control+K Meta+K Control+Enter Meta+Enter / Escape"
             placeholder="Whatever is in your head, in any order."
             rows={expanded ? 4 : 1}
             className={`w-full bg-transparent p-4 pr-16 text-base text-neutral-200 placeholder-neutral-500 leading-relaxed ${

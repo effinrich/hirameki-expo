@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react"
+import React, { useCallback, useEffect, useRef, useState } from "react"
 
 import { SIGN_IN_TO_USE_AI } from "../../../shared/consts/ai"
 import { useAudioRecorder } from "../../../shared/hooks/use-audio-recorder"
@@ -81,6 +81,9 @@ export function useBrainDumpShortcuts({
   onSubmit: () => void
   enabled?: boolean
 }) {
+  const onSubmitRef = useRef(onSubmit)
+  onSubmitRef.current = onSubmit
+
   useEffect(() => {
     if (!enabled) return
 
@@ -104,7 +107,7 @@ export function useBrainDumpShortcuts({
         case "submit":
           if (isEditableTarget(event.target) && event.target !== textareaRef.current) return
           event.preventDefault()
-          onSubmit()
+          onSubmitRef.current()
           return
         default: {
           const _exhaustive: never = action
@@ -115,5 +118,5 @@ export function useBrainDumpShortcuts({
 
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
-  }, [enabled, onSubmit, textareaRef])
+  }, [enabled, textareaRef])
 }

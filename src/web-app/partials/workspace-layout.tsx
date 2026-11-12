@@ -25,7 +25,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
   // switching Workspace ↔ Brain Dump and silently dropped the unsaved dump.
   const panesClass = twoPane
     ? "flex flex-col gap-9 lg:grid lg:grid-cols-2 lg:gap-9 lg:items-start"
-    : "max-w-3xl flex flex-col gap-9"
+    : "max-w-3xl mx-auto flex flex-col gap-9"
   let dumpClass = "hidden"
   if (dumpVisible) {
     dumpClass = twoPane ? "min-w-0 lg:sticky lg:top-28 lg:self-start" : "min-w-0"

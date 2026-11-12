@@ -35,8 +35,10 @@ export function matchDumpShortcut(
   const mod = event.metaKey || event.ctrlKey
 
   if (key === "Escape") return "blur"
-  if (mod && key === "Enter") return "submit"
-  if (mod && !event.altKey && (key === "k" || key === "K")) return "focus"
+  if (mod && !event.altKey && key === "Enter") return "submit"
+  if (mod && !event.altKey && (key === "k" || key === "K") && !isEditableTarget(event.target)) {
+    return "focus"
+  }
   if (key === "/" && !mod && !event.altKey && !isEditableTarget(event.target)) return "focus"
   return null
 }

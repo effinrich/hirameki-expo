@@ -82,7 +82,7 @@ EAS CLI offers to install the resulting `.app` on the Simulator; you can also ex
 
 This is the same Expo web app (capture + plan), not a new project and not the marketing site (`hira-site` / gethira.app). The marketing site stays on its own Vercel project.
 
-`vercel.json` exports the web client (`expo export -p web` → `dist/client`) and sends every request through the Expo server adapter (`api/index.js`) so `/api/untangle` and the other AI routes keep working. The function region is `iad1` (us-east-1) so Gemini is not called from an unsupported location. Do not switch the framework preset to Vite.
+`vercel.json` exports the web client (`expo export -p web` → `dist/client`). Static assets are served from `dist/client`; unmatched paths go through the Expo server adapter (`api/index.js`) so `/api/untangle` and the other AI routes keep working. The function region is `iad1` (Washington, D.C.) so Gemini is not called from an unsupported location. Do not switch the framework preset to Vite.
 
 The Cloudflare Worker and any leftover GCP Cloud Run / AI Studio trigger stay in place. Cloud Run fails when `dist/` is missing because that pipeline expected a prebuilt folder; leave the trigger disabled rather than deleting it.
 
