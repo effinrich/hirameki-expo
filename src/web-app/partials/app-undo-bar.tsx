@@ -1,5 +1,7 @@
 import React from "react"
 
+import { SHELL_WIDTH_CLASS } from "../consts"
+
 interface AppUndoBarProps {
   message: string
   onUndo: () => void
@@ -11,7 +13,7 @@ interface AppUndoBarProps {
 export const AppUndoBar: React.FC<AppUndoBarProps> = ({ message, onUndo, onDismiss }) => {
   return (
     <div className="fixed inset-x-0 bottom-0 z-50 border-t border-neutral-800 bg-neutral-900">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4 text-sm">
+      <div className={`${SHELL_WIDTH_CLASS} py-3 flex items-center justify-between gap-4 text-sm`}>
         <p className="text-neutral-300 truncate">{message}</p>
         <div className="flex items-center gap-4 shrink-0">
           <button

@@ -20,7 +20,7 @@ ADHD Brain Dump & Next Steps built as one **Expo SDK 52** / **Expo Router** app 
 - **Native**: `screens/<screen>/<screen>.tsx`, re-exported by `app/<route>.native.tsx`. App-level native code lives in root `components/`, `hooks/`, `services/`, `utils/`, and `theme/`.
 - **Shared**: `src/shared/` (mostly `src/shared/utils`) is imported by web, native, `server/`, `worker/`, and the API routes. API logic lives in `app/api/*+api.ts` and `server/`.
 - **Two Tailwind setups**: web uses Tailwind v4 (installed as `tailwindcss-v4`; `src/index.css`, `postcss.config.js` with `@tailwindcss/postcss`). Native uses NativeWind on Tailwind v3 (`tailwindcss`; `global.css`, `tailwind.config.js`, tokens in `theme/colors.js`). `metro.config.js` drops `global.css` from the web bundle so the two never mix.
-- **Two hosting targets**: production is the Cloudflare Worker (`worker/index.ts`, `wrangler.jsonc`; see below). The Vercel adapter (`api/index.js`, `vercel.json`) stays until cutover.
+- **Two hosting targets**: the recommended public web host is **Vercel** (`vercel.json`, `api/index.js`; see below). The Cloudflare Worker (`worker/index.ts`, `wrangler.jsonc`) stays as a supported alternate. Do not delete leftover Cloud Run / AI Studio infra.
 
 ---
 
@@ -35,7 +35,7 @@ bun install
 
 Put `GEMINI_API_KEY` in `.env` (see `.env.example`).
 
-**Firebase Auth authorized domains:** add `localhost` (for local web) and the production hostname under Firebase Console → Authentication → Settings → Authorized domains. Google sign-in fails with a friendly banner until those are set.
+**Firebase Auth authorized domains:** add `localhost` (for local web) and the production hostname under Firebase Console → Authentication → Settings → Authorized domains. Set `EXPO_PUBLIC_APP_URL` on the production web build once the custom domain is live (see `.env.example`). Google sign-in fails with a friendly banner until those are set. Auth is **Firebase + Google**, not Supabase.
 
 AI features (untangle, transcribe, unstick, break down) require a signed-in user. Signed-out clients show “Sign in to use AI” and do not call the routes.
 
@@ -78,11 +78,72 @@ EAS CLI offers to install the resulting `.app` on the Simulator; you can also ex
 
 ---
 
-## Deploy on Cloudflare Workers
+## Deploy the web app on Vercel (recommended)
+
+This is the same Expo web app (capture + plan), not a new project and not the marketing site (`hira-site` / gethira.app). The marketing site stays on its own Vercel project.
+
+`vercel.json` exports the web client (`expo export -p web` → `dist/client`) and sends every request through the Expo server adapter (`api/index.js`) so `/api/untangle` and the other AI routes keep working. The function region is `iad1` (us-east-1) so Gemini is not called from an unsupported location. Do not switch the framework preset to Vite.
+
+The Cloudflare Worker and any leftover GCP Cloud Run / AI Studio trigger stay in place. Cloud Run fails when `dist/` is missing because that pipeline expected a prebuilt folder; leave the trigger disabled rather than deleting it.
+
+### 1. Vercel project
+
+1. Import this repo as a **new** Vercel project (not `hira-site`). Framework Preset: Other. Root directory: repo root.
+2. Env, Production (and Preview if you want AI on preview URLs):
+   - `GEMINI_API_KEY` (required for AI routes)
+   - `EXPO_PUBLIC_APP_URL` — the public origin, no trailing slash, **after** the domain is registered. Leave unset on Preview so the app uses `window.location.origin`.
+   - Do **not** set `EXPO_PUBLIC_API_BASE_URL` if the API stays same-origin on this project.
+3. Attach the app hostname in Vercel (the `app.` subdomain of the product domain) once DNS exists. Vercel will give you the CNAME target.
+
+`EXPO_PUBLIC_*` values are inlined at **build** time. After changing `EXPO_PUBLIC_APP_URL`, redeploy.
+
+### 2. What Rich must do by hand
+
+The product domain is **not registered yet**. Do not hard-code it in the app. When it is:
+
+**DNS**
+
+- [ ] Register the product domain.
+- [ ] Add the app hostname in the Vercel project and create the CNAME (or ALIAS) Vercel shows.
+- [ ] Keep the marketing site (`hira-site`) on the apex/www host; this app is the `app.` subdomain.
+
+**Vercel**
+
+- [ ] Production env: `GEMINI_API_KEY`, `EXPO_PUBLIC_APP_URL` (the `https://` origin of the app hostname).
+- [ ] Confirm SSL on the custom domain.
+
+**Firebase Console** (`auth-synth-503906`) — this is Firebase Auth, not Supabase
+
+- [ ] Authentication → Settings → Authorized domains: add the app hostname, `localhost`, and any Vercel preview host you care about (`*.vercel.app` is often already listed).
+- [ ] Confirm the Google sign-in provider is enabled.
+
+**Google Cloud Console** (OAuth 2.0 Web client from `firebase-applet-config.json` `oAuthClientId`)
+
+- [ ] Authorized JavaScript origins: `http://localhost:8081` (Expo web), the Vercel preview origin(s), and `https://<app-hostname>` once live.
+- [ ] Authorized redirect URIs: keep the Firebase handler, typically `https://auth-synth-503906.firebaseapp.com/__/auth/handler`. Do **not** point `authDomain` at the Vercel host; popup auth uses the Firebase handler origin, and the app origin only needs to be in Authorized domains / JS origins.
+- [ ] Native iOS/Android clients are unchanged by this web domain (see PR #54 for the restored native redirect schemes).
+
+**Leave alone**
+
+- [ ] Cloudflare Worker (`bun run worker:deploy`) — still valid; add its hostname to Firebase authorized domains if you serve web from it.
+- [ ] GCP Cloud Run / AI Studio trigger — do not delete; leave disabled so it does not fail on a missing `dist/`.
+- [ ] Native EAS (`eas.json`) — unchanged. Native release still needs `EXPO_PUBLIC_API_BASE_URL` pointing at whichever host serves `/api/*` (this Vercel project or the Worker).
+
+### 3. Local check
+
+```bash
+bun run web     # http://localhost:8081
+```
+
+On a wide viewport, Workspace is two panes (dump | plan). `/` or Cmd/Ctrl+K focuses the dump; Cmd/Ctrl+Enter submits; Esc blurs. Add `localhost` to Firebase authorized domains before testing Google sign-in.
+
+---
+
+## Deploy on Cloudflare Workers (alternate)
 
 One Worker serves the exported web client (`dist/client`, SPA fallback to `index.html`) and the four AI routes under `/api/*`. Expo stays on SDK 52; the Worker imports the `+api.ts` handlers directly instead of using Expo's workerd adapter (SDK 54+).
 
-`vercel.json` and `api/index.js` stay in the repo so you can cut over when ready. Remove them after the Worker is the production host.
+`vercel.json` and `api/index.js` are the recommended production path for the public web app. Keep the Worker as an alternate; do not delete either.
 
 ### 1. Cloudflare account
 
@@ -138,6 +199,7 @@ Gemini rejects requests from unsupported regions (`User location is not supporte
 ├── server/            # Shared AI guard, Firebase ID-token check, Gemini client
 ├── worker/            # Cloudflare Worker: routes /api/* and CORS
 ├── wrangler.jsonc     # Worker, static assets, SQLite Durable Object, placement
+├── vercel.json        # Recommended public web host: expo export + Expo server adapter
 ├── src/               # Web UI (React DOM, Tailwind v4)
 ├── screens/
 │   ├── main-screen/   # Brain-dump composer, task list, sort & filter sheet (+ hooks, partials)

@@ -7,3 +7,20 @@ export interface BrainDumpInputProps {
 }
 
 export type BrainDumpTemplate = (typeof BRAIN_DUMP_TEMPLATES)[0]
+
+export type DumpShortcut = "focus" | "submit" | "blur"
+
+export interface EditableTarget {
+  tagName?: string
+  isContentEditable?: boolean
+}
+
+export interface DumpShortcutEvent {
+  key: string
+  metaKey: boolean
+  ctrlKey: boolean
+  altKey: boolean
+  isComposing?: boolean
+  defaultPrevented?: boolean
+  target: EditableTarget | EventTarget | null
+}

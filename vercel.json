@@ -1,7 +1,9 @@
 {
   "framework": null,
-  "buildCommand": "expo export -p web",
+  "installCommand": "bun install",
+  "buildCommand": "bun run build",
   "outputDirectory": "dist/client",
+  "regions": ["iad1"],
   "functions": {
     "api/index.js": {
       "runtime": "@vercel/node@5.1.8",
