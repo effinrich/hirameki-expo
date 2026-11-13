@@ -30,7 +30,7 @@ export default function Focus() {
 
   const claimUndo = useClaimUndo((reason: ClaimCommitReason) => {
     if (task) setCompleted(task.id, true)
-    if (reason !== "unmount") router.back()
+    if (task && reason !== "unmount") router.back()
   })
 
   const claim = () => {
