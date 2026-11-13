@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react"
+import { Alert } from "react-native"
 import { Stack, useLocalSearchParams, useRouter } from "expo-router"
-import { Button } from "../../components/button/button"
 import { Screen } from "../../components/screen/screen"
 import { useAppState } from "../../hooks/app-context"
 import { useParkedThoughts, useTask } from "../../hooks/use-live-data"
@@ -11,6 +11,7 @@ import { FocusParkingLot } from "./partials/focus-parking-lot"
 import { FocusSpark } from "./partials/focus-spark"
 import { FocusStartCue } from "./partials/focus-start-cue"
 import { FocusTimer } from "./partials/focus-timer"
+import { LeaveFocusButton } from "./partials/leave-focus-button"
 import { ClaimCommitReason } from "./types"
 import { parseFocusSeconds } from "./utils"
 
@@ -25,6 +26,7 @@ export default function Focus() {
   const timer = useFocusTimer(task?.title, sprintMinutes)
   const resumeAfterUndoRef = useRef(false)
   const [draft, setDraft] = useState("")
+  const [parkingOpen, setParkingOpen] = useState(false)
 
   const claimUndo = useClaimUndo((reason: ClaimCommitReason) => {
     if (task) setCompleted(task.id, true)
@@ -40,12 +42,31 @@ export default function Focus() {
 
   const undoClaim = () => {
     claimUndo.undo()
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
     if (resumeAfterUndoRef.current) timer.setIsRunning(true)
   }
 
+  // Leave never silently saves a pending win (ADHD forgiveness: abort beats surprise commit).
   const leave = () => {
-    if (claimUndo.isPending) claimUndo.commit("leave")
-    else router.back()
+    if (claimUndo.isPending) {
+      undoClaim()
+      router.back()
+      return
+    }
+
+    if (!timer.hasStarted) {
+      router.back()
+      return
+    }
+
+    Alert.alert("Leave this focus?", "Your step stays open. You can come back anytime.", [
+      { text: "Keep focusing", style: "cancel" },
+      {
+        text: "Leave for now",
+        style: "default",
+        onPress: () => router.back(),
+      },
+    ])
   }
 
   const park = () => {
@@ -55,14 +76,24 @@ export default function Focus() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
   }
 
+  const finish = (
+    <FocusFinish
+      quiet={!timer.hasStarted}
+      isPending={claimUndo.isPending}
+      secondsLeft={claimUndo.secondsLeft}
+      onClaim={claim}
+      onUndo={undoClaim}
+    />
+  )
+
   return (
     <>
       <Stack.Screen
         options={{
-          headerRight: () => <Button label="Leave focus" variant="ghost" onPress={leave} />,
+          headerRight: () => <LeaveFocusButton onPress={leave} />,
         }}
       />
-      <Screen>
+      <Screen footer={finish}>
         <FocusSpark
           title={task?.title ?? "Your next step"}
           firstPhysicalStep={task?.firstPhysicalStep}
@@ -75,19 +106,15 @@ export default function Focus() {
             totalSeconds={sprintSeconds}
             isRunning={timer.isRunning}
             onToggleRunning={timer.toggleRunning}
+            onAddMinutes={timer.addMinutes}
           />
         ) : !claimUndo.isPending ? (
           <FocusStartCue sprintMinutes={sprintSeconds / 60} onStart={timer.start} />
         ) : null}
 
-        <FocusFinish
-          quiet={!timer.hasStarted}
-          isPending={claimUndo.isPending}
-          onClaim={claim}
-          onUndo={undoClaim}
-        />
-
         <FocusParkingLot
+          open={parkingOpen}
+          onToggle={() => setParkingOpen((prev) => !prev)}
           draft={draft}
           onChangeDraft={setDraft}
           thoughts={thoughts}

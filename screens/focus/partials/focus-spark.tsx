@@ -7,10 +7,10 @@ interface FocusSparkProps {
   compact: boolean
 }
 
-// Task title plus the first physical step: the hero before Start, compact once the timer runs
+// First physical step stays the hero — even after Start — so the timer never outranks the body move.
 export function FocusSpark({ title, firstPhysicalStep, compact }: FocusSparkProps) {
   return (
-    <View className={`rounded-2xl bg-raised gap-2 ${compact ? "p-4" : "p-5"}`}>
+    <View className={`rounded-2xl border border-accent/25 bg-raised gap-2 ${compact ? "p-4" : "p-5"}`}>
       <Text
         className={`font-semibold text-text-secondary ${compact ? "text-footnote" : "text-callout"}`}
         accessibilityRole="header"
@@ -21,13 +21,17 @@ export function FocusSpark({ title, firstPhysicalStep, compact }: FocusSparkProp
         <View className="gap-1">
           <Text className="text-footnote font-semibold text-accent-text">First physical step</Text>
           <Text
-            className={`font-bold text-text-primary ${compact ? "text-body" : "text-title1"}`}
-            maxFontSizeMultiplier={compact ? undefined : 1.6}
+            className={`font-bold text-text-primary ${compact ? "text-title2" : "text-title1"}`}
+            maxFontSizeMultiplier={1.6}
           >
             {firstPhysicalStep}
           </Text>
         </View>
-      ) : null}
+      ) : (
+        <Text className="text-body text-text-secondary">
+          No first step yet. Start when you know the next body move.
+        </Text>
+      )}
     </View>
   )
 }

@@ -116,11 +116,9 @@ export function useFocusSession({ task, isOpen, onCompleteTask, onClose }: Focus
     if (resumeAfterUndoRef.current) timer.setIsRunning(true)
   }
 
+  // Leave never surprise-saves a pending win (same ADHD forgiveness rule as native).
   const leave = () => {
-    if (claimUndo.isPending) {
-      claimUndo.commit()
-      return
-    }
+    if (claimUndo.isPending) claimUndo.undo()
     ambientEngine.stop()
     onClose()
   }

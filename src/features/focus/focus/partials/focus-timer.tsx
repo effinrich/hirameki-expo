@@ -24,7 +24,7 @@ export const FocusTimer: React.FC<FocusTimerProps> = ({
       <div className="mt-6">
         <div
           role="timer"
-          className="text-6xl md:text-7xl font-mono tabular-nums font-extrabold tracking-tight text-neutral-100"
+          className="text-3xl md:text-4xl font-mono tabular-nums font-semibold tracking-tight text-neutral-300"
         >
           {formatTimer(secondsRemaining)}
         </div>

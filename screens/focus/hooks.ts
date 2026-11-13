@@ -11,11 +11,12 @@ Notifications.setNotificationHandler({
     shouldShowAlert: true,
     shouldPlaySound: true,
     shouldSetBadge: false,
+    shouldShowBanner: true,
+    shouldShowList: true,
   }),
 })
 
-// Countdown plus a local push notification scheduled for when the sprint ends.
-// Nothing runs (and no notification permission is asked) until an explicit start().
+// Countdown plus a gentle end-of-sprint nudge. Nothing runs (and no permission ask) until start().
 export function useFocusTimer(title: string | undefined, minutes: string | undefined) {
   const notificationIdRef = useRef<string | null>(null)
   const secondsRemainingRef = useRef(parseFocusSeconds(minutes))
@@ -58,10 +59,11 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
           : (await Notifications.requestPermissionsAsync()).status
       if (cancelled || status !== "granted") return
 
+      // Nudge, not alarm — friendly copy for ADHD time blindness (Gravitywell / dubbii).
       const notificationId = await Notifications.scheduleNotificationAsync({
         content: {
-          title: "Time is up! ⚡",
-          body: `Your focus sprint "${title ?? "your next step"}" is complete. Claim your dopamine!`,
+          title: "Sprint nudge",
+          body: `Time's soft stop for "${title ?? "your next step"}". Finish when you're ready.`,
           sound: true,
         },
         trigger: {
@@ -121,15 +123,30 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
   }
 
-  return { secondsRemaining, isRunning, setIsRunning, hasStarted, start, toggleRunning }
+  const addMinutes = (mins: number) => {
+    setSecondsRemaining((prev) => prev + mins * 60)
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+  }
+
+  return {
+    secondsRemaining,
+    isRunning,
+    setIsRunning,
+    hasStarted,
+    start,
+    toggleRunning,
+    addMinutes,
+  }
 }
 
-// Soft undo: the claim shows at once; `onCommit` runs once after the window, on leave, or on unmount.
+// Soft undo: reward now; write once after the window. Leave/unmount cancels (never surprise-saves).
 export function useClaimUndo(onCommit: (reason: ClaimCommitReason) => void) {
   const [isPending, setIsPending] = useState(false)
+  const [secondsLeft, setSecondsLeft] = useState(0)
   const pendingRef = useRef(false)
   const committedRef = useRef(false)
   const onCommitRef = useRef(onCommit)
+  const deadlineRef = useRef(0)
 
   useEffect(() => {
     onCommitRef.current = onCommit
@@ -140,16 +157,36 @@ export function useClaimUndo(onCommit: (reason: ClaimCommitReason) => void) {
     committedRef.current = true
     pendingRef.current = false
     setIsPending(false)
+    setSecondsLeft(0)
     onCommitRef.current(reason)
   }, [])
 
   useEffect(() => {
     if (!isPending) return
+    deadlineRef.current = Date.now() + UNDO_WINDOW_MS
+    setSecondsLeft(Math.ceil(UNDO_WINDOW_MS / 1000))
+
+    const tick = setInterval(() => {
+      const left = Math.max(0, Math.ceil((deadlineRef.current - Date.now()) / 1000))
+      setSecondsLeft(left)
+    }, 250)
+
     const timeout = setTimeout(() => commit("timeout"), UNDO_WINDOW_MS)
-    return () => clearTimeout(timeout)
+    return () => {
+      clearInterval(tick)
+      clearTimeout(timeout)
+    }
   }, [isPending, commit])
 
-  useEffect(() => () => commit("unmount"), [commit])
+  // Swipe-away while pending cancels the win — accidental exits must not save (ADHD forgiveness).
+  useEffect(
+    () => () => {
+      if (pendingRef.current && !committedRef.current) {
+        pendingRef.current = false
+      }
+    },
+    [],
+  )
 
   const claim = () => {
     if (committedRef.current || pendingRef.current) return
@@ -160,7 +197,8 @@ export function useClaimUndo(onCommit: (reason: ClaimCommitReason) => void) {
   const undo = () => {
     pendingRef.current = false
     setIsPending(false)
+    setSecondsLeft(0)
   }
 
-  return { isPending, claim, undo, commit }
+  return { isPending, secondsLeft, claim, undo, commit }
 }

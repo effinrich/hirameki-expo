@@ -9,33 +9,35 @@ interface FocusTimerProps {
   totalSeconds: number
   isRunning: boolean
   onToggleRunning: () => void
+  onAddMinutes: (mins: number) => void
 }
 
-// Cockpit timer: only rendered after Start, below the spark
+// Quiet cockpit timer: cue + progress, never louder than the spark. Pause is secondary to Claim.
 export function FocusTimer({
   secondsRemaining,
   totalSeconds,
   isRunning,
   onToggleRunning,
+  onAddMinutes,
 }: FocusTimerProps) {
   const timeUp = secondsRemaining <= 0
   const progress = totalSeconds > 0 ? 1 - secondsRemaining / totalSeconds : 1
   const status = timeUp
     ? "Time's up. Keep going or finish when you're ready."
     : isRunning
-      ? "Focusing"
-      : "Paused"
+      ? "Focusing on one thing"
+      : "Paused — resume when ready"
 
   return (
-    <View className="gap-6">
+    <View className="gap-4">
       <View className="items-center gap-2">
         <Text
           accessibilityRole="timer"
           accessibilityLabel={spokenTime(secondsRemaining)}
-          maxFontSizeMultiplier={1.5}
+          maxFontSizeMultiplier={1.4}
           adjustsFontSizeToFit
           numberOfLines={1}
-          className="text-display font-bold text-text-primary"
+          className="text-title1 font-bold text-text-secondary"
           style={{ fontVariant: ["tabular-nums"] }}
         >
           {formatTimer(Math.max(secondsRemaining, 0))}
@@ -43,19 +45,39 @@ export function FocusTimer({
         <Text className="text-callout text-text-secondary" accessibilityLiveRegion="polite">
           {status}
         </Text>
-        <View className="w-full h-2 rounded-full bg-raised overflow-hidden" accessible={false}>
+        <View
+          className="w-full h-2 rounded-full bg-raised overflow-hidden"
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityValue={{
+            min: 0,
+            max: 100,
+            now: Math.round(progress * 100),
+          }}
+        >
           <View className="h-full bg-accent" style={{ width: `${Math.round(progress * 100)}%` }} />
         </View>
       </View>
 
       {!timeUp ? (
-        <Button
-          label={isRunning ? "Pause" : "Resume"}
-          icon={isRunning ? Pause : Play}
-          variant="secondary"
-          size="lg"
-          onPress={onToggleRunning}
-        />
+        <View className="flex-row gap-3">
+          <Button
+            label={isRunning ? "Pause" : "Resume"}
+            icon={isRunning ? Pause : Play}
+            variant="secondary"
+            size="lg"
+            onPress={onToggleRunning}
+            className="flex-1"
+          />
+          <Button
+            label="+5 min"
+            variant="ghost"
+            size="lg"
+            onPress={() => onAddMinutes(5)}
+            accessibilityHint="Extends the sprint without pressure"
+            className="min-w-[96px]"
+          />
+        </View>
       ) : null}
     </View>
   )
