@@ -1,2 +1,2 @@
-// Why a pending "Mark done" was saved. Only "unmount" must not navigate (the screen is already leaving).
-export type ClaimCommitReason = "timeout" | "leave" | "unmount"
+// Why a pending "Mark done" was saved. commit is only invoked with "timeout"; leave and unmount cancel.
+export type ClaimCommitReason = "timeout"
