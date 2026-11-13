@@ -49,6 +49,7 @@ export default function Focus() {
   // Leave never silently saves a pending win (ADHD forgiveness: abort beats surprise commit).
   const leave = () => {
     if (claimUndo.isPending) {
+      resumeAfterUndoRef.current = false
       undoClaim()
       router.back()
       return
