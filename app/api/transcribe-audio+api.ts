@@ -95,7 +95,7 @@ export async function POST(request: Request) {
 
     const cleanMime =
       typeof mimeType === "string" && mimeType.startsWith("audio/") ? mimeType : "audio/m4a"
-    const base64Data = String(audioBase64).replace(/^data:audio\/[\w.+-]+;base64,/, "")
+    const base64Data = String(audioBase64).replace(/^data:.*?;base64,/, "")
 
     try {
       const result = await transcribeWithInteractions(base64Data, cleanMime)
