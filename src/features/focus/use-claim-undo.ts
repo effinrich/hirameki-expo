@@ -27,7 +27,14 @@ export function useClaimUndo(onCommit: () => void) {
     return () => clearTimeout(timeout)
   }, [isPending, commit])
 
-  useEffect(() => commit, [commit])
+  useEffect(() => {
+    return () => {
+      if (pendingRef.current && !committedRef.current) {
+        pendingRef.current = false
+        setIsPending(false)
+      }
+    }
+  }, [])
 
   const claim = () => {
     if (committedRef.current || pendingRef.current) return
