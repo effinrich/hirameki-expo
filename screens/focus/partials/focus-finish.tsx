@@ -28,7 +28,7 @@ export function FocusFinish({
             accessibilityLiveRegion="polite"
             accessibilityRole="alert"
           >
-            Marked done. Nice work.
+            Marked done — saving…
           </Text>
           <Text className="text-footnote text-text-secondary" accessibilityLiveRegion="polite">
             {secondsLeft > 0 ? `Undo available · ${secondsLeft}s` : "Saving…"}
