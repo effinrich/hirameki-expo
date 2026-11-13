@@ -4,6 +4,8 @@ Canonical instructions for any agent. `CLAUDE.md` is only `@AGENTS.md`. `.cursor
 
 > **Architecture skill, required:** follow the feature-based-architecture skill for new projects and for structural refactors (creating, moving, or splitting a component or feature file, or extracting types/consts/hooks/helpers). Use `.agents/skills/feature-based-architecture/SKILL.md` in this repo; outside it, the same skill is installed at `~/.agents/skills/feature-based-architecture/SKILL.md`.
 
+> **TypeSafe, a direction (not yet a hard rule):** we want to lean on the TypeSafe skill (`.agents/skills/typesafe-ai`) for typed judgments — routing, ranking, extraction, verification, anything that reaches a conclusion — rather than ad-hoc LLM prompt-and-parse. Prefer it where it clearly fits and raise it when unsure. This is a direction we're growing into; it is not a mandate to force into every decision.
+
 ## Apps
 
 This repo is **one Expo Router app** at the root (`package.json` `"main": "expo-router/entry"`). There is no Vite app, no Express `server.ts` / `routes/`, and no separate `mobile/` package. A leftover `mobile/node_modules` on disk is not the app.
