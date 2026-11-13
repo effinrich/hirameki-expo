@@ -74,7 +74,7 @@ export function MainComposer({
           icon={Sparkles}
           size="lg"
           loading={untangling}
-          disabled={!hasUntangleInput || isRecording || isTranscribing}
+          disabled={isRecording || isTranscribing}
           onPress={onSubmit}
           className="flex-1"
         />
