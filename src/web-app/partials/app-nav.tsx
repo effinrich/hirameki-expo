@@ -1,6 +1,6 @@
 import React from "react"
 
-import { NAV_ITEMS } from "../consts"
+import { NAV_ITEMS, SHELL_WIDTH_CLASS } from "../consts"
 import { ActiveView } from "../types"
 
 interface AppNavProps {
@@ -14,7 +14,7 @@ export const AppNav: React.FC<AppNavProps> = ({ activeView, onChangeView }) => {
   return (
     <nav
       aria-label="Views"
-      className="max-w-3xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-5 overflow-x-auto text-sm text-neutral-400"
+      className={`${SHELL_WIDTH_CLASS} py-2 flex items-center gap-5 overflow-x-auto text-sm text-neutral-400`}
     >
       {NAV_ITEMS.map(({ view, label }) => {
         const isActive = activeView === view

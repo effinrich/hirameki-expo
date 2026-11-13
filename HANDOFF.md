@@ -34,7 +34,7 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, the
 
 ### Web Architecture (`src/` + `app/api/`)
 
-- **Backend (**`app/api/`**)**: Expo Router API routes, one `+api.ts` file per endpoint. Local Expo still serves them (`web.output: "server"` in `app.json`). Production hosting is a Cloudflare Worker (`worker/index.ts`) that imports those handlers and also serves `dist/client`. `GEMINI_API_KEY` is read lazily server-side only (`server/gemini.ts`). The Vercel adapter (`vercel.json`, `api/index.js`) remains until cutover.
+- **Backend (**`app/api/`**)**: Expo Router API routes, one `+api.ts` file per endpoint. Local Expo still serves them (`web.output: "server"` in `app.json`). Recommended public web host is Vercel (`vercel.json`, `api/index.js`). The Cloudflare Worker (`worker/index.ts`) remains a supported alternate that imports those handlers and also serves `dist/client`. `GEMINI_API_KEY` is read lazily server-side only (`server/gemini.ts`). Do not delete leftover Cloud Run / AI Studio config.
   - Endpoints:
     - `POST /api/untangle` (`app/api/untangle+api.ts`): Slices raw brain dumps into categorized steps using `gemini-3.8-flash`.
     - `POST /api/transcribe-audio` (`app/api/transcribe-audio+api.ts`): Transcribes microphone audio payloads using `gemini-3.5-transcribe`.

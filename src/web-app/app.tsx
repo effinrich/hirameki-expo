@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 
-import { BrainDumpInput } from "../features/braindump/brain-dump-input/brain-dump-input"
 import { useUntangle } from "../features/braindump/hooks"
 import { UntangleSummary } from "../features/braindump/untangle-summary/untangle-summary"
 import { Focus } from "../features/focus/focus/focus"
 import { DopamineTracker } from "../features/stats/dopamine-tracker/dopamine-tracker"
-import { TaskList } from "../features/tasks/task-list/task-list"
 import { UnstickMeModal } from "../features/unstick/unstick-me-modal/unstick-me-modal"
 import { useParkingLot } from "../shared/hooks/use-parking-lot"
 import { useTasks } from "../shared/hooks/use-tasks"
@@ -15,14 +13,19 @@ import { MicroTask } from "../types"
 import { RESET_TO_SEED_PROMPT } from "./consts"
 import { useAuth, useFirestoreConnectionTest } from "./hooks"
 import { AppAuthErrorBanner } from "./partials/app-auth-error-banner"
+import { AppDumpSection } from "./partials/app-dump-section"
 import { AppFooter } from "./partials/app-footer"
 import { AppHeader } from "./partials/app-header"
+import { AppPlanSection } from "./partials/app-plan-section"
 import { AppRootErrorFallback } from "./partials/app-root-error-fallback"
 import { AppStatusLine } from "./partials/app-status-line"
 import { AppUndoBar } from "./partials/app-undo-bar"
 import { AppWriteErrorBanner } from "./partials/app-write-error-banner"
+import { EmptyPlan } from "./partials/empty-plan"
 import { FirstRunEntry } from "./partials/first-run-entry"
+import { WorkspaceLayout } from "./partials/workspace-layout"
 import { ActiveView } from "./types"
+import { workspacePanes } from "./utils"
 
 export default function App() {
   useFirestoreConnectionTest()
@@ -95,6 +98,7 @@ export default function App() {
   }
 
   const hasTasks = tasks.length > 0
+  const panes = workspacePanes(activeView, hasTasks)
 
   const renderRootErrorFallback = useCallback(
     ({ reset }: { error: Error; reset: () => void }) => <AppRootErrorFallback onRetry={reset} />,
@@ -129,75 +133,64 @@ export default function App() {
 
         {writeError && <AppWriteErrorBanner onDismiss={clearWriteError} />}
 
-        {/* The composer is the entry point, so it sits above the list: untangle
-            results then appear below where you are looking, instead of above
-            your viewport. It stays collapsed to one row so the list still owns
-            the first screen. The ledger is a footnote. */}
-        <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-9 space-y-9">
-          {/* Nothing to count yet, so the status readout would just say zero.
-              A first-run visitor gets the context instead; everyone else gets
-              the instrument with no pitch in front of it. */}
-          {hasTasks ? <AppStatusLine tasks={tasks} isSynced={!!currentUser} /> : <FirstRunEntry />}
-
-          {/* Stable live region. Its text changes when a dump is untangled, so
-              the result is announced without moving focus. <output> carries
-              role="status" natively, so no ARIA is needed. */}
-          <output className="sr-only">{aiSummary ?? ""}</output>
-
-          {(activeView === "all" || activeView === "dump") && (
-            <section id="braindump-section" className="space-y-4">
-              {untangleError && (
-                <p
-                  role="alert"
-                  className="rounded-md border border-rose-500/40 bg-rose-950/40 p-3 text-sm text-rose-300"
-                >
-                  {untangleError}
-                </p>
+        {/* The composer is the entry point. On a wide screen it sits beside the
+            generated plan; on mobile it stays stacked above the list. */}
+        <WorkspaceLayout
+          twoPane={panes.twoPane}
+          dumpVisible={panes.showDump}
+          status={
+            <>
+              {hasTasks ? (
+                <AppStatusLine tasks={tasks} isSynced={!!currentUser} />
+              ) : (
+                <FirstRunEntry />
               )}
-              <ErrorBoundary>
-                <BrainDumpInput
-                  onUntangle={handleUntangle}
-                  isLoading={isUntangling}
-                  canUseAi={!!currentUser}
-                />
-              </ErrorBoundary>
-            </section>
-          )}
-
-          {/* The result belongs to the composer, so it hides with the composer
-              rather than lingering over a view that did not produce it. */}
-          {(activeView === "all" || activeView === "dump") && aiSummary && (
-            <div ref={untangleResultRef}>
-              <UntangleSummary summary={aiSummary} onDismiss={clearAiSummary} />
-            </div>
-          )}
-
-          {hasTasks && (activeView === "all" || activeView === "tasks") && (
-            <section id="tasks-section" className="space-y-4">
-              <ErrorBoundary>
-                <TaskList
-                  tasks={tasks}
-                  onToggleComplete={toggleComplete}
-                  onToggleSubstep={toggleSubstep}
-                  onDelete={handleDeleteTask}
-                  onStartFocus={(task) => setFocusTask(task)}
-                  onUpdateTask={updateTask}
-                  onAddTask={addTask}
-                  onClearCompleted={handleClearCompleted}
-                  onOpenUnstick={() => setIsUnstickOpen(true)}
-                />
-              </ErrorBoundary>
-            </section>
-          )}
-
-          {hasTasks && (activeView === "all" || activeView === "momentum") && (
-            <section id="momentum-section">
-              <ErrorBoundary>
-                <DopamineTracker tasks={tasks} />
-              </ErrorBoundary>
-            </section>
-          )}
-        </main>
+              <output className="sr-only">{aiSummary ?? ""}</output>
+            </>
+          }
+          dump={
+            <AppDumpSection
+              untangleError={untangleError}
+              onUntangle={handleUntangle}
+              isUntangling={isUntangling}
+              canUseAi={!!currentUser}
+              composerVisible={panes.showDump}
+            />
+          }
+          summary={
+            panes.showDump && aiSummary ? (
+              <div ref={untangleResultRef}>
+                <UntangleSummary summary={aiSummary} onDismiss={clearAiSummary} />
+              </div>
+            ) : null
+          }
+          plan={
+            panes.showTasks ? (
+              <AppPlanSection
+                tasks={tasks}
+                onToggleComplete={toggleComplete}
+                onToggleSubstep={toggleSubstep}
+                onDelete={handleDeleteTask}
+                onStartFocus={(task) => setFocusTask(task)}
+                onUpdateTask={updateTask}
+                onAddTask={addTask}
+                onClearCompleted={handleClearCompleted}
+                onOpenUnstick={() => setIsUnstickOpen(true)}
+              />
+            ) : panes.showEmptyPlan ? (
+              <EmptyPlan />
+            ) : null
+          }
+          momentum={
+            panes.showMomentum ? (
+              <section id="momentum-section">
+                <ErrorBoundary>
+                  <DopamineTracker tasks={tasks} />
+                </ErrorBoundary>
+              </section>
+            ) : null
+          }
+        />
 
         {/* Focus Radar Modal ("One Thing Mode") */}
         {focusTask && (

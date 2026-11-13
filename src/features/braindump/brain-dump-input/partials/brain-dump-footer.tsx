@@ -28,6 +28,10 @@ export const BrainDumpFooter: React.FC<BrainDumpFooterProps> = ({
         ) : (
           <>
             <span className="tabular-nums">{wordCount}</span> words
+            <span className="hidden lg:inline text-neutral-600">
+              {" "}
+              · / or Cmd/Ctrl+K to focus · Cmd/Ctrl+Enter to submit
+            </span>
           </>
         )}
       </p>

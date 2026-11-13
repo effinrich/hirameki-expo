@@ -2,6 +2,7 @@ import { User } from "firebase/auth"
 import { useEffect, useState } from "react"
 
 import { friendlySignInError, signInWithGoogle, signOutUser } from "../services/auth"
+import { resolveWebOrigin } from "../services/web-origin"
 import { auth, testFirestoreConnection } from "../services/firebase"
 import { logError } from "../shared/utils/logger"
 
@@ -48,7 +49,7 @@ export function useAuth() {
       await signInWithGoogle()
     } catch (err) {
       logError("Google sign in error:", err)
-      setAuthError(friendlySignInError(err))
+      setAuthError(friendlySignInError(err, resolveWebOrigin()))
     }
   }
 

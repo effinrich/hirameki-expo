@@ -47,6 +47,15 @@ describe("friendlySignInError", () => {
     expect(message).not.toContain("auth/unauthorized-domain")
   })
 
+  test("names the current origin in the unauthorized-domain copy when given", () => {
+    const message = friendlySignInError(
+      { code: "auth/unauthorized-domain" },
+      "https://hira-preview.vercel.app",
+    )
+    expect(message).toContain("https://hira-preview.vercel.app")
+    expect(message).not.toContain("localhost and the production domain")
+  })
+
   test("rewrites a cancelled popup", () => {
     expect(friendlySignInError({ code: "auth/popup-closed-by-user" })).toBe(
       "Google sign-in was cancelled.",

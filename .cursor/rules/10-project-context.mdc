@@ -12,7 +12,7 @@ One Expo SDK 52 app (Expo Router + NativeWind) on one root `package.json` serves
 - **Web**: the React DOM UI in `src/`, rendered through the Expo DOM component `components/web-app.tsx`. App shell: `src/web-app/app.tsx`. Styled with Tailwind v4 (`tailwindcss-v4` package, `src/index.css`, `postcss.config.js`).
 - **Native**: React Native screens in `screens/<screen>/<screen>.tsx`, re-exported by one-line route files `app/<route>.native.tsx`. Unsuffixed `app/<route>.tsx` files are the web fallback and render `components/web-app.tsx`. Styled with NativeWind on Tailwind v3 (`global.css`, `tailwind.config.js`, tokens in `theme/colors.js`). Native app-level code lives in root `hooks/`, `services/`, `utils/`, `theme/`; shared native primitives in `components/`.
 - **API**: Expo Router server routes `app/api/*+api.ts` (`untangle`, `breakdown-task`, `unstick-me`, `transcribe-audio`), sharing the Gemini client and guards in `server/` (`server/gemini.ts`).
-- **Hosting**: production is a Cloudflare Worker (`worker/index.ts`, `wrangler.jsonc`) that imports the `+api.ts` handlers and serves `dist/client`. The Vercel adapter (`api/index.js`, `vercel.json`) stays until cutover.
+- **Hosting**: recommended public web host is Vercel (`vercel.json`, `api/index.js`). The Cloudflare Worker (`worker/index.ts`, `wrangler.jsonc`) remains a supported alternate that imports the `+api.ts` handlers and serves `dist/client`. Do not delete leftover Cloud Run / AI Studio config.
 - **Data**: Firebase (Auth + Firestore), not Convex. Web: `src/services/firebase.ts`, `auth.ts`, `tasks.ts`, `parking-lot.ts`; native: `services/firebase.ts` plus TanStack DB collections in `services/db/`. Rules: `firestore.rules`. Ignore Convex, Supabase, or Prisma guidance here.
 
 ## Web source layout
