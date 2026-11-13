@@ -20,10 +20,10 @@ export function useBrainDump(onUntangled: (tasks: MicroTask[]) => void) {
     (spoken) => {
       setText((prev) => (prev ? `${prev} ${spoken}` : spoken))
       setEmptyError(false)
-      setStatus({ state: "idle" })
+      setStatus((prev) => (prev.state === "error" ? { state: "idle" } : prev))
     },
     (kind, message) => {
-      setStatus({ state: "error", kind, message })
+      setStatus((prev) => (prev.state === "untangling") ? prev : { state: "error", kind, message })
     },
   )
 
