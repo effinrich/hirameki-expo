@@ -5,7 +5,7 @@ import { FOCUS_RING, PARKING_LOT_LABEL } from "../consts"
 
 interface FocusParkingLotProps {
   id: string
-  inputRef: React.RefObject<HTMLInputElement>
+  inputRef: React.RefObject<HTMLInputElement | null>
   parkingLot: ParkingLotItem[]
   parkingThought: string
   onChangeThought: (value: string) => void
