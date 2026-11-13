@@ -24,6 +24,7 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
   const [secondsRemaining, setSecondsRemaining] = useState(parseFocusSeconds(minutes))
   const [isRunning, setIsRunning] = useState(false)
   const [hasStarted, setHasStarted] = useState(false)
+  const [addedMinutes, setAddedMinutes] = useState(0)
   useEffect(() => {
     secondsRemainingRef.current = secondsRemaining
   }, [secondsRemaining])
@@ -85,7 +86,7 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
     return () => {
       cancelled = true
     }
-  }, [isRunning, title])
+  }, [isRunning, title, addedMinutes])
 
   useEffect(() => {
     return () => {
@@ -125,6 +126,7 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
 
   const addMinutes = (mins: number) => {
     setSecondsRemaining((prev) => prev + mins * 60)
+    setAddedMinutes((prev) => prev + mins)
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
   }
 
