@@ -4,9 +4,9 @@ import Constants from "expo-constants"
 export type ApiErrorKind = "offline" | "server" | "bad-response"
 
 const FRIENDLY_MESSAGES: Record<ApiErrorKind, string> = {
-  offline: "Can't reach Untangle right now. Check your connection and try again.",
-  server: "Untangle hit a snag on its side. Try again in a moment.",
-  "bad-response": "Untangle got an unexpected reply from the server. Try again in a moment.",
+  offline: "Can't reach Hira right now. Check your connection and try again.",
+  server: "Hira hit a snag on its side. Try again in a moment.",
+  "bad-response": "Hira got an unexpected reply from the server. Try again in a moment.",
 }
 
 export class ApiError extends Error {
@@ -14,7 +14,10 @@ export class ApiError extends Error {
   readonly status?: number
 
   constructor(kind: ApiErrorKind, detail: string, status?: number) {
-    super(FRIENDLY_MESSAGES[kind])
+    // Rate-limit / overload copy comes from the API `details` field — keep it visible.
+    const message =
+      status === 429 || status === 503 ? detail : FRIENDLY_MESSAGES[kind]
+    super(message)
     this.name = "ApiError"
     this.kind = kind
     this.status = status
@@ -26,15 +29,16 @@ export function friendlyErrorMessage(error: unknown): string {
   return error instanceof ApiError ? error.message : FRIENDLY_MESSAGES["bad-response"]
 }
 
-// Dev builds talk to the Expo dev server's API routes (app/api/*) on the machine running Metro;
-// native release builds require EXPO_PUBLIC_API_BASE_URL or app.json extra.apiBaseUrl.
-// Web bundles this module too (native screens share its routes) and calls /api on its own origin.
+// Dev builds talk to the Expo dev server's API routes (app/api/*) on the machine running Metro.
+// EXPO_PUBLIC_API_BASE_URL is for release / staging only — if it wins in __DEV__, native hits a
+// remote that may 401 while local Gemini routes never run (see voice transcription failures).
+// Web calls /api on its own origin (empty base).
 function resolveApiBaseUrl(): string {
-  const override = process.env.EXPO_PUBLIC_API_BASE_URL
-  if (override) return override.replace(/\/$/, "")
-
   const hostUri = Constants.expoConfig?.hostUri
   if (__DEV__ && hostUri) return `http://${hostUri.split("/")[0]}`
+
+  const override = process.env.EXPO_PUBLIC_API_BASE_URL
+  if (override) return override.replace(/\/$/, "")
 
   const configured = Constants.expoConfig?.extra?.apiBaseUrl
   if (typeof configured === "string" && configured) return configured.replace(/\/$/, "")
@@ -60,7 +64,21 @@ export async function postJson<T>(path: string, body: unknown): Promise<T> {
 
   const contentType = response.headers.get("content-type") ?? ""
   if (!response.ok) {
-    throw new ApiError("server", `${path} responded ${response.status}`, response.status)
+    let body = ""
+    try {
+      body = await response.text()
+    } catch {
+      body = ""
+    }
+    let details = `${path} responded ${response.status}`
+    try {
+      const parsed = JSON.parse(body) as { details?: string; error?: string }
+      if (parsed.details) details = parsed.details
+      else if (parsed.error) details = parsed.error
+    } catch {
+      /* keep details */
+    }
+    throw new ApiError("server", details, response.status)
   }
   if (!contentType.includes("application/json")) {
     throw new ApiError(

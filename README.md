@@ -1,4 +1,4 @@
-# Untangle (Expo Router)
+# Hira (Expo Router)
 
 ADHD Brain Dump & Micro-Task Planner built as one **Expo SDK 52** / **Expo Router** app for web, iOS, and Android.
 
@@ -76,7 +76,7 @@ bun run start   # iOS/Android
 │   ├── haptics.ts     # Haptics wrapper
 │   └── focus-href.ts  # Typed link to the Focus modal
 ├── services/
-│   ├── api.ts         # Native API calls (untangle, transcribe, unstick)
+│   ├── api.ts         # Native API calls (brain-dump/untangle route, transcribe, unstick)
 │   ├── api-client.ts  # Base URL resolution, JSON checks, friendly ApiError
 │   ├── firebase.ts    # Firebase app, Firestore, Google sign-in
 │   ├── storage.ts     # AsyncStorage onboarding flag

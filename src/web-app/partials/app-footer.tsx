@@ -9,7 +9,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({ onOpenUnstick }) => {
     <footer className="border-t border-neutral-900 py-6 text-xs text-neutral-500">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span>Untangle · Powered by Gemini 3.8 Flash & Gemini 3.5 Transcribe</span>
+          <span>Hira · Powered by Gemini 3.8 Flash & Gemini 3.5 Transcribe</span>
           <span aria-hidden="true">·</span>
           <span className="text-neutral-400">Firebase Firestore Cloud Sync</span>
         </div>

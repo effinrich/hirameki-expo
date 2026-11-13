@@ -21,7 +21,7 @@ export function MainTaskSkeleton() {
 
   return (
     <View className="gap-3" accessibilityLiveRegion="polite">
-      <Text className="text-subhead text-text-secondary">Untangling your thoughts…</Text>
+      <Text className="text-subhead text-text-secondary">Breaking down your thoughts…</Text>
       {SKELETON_ROWS.map((row) => (
         <Animated.View
           key={row}

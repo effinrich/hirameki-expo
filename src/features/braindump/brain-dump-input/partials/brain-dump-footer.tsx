@@ -42,7 +42,7 @@ export const BrainDumpFooter: React.FC<BrainDumpFooterProps> = ({
           ) : (
             <>
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Untangle & Create Micro-Tasks</span>
+              <span>Create Micro-Tasks</span>
             </>
           )}
         </button>

@@ -3,13 +3,13 @@ import {
   AccessibilityInfo,
   NativeScrollEvent,
   NativeSyntheticEvent,
-  ScrollView,
+  type ScrollViewInstance,
   useWindowDimensions,
 } from "react-native"
 import { useReducedMotion } from "react-native-reanimated"
 import { PAGES } from "./consts"
 
-export function useOnboardingPager(scrollRef: RefObject<ScrollView>) {
+export function useOnboardingPager(scrollRef: RefObject<ScrollViewInstance | null>) {
   const { width } = useWindowDimensions()
   const reduceMotion = useReducedMotion()
   const [index, setIndex] = useState(0)

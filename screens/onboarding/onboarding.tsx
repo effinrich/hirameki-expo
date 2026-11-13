@@ -1,5 +1,5 @@
 import React, { useRef } from "react"
-import { ScrollView, View } from "react-native"
+import { ScrollView, type ScrollViewInstance, View } from "react-native"
 import { useRouter } from "expo-router"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { ArrowRight } from "../../theme/icons"
@@ -14,7 +14,7 @@ export default function OnboardingScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const { completeOnboarding, signIn, canSignIn } = useAppState()
-  const scrollRef = useRef<ScrollView>(null)
+  const scrollRef = useRef<ScrollViewInstance>(null)
   const pager = useOnboardingPager(scrollRef)
 
   const finish = (withSignIn: boolean) => {
@@ -30,7 +30,7 @@ export default function OnboardingScreen() {
           <Button
             label="Skip"
             variant="ghost"
-            accessibilityHint="Skips the intro and opens Untangle"
+            accessibilityHint="Skips the intro and opens Hira"
             onPress={() => finish(false)}
           />
         ) : null}

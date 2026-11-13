@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react"
-import { AccessibilityInfo, TextInput } from "react-native"
+import { AccessibilityInfo, type TextInputInstance } from "react-native"
 import { and, eq, lower } from "@tanstack/db"
 import { useLiveQuery } from "@tanstack/react-db"
 import { useAppState } from "../../hooks/app-context"
@@ -15,11 +15,17 @@ export function useBrainDump(onUntangled: (tasks: MicroTask[]) => void) {
   const [text, setText] = useState("")
   const [status, setStatus] = useState<UntangleStatus>({ state: "idle" })
   const [emptyError, setEmptyError] = useState(false)
-  const inputRef = useRef<TextInput>(null)
-  const voice = useVoiceRecorder((spoken) => {
-    setText((prev) => (prev ? `${prev} ${spoken}` : spoken))
-    setEmptyError(false)
-  })
+  const inputRef = useRef<TextInputInstance>(null)
+  const voice = useVoiceRecorder(
+    (spoken) => {
+      setText((prev) => (prev ? `${prev} ${spoken}` : spoken))
+      setEmptyError(false)
+      setStatus({ state: "idle" })
+    },
+    (kind, message) => {
+      setStatus({ state: "error", kind, message })
+    },
+  )
 
   const changeText = (next: string) => {
     setText(next)

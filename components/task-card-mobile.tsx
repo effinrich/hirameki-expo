@@ -36,7 +36,7 @@ export function TaskCardMobile({ task, onSetCompleted, onStartFocus, onDelete }:
       <Pressable
         onPress={toggle}
         accessibilityRole="checkbox"
-        accessibilityLabel={task.title}
+        accessibilityLabel={task.completed ? `${task.title}, done` : task.title}
         accessibilityHint={task.completed ? "Marks this step as not done" : "Marks this step as done"}
         accessibilityState={{ checked: task.completed }}
         className="w-11 h-11 items-center justify-center"
@@ -52,9 +52,9 @@ export function TaskCardMobile({ task, onSetCompleted, onStartFocus, onDelete }:
 
       <View className="flex-1 gap-3 py-2 pr-1">
         <View
-          accessible
+          accessible={!task.completed}
           accessibilityLabel={
-            task.completed ? `${task.title}, done` : `${meta}. First step: ${task.firstPhysicalStep}`
+            task.completed ? undefined : `${meta}. First step: ${task.firstPhysicalStep}`
           }
           className="gap-1"
         >

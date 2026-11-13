@@ -1,5 +1,5 @@
 import React, { RefObject } from "react"
-import { Text, TextInput, View } from "react-native"
+import { Text, type TextInputInstance, View } from "react-native"
 import { Mic, Sparkles, Square } from "../../../theme/icons"
 import { Button } from "../../../components/button/button"
 import { StatusBanner } from "../../../components/status-banner/status-banner"
@@ -7,7 +7,7 @@ import { TextField } from "../../../components/text-field/text-field"
 import { UntangleStatus } from "../types"
 
 interface MainComposerProps {
-  inputRef: RefObject<TextInput>
+  inputRef: RefObject<TextInputInstance | null>
   text: string
   onChangeText: (text: string) => void
   status: UntangleStatus
@@ -32,13 +32,14 @@ export function MainComposer({
   onSubmit,
 }: MainComposerProps) {
   const untangling = status.state === "untangling"
+  const hasUntangleInput = text.trim().length > 0
 
   return (
     <View className="bg-surface rounded-2xl p-4 gap-4">
       <TextField
         ref={inputRef}
         label="What's on your mind?"
-        helper="Dump everything, messy is fine. Untangle turns it into small next steps."
+        helper="Dump everything, messy is fine. Hira turns it into small next steps."
         error={emptyError ? "Type or speak a few thoughts first." : undefined}
         placeholder="Call dentist, renew insurance, finish slides…"
         value={text}
@@ -58,7 +59,7 @@ export function MainComposer({
         <Button
           label={isRecording ? "Stop" : "Speak"}
           loadingLabel="Transcribing…"
-          accessibilityHint={isRecording ? undefined : "Record your thoughts instead of typing"}
+          accessibilityHint={isRecording ? "Stops the recording and starts transcription" : "Record your thoughts instead of typing"}
           icon={isRecording ? Square : Mic}
           variant="secondary"
           size="lg"
@@ -67,13 +68,13 @@ export function MainComposer({
           onPress={isRecording ? onStopRecording : onStartRecording}
         />
         <Button
-          label="Untangle"
-          loadingLabel="Untangling…"
+          label="Break down"
+          loadingLabel="Breaking down…"
           accessibilityHint="Turns your thoughts into small next steps"
           icon={Sparkles}
           size="lg"
           loading={untangling}
-          disabled={isRecording || isTranscribing}
+          disabled={!hasUntangleInput || isRecording || isTranscribing}
           onPress={onSubmit}
           className="flex-1"
         />
@@ -82,7 +83,7 @@ export function MainComposer({
       {status.state === "error" ? (
         <StatusBanner
           tone={status.kind === "offline" ? "offline" : "error"}
-          title={status.kind === "offline" ? "You're offline" : "Couldn't untangle that"}
+          title={status.kind === "offline" ? "You're offline" : "Something went wrong"}
           message={`${status.message} Your text is still here.`}
           actionLabel="Try again"
           onAction={onSubmit}

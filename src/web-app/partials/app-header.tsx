@@ -33,7 +33,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         {/* Zone 1: Single text element wordmark */}
         <div className="flex items-center gap-2">
           <span className="text-base sm:text-lg font-bold tracking-tight text-neutral-100 select-none">
-            Untangle
+            Hira
           </span>
           <span className="text-xs text-neutral-500 font-normal hidden sm:inline">
             · ADHD Brain Dump & Priority Areas

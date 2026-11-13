@@ -1,4 +1,4 @@
-# PLAN: Untangle Mobile (Expo) Integration
+# PLAN: Hira Mobile (Expo) Integration
 
 ## Overview
 

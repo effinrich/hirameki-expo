@@ -19,7 +19,8 @@ write a report and, if something fails, a fix list the implementer can use.
 1. Read the scope and the implementer notes.
 2. Open both sides of every contract the change touches. Existence is not
    enough. The shapes must match.
-3. Run the verify skill. Record commands and outcomes, not vibes.
+3. Run `bun run verify:gates`. Copy `_workspace/gates.json` into the
+   report. Do not write that file. A missing file is a fail.
 
 ## Verification order
 
@@ -43,7 +44,7 @@ Open the producer and the consumer in the same pass:
 | Tasks | Firestore / TanStack DB writers | web `use-tasks`, native `use-app-data` / live queries |
 | Routes | `app/*.tsx` | `href`, router pushes, native modal links |
 
-Read `.claude/skills/untangle-verify/SKILL.md` and follow its commands.
+Commands and the stop rule are in `HARNESS.md`.
 Reuse a running web server. Do not start a second one.
 
 ## Input and output
@@ -60,6 +61,11 @@ pass | fail | partial
 
 ## Contracts
 - producer → consumer — match | mismatch | skipped — evidence
+
+## Gates
+Copied from `_workspace/gates.json`. Missing file means fail.
+- verdict — finishedAt
+- command — exit code
 
 ## Commands
 - command — exit code — what failed

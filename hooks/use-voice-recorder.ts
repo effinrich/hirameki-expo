@@ -1,72 +1,84 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useState } from "react"
 import { Alert } from "react-native"
-import { useAudioRecorder } from "expo-audio"
-import * as Haptics from "../utils/haptics"
 import {
-  RECORDING_PRESET,
-  recordingErrorMessage,
-  releaseRecorder,
-  startRecorder,
-  stopRecorder,
-} from "../utils/audio"
+  RecordingPresets,
+  requestRecordingPermissionsAsync,
+  setAudioModeAsync,
+  useAudioRecorder,
+} from "expo-audio"
+import * as Haptics from "../utils/haptics"
+import { readAudioAsBase64 } from "../utils/audio"
 import { transcribeAudio } from "../services/api"
+import { ApiError, friendlyErrorMessage } from "../services/api-client"
 
-export function useVoiceRecorder(onTranscribed: (text: string) => void) {
-  const recorder = useAudioRecorder(RECORDING_PRESET)
+export function useVoiceRecorder(
+  onTranscribed: (text: string) => void,
+  onError?: (kind: ApiError["kind"] | "unknown", message: string) => void,
+) {
   const [isTranscribing, setIsTranscribing] = useState(false)
   const [isRecording, setIsRecording] = useState(false)
-  const busyRef = useRef(false)
+  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY)
 
-  useEffect(() => {
-    return () => {
-      void releaseRecorder(recorder)
-    }
-  }, [recorder])
-
-  const startRecording = useCallback(async () => {
-    if (busyRef.current || isRecording || isTranscribing) return
-    busyRef.current = true
+  const startRecording = async () => {
     try {
-      await startRecorder(recorder)
+      const permission = await requestRecordingPermissionsAsync()
+      if (!permission.granted) {
+        Alert.alert("Microphone Needed", "Permission is required to dictate your brain dump.")
+        return
+      }
+
+      await setAudioModeAsync({
+        allowsRecording: true,
+        playsInSilentMode: true,
+      })
+
+      await recorder.prepareToRecordAsync()
+      recorder.record()
       setIsRecording(true)
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
     } catch (err: unknown) {
-      setIsRecording(false)
-      try {
-        await releaseRecorder(recorder)
-      } catch {
-        // already released
-      }
-      Alert.alert("Microphone Needed", recordingErrorMessage(err, "Could not start recording."))
-    } finally {
-      busyRef.current = false
+      console.error("Failed to start recording", err)
+      onError?.("unknown", "Couldn't start the microphone. Try again.")
     }
-  }, [isRecording, isTranscribing, recorder])
+  }
 
-  const stopRecording = useCallback(async () => {
-    if ((!isRecording && !recorder.isRecording) || busyRef.current) return
-    busyRef.current = true
+  const stopRecording = async () => {
+    if (!isRecording) return
     setIsRecording(false)
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
 
     try {
-      const payload = await stopRecorder(recorder)
+      await recorder.stop()
+      const uri = recorder.uri
+      if (!uri) {
+        onError?.("unknown", "Nothing was recorded. Hold Speak a bit longer, then stop.")
+        return
+      }
+
       setIsTranscribing(true)
-      const response = await transcribeAudio(payload.base64, payload.mimeType)
-      if (response?.text) onTranscribed(response.text)
-      else {
-        Alert.alert("Transcription Error", "Nothing to transcribe. Try speaking a bit longer.")
+      const base64Audio = await readAudioAsBase64(uri)
+
+      const response = await transcribeAudio(base64Audio, "audio/m4a")
+      if (response?.text?.trim()) {
+        onTranscribed(response.text.trim())
+      } else {
+        onError?.("unknown", "No words came back. Try speaking a little longer.")
       }
     } catch (err) {
-      Alert.alert(
-        "Transcription Error",
-        recordingErrorMessage(err, "Could not process audio."),
+      // 429/503 are expected under free-tier load — banner already tells the user.
+      const busy =
+        err instanceof ApiError && (err.status === 429 || err.status === 503)
+      if (busy) console.warn("Transcription busy", err.cause ?? err.message)
+      else console.error("Failed to transcribe", err)
+      onError?.(
+        err instanceof ApiError ? err.kind : "unknown",
+        friendlyErrorMessage(err),
       )
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
     } finally {
       setIsTranscribing(false)
-      busyRef.current = false
     }
-  }, [isRecording, onTranscribed, recorder])
+  }
 
   return { isRecording, isTranscribing, startRecording, stopRecording }
 }

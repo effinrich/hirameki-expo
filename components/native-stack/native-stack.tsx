@@ -17,7 +17,7 @@ export function NativeStack() {
       <Stack.Screen
         name="index"
         options={{
-          title: "Untangle",
+          title: "Hira",
           headerLargeTitle: true,
           headerLargeStyle: { backgroundColor: colors.canvas },
           headerLargeTitleShadowVisible: false,
