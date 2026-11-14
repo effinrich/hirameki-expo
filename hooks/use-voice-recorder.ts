@@ -1,62 +1,38 @@
-import { Audio } from "expo-av"
+import {
+  RecordingPresets,
+  requestRecordingPermissionsAsync,
+  setAudioModeAsync,
+  useAudioRecorder,
+} from "expo-audio"
 import { useRef, useState } from "react"
 import { Alert } from "react-native"
 
 import { transcribeAudio } from "../services/api"
-import { SIGN_IN_TO_USE_AI } from "../services/api-client"
+import { ApiError, friendlyErrorMessage } from "../services/api-client"
 import { auth } from "../services/firebase"
 import { OnDeviceSpeech } from "../services/on-device-speech"
-import { logError } from "../src/shared/utils/logger"
 import { readAudioAsBase64 } from "../utils/audio"
 import * as Haptics from "../utils/haptics"
 
-const MIC_DENIED_TITLE = "Microphone Needed"
-const MIC_DENIED_MESSAGE =
-  "Permission is required to dictate your brain dump. Enable the microphone in Settings and try again."
-
-export function useVoiceRecorder(onTranscribed: (text: string) => void) {
+export function useVoiceRecorder(
+  onTranscribed: (text: string) => void,
+  onError?: (kind: ApiError["kind"] | "unknown", message: string) => void,
+) {
   const [isTranscribing, setIsTranscribing] = useState(false)
   const [isRecording, setIsRecording] = useState(false)
-  const [recording, setRecording] = useState<Audio.Recording | null>(null)
+  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY)
   const onDeviceRef = useRef(false)
 
   const startOnDevice = async () => {
     const granted = await OnDeviceSpeech.requestPermission()
     if (!granted) {
-      Alert.alert(MIC_DENIED_TITLE, MIC_DENIED_MESSAGE)
+      Alert.alert("Microphone Needed", "Permission is required to dictate your brain dump.")
       return
     }
     OnDeviceSpeech.begin()
     onDeviceRef.current = true
     setIsRecording(true)
     await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
-    return
-  }
-
-  const startServerRecording = async () => {
-    if (!auth.currentUser) {
-      Alert.alert(SIGN_IN_TO_USE_AI, "Sign in with Google to transcribe a brain dump.")
-      return
-    }
-    const permission = await Audio.requestPermissionsAsync()
-    if (!permission.granted) {
-      Alert.alert(MIC_DENIED_TITLE, MIC_DENIED_MESSAGE)
-      return
-    }
-
-    await Audio.setAudioModeAsync({
-      allowsRecordingIOS: true,
-      playsInSilentModeIOS: true,
-    })
-
-    const { recording: newRecording } = await Audio.Recording.createAsync(
-      Audio.RecordingOptionsPresets.HIGH_QUALITY,
-    )
-    onDeviceRef.current = false
-    setRecording(newRecording)
-    setIsRecording(true)
-    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
-    return
   }
 
   const startRecording = async () => {
@@ -65,60 +41,82 @@ export function useVoiceRecorder(onTranscribed: (text: string) => void) {
         await startOnDevice()
         return
       }
-      await startServerRecording()
-    } catch (err: unknown) {
-      logError("Failed to start recording", err)
-    }
-  }
 
-  const stopOnDevice = async () => {
-    setIsRecording(false)
-    await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-    setIsTranscribing(true)
-    try {
-      const text = await OnDeviceSpeech.finish()
-      if (text) onTranscribed(text)
-    } catch (err) {
-      logError("Failed to transcribe on-device", err)
-      Alert.alert("Transcription Error", "Could not process speech on this device.")
-    } finally {
-      onDeviceRef.current = false
-      setIsTranscribing(false)
-    }
-  }
-
-  const stopServerRecording = async () => {
-    if (!recording) return
-    setIsRecording(false)
-    await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-
-    try {
-      await recording.stopAndUnloadAsync()
-      const uri = recording.getURI()
-      if (!uri) return
-
-      setIsTranscribing(true)
-      const base64Audio = await readAudioAsBase64(uri)
-
-      const response = await transcribeAudio(base64Audio, "audio/m4a")
-      if (response && response.text) {
-        onTranscribed(response.text)
+      if (!auth.currentUser) {
+        onError?.("sign-in", "Sign in to use AI")
+        return
       }
-      setRecording(null)
-    } catch (err) {
-      logError("Failed to transcribe", err)
-      Alert.alert("Transcription Error", "Could not process audio.")
-    } finally {
-      setIsTranscribing(false)
+
+      const permission = await requestRecordingPermissionsAsync()
+      if (!permission.granted) {
+        Alert.alert("Microphone Needed", "Permission is required to dictate your brain dump.")
+        return
+      }
+
+      await setAudioModeAsync({
+        allowsRecording: true,
+        playsInSilentMode: true,
+      })
+
+      await recorder.prepareToRecordAsync()
+      recorder.record()
+      setIsRecording(true)
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+    } catch (err: unknown) {
+      console.error("Failed to start recording", err)
+      onError?.("unknown", "Couldn't start the microphone. Try again.")
     }
   }
 
   const stopRecording = async () => {
     if (onDeviceRef.current) {
-      await stopOnDevice()
+      setIsRecording(false)
+      setIsTranscribing(true)
+      try {
+        const text = await OnDeviceSpeech.finish()
+        if (text.trim()) onTranscribed(text.trim())
+        else onError?.("unknown", "No words came back. Try speaking a little longer.")
+      } catch {
+        onError?.("unknown", "Could not process speech on this device.")
+        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
+      } finally {
+        onDeviceRef.current = false
+        setIsTranscribing(false)
+      }
       return
     }
-    await stopServerRecording()
+
+    if (!isRecording) return
+    setIsRecording(false)
+    await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+
+    try {
+      await recorder.stop()
+      const uri = recorder.uri
+      if (!uri) {
+        onError?.("unknown", "Nothing was recorded. Hold Speak a bit longer, then stop.")
+        return
+      }
+
+      setIsTranscribing(true)
+      const base64Audio = await readAudioAsBase64(uri)
+
+      const response = await transcribeAudio(base64Audio, "audio/m4a")
+      if (response?.text?.trim()) {
+        onTranscribed(response.text.trim())
+      } else {
+        onError?.("unknown", "No words came back. Try speaking a little longer.")
+      }
+    } catch (err) {
+      // 429/503 are expected under free-tier load — banner already tells the user.
+      const busy = err instanceof ApiError && (err.status === 429 || err.status === 503)
+      if (busy) console.warn("Transcription busy", err.cause ?? err.message)
+      else console.error("Failed to transcribe", err)
+      onError?.(err instanceof ApiError ? err.kind : "unknown", friendlyErrorMessage(err))
+      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
+    } finally {
+      setIsTranscribing(false)
+    }
   }
 
   return { isRecording, isTranscribing, startRecording, stopRecording }

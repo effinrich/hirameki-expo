@@ -7,6 +7,7 @@
     "development": {
       "bun": "1.4.2",
       "node": "22.14.0",
+      "developmentClient": true,
       "distribution": "internal",
       "android": {
         "buildType": "apk",
@@ -15,7 +16,8 @@
       "ios": {
         "simulator": true,
         "buildConfiguration": "Debug"
-      }
+      },
+      "channel": "development"
     },
     "preview": {
       "bun": "1.4.2",
@@ -23,7 +25,11 @@
       "distribution": "internal",
       "android": {
         "buildType": "apk"
-      }
+      },
+      "ios": {
+        "scheme": "Hira"
+      },
+      "channel": "preview"
     },
     "preview-simulator": {
       "extends": "preview",
@@ -32,8 +38,11 @@
       "environment": "preview",
       "ios": {
         "simulator": true
-      }
+      },
+      "channel": "preview-simulator"
     },
-    "production": {}
+    "production": {
+      "channel": "production"
+    }
   }
 }

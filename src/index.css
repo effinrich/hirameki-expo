@@ -33,6 +33,18 @@
   --radius-2xl: 0.375rem;
 }
 
+/* Tailwind v4 preflight dropped the v3 default of `cursor: pointer` on buttons/links. */
+@layer base {
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="link"],
+  input[type="submit"]:not(:disabled),
+  input[type="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
 @layer utilities {
   /* Hide scrollbar for Chrome, Safari and Opera */
   .no-scrollbar::-webkit-scrollbar {

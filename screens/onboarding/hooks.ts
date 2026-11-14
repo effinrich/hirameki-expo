@@ -1,4 +1,4 @@
-import { RefObject, useState } from "react"
+import { ComponentRef, RefObject, useState } from "react"
 import {
   AccessibilityInfo,
   NativeScrollEvent,
@@ -16,7 +16,7 @@ function announce(next: number) {
   )
 }
 
-export function useOnboardingPager(scrollRef: RefObject<ScrollView>) {
+export function useOnboardingPager(scrollRef: RefObject<ComponentRef<typeof ScrollView> | null>) {
   const { width } = useWindowDimensions()
   const reduceMotion = useReducedMotion()
   const [index, setIndex] = useState(0)

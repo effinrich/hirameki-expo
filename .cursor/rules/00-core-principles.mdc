@@ -5,6 +5,8 @@ alwaysApply: true
 
 # Core principles
 
+We build modular, not monolithic. Keep every file small, readable, and digestible for new and current devs alike: a glance should tell you what the file does, and whether something is off. The code should be clean enough that a visual scan surfaces a problem when one exists. The rules below exist to serve that.
+
 Follow the feature-based-architecture skill for new projects and structural refactors: `.agents/skills/feature-based-architecture/SKILL.md` (user install: `~/.agents/skills/feature-based-architecture/SKILL.md`). Read it before creating, moving, or splitting a component or feature file.
 
 ## Layout
@@ -24,7 +26,6 @@ Follow the feature-based-architecture skill for new projects and structural refa
 ## Changes
 
 - Refactors move code; they do not change behavior. A behavior change is its own change, called what it is.
-- Structural refactors are incremental: bring the files you touch into line and leave untouched files where they are.
-- UI, look-and-feel, and aesthetic work is exempt: refactor it in broad strokes, repo-wide when warranted. Surface work is loosely coupled and swappable, like a VS Code theme. The incremental rule and the over-engineering guard cover logic and architecture, not visual design.
-- When a file moves or is renamed, update every doc that names the old path in the same change (`AGENTS.md`, `README.md`, `HANDOFF.md`, `PLAN.md`, these rules, the skill). No follow-up.
-- Commit at will; never ask before committing. Pushing is a separate, shared-state action and still needs the user's go-ahead.
+- Refactor incrementally: bring the files you touch into line and leave untouched files where they are.
+- When a file moves or is renamed, update every doc that names the old path in the same change (`AGENTS.md`, `HANDOFF.md`, `PLAN.md`, `README.md`, these rules). No follow-up.
+- Do not commit or push unless the user asks.

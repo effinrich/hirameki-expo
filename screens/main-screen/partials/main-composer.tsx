@@ -1,4 +1,4 @@
-import React, { RefObject } from "react"
+import React, { ComponentRef, RefObject } from "react"
 import { Text, TextInput, View } from "react-native"
 
 import { Button } from "../../../components/button/button"
@@ -11,7 +11,7 @@ import { UntangleStatus } from "../types"
 import { composerBanner } from "../utils"
 
 interface MainComposerProps {
-  inputRef: RefObject<TextInput>
+  inputRef: RefObject<ComponentRef<typeof TextInput> | null>
   text: string
   onChangeText: (text: string) => void
   status: UntangleStatus
@@ -52,7 +52,7 @@ export function MainComposer({
       <TextField
         ref={inputRef}
         label="What's on your mind?"
-        helper="Dump everything, messy is fine. Untangle turns it into small next steps."
+        helper="Dump everything, messy is fine. Hira turns it into small next steps."
         error={emptyError ? "Type or speak a few thoughts first." : undefined}
         placeholder="Call dentist, renew insurance, finish slides…"
         value={text}

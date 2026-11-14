@@ -15,7 +15,7 @@ export default function OnboardingScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const { completeOnboarding, signIn, canSignIn } = useAppState()
-  const scrollRef = useRef<ScrollView>(null)
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null)
   const pager = useOnboardingPager(scrollRef)
 
   const finish = (withSignIn: boolean) => {
@@ -34,7 +34,7 @@ export default function OnboardingScreen() {
           <Button
             label="Skip"
             variant="ghost"
-            accessibilityHint="Skips the intro and opens Untangle"
+            accessibilityHint="Skips the intro and opens Hira"
             onPress={() => finish(false)}
           />
         ) : null}

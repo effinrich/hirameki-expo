@@ -34,13 +34,14 @@ const previewIos = asRecord(previewSimulator.ios)
 
 describe("native app config", () => {
   test("pins the iOS bundle identifier and Android package", () => {
-    expect(ios.bundleIdentifier).toBe("app.untangle.adhd")
-    expect(android.package).toBe("app.untangle.adhd")
+    expect(ios.bundleIdentifier).toBe("app.gethira.ios")
+    expect(android.package).toBe("app.gethira.android")
   })
 
   test("registers the Google OAuth redirect scheme expo-auth-session sends", () => {
     const schemes = asArray(expo.scheme)
-    expect(schemes[0]).toBe("untangle")
+    expect(schemes[0]).toBe("hira")
+    expect(schemes).toContain("untangle")
     expect(schemes).toContain("app.untangle.adhd")
 
     const urlTypes = asArray(infoPlist.CFBundleURLTypes)

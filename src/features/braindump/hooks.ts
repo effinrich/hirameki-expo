@@ -13,7 +13,7 @@ function aiCallErrorMessage(error: unknown, fallback: string): string {
   const message = error instanceof Error ? error.message : ""
   if (status === 401 || message === SIGN_IN_TO_USE_AI) return SIGN_IN_TO_USE_AI
   if (status === 429) return "Too many AI requests. Try again in a few minutes."
-  if (status === 503) return "Untangle's model is busy right now. Try again in a moment."
+  if (status === 503) return "Hira's model is busy right now. Try again in a moment."
   return fallback
 }
 
@@ -32,7 +32,7 @@ export function useUntangle(onUntangled: (tasks: MicroTask[]) => void) {
     onError: (error) => {
       logError("Untangle failed:", error)
       setUntangleError(
-        aiCallErrorMessage(error, "Couldn't reach Untangle right now. Your dump is still here."),
+        aiCallErrorMessage(error, "Couldn't reach Hira right now. Your dump is still here."),
       )
     },
   })

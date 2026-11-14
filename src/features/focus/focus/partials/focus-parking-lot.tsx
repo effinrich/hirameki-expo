@@ -2,8 +2,11 @@ import { Trash2 } from "lucide-react"
 import React from "react"
 
 import { ParkingLotItem } from "../../../../types"
+import { FOCUS_RING, PARKING_LOT_LABEL } from "../consts"
 
 interface FocusParkingLotProps {
+  id: string
+  inputRef: React.RefObject<HTMLInputElement | null>
   parkingLot: ParkingLotItem[]
   error?: string | null
   parkingThought: string
@@ -12,7 +15,10 @@ interface FocusParkingLotProps {
   onDeleteItem: (id: string) => void
 }
 
+// Quick capture for stray thoughts; the spark stays pinned above this drawer
 export const FocusParkingLot: React.FC<FocusParkingLotProps> = ({
+  id,
+  inputRef,
   parkingLot,
   error,
   parkingThought,
@@ -20,59 +26,72 @@ export const FocusParkingLot: React.FC<FocusParkingLotProps> = ({
   onAddThought,
   onDeleteItem,
 }) => {
-  return (
-    <div className="w-full mt-6 pt-6 border-t border-neutral-800 text-left">
-      <h3 className="text-base text-neutral-100">Parked thoughts</h3>
-      <p className="mt-1 text-sm text-neutral-500">
-        Get it out of your head. It will be here when you are done.
-      </p>
+  const headingId = `${id}-heading`
 
-      {error && (
-        <p role="alert" className="mt-2 text-sm text-rose-300">
+  return (
+    <section
+      id={id}
+      aria-labelledby={headingId}
+      className="w-full mt-6 pt-5 border-t border-neutral-800 text-left"
+    >
+      <div className="mb-2">
+        <h3 id={headingId} className="text-sm font-semibold text-neutral-200">
+          {PARKING_LOT_LABEL}
+        </h3>
+        <p className="text-xs text-neutral-400">
+          Park a stray thought here and get back to your step.
+        </p>
+      </div>
+
+      {error ? (
+        <p role="alert" className="mb-3 text-xs text-rose-300">
           {error}
         </p>
-      )}
+      ) : null}
 
-      <form onSubmit={onAddThought} className="flex gap-2 mt-4">
-        <label htmlFor="parking-thought" className="sr-only">
-          Park a thought
-        </label>
+      <form onSubmit={onAddThought} className="flex gap-2 mb-3">
         <input
-          id="parking-thought"
+          ref={inputRef}
           type="text"
           value={parkingThought}
           onChange={(e) => onChangeThought(e.target.value)}
-          placeholder="Buy milk, reply to mum"
-          className="flex-1 min-h-11 bg-neutral-950 border border-neutral-800 rounded-md px-3 text-base text-neutral-200 placeholder-neutral-500"
+          aria-label="Park a thought"
+          placeholder="e.g. Buy milk, reply to mom..."
+          className="flex-1 min-w-0 min-h-10 bg-neutral-950 border border-neutral-700 rounded-lg px-3 text-sm text-neutral-100 placeholder-neutral-500 focus:outline-none focus:border-amber-400 focus-visible:ring-2 focus-visible:ring-amber-300/60"
         />
         <button
           type="submit"
           disabled={!parkingThought.trim()}
-          className="min-h-11 px-4 rounded-md border border-neutral-800 text-sm text-neutral-300 hover:text-neutral-100 disabled:opacity-40 transition-colors"
+          className={`min-h-10 px-3 text-sm font-medium rounded-lg bg-neutral-800 text-neutral-100 hover:bg-neutral-700 disabled:opacity-50 disabled:cursor-not-allowed ${FOCUS_RING}`}
         >
-          Park
+          Park it
         </button>
       </form>
 
-      <ul className="mt-3 max-h-40 overflow-y-auto no-scrollbar divide-y divide-neutral-800">
+      <ul className="max-h-36 overflow-y-auto space-y-1.5 no-scrollbar">
         {parkingLot.length === 0 ? (
-          <li className="py-3 text-sm text-neutral-500">Nothing parked yet.</li>
+          <li className="text-xs text-neutral-400 text-center py-2">
+            Nothing parked yet. When your mind wanders, type it here.
+          </li>
         ) : (
           parkingLot.map((item) => (
-            <li key={item.id} className="flex items-center gap-3 py-1">
-              <span className="flex-1 py-2 text-base text-neutral-300">{item.text}</span>
+            <li
+              key={item.id}
+              className="flex items-center justify-between gap-2 pl-3 rounded-md bg-neutral-950/70 border border-neutral-800 text-sm text-neutral-200"
+            >
+              <span className="py-2 break-words min-w-0">{item.text}</span>
               <button
                 type="button"
                 onClick={() => onDeleteItem(item.id)}
-                aria-label={`Remove parked thought "${item.text}"`}
-                className="shrink-0 w-11 h-11 flex items-center justify-center rounded-md text-neutral-500 hover:text-rose-400 transition-colors"
+                aria-label={`Remove "${item.text}"`}
+                className={`shrink-0 w-9 h-9 flex items-center justify-center rounded-md text-neutral-400 hover:text-rose-300 ${FOCUS_RING}`}
               >
-                <Trash2 className="w-4 h-4" aria-hidden="true" />
+                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </li>
           ))
         )}
       </ul>
-    </div>
+    </section>
   )
 }

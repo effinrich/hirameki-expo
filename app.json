@@ -1,29 +1,24 @@
 {
   "expo": {
-    "name": "Untangle",
+    "name": "Hira",
     "slug": "untangle",
     "version": "1.0.0",
     "description": "Turn a chaotic brain dump into short steps you can start in two minutes. An energy level on every step, a two-minute focus timer, and no streaks, no guilt. Mobile first; the same app runs in the browser.",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": ["untangle", "app.untangle.adhd"],
+    "scheme": ["hira", "untangle", "app.untangle.adhd"],
     "userInterfaceStyle": "dark",
-    "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#0a0a0a"
-    },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.untangle.adhd",
+      "bundleIdentifier": "app.gethira.ios",
       "infoPlist": {
-        "NSMicrophoneUsageDescription": "Untangle needs access to your microphone to transcribe ADHD brain dumps.",
-        "NSSpeechRecognitionUsageDescription": "Untangle uses on-device speech recognition to turn your spoken brain dump into text.",
+        "CFBundleDisplayName": "Hira",
+        "NSMicrophoneUsageDescription": "Hira needs access to your microphone to transcribe ADHD brain dumps.",
+        "NSSpeechRecognitionUsageDescription": "Hira uses on-device speech recognition to turn your spoken brain dump into text.",
         "CFBundleURLTypes": [
           {
             "CFBundleURLName": "google-oauth",
-            "CFBundleURLSchemes": ["untangle", "app.untangle.adhd"]
+            "CFBundleURLSchemes": ["hira", "untangle", "app.untangle.adhd", "app.gethira.ios"]
           }
         ],
         "ITSAppUsesNonExemptEncryption": false
@@ -34,15 +29,17 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0a0a0a"
       },
-      "package": "app.untangle.adhd",
+      "label": "Hira",
+      "package": "app.gethira.android",
       "intentFilters": [
         {
           "action": "VIEW",
           "category": ["BROWSABLE", "DEFAULT"],
           "data": [
-            {
-              "scheme": "app.untangle.adhd"
-            }
+            { "scheme": "hira" },
+            { "scheme": "untangle" },
+            { "scheme": "app.untangle.adhd" },
+            { "scheme": "app.gethira.android" }
           ]
         }
       ],
@@ -60,16 +57,16 @@
     "plugins": [
       "expo-router",
       [
-        "expo-av",
+        "expo-audio",
         {
-          "microphonePermission": "Allow Untangle to record your voice to transcribe brain dumps into steps."
+          "microphonePermission": "Allow Hira to record your voice to transcribe brain dumps into steps."
         }
       ],
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "Untangle needs access to your microphone to transcribe ADHD brain dumps.",
-          "speechRecognitionPermission": "Untangle uses on-device speech recognition to turn your spoken brain dump into text."
+          "microphonePermission": "Hira needs access to your microphone to transcribe ADHD brain dumps.",
+          "speechRecognitionPermission": "Hira uses on-device speech recognition to turn your spoken brain dump into text."
         }
       ],
       [
@@ -81,7 +78,10 @@
           "backgroundColor": "#0a0a0a"
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-status-bar",
+      "expo-web-browser",
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true
@@ -91,6 +91,12 @@
         "projectId": "aadbbbca-4f32-452e-a2ac-5433e9d6be1f"
       }
     },
-    "owner": "forgekit"
+    "owner": "forgekit",
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/aadbbbca-4f32-452e-a2ac-5433e9d6be1f"
+    }
   }
 }

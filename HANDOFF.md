@@ -1,12 +1,12 @@
-# PROJECT HANDOFF & AGENT BRIEFING: TANGLE (ADHD Brain Dump & Priority Flow)
+﻿# PROJECT HANDOFF & AGENT BRIEFING: TANGLE (ADHD Brain Dump & Priority Flow)
 
 **Date**: September 28, 2026  
 **Primary Architect**: Google AI Studio Build Agent  
 **Current User / Owner**: [richtillman@gmail.com](mailto:richtillman@gmail.com)  
 **Applet ID**: `0e6f0f3e-28a1-4517-8b78-5d76b556f7c7`  
 **Firestore Database**: `ai-studio-remixtangleadhdb-0e6f0f3e-28a1-4517-8b78-5d76b556f7c7`  
-**Firebase Project**: `auth-synth-503906`  
-**Auth Domain**: `auth-synth-503906.firebaseapp.com`
+**Firebase Project (live applet)**: `gen-lang-client-0667057417` — AI Studio rewrites this at build time; the committed `firebase-applet-config.json` says `auth-synth-503906`, which is what local `bun run web` / native builds use. Deploy Firestore rules to the live project explicitly (see AGENTS.md > Data > Firebase projects).  
+**Auth Domain (live applet)**: `gen-lang-client-0667057417.firebaseapp.com`
 
 ---
 
@@ -16,9 +16,9 @@
 
 Traditional to-do apps fail individuals with ADHD and executive dysfunction because they demand high upfront organization, trigger decision paralysis, and show overwhelming walls of text with zero initiation friction reduction.
 
-### The Solution: Untangle
+### The Solution: Hira
 
-Untangle is a neurodivergent-friendly productivity workspace designed around:
+Hira is a neurodivergent-friendly productivity workspace designed around:
 
 1. **Frictionless Brain Dumping**: Voice dictation or free-form text dumps without initial organization.
 2. **AI Micro-Step & Priority Area Slicing**: Automatically decomposes messy thoughts into concrete tasks categorized by priority areas (**Work**, **Personal**, **Health**, **Finance / Admin**, **Errands**, **Creative**) with explicit **"Immediate Physical First Steps"** (e.g. _"Pick up the blue mug by your monitor"_ or _"Open Chrome and search for John's email"_).
@@ -30,15 +30,15 @@ Untangle is a neurodivergent-friendly productivity workspace designed around:
 
 ## 2. Current Architecture & Implementation State
 
-The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, the unsuffixed `app/index.tsx` renders the React DOM UI in `src/` through an Expo DOM component (`components/web-app.tsx`); on iOS/Android, `app/index.native.tsx` renders the React Native screens in `screens/`. API routes, config, and the lockfile are shared.
+The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, `app/index.tsx` renders the React DOM UI in `src/` through an Expo DOM component (`components/web-app.tsx`); on iOS/Android it renders the React Native screens in `screens/`. API routes, config, and the lockfile are shared.
 
 ### Web Architecture (`src/` + `app/api/`)
 
-- **Backend (**`app/api/`**)**: Expo Router API routes, one `+api.ts` file per endpoint. Local Expo still serves them (`web.output: "server"` in `app.json`). Recommended public web host is Vercel (`vercel.json`, `api/index.js`). The Cloudflare Worker (`worker/index.ts`) remains a supported alternate that imports those handlers and also serves `dist/client`. `GEMINI_API_KEY` is read lazily server-side only (`server/gemini.ts`). Do not delete leftover Cloud Run / AI Studio config.
+- **Backend (**`app/api/`**)**: Expo Router API routes, one `+api.ts` file per endpoint, served by the Expo server (`web.output: "server"` in `app.json`). `GEMINI_API_KEY` is read server-side only. The shared Gemini client lives in `server/gemini.ts`.
   - Endpoints:
-    - `POST /api/untangle` (`app/api/untangle+api.ts`): Slices raw brain dumps into categorized steps using `gemini-3.8-flash`.
+    - `POST /api/untangle` (`app/api/untangle+api.ts`): Slices raw brain dumps into categorized micro-tasks using `gemini-3.8-flash`.
     - `POST /api/transcribe-audio` (`app/api/transcribe-audio+api.ts`): Transcribes microphone audio payloads using `gemini-3.5-transcribe`.
-    - `POST /api/breakdown-task` (`app/api/breakdown-task+api.ts`): Decomposes overwhelming tasks into sub-2-minute steps.
+    - `POST /api/breakdown-task` (`app/api/breakdown-task+api.ts`): Decomposes overwhelming tasks into sub-2-minute micro-steps.
     - `POST /api/unstick-me` (`app/api/unstick-me+api.ts`): Evaluates current emotional friction and chooses the lowest-resistance starter task.
 - **Frontend (**`src/`**)**:
 - `components/web-app.tsx`: `'use dom'` entry that mounts `src/web-app/app.tsx` with Tailwind v4 (`src/index.css`, `postcss.config.js`).
@@ -55,19 +55,19 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, the
 - **Database & Auth (**`src/services/`**)**: `firebase.ts` initializes the app; `auth.ts`, `tasks.ts`, and `parking-lot.ts` hold sign-in and the Firestore reads and writes.
   - Firebase Authentication with Google Sign-In popup.
   - Cloud Firestore real-time listeners (`onSnapshot`) syncing to `/users/{userId}/tasks/{taskId}` and `/users/{userId}/parkingLot/{itemId}`.
-  - Verified and deployed `firestore.rules` enforcing user-scoped read/write invariants and field schemas (`docs/firebase-blueprint.json`).
+  - Verified and deployed `firestore.rules` enforcing user-scoped read/write invariants and field schemas (`firebase-blueprint.json`).
 
 ### Native Architecture (iOS/Android)
 
 - **Framework**: Expo SDK 52 with Expo Router (`app/`) and NativeWind v4 (Tailwind).
 - **Core Screens** (route files in `app/` re-export screens from `screens/`):
-  - `app/index.native.tsx` -> `screens/main-screen/main-screen.tsx` (web: the unsuffixed `app/index.tsx` renders `components/web-app.tsx`): Brain-dump composer (type or speak), task list, and one Sort and filter sheet for energy order and life area. Redirects to onboarding until it is completed.
-  - `app/focus.native.tsx` -> `screens/focus/focus.tsx` (on web `/focus`, `/unstick`, and unknown paths render `components/web-app.tsx`, like the old SPA fallback): Fullscreen One Thing sprint with timer and mental parking lot.
-  - `app/unstick.native.tsx` -> `screens/unstick/unstick.tsx`: Pick a mood, and `/api/unstick-me` chooses the easiest open step, then starts a 2-minute Focus.
-  - `app/onboarding.native.tsx` -> `screens/onboarding/onboarding.tsx` (web renders `components/web-app.tsx`): Three swipeable pages with Skip, ending in Start as guest or Sign in with Google.
+  - `app/index.tsx` -> `screens/main-screen/main-screen.tsx` (native only; web renders `components/web-app.tsx`): Brain-dump composer (type or speak), task list, and one Sort and filter sheet for energy order and life area. Redirects to onboarding until it is completed.
+  - `app/focus.tsx` -> `screens/focus/focus.tsx` (native only; on web `/focus`, `/unstick`, and unknown paths render `components/web-app.tsx`, like the old SPA fallback): Fullscreen One Thing sprint with timer and mental parking lot.
+  - `app/unstick.tsx` -> `screens/unstick/unstick.tsx`: Pick a mood, and `/api/unstick-me` chooses the easiest open step, then starts a 2-minute Focus.
+  - `app/onboarding.tsx` -> `screens/onboarding/onboarding.tsx` (native only; web renders `components/web-app.tsx`): Three swipeable pages with Skip, ending in Start as guest or Sign in with Google.
   - Focus and Unstick open as native modals (swipe down or Close). `components/native-stack/native-stack.tsx` holds the Stack options.
 - **Native APIs**:
-  - `expo-speech-recognition` for on-device dictation (`services/on-device-speech.native.ts`, wired in `hooks/use-voice-recorder.ts`). If the device has no on-device engine, the same hook records with `expo-av` and posts to `/api/transcribe-audio` (`utils/audio.ts` base64-encodes the file).
+  - `expo-audio` for microphone recording (`hooks/use-voice-recorder.ts`) and `expo-file-system` for base64 encoding (`utils/audio.ts`).
   - `expo-haptics` for tactile dopamine rewards upon completing tasks or starting focus mode.
   - `expo-notifications` for focus-sprint end notifications (`screens/focus/hooks.ts`).
 - **Shared Backend Client**: `services/api.ts` posts through `services/api-client.ts`. Dev builds call the Expo dev server API routes (`app/api/*`) on the Metro host (from `expo-constants` `hostUri`); release builds require a deployed endpoint in `EXPO_PUBLIC_API_BASE_URL` or `app.json` `extra.apiBaseUrl` and fail at startup if neither is set. Non-JSON or failed responses throw a typed `ApiError` with a user-facing message.
@@ -82,46 +82,44 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, the
 ## 3. Key Files & Directory Map
 
 ```text
-├── app/                    # Expo Router routes
-│   ├── _layout.tsx         # Web: Head + Slot; native: splash hold, AppProvider, NativeStack
-│   ├── +html.tsx           # Web document shell
-│   ├── index.tsx / index.native.tsx
-│   ├── focus.tsx / focus.native.tsx
-│   ├── unstick.tsx / unstick.native.tsx
-│   ├── onboarding.tsx / onboarding.native.tsx
-│   ├── [...rest].tsx       # Unknown paths. Web: components/web-app (HTTP 200); native: link home
-│   ├── _sitemap.tsx        # Replaces Expo's sitemap with [...rest]
-│   └── api/                # untangle, transcribe-audio, breakdown-task, unstick-me (+api.ts)
-├── server/gemini.ts        # Shared Gemini client for API routes
-├── components/
-│   ├── web-app.tsx         # 'use dom' entry that mounts src/web-app/app.tsx
-│   ├── task-card-mobile/
-│   ├── app-provider/, native-stack/  # Native state provider and Stack config
-│   └── button/, text-field/, option-row/, screen/, status-banner/  # Native UI primitives
-├── screens/                # Native UI: main-screen/, focus/, unstick/, onboarding/
-├── hooks/                  # Native: voice recorder, auth session, task/parking-lot stores, onboarding flag
-├── theme/                  # Native: colors.js tokens, icons.ts
-├── utils/                  # audio.ts (base64), haptics.ts, focus-href.ts (native)
-├── services/               # api.ts, api-client.ts, firebase.ts, storage.ts (native)
-├── public/images/          # Static web assets
-├── src/                    # Web UI (React DOM + Tailwind v4)
-│   ├── web-app/app.tsx     # Main web application container
-│   ├── types/index.ts      # Universal TypeScript interfaces (MicroTask, EnergyLevel, etc.)
-│   ├── data/               # categories.ts, seed-data.ts
-│   ├── services/           # api, firebase, auth, tasks, parking-lot, ambient, sound
-│   ├── shared/             # Cross-feature hooks, types, consts, utils
-│   └── features/           # braindump/, focus/, stats/, tasks/, unstick/
-├── app.json                # Expo config (web server output, permissions)
-├── package.json            # Single dependency manifest (bun.lock)
-├── metro.config.js         # NativeWind for native; drops global.css on web
-├── postcss.config.js       # Tailwind v4 for src/index.css
-├── tailwind.config.js      # NativeWind (Tailwind v3) theme for native
-├── firebase-applet-config.json # Firestore & Firebase Auth credentials
-├── firestore.rules         # Hardened Firestore security rules
-└── docs/
-    ├── firebase-blueprint.json # Firestore schema definitions
-    ├── security_spec.md    # Dirty Dozen attack vectors & validation rules
-    └── design/             # UI checkup and smell reports (md + html)
+â”œâ”€â”€ app/                    # Expo Router routes
+â”‚   â”œâ”€â”€ _layout.tsx         # Web: Head + Slot; native: splash hold, AppProvider, NativeStack
+â”‚   â”œâ”€â”€ +html.tsx           # Web document shell
+â”‚   â”œâ”€â”€ index.tsx           # Web: components/web-app; native: screens/main-screen
+â”‚   â”œâ”€â”€ focus.tsx           # Web: components/web-app; native: screens/focus/focus
+â”‚   â”œâ”€â”€ unstick.tsx         # Web: components/web-app; native: screens/unstick/unstick
+â”‚   â”œâ”€â”€ onboarding.tsx      # Web: components/web-app; native: screens/onboarding/onboarding
+â”‚   â”œâ”€â”€ [...rest].tsx       # Unknown paths. Web: components/web-app (HTTP 200); native: link home
+â”‚   â”œâ”€â”€ _sitemap.tsx        # Replaces Expo's sitemap with [...rest]
+â”‚   â””â”€â”€ api/                # untangle, transcribe-audio, breakdown-task, unstick-me (+api.ts)
+â”œâ”€â”€ server/gemini.ts        # Shared Gemini client for API routes
+â”œâ”€â”€ components/
+â”‚   â”œâ”€â”€ web-app.tsx         # 'use dom' entry that mounts src/web-app/app.tsx
+â”‚   â”œâ”€â”€ task-card-mobile.tsx
+â”‚   â”œâ”€â”€ app-provider/, native-stack/  # Native state provider and Stack config
+â”‚   â””â”€â”€ button/, text-field/, option-row/, screen/, status-banner/  # Native UI primitives
+â”œâ”€â”€ screens/                # Native UI: main-screen/, focus/, unstick/, onboarding/
+â”œâ”€â”€ hooks/                  # Native: voice recorder, auth session, task/parking-lot stores, onboarding flag
+â”œâ”€â”€ theme/                  # Native: colors.js tokens, icons.ts
+â”œâ”€â”€ utils/                  # audio.ts (base64), haptics.ts, focus-href.ts (native)
+â”œâ”€â”€ services/               # api.ts, api-client.ts, firebase.ts, storage.ts (native)
+â”œâ”€â”€ public/images/          # Static web assets
+â”œâ”€â”€ src/                    # Web UI (React DOM + Tailwind v4)
+â”‚   â”œâ”€â”€ web-app/app.tsx     # Main web application container
+â”‚   â”œâ”€â”€ types/index.ts      # Universal TypeScript interfaces (MicroTask, EnergyLevel, etc.)
+â”‚   â”œâ”€â”€ data/               # categories.ts, seed-data.ts
+â”‚   â”œâ”€â”€ services/           # api, firebase, auth, tasks, parking-lot, ambient, sound
+â”‚   â”œâ”€â”€ shared/             # Cross-feature hooks, types, consts, utils
+â”‚   â””â”€â”€ features/           # braindump/, focus/, stats/, tasks/, unstick/
+â”œâ”€â”€ app.json                # Expo config (web server output, permissions)
+â”œâ”€â”€ package.json            # Single dependency manifest (bun.lock)
+â”œâ”€â”€ metro.config.js         # NativeWind for native; drops global.css on web
+â”œâ”€â”€ postcss.config.js       # Tailwind v4 for src/index.css
+â”œâ”€â”€ tailwind.config.js      # NativeWind (Tailwind v3) theme for native
+â”œâ”€â”€ firebase-applet-config.json # Firestore & Firebase Auth credentials
+â”œâ”€â”€ firebase-blueprint.json # Firestore schema definitions
+â”œâ”€â”€ firestore.rules         # Hardened Firestore security rules
+â””â”€â”€ security_spec.md        # Dirty Dozen attack vectors & validation rules
 ```
 
 ---
@@ -132,7 +130,7 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, the
 
 1. **Audio Base64 Encoding for Mobile Dictation**:
 
-- Native dictation prefers on-device recognition (`services/on-device-speech.native.ts`). The server path still uses `utils/audio.ts` + `transcribeAudio()` when on-device is unavailable.
+- `utils/audio.ts` reads the recording with `FileSystem.readAsStringAsync(uri, { encoding: Base64 })`; `hooks/use-voice-recorder.ts` passes it to `transcribeAudio()`.
 
 2. **Native Firestore Sync**:
 
@@ -150,7 +148,7 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, the
 
 2. **Context-Aware Calendar / Time-Blocking Integration**:
 
-- Allow dragging steps directly into open calendar gaps without cluttering primary calendars.
+- Allow dragging micro-tasks directly into open calendar gaps without cluttering primary calendars.
 
 3. **Offline-First Synchronization**:
 

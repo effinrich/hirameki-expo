@@ -30,7 +30,7 @@ export default function UnstickScreen() {
         <Screen>
           <Text className="text-title2 font-bold text-text-primary">Nothing to pick from yet</Text>
           <Text className="text-body text-text-secondary">
-            Do a quick brain dump first. Then Untangle can pick the easiest step for you.
+            Do a quick brain dump first. Then Hira can pick the easiest step for you.
           </Text>
           <Button label="Back to brain dump" size="lg" onPress={() => router.back()} />
         </Screen>
@@ -73,7 +73,7 @@ export default function UnstickScreen() {
           <>
             <View className="gap-2">
               <Text className="text-title2 font-bold text-text-primary" accessibilityRole="header">
-                Let Untangle decide
+                Let Hira decide
               </Text>
               <Text className="text-body text-text-secondary">
                 Deciding burns energy you don’t have right now. Tell us how your brain feels and

@@ -1,6 +1,6 @@
 import { and, eq, lower } from "@tanstack/db"
 import { useLiveQuery } from "@tanstack/react-db"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from "react"
 import { AccessibilityInfo, TextInput } from "react-native"
 
 import { useAppState } from "../../hooks/app-context"
@@ -24,7 +24,7 @@ export function useBrainDump(onUntangled: (tasks: MicroTask[]) => void) {
   const [text, setText] = useState("")
   const [status, setStatus] = useState<UntangleStatus>({ state: "idle" })
   const [emptyError, setEmptyError] = useState(false)
-  const inputRef = useRef<TextInput>(null)
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null)
   const voice = useVoiceRecorder((spoken) => {
     setText((prev) => (prev ? `${prev} ${spoken}` : spoken))
     setEmptyError(false)
@@ -159,10 +159,12 @@ export function useDeleteWithUndo(
     onDelete(task.id)
     setDeleted(snapshot)
     AccessibilityInfo.announceForAccessibility(deletedAnnouncement(snapshot))
-    void AccessibilityInfo.isScreenReaderEnabled().catch(() => false).then((screenReaderOn) => {
-      if (generation.current !== current) return
-      timer.current = setTimeout(() => setDeleted(null), undoDurationMs(screenReaderOn))
-    })
+    void AccessibilityInfo.isScreenReaderEnabled()
+      .catch(() => false)
+      .then((screenReaderOn) => {
+        if (generation.current !== current) return
+        timer.current = setTimeout(() => setDeleted(null), undoDurationMs(screenReaderOn))
+      })
   }
 
   const undo = () => {

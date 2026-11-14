@@ -2,50 +2,44 @@ import React from "react"
 import { Text, View } from "react-native"
 
 import { Button } from "../../../components/button/button"
-import { useAccessibleAnnouncement } from "../../../hooks/use-accessible-announcement"
-import { Check, Pause, Play } from "../../../theme/icons"
-import { formatTimer, spokenTime, timerToggleLabel } from "../utils"
+import { Pause, Play } from "../../../theme/icons"
+import { formatTimer, spokenTime } from "../utils"
 
 interface FocusTimerProps {
   secondsRemaining: number
   totalSeconds: number
   isRunning: boolean
-  hasStarted: boolean
-  needsPermission: boolean
   onToggleRunning: () => void
-  onComplete: () => void
+  onAddMinutes: (mins: number) => void
 }
 
+// Quiet cockpit timer: cue + progress, never louder than the spark. Pause is secondary to Claim.
 export function FocusTimer({
   secondsRemaining,
   totalSeconds,
   isRunning,
-  hasStarted,
-  needsPermission,
   onToggleRunning,
-  onComplete,
+  onAddMinutes,
 }: FocusTimerProps) {
   const timeUp = secondsRemaining <= 0
-  const progress = totalSeconds > 0 ? 1 - secondsRemaining / totalSeconds : 1
+  const progress =
+    totalSeconds > 0 ? Math.min(1, Math.max(0, 1 - secondsRemaining / totalSeconds)) : 1
   const status = timeUp
-    ? "Time's up. Nice work."
-    : !hasStarted
-      ? "Ready when you are"
-      : isRunning
-        ? "Focusing"
-        : "Paused"
-  useAccessibleAnnouncement(status)
+    ? "Time's up. Keep going or finish when you're ready."
+    : isRunning
+      ? "Focusing on one thing"
+      : "Paused — resume when ready"
 
   return (
-    <View className="gap-6">
+    <View className="gap-4">
       <View className="items-center gap-2">
         <Text
           accessibilityRole="timer"
           accessibilityLabel={spokenTime(secondsRemaining)}
-          maxFontSizeMultiplier={1.5}
+          maxFontSizeMultiplier={1.4}
           adjustsFontSizeToFit
           numberOfLines={1}
-          className="text-display font-bold text-text-primary"
+          className="text-title1 font-bold text-text-secondary"
           style={{ fontVariant: ["tabular-nums"] }}
         >
           {formatTimer(Math.max(secondsRemaining, 0))}
@@ -53,38 +47,40 @@ export function FocusTimer({
         <Text className="text-callout text-text-secondary" accessibilityLiveRegion="polite">
           {status}
         </Text>
-        <View className="w-full h-2 rounded-full bg-raised overflow-hidden" accessible={false}>
+        <View
+          className="w-full h-2 rounded-full bg-raised overflow-hidden"
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityValue={{
+            min: 0,
+            max: 100,
+            now: Math.round(progress * 100),
+          }}
+        >
           <View className="h-full bg-accent" style={{ width: `${Math.round(progress * 100)}%` }} />
         </View>
-        {needsPermission ? (
-          <Text className="text-footnote text-text-secondary text-center">
-            When you start, Untangle asks once to send a notification, so you’ll know when time’s up
-            even if you leave the app.
-          </Text>
-        ) : null}
       </View>
 
-      <View className="flex-row flex-wrap gap-3">
-        {!timeUp ? (
+      {!timeUp ? (
+        <View className="flex-row gap-3">
           <Button
-            label={timerToggleLabel(hasStarted, isRunning)}
+            label={isRunning ? "Pause" : "Resume"}
             icon={isRunning ? Pause : Play}
-            variant={hasStarted ? "secondary" : "primary"}
+            variant="secondary"
             size="lg"
             onPress={onToggleRunning}
-            className="flex-1 min-w-[140px]"
+            className="flex-1"
           />
-        ) : null}
-        <Button
-          label="Mark done"
-          accessibilityHint="Completes this step and closes focus"
-          icon={Check}
-          variant="success"
-          size="lg"
-          onPress={onComplete}
-          className="flex-1 min-w-[140px]"
-        />
-      </View>
+          <Button
+            label="+5 min"
+            variant="ghost"
+            size="lg"
+            onPress={() => onAddMinutes(5)}
+            accessibilityHint="Extends the sprint without pressure"
+            className="min-w-[96px]"
+          />
+        </View>
+      ) : null}
     </View>
   )
 }

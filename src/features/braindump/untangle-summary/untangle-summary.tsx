@@ -12,7 +12,7 @@ export const UntangleSummary: React.FC<UntangleSummaryProps> = ({ summary, onDis
     <div className="p-4 bg-amber-400/10 border border-amber-400/20 rounded-xl text-xs text-amber-200 flex items-start gap-3">
       <Sparkles className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
       <div className="flex-1">
-        <span className="font-semibold block text-amber-300">Untangled Rationale:</span>
+        <span className="font-semibold block text-amber-300">Plan rationale:</span>
         <p className="mt-0.5 leading-relaxed">{summary}</p>
       </div>
       <button

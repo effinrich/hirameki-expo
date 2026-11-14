@@ -14,6 +14,19 @@ module.exports = {
     extend: {
       colors: {
         ...tokens,
+        // Nested groups so `bg-danger-muted` / `text-accent-text` resolve.
+        // Flat `danger` / `accent` strings otherwise steal the name and the
+        // `-muted` / `-text` suffixes are parsed as invalid opacity modifiers.
+        danger: {
+          DEFAULT: tokens.danger,
+          text: tokens["danger-text"],
+          muted: tokens["danger-muted"],
+        },
+        accent: {
+          DEFAULT: tokens.accent,
+          text: tokens["accent-text"],
+          muted: tokens["accent-muted"],
+        },
         amber: {
           300: "#fcd34d",
           400: "#fbbf24",

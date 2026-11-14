@@ -1,45 +1,52 @@
-import { Layers, X } from "lucide-react"
+import { Layers, X, Zap } from "lucide-react"
 import React from "react"
+
+import { FOCUS_RING, PARKING_LOT_LABEL } from "../consts"
 
 interface FocusTopBarProps {
   showParkingLot: boolean
   parkingLotCount: number
+  parkingLotId: string
   onToggleParkingLot: () => void
-  onClose: () => void
+  onLeave: () => void
 }
 
 export const FocusTopBar: React.FC<FocusTopBarProps> = ({
   showParkingLot,
   parkingLotCount,
+  parkingLotId,
   onToggleParkingLot,
-  onClose,
+  onLeave,
 }) => {
   return (
-    <div className="w-full flex items-center justify-between gap-4 mb-6">
-      <div className="flex items-center gap-2 text-sm text-neutral-500">
-        <Layers className="w-4 h-4" aria-hidden="true" />
-        <span>Focus</span>
+    <div className="w-full flex items-center justify-between gap-2 mb-5">
+      <div className="flex items-center gap-1.5 text-xs font-medium text-neutral-400">
+        <Zap className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
+        <span className="hidden sm:inline">One thing</span>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5">
         <button
           type="button"
           onClick={onToggleParkingLot}
           aria-expanded={showParkingLot}
-          className={`min-h-11 px-3 rounded-md border text-sm transition-colors flex items-center gap-2 ${
+          aria-controls={parkingLotId}
+          className={`min-h-9 px-3 text-xs rounded-lg border transition-colors flex items-center gap-1.5 ${FOCUS_RING} ${
             showParkingLot
-              ? "border-neutral-600 text-neutral-100"
-              : "border-neutral-800 text-neutral-300 hover:text-neutral-100"
+              ? "bg-amber-400/15 border-amber-400/40 text-amber-200"
+              : "bg-neutral-800/80 border-neutral-700 text-neutral-300 hover:text-neutral-50"
           }`}
         >
-          <span>Parked thoughts ({parkingLotCount})</span>
+          <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>{`${PARKING_LOT_LABEL} (${parkingLotCount})`}</span>
         </button>
 
         <button
           type="button"
-          onClick={onClose}
-          aria-label="Close focus session"
-          className="w-11 h-11 flex items-center justify-center rounded-md text-neutral-400 hover:text-neutral-100 transition-colors"
+          onClick={onLeave}
+          aria-label="Leave focus"
+          title="Leave focus"
+          className={`w-9 h-9 flex items-center justify-center rounded-lg text-neutral-400 hover:text-neutral-50 hover:bg-neutral-800 transition-colors ${FOCUS_RING}`}
         >
           <X className="w-5 h-5" aria-hidden="true" />
         </button>

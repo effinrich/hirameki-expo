@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react"
+import React, { ComponentRef, useRef, useState } from "react"
 import { AccessibilityInfo, TextInput, View } from "react-native"
 
 import { Button } from "../../../components/button/button"
@@ -15,7 +15,7 @@ interface MainAddStepProps {
 // Works without AI or an account, so guests always have a way to add a step.
 export function MainAddStep({ onAdd }: MainAddStepProps) {
   const stacked = useStackedLayout()
-  const inputRef = useRef<TextInput>(null)
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null)
   const [open, setOpen] = useState(false)
   const [text, setText] = useState("")
   const [emptyError, setEmptyError] = useState(false)

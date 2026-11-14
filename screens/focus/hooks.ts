@@ -1,83 +1,39 @@
 import * as Notifications from "expo-notifications"
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { Platform } from "react-native"
 
-import { logError } from "../../src/shared/utils/logger"
 import * as Haptics from "../../utils/haptics"
-import { NotificationPermissionState } from "./types"
-import { focusStartMode, parseFocusSeconds, permissionStateFrom } from "./utils"
+import { UNDO_WINDOW_MS } from "./consts"
+import { ClaimCommitReason } from "./types"
+import { parseFocusSeconds } from "./utils"
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowAlert: true,
     shouldPlaySound: true,
     shouldSetBadge: false,
+    shouldShowBanner: true,
+    shouldShowList: true,
   }),
 })
 
-// Reads the permission without prompting; only `request` shows the system alert.
-function useNotificationPermission() {
-  const [state, setState] = useState<NotificationPermissionState>(
-    Platform.OS === "web" ? "denied" : "checking",
-  )
-
-  useEffect(() => {
-    if (Platform.OS === "web") return undefined
-    let cancelled = false
-    Notifications.getPermissionsAsync()
-      .then((response) => {
-        if (!cancelled) setState(permissionStateFrom(response))
-      })
-      .catch((error) => {
-        logError("Failed to read notification permission:", error)
-        if (!cancelled) setState("denied")
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  const request = async () => {
-    try {
-      setState(permissionStateFrom(await Notifications.requestPermissionsAsync()))
-    } catch (error) {
-      logError("Failed to request notification permission:", error)
-      setState("denied")
-    }
-  }
-
-  return { state, request }
-}
-
-// Countdown plus a local push notification scheduled for when the sprint ends
-export function useFocusTimer(
-  title: string | undefined,
-  minutes: string | undefined,
-  hasTask: boolean,
-) {
-  const permission = useNotificationPermission()
-  const startMode = focusStartMode(permission.state, hasTask)
+// Countdown plus a gentle end-of-sprint nudge. Nothing runs (and no permission ask) until start().
+export function useFocusTimer(title: string | undefined, minutes: string | undefined) {
   const notificationIdRef = useRef<string | null>(null)
   const secondsRemainingRef = useRef(parseFocusSeconds(minutes))
 
   const [secondsRemaining, setSecondsRemaining] = useState(parseFocusSeconds(minutes))
-  const [hasStarted, setHasStarted] = useState(false)
   const [isRunning, setIsRunning] = useState(false)
+  const [hasStarted, setHasStarted] = useState(false)
+  const [addedMinutes, setAddedMinutes] = useState(0)
   useEffect(() => {
     secondsRemainingRef.current = secondsRemaining
   }, [secondsRemaining])
 
+  // The task loads after mount; keep the sprint length in sync until the session starts.
   useEffect(() => {
-    if (hasStarted || startMode !== "auto") return
-    setSecondsRemaining(parseFocusSeconds(minutes))
-    setHasStarted(true)
-    setIsRunning(true)
-  }, [hasStarted, startMode, minutes])
-
-  // A step deleted mid-sprint stops its countdown, which also cancels the notification.
-  useEffect(() => {
-    if (!hasTask) setIsRunning(false)
-  }, [hasTask])
+    if (!hasStarted) setSecondsRemaining(parseFocusSeconds(minutes))
+  }, [minutes, hasStarted])
 
   useEffect(() => {
     let cancelled = false
@@ -96,12 +52,20 @@ export function useFocusTimer(
       if (notificationIdRef.current) {
         await Notifications.cancelScheduledNotificationAsync(notificationIdRef.current)
       }
-      if (cancelled || secondsRemainingRef.current <= 0 || permission.state !== "granted") return
+      if (cancelled || secondsRemainingRef.current <= 0) return
 
+      const { status: existingStatus } = await Notifications.getPermissionsAsync()
+      const status =
+        existingStatus === "granted"
+          ? existingStatus
+          : (await Notifications.requestPermissionsAsync()).status
+      if (cancelled || status !== "granted") return
+
+      // Nudge, not alarm — friendly copy for ADHD time blindness (Gravitywell / dubbii).
       const notificationId = await Notifications.scheduleNotificationAsync({
         content: {
-          title: "Time is up! ⚡",
-          body: `Your focus sprint "${title ?? "your next step"}" is complete. Claim your dopamine!`,
+          title: "Sprint nudge",
+          body: `Time's soft stop for "${title ?? "your next step"}". Finish when you're ready.`,
           sound: true,
         },
         trigger: {
@@ -117,19 +81,19 @@ export function useFocusTimer(
     }
 
     updateScheduledNotification().catch((error) => {
-      logError("Failed to update focus notification:", error)
+      console.error("Failed to update focus notification:", error)
     })
 
     return () => {
       cancelled = true
     }
-  }, [isRunning, title, permission.state])
+  }, [isRunning, title, addedMinutes])
 
   useEffect(() => {
     return () => {
       if (notificationIdRef.current) {
         Notifications.cancelScheduledNotificationAsync(notificationIdRef.current).catch((error) => {
-          logError("Failed to cancel focus notification:", error)
+          console.error("Failed to cancel focus notification:", error)
         })
       }
     }
@@ -141,7 +105,7 @@ export function useFocusTimer(
       interval = setInterval(() => {
         setSecondsRemaining((prev) => prev - 1)
       }, 1000)
-    } else if (secondsRemaining === 0) {
+    } else if (secondsRemaining === 0 && isRunning) {
       setIsRunning(false)
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
     }
@@ -150,18 +114,94 @@ export function useFocusTimer(
     }
   }, [isRunning, secondsRemaining])
 
-  // Before the first run, Start asks for permission; the answer flips startMode to "auto".
-  const toggleRunning = () => {
+  const start = () => {
+    setHasStarted(true)
+    setIsRunning(true)
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
-    if (hasStarted) setIsRunning(!isRunning)
-    else if (startMode === "ask-first") void permission.request()
+  }
+
+  const toggleRunning = () => {
+    setIsRunning(!isRunning)
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+  }
+
+  const addMinutes = (mins: number) => {
+    setSecondsRemaining((prev) => prev + mins * 60)
+    setAddedMinutes((prev) => prev + mins)
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
   }
 
   return {
     secondsRemaining,
     isRunning,
+    setIsRunning,
     hasStarted,
-    needsPermission: startMode === "ask-first",
+    start,
     toggleRunning,
+    addMinutes,
   }
+}
+
+// Soft undo: reward now; write once after the window. Leave/unmount cancels (never surprise-saves).
+export function useClaimUndo(onCommit: (reason: ClaimCommitReason) => void) {
+  const [isPending, setIsPending] = useState(false)
+  const [secondsLeft, setSecondsLeft] = useState(0)
+  const pendingRef = useRef(false)
+  const committedRef = useRef(false)
+  const onCommitRef = useRef(onCommit)
+  const deadlineRef = useRef(0)
+
+  useEffect(() => {
+    onCommitRef.current = onCommit
+  })
+
+  const commit = useCallback((reason: ClaimCommitReason) => {
+    if (!pendingRef.current || committedRef.current) return
+    committedRef.current = true
+    pendingRef.current = false
+    setIsPending(false)
+    setSecondsLeft(0)
+    onCommitRef.current(reason)
+  }, [])
+
+  useEffect(() => {
+    if (!isPending) return
+    deadlineRef.current = Date.now() + UNDO_WINDOW_MS
+    setSecondsLeft(Math.ceil(UNDO_WINDOW_MS / 1000))
+
+    const tick = setInterval(() => {
+      const left = Math.max(0, Math.ceil((deadlineRef.current - Date.now()) / 1000))
+      setSecondsLeft(left)
+    }, 250)
+
+    const timeout = setTimeout(() => commit("timeout"), UNDO_WINDOW_MS)
+    return () => {
+      clearInterval(tick)
+      clearTimeout(timeout)
+    }
+  }, [isPending, commit])
+
+  // Swipe-away while pending cancels the win — accidental exits must not save (ADHD forgiveness).
+  useEffect(
+    () => () => {
+      if (pendingRef.current && !committedRef.current) {
+        pendingRef.current = false
+      }
+    },
+    [],
+  )
+
+  const claim = () => {
+    if (committedRef.current || pendingRef.current) return
+    pendingRef.current = true
+    setIsPending(true)
+  }
+
+  const undo = () => {
+    pendingRef.current = false
+    setIsPending(false)
+    setSecondsLeft(0)
+  }
+
+  return { isPending, secondsLeft, claim, undo, commit }
 }

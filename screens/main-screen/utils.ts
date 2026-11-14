@@ -54,7 +54,7 @@ export function composerBanner(
         : {
             tone: "info",
             title: status.message,
-            message: "Untangle's AI needs a Google account. Your text is still here.",
+            message: "Hira's AI needs a Google account. Your text is still here.",
             action: "sign-in",
           }
     case "offline":

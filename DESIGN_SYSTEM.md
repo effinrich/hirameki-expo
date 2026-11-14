@@ -1,16 +1,16 @@
-# Untangle Design System (ADHD-First & Universal)
+# Hira Design System (ADHD-First & Universal)
 
 > **Core Thesis:** Cognitive friction is the enemy of executive function. The design system rejects clutter, moralizing productivity cliches (red overdue badges, shame streaks), and dense unchunked text. Every visual element exists to **lower cognitive initiation barriers** and **deliver immediate dopamine upon physical action**.
 
 ---
 
-## 1. Brand Identity & The Untangled Emblem
+## 1. Brand Identity & The Hira Emblem
 
 ### The Logo Concept: _"From Knot to Vector"_
 
 - **Symbolism**: The logo consists of a continuous, fluid ribbon line that begins as a tangled, dense cognitive loop on the left (the overwhelmed mind) and seamlessly resolves and straightens out into a luminous, linear golden trajectory on the right, punctuated by an action spark (`✦`).
-- **Assets**: No logo component or master image is checked in yet. The header (`src/web-app/partials/app-header.tsx`) renders the text wordmark only.
-- **Wordmark**: `Untangle` in `font-bold tracking-tight`, accompanied by the neutral subheading `ADHD Brain Dump & Priority Areas`.
+- **Assets**: `assets/icon.png`, `assets/adaptive-icon.png`, `assets/splash-icon.png`, `assets/favicon.png`, plus web `apple-touch-icon.png` / `icon-*.png` / `og-image.png`. The header (`src/web-app/partials/app-header.tsx`) still renders the text wordmark.
+- **Wordmark**: `Hira` in `font-bold tracking-tight`, accompanied by the neutral subheading `ADHD Brain Dump & Priority Areas`. Origin note only: Hira comes from *hirameki* (ひらめき, flash of insight).
 
 ---
 
