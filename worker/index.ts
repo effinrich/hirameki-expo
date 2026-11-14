@@ -1,0 +1,38 @@
+import { POST as postBreakdown } from "../app/api/breakdown-task+api"
+import { POST as postTranscribe } from "../app/api/transcribe-audio+api"
+import { POST as postUnstick } from "../app/api/unstick-me+api"
+import { POST as postUntangle } from "../app/api/untangle+api"
+import { configureAiGuard } from "../server/ai-guard"
+import { AI_RATE_LIMIT_MAX, AI_RATE_LIMIT_WINDOW_MS } from "../server/consts"
+import { createDurableObjectRateLimiter, RateLimitDurableObject } from "./rate-limit-durable"
+import { handleApiRequest } from "./router"
+import type { WorkerEnv } from "./types"
+
+export { RateLimitDurableObject }
+
+const handlers = {
+  "/api/untangle": postUntangle,
+  "/api/unstick-me": postUnstick,
+  "/api/breakdown-task": postBreakdown,
+  "/api/transcribe-audio": postTranscribe,
+}
+
+export default {
+  async fetch(request: Request, env: WorkerEnv): Promise<Response> {
+    configureAiGuard({
+      rateLimiter: createDurableObjectRateLimiter(
+        env.RATE_LIMIT,
+        AI_RATE_LIMIT_MAX,
+        AI_RATE_LIMIT_WINDOW_MS,
+      ),
+    })
+
+    const path = new URL(request.url).pathname
+    if (!path.startsWith("/api")) {
+      if (env.ASSETS) return env.ASSETS.fetch(request)
+      return new Response("Not Found", { status: 404 })
+    }
+
+    return handleApiRequest(request, handlers)
+  },
+}

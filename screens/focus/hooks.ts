@@ -1,6 +1,7 @@
+import * as Notifications from "expo-notifications"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Platform } from "react-native"
-import * as Notifications from "expo-notifications"
+
 import * as Haptics from "../../utils/haptics"
 import { UNDO_WINDOW_MS } from "./consts"
 import { ClaimCommitReason } from "./types"
@@ -106,7 +107,7 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
       }, 1000)
     } else if (secondsRemaining === 0 && isRunning) {
       setIsRunning(false)
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
     }
     return () => {
       if (interval) clearInterval(interval)
@@ -116,18 +117,18 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
   const start = () => {
     setHasStarted(true)
     setIsRunning(true)
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
   }
 
   const toggleRunning = () => {
     setIsRunning(!isRunning)
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
   }
 
   const addMinutes = (mins: number) => {
     setSecondsRemaining((prev) => prev + mins * 60)
     setAddedMinutes((prev) => prev + mins)
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
   }
 
   return {

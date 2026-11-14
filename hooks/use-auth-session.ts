@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react"
 import * as Google from "expo-auth-session/providers/google"
 import * as WebBrowser from "expo-web-browser"
 import { onAuthStateChanged, User } from "firebase/auth"
+import { useEffect, useState } from "react"
+
 import { auth, signInWithGoogleCredential, signOutUser } from "../services/firebase"
 import {
   googleAndroidClientId,

@@ -1,5 +1,6 @@
-import React, { useId, useState } from "react"
 import { ChevronDown, Volume2 } from "lucide-react"
+import React, { useId, useState } from "react"
+
 import { AmbientSoundType } from "../../../../types"
 import { AMBIENT_SOUND_LABELS, AMBIENT_SOUND_TYPES, FOCUS_RING } from "../consts"
 

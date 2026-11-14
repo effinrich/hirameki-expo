@@ -1,5 +1,6 @@
 import { eq } from "@tanstack/db"
 import { useLiveQuery } from "@tanstack/react-db"
+
 import type { MicroTask } from "../services/api"
 import type { ParkedThought } from "../services/db/types"
 import { useAppState } from "./app-context"
@@ -30,16 +31,18 @@ export function useOpenTasks(): MicroTask[] {
   }).data
 }
 
-export function useTask(id: string | undefined): MicroTask | undefined {
+/** One task by id; `ready` tells a missing task apart from one still loading. */
+export function useTask(id: string | undefined): { task: MicroTask | undefined; ready: boolean } {
   const { collections } = useAppState()
-  return useLiveQuery({
+  const { data, isReady } = useLiveQuery({
     queryKey: ["task", collections.tasks.id, id],
     query: (q) =>
       q
         .from({ task: collections.tasks })
         .where(({ task }) => eq(task.id, id ?? ""))
         .findOne(),
-  }).data
+  })
+  return { task: data, ready: isReady }
 }
 
 /** Parked thoughts, newest first. */

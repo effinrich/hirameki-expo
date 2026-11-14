@@ -1,5 +1,7 @@
-import { Platform } from "react-native"
 import * as ExpoHaptics from "expo-haptics"
+import { Platform } from "react-native"
+
+import { logWarn } from "../src/shared/utils/logger"
 
 export { ImpactFeedbackStyle, NotificationFeedbackType } from "expo-haptics"
 
@@ -10,7 +12,7 @@ export const impactAsync = async (
   try {
     await ExpoHaptics.impactAsync(style)
   } catch (error) {
-    console.warn("Haptics impactAsync error:", error)
+    logWarn("Haptics impactAsync error:", error)
   }
 }
 
@@ -21,7 +23,7 @@ export const notificationAsync = async (
   try {
     await ExpoHaptics.notificationAsync(type)
   } catch (error) {
-    console.warn("Haptics notificationAsync error:", error)
+    logWarn("Haptics notificationAsync error:", error)
   }
 }
 
@@ -30,6 +32,6 @@ export const selectionAsync = async (): Promise<void> => {
   try {
     await ExpoHaptics.selectionAsync()
   } catch (error) {
-    console.warn("Haptics selectionAsync error:", error)
+    logWarn("Haptics selectionAsync error:", error)
   }
 }

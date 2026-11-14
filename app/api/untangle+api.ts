@@ -1,5 +1,11 @@
 import { Type } from "@google/genai"
-import { ai, apiKey } from "../../server/gemini"
+
+import { guardAiRequest, parseJsonBody } from "../../server/ai-guard"
+import { JSON_BODY_MAX_BYTES } from "../../server/consts"
+import { getAi, getGeminiApiKey } from "../../server/gemini"
+import { responseForGeminiError } from "../../server/gemini-errors"
+import { logError } from "../../src/shared/utils/logger"
+import { asRecord, optionalString } from "../../src/shared/utils/unknown"
 
 interface DeconstructedTask {
   id: string
@@ -14,19 +20,21 @@ interface DeconstructedTask {
 
 // 1. Untangle Brain Dump endpoint
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => ({}))
+  const guarded = await guardAiRequest(request, JSON_BODY_MAX_BYTES)
+  if (!guarded.ok) return guarded.response
+  const body = asRecord(parseJsonBody(guarded.bodyText))
+  const rawDump = optionalString(body.rawDump)
+  const userEnergyPreference = optionalString(body.userEnergyPreference)
   try {
-    const { rawDump, userEnergyPreference } = body
-
     if (!rawDump || typeof rawDump !== "string" || !rawDump.trim()) {
       return Response.json({ error: "Please provide a brain dump text." }, { status: 400 })
     }
 
-    if (!apiKey) {
+    if (!getGeminiApiKey()) {
       // Graceful fallback for offline / mock dev mode if API key is not present
       const fallbackTasks = generateFallbackUntangle(rawDump)
       return Response.json({
-        summary: "Parsed from your thoughts into quick micro-actions.",
+        summary: "Parsed from your thoughts into quick steps.",
         tasks: fallbackTasks,
       })
     }
@@ -34,14 +42,14 @@ export async function POST(request: Request) {
     const prompt = `You are an expert ADHD Executive Function coach and productivity architect.
 The user just provided a chaotic, overwhelming "brain dump" of thoughts, tasks, worries, or to-dos.
 ADHD brains get paralyzed by ambiguous, large tasks. Your job is to:
-1. Untangle this into concrete, bite-sized MICRO-TASKS (ideally 3 to 20 minutes each).
+1. Untangle this into concrete, bite-sized steps (ideally 3 to 20 minutes each).
 2. For each task, extract the EXACT "First Physical Step" (the frictionless spark action, e.g. "Pick up your phone and open the banking app", "Open Chrome and search for John's email", "Stand up and grab a trash bag").
 3. Assign realistic estimatedMinutes (e.g., 3, 5, 10, 15, 20, 25).
 4. Assign energyLevel: "low" (brain fried/lazy), "medium" (standard), or "high" (requires hyperfocus/deep creativity).
 5. Assign a concise priority category (e.g. Work, Personal, Health, Finance / Admin, Errands, Creative).
 6. Assign priority: "high", "medium", or "low".
 7. Give a 1-sentence "whyItMatters" that gives a quick dopamine reason or removes anxiety.
-8. Break down any medium/larger task into 2-3 microscopic sequential substeps.
+8. Break down any medium/larger task into 2-3 tiny sequential steps.
 
 User's current state/energy preference: ${userEnergyPreference || "all"}
 User's raw brain dump:
@@ -49,12 +57,12 @@ User's raw brain dump:
 ${rawDump}
 """`
 
-    const response = await ai.models.generateContent({
+    const response = await getAi().models.generateContent({
       model: "gemini-3.8-flash",
       contents: prompt,
       config: {
         systemInstruction:
-          "You transform chaotic ADHD thoughts into actionable, non-intimidating, high-clarity micro-steps.",
+          "You transform chaotic ADHD thoughts into actionable, non-intimidating, high-clarity steps.",
         responseMimeType: "application/json",
         responseSchema: {
           type: Type.OBJECT,
@@ -76,7 +84,7 @@ ${rawDump}
                   },
                   firstPhysicalStep: {
                     type: Type.STRING,
-                    description: "The immediate physical micro-movement to start",
+                    description: "The immediate physical movement to start",
                   },
                   estimatedMinutes: {
                     type: Type.INTEGER,
@@ -102,7 +110,7 @@ ${rawDump}
                   substeps: {
                     type: Type.ARRAY,
                     items: { type: Type.STRING },
-                    description: "2-3 micro mini-steps",
+                    description: "2-3 tiny steps",
                   },
                 },
                 required: [
@@ -129,21 +137,26 @@ ${rawDump}
     const data = JSON.parse(text)
     // Ensure every task has an id
     if (Array.isArray(data.tasks)) {
-      data.tasks = data.tasks.map((t: any, idx: number) => ({
-        ...t,
-        id: t.id || `task_${Date.now()}_${idx}`,
-        energyLevel: ["low", "medium", "high"].includes(t.energyLevel) ? t.energyLevel : "medium",
-        estimatedMinutes: Math.max(1, Number(t.estimatedMinutes) || 10),
-      }))
+      data.tasks = data.tasks.map((raw: unknown, idx: number) => {
+        const task = structuredClone(asRecord(raw))
+        const id = task.id
+        task.id = (typeof id === "string" && id) || `task_${Date.now()}_${idx}`
+        const energy = task.energyLevel
+        task.energyLevel = ["low", "medium", "high"].includes(String(energy)) ? energy : "medium"
+        task.estimatedMinutes = Math.max(1, Number(task.estimatedMinutes) || 10)
+        return task
+      })
     }
 
     return Response.json(data)
-  } catch (err: any) {
-    console.error("Error in /api/untangle:", err)
+  } catch (err: unknown) {
+    const locationResponse = responseForGeminiError(err)
+    if (locationResponse) return locationResponse
+    logError("Error in /api/untangle:", err)
     // Fallback if API call hits quota or fails
-    const fallbackTasks = generateFallbackUntangle(body.rawDump || "")
+    const fallbackTasks = generateFallbackUntangle(rawDump || "")
     return Response.json({
-      summary: "I've structured your brain dump into clean micro-steps.",
+      summary: "I've structured your brain dump into clean steps.",
       tasks: fallbackTasks,
     })
   }

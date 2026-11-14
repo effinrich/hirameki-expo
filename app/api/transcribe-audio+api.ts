@@ -1,4 +1,9 @@
-import { ai, apiKey } from "../../server/gemini"
+import { guardAiRequest, parseJsonBody } from "../../server/ai-guard"
+import { TRANSCRIBE_BODY_MAX_BYTES } from "../../server/consts"
+import { getAi, getGeminiApiKey } from "../../server/gemini"
+import { responseForGeminiError } from "../../server/gemini-errors"
+import { logError } from "../../src/shared/utils/logger"
+import { asRecord, optionalString } from "../../src/shared/utils/unknown"
 
 function transcriptionText(result: unknown): string {
   if (!result || typeof result !== "object") return ""
@@ -52,7 +57,7 @@ function clientError(err: unknown): { status: number; details: string } {
 
 async function transcribeWithInteractions(base64Data: string, mimeType: string) {
   // Dedicated STT model — Interactions API only (generateContent rejects this model).
-  return ai.interactions.create({
+  return getAi().interactions.create({
     model: "gemini-3.5-transcribe",
     input: [
       {
@@ -68,7 +73,7 @@ async function transcribeWithFlash(base64Data: string, mimeType: string) {
   // Fallback when the STT model is rate-limited / overloaded.
   // Expo m4a is AAC-in-MP4; generateContent prefers audio/mp4 for that container.
   const flashMime = mimeType === "audio/m4a" || mimeType === "audio/aac" ? "audio/mp4" : mimeType
-  return ai.models.generateContent({
+  return getAi().models.generateContent({
     model: "gemini-3.8-flash",
     contents: [
       { inlineData: { mimeType: flashMime, data: base64Data } },
@@ -81,13 +86,17 @@ async function transcribeWithFlash(base64Data: string, mimeType: string) {
 
 // Audio transcription via Gemini (Interactions STT, flash generateContent fallback).
 export async function POST(request: Request) {
+  const guarded = await guardAiRequest(request, TRANSCRIBE_BODY_MAX_BYTES)
+  if (!guarded.ok) return guarded.response
   try {
-    const { audioBase64, mimeType } = await request.json().catch(() => ({}))
+    const body = asRecord(parseJsonBody(guarded.bodyText))
+    const audioBase64 = optionalString(body.audioBase64)
+    const mimeType = optionalString(body.mimeType)
     if (!audioBase64) {
       return Response.json({ error: "audioBase64 payload is required" }, { status: 400 })
     }
 
-    if (!apiKey) {
+    if (!getGeminiApiKey()) {
       return Response.json({
         text: "I have so many tasks today: need to respond to the dentist appointment, finish the quarterly budget for work, and clear my desk.",
       })
@@ -110,7 +119,9 @@ export async function POST(request: Request) {
       return Response.json({ text: generateText(fallback) })
     }
   } catch (err: unknown) {
-    console.error("Error in /api/transcribe-audio:", err)
+    const locationResponse = responseForGeminiError(err)
+    if (locationResponse) return locationResponse
+    logError("Error in /api/transcribe-audio:", err)
     const { status, details } = clientError(err)
     return Response.json({ error: "Audio transcription failed", details }, { status })
   }

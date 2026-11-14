@@ -7,7 +7,10 @@ interface AppAuthErrorBannerProps {
 
 export const AppAuthErrorBanner: React.FC<AppAuthErrorBannerProps> = ({ message, onDismiss }) => {
   return (
-    <div className="bg-rose-500/15 border-b border-rose-500/30 px-4 py-2 text-xs text-rose-300 flex items-center justify-between">
+    <div
+      role="alert"
+      className="bg-rose-500/15 border-b border-rose-500/30 px-4 py-2 text-xs text-rose-300 flex items-center justify-between"
+    >
       <span>{message}</span>
       <button
         type="button"

@@ -1,22 +1,27 @@
-import React, { useEffect, useRef, useState } from "react"
-import { Text, View } from "react-native"
 import { Redirect, Stack, useRouter } from "expo-router"
+import React, { useCallback, useEffect, useRef, useState } from "react"
+
+import { LoadingScreen } from "../../components/loading-screen/loading-screen"
 import { Screen } from "../../components/screen/screen"
 import { StatusBanner } from "../../components/status-banner/status-banner"
 import { useAppState } from "../../hooks/app-context"
 import { useTasks } from "../../hooks/use-live-data"
+import { focusHref } from "../../utils/focus-href"
 import { EXAMPLE_DUMP } from "./consts"
-import { useBrainDump, useTaskView } from "./hooks"
+import { useBrainDump, useDeleteWithUndo, useTaskView } from "./hooks"
 import { MainAccountButton } from "./partials/main-account-button"
+import { MainAddStep } from "./partials/main-add-step"
 import { MainComposer } from "./partials/main-composer"
 import { MainEmptyState } from "./partials/main-empty-state"
 import { MainFilterSheet } from "./partials/main-filter-sheet"
+import { MainGreeting } from "./partials/main-greeting"
 import { MainListHeader } from "./partials/main-list-header"
 import { MainStuckCard } from "./partials/main-stuck-card"
 import { MainTaskList } from "./partials/main-task-list"
 import { MainTaskSkeleton } from "./partials/main-task-skeleton"
-import { focusHref } from "../../utils/focus-href"
-import { viewSummary } from "./utils"
+import { MainUndoToast } from "./partials/main-undo-toast"
+import { Greeting } from "./types"
+import { arrivalGreetingFor, buildManualTask, countOpen, viewSummary } from "./utils"
 
 export default function MainScreen() {
   const router = useRouter()
@@ -24,65 +29,55 @@ export default function MainScreen() {
   const dump = useBrainDump(app.addTasks)
   const tasks = useTasks()
   const view = useTaskView(tasks)
-  const [returning, setReturning] = useState(false)
-  const returningCaptured = useRef(false)
+  const undoable = useDeleteWithUndo(app.deleteTask, app.restoreTask)
+  const [arrival, setArrival] = useState<Greeting>(null)
+  const arrivalCaptured = useRef(false)
 
   useEffect(() => {
-    if (!app.dataReady || returningCaptured.current) return
-    returningCaptured.current = true
-    setReturning(tasks.some((task) => !task.completed))
+    if (!app.dataReady || arrivalCaptured.current) return
+    arrivalCaptured.current = true
+    setArrival(arrivalGreetingFor(tasks))
   }, [tasks, app.dataReady])
 
-  if (app.onboardingComplete === null) return null
+  const headerRight = useCallback(
+    () => (
+      <MainAccountButton
+        user={app.user}
+        canSignIn={app.canSignIn}
+        onSignIn={app.signIn}
+        onSignOut={app.signOut}
+        hasUnsyncedChanges={app.hasUnsyncedChanges}
+      />
+    ),
+    [app.user, app.canSignIn, app.signIn, app.signOut, app.hasUnsyncedChanges],
+  )
+
+  if (app.onboardingComplete === null) return <LoadingScreen />
   if (!app.onboardingComplete) return <Redirect href="/onboarding" />
+  if (!app.dataReady) return <LoadingScreen />
 
   const untangling = dump.status.state === "untangling"
   const hasTasks = tasks.length > 0
-
-  // Single dismissible banner slot: at most one shows at a time, syncError first
-  // since it's a data-safety issue (unsynced change may be undone).
-  // gstack-shortcut(dec-ios-design-review-home-density): priority order isn't
-  // specified by the report, chosen for data-safety over sign-in friction.
-  const bannerProps = app.syncError
-    ? {
-        title: "A change didn't save",
-        message: `It may have been undone, so check your tasks and try again. (${app.syncError})`,
-        actionLabel: "Dismiss",
-        onAction: app.clearSyncError,
-      }
-    : app.signInError
-      ? {
-          title: "Sign-in didn't work",
-          message: app.signInError,
-          actionLabel: "Dismiss",
-          onAction: app.clearSignInError,
-        }
-      : null
+  const openCount = countOpen(tasks)
 
   return (
     <>
-      <Stack.Screen
-        options={{
-          headerRight: () => (
-            <MainAccountButton
-              user={app.user}
-              canSignIn={app.canSignIn}
-              onSignIn={app.signIn}
-              onSignOut={app.signOut}
-              hasUnsyncedChanges={app.hasUnsyncedChanges}
-            />
-          ),
-        }}
-      />
+      <Stack.Screen options={{ headerRight }} />
       <Screen>
-        {returning && view.openTasks.length > 0 ? (
-          <Text className="text-callout text-text-secondary -mt-2">
-            Welcome back. {view.openTasks.length} {view.openTasks.length === 1 ? "step is" : "steps are"}{" "}
-            waiting when you’re ready.
-          </Text>
+        <MainGreeting greeting={arrival} openCount={openCount} />
+
+        {app.signInError ? (
+          <StatusBanner title="Sign-in didn't work" message={app.signInError} />
         ) : null}
 
-        {bannerProps ? <StatusBanner {...bannerProps} /> : null}
+        {app.syncError ? (
+          <StatusBanner
+            title="A change didn't save"
+            message={`It may have been undone, so check your tasks and try again. (${app.syncError})`}
+            actionLabel="Dismiss"
+            onAction={app.clearSyncError}
+          />
+        ) : null}
 
         <MainComposer
           inputRef={dump.inputRef}
@@ -95,30 +90,32 @@ export default function MainScreen() {
           onStartRecording={dump.startRecording}
           onStopRecording={dump.stopRecording}
           onSubmit={dump.submit}
+          signedIn={!!app.user}
+          canSignIn={app.canSignIn}
+          onSignIn={app.signIn}
         />
 
-        {/* One anchored section for everything below the composer, instead of each
-            block (header/skeleton/empty/stuck card/list) floating as its own
-            equal-weight item in the screen's scroll stack. */}
-        <View className="gap-4 pt-4 border-t border-divider">
-          {hasTasks ? (
-            <MainListHeader
-              count={view.openTasks.length}
-              summary={viewSummary(view.sortBy, view.area)}
-              onOpenSheet={view.openSheet}
-            />
-          ) : null}
+        <MainAddStep onAdd={(text) => app.addTasks([buildManualTask(text)])} />
 
-          {untangling ? <MainTaskSkeleton /> : null}
+        {hasTasks ? (
+          <MainListHeader
+            count={view.openTasks.length}
+            summary={viewSummary(view.sortBy, view.area)}
+            onOpenSheet={view.openSheet}
+          />
+        ) : null}
 
-          {!hasTasks && !untangling ? (
-            <MainEmptyState onTryExample={() => dump.fillExample(EXAMPLE_DUMP)} />
-          ) : null}
+        {untangling ? <MainTaskSkeleton /> : null}
 
-          {view.openTasks.length > 1 ? (
-            <MainStuckCard onPress={() => router.push("/unstick")} />
-          ) : null}
+        {!hasTasks && !untangling ? (
+          <MainEmptyState onTryExample={() => dump.fillExample(EXAMPLE_DUMP)} />
+        ) : null}
 
+        {openCount > 1 ? <MainStuckCard onPress={() => router.push("/unstick")} /> : null}
+
+        {/* The list owns its own empty case (a filter that matches nothing, or
+            every step done), so it only renders once there is something to list. */}
+        {hasTasks ? (
           <MainTaskList
             openTasks={view.openTasks}
             doneTasks={view.doneTasks}
@@ -126,10 +123,12 @@ export default function MainScreen() {
             onToggleDone={view.toggleDone}
             onSetCompleted={app.setCompleted}
             onStartFocus={(task) => router.push(focusHref(task.id))}
-            onDelete={app.deleteTask}
+            onDelete={undoable.remove}
           />
-        </View>
+        ) : null}
       </Screen>
+
+      <MainUndoToast task={undoable.deleted} onUndo={undoable.undo} />
 
       <MainFilterSheet
         visible={view.sheetOpen}

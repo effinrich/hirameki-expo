@@ -5,14 +5,19 @@
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "web": "expo start --web",
+    "build": "expo export -p web",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
-    "fmt": "oxfmt",
-    "fmt:fix": "oxfmt --fix",
-    "test:firestore": "npx -y firebase-tools@13 emulators:exec --only firestore,auth --project demo-untangle \"bun test --timeout 30000 firestore-tests\""
+    "fmt": "oxfmt --check",
+    "fmt:fix": "oxfmt --write",
+    "test": "bun test --path-ignore-patterns firestore-tests",
+    "test:firestore": "npx -y firebase-tools@13 emulators:exec --only firestore,auth --project demo-untangle \"bun test --timeout 30000 firestore-tests\"",
+    "worker:assets": "bun run build && bun ./scripts/prepare-worker-assets.mjs",
+    "worker:dev": "wrangler dev",
+    "worker:deploy": "bun run worker:assets && wrangler deploy"
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.17",
@@ -40,7 +45,10 @@
     "expo-status-bar": "~58.0.4",
     "expo-updates": "~58.0.21",
     "expo-web-browser": "~58.0.7",
+    "expo-speech-recognition": "1.1.1",
+    "ai": "^7.0.143",
     "firebase": "^11.4.0",
+    "jose": "^6.2.12",
     "lucide-react": "^0.546.0",
     "lucide-react-native": "^0.475.0",
     "nativewind": "^4.0.1",
@@ -59,13 +67,20 @@
   "devDependencies": {
     "@babel/core": "^7.25.2",
     "@tailwindcss/postcss": "^4.3.3",
+    "@types/bun": "^1.4.2",
     "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^22.14.0",
     "@types/react": "~19.3.0",
     "oxfmt": "^0.70.0",
     "oxlint": "^1.85.0",
+    "oxlint-tsgolint": "^7.0.2003",
     "tailwindcss": "^3.4.13",
     "tailwindcss-v4": "npm:tailwindcss@^4.3.3",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "wrangler": "^4.59.1",
+    "zod": "^4.6.6"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }

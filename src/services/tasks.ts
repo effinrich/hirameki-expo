@@ -1,4 +1,6 @@
 import { collection, deleteDoc, doc, onSnapshot, setDoc } from "firebase/firestore"
+
+import { fromTaskDoc } from "../../services/db/doc-shapes"
 import { MicroTask } from "../types"
 import { db } from "./firebase"
 import { OperationType, handleFirestoreError } from "./firestore-errors"
@@ -17,7 +19,7 @@ export function subscribeToUserTasks(
     (snapshot) => {
       const tasks: MicroTask[] = []
       snapshot.forEach((docSnap) => {
-        tasks.push(docSnap.data() as MicroTask)
+        tasks.push(fromTaskDoc(docSnap.data()))
       })
       // Sort tasks by createdAt desc
       tasks.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
@@ -42,13 +44,13 @@ export async function saveTaskToFirestore(userId: string, task: MicroTask): Prom
       userId,
       title: task.title.slice(0, 300),
       firstPhysicalStep: task.firstPhysicalStep.slice(0, 500),
-      estimatedMinutes: Number(task.estimatedMinutes) || 5,
+      estimatedMinutes: task.estimatedMinutes || 5,
       energyLevel: task.energyLevel || "medium",
       category: task.category || "Personal",
       priority: task.priority || "medium",
       whyItMatters: (task.whyItMatters || "").slice(0, 500),
       substeps: task.substeps || [],
-      completed: Boolean(task.completed),
+      completed: task.completed,
       completedAt: task.completedAt || null,
       createdAt: task.createdAt || new Date().toISOString(),
     }

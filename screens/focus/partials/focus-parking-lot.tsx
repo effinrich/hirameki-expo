@@ -1,10 +1,11 @@
 import React from "react"
 import { Pressable, Text, View } from "react-native"
-import { ChevronDown, X } from "../../../theme/icons"
+
 import { Button } from "../../../components/button/button"
 import { TextField } from "../../../components/text-field/text-field"
 import type { ParkedThought } from "../../../services/db/types"
 import colors from "../../../theme/colors"
+import { ChevronDown, X } from "../../../theme/icons"
 import { PARKING_LOT_LABEL } from "../consts"
 
 interface FocusParkingLotProps {
@@ -34,7 +35,9 @@ export function FocusParkingLot({
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         accessibilityLabel={`${PARKING_LOT_LABEL}, ${thoughts.length} parked`}
-        accessibilityHint={open ? "Hides the parking lot" : "Opens a place to park distracting thoughts"}
+        accessibilityHint={
+          open ? "Hides the parking lot" : "Opens a place to park distracting thoughts"
+        }
         className="min-h-touch flex-row items-center justify-between gap-3 px-4 py-3 active:opacity-80"
       >
         <Text className="flex-1 text-callout font-semibold text-text-primary">

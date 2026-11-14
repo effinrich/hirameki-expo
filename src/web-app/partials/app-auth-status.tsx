@@ -1,6 +1,6 @@
-import React from "react"
-import { LogIn, LogOut } from "lucide-react"
 import { User } from "firebase/auth"
+import { LogIn, LogOut } from "lucide-react"
+import React from "react"
 
 interface AppAuthStatusProps {
   currentUser: User | null
@@ -40,7 +40,7 @@ export const AppAuthStatus: React.FC<AppAuthStatusProps> = ({
           referrerPolicy="no-referrer"
         />
       ) : (
-        <div className="w-5 h-5 rounded-full bg-amber-400/20 text-amber-300 flex items-center justify-center text-[10px] font-bold">
+        <div className="w-5 h-5 rounded-full bg-amber-400/20 text-amber-300 flex items-center justify-center text-micro font-bold">
           {currentUser.displayName ? currentUser.displayName[0] : "U"}
         </div>
       )}
@@ -50,10 +50,11 @@ export const AppAuthStatus: React.FC<AppAuthStatusProps> = ({
       <button
         type="button"
         onClick={onSignOut}
+        aria-label="Sign out"
         className="text-neutral-500 hover:text-rose-400 transition-colors ml-1 p-0.5"
         title="Sign Out"
       >
-        <LogOut className="w-3.5 h-3.5" />
+        <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
       </button>
     </div>
   )

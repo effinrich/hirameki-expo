@@ -1,5 +1,6 @@
-import { Platform, Text, View } from "react-native"
 import { Link, Stack } from "expo-router"
+import { Platform, Text, View } from "react-native"
+
 import WebApp from "../components/web-app"
 
 export default function NotFound() {

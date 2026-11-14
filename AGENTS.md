@@ -69,13 +69,13 @@ Web and native are parallel implementations of the same product, not copies. Kee
 
 **Changelog:**
 
-| Date | Change | Target | Why |
-| --- | --- | --- | --- |
-| 2026-10-24 | Harness v2 first build | all | No agents or orchestrator existed; `jev-explain` stayed in place |
-| 2026-10-24 | AGENTS.md is the single source of truth | docs | CLAUDE.md imports only this file; rules and harness follow the live Expo tree |
-| 2026-11-05 | `bun run verify:gates` owns the lint, tsc, and layout verdict | gates | Agents were able to report pass without a command result |
-| 2026-11-05 | Ponytail stays on full | voice | Optional voice let agents drift back to long replies |
-| 2026-11-06 | Loop lives in `HARNESS.md` | harness | Feature, surfaces, verify, TypeSafe, and jev-explain skills were a second harness |
+| Date       | Change                                                        | Target  | Why                                                                               |
+| ---------- | ------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------- |
+| 2026-10-24 | Harness v2 first build                                        | all     | No agents or orchestrator existed; `jev-explain` stayed in place                  |
+| 2026-10-24 | AGENTS.md is the single source of truth                       | docs    | CLAUDE.md imports only this file; rules and harness follow the live Expo tree     |
+| 2026-11-05 | `bun run verify:gates` owns the lint, tsc, and layout verdict | gates   | Agents were able to report pass without a command result                          |
+| 2026-11-05 | Ponytail stays on full                                        | voice   | Optional voice let agents drift back to long replies                              |
+| 2026-11-06 | Loop lives in `HARNESS.md`                                    | harness | Feature, surfaces, verify, TypeSafe, and jev-explain skills were a second harness |
 
 ## Learned Workspace Facts
 

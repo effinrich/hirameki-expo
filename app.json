@@ -6,7 +6,7 @@
     "description": "Turn a chaotic brain dump into short steps you can start in two minutes. An energy level on every step, a two-minute focus timer, and no streaks, no guilt. Mobile first; the same app runs in the browser.",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": "hira",
+    "scheme": ["hira", "untangle", "app.untangle.adhd"],
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
@@ -15,6 +15,12 @@
         "CFBundleDisplayName": "Hira",
         "NSMicrophoneUsageDescription": "Hira needs access to your microphone to transcribe ADHD brain dumps.",
         "NSSpeechRecognitionUsageDescription": "Hira uses on-device speech recognition to turn your spoken brain dump into text.",
+        "CFBundleURLTypes": [
+          {
+            "CFBundleURLName": "google-oauth",
+            "CFBundleURLSchemes": ["hira", "untangle", "app.untangle.adhd", "app.gethira.ios"]
+          }
+        ],
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -25,6 +31,18 @@
       },
       "label": "Hira",
       "package": "app.gethira.android",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "category": ["BROWSABLE", "DEFAULT"],
+          "data": [
+            { "scheme": "hira" },
+            { "scheme": "untangle" },
+            { "scheme": "app.untangle.adhd" },
+            { "scheme": "app.gethira.android" }
+          ]
+        }
+      ],
       "permissions": [
         "RECORD_AUDIO",
         "android.permission.RECORD_AUDIO",
@@ -42,6 +60,13 @@
         "expo-audio",
         {
           "microphonePermission": "Allow Hira to record your voice to transcribe brain dumps into steps."
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Hira needs access to your microphone to transcribe ADHD brain dumps.",
+          "speechRecognitionPermission": "Hira uses on-device speech recognition to turn your spoken brain dump into text."
         }
       ],
       [

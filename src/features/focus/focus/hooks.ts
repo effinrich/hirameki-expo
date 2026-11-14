@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from "react"
 import confetti from "canvas-confetti"
-import { AmbientSoundType, MicroTask } from "../../../types"
+import React, { useEffect, useRef, useState } from "react"
+
 import { ambientEngine } from "../../../services/ambient"
 import { soundService } from "../../../services/sound"
+import { AmbientSoundType, MicroTask } from "../../../types"
 import { useClaimUndo } from "../use-claim-undo"
 import { FOCUS_COMPLETE_CONFETTI } from "./consts"
 import { getTaskFocusSeconds } from "./utils"
@@ -107,7 +108,7 @@ export function useFocusSession({ task, isOpen, onCompleteTask, onClose }: Focus
     resumeAfterUndoRef.current = timer.isRunning
     timer.setIsRunning(false)
     soundService.playCompletionChime()
-    confetti(FOCUS_COMPLETE_CONFETTI)
+    void confetti(FOCUS_COMPLETE_CONFETTI)
     claimUndo.claim()
   }
 

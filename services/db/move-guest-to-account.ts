@@ -8,7 +8,10 @@ import { migrateGuestData } from "./migrate-guest-data"
  * Copies guest data into the account, then clears it from the device. If the session ended
  * while copying (sign-out or account switch), the device copy is left for guest mode to keep.
  */
-export async function moveGuestToAccount(userId: string, isSessionActive: () => boolean): Promise<void> {
+export async function moveGuestToAccount(
+  userId: string,
+  isSessionActive: () => boolean,
+): Promise<void> {
   await importLegacyGuestData()
   await Promise.all([guestTasksCollection.preload(), guestParkingLotCollection.preload()])
   const tasks = guestTasksCollection.toArray
@@ -22,7 +25,9 @@ export async function moveGuestToAccount(userId: string, isSessionActive: () => 
     deletions.push(guestTasksCollection.delete(tasks.map((task) => task.id)).isPersisted.promise)
   }
   if (thoughts.length > 0) {
-    deletions.push(guestParkingLotCollection.delete(thoughts.map((thought) => thought.id)).isPersisted.promise)
+    deletions.push(
+      guestParkingLotCollection.delete(thoughts.map((thought) => thought.id)).isPersisted.promise,
+    )
   }
   await Promise.all(deletions)
 }

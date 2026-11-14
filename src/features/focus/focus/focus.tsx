@@ -1,4 +1,5 @@
 import React, { useId } from "react"
+
 import { useFocusDialog } from "../use-focus-dialog"
 import { useFocusSession, useParkingThought } from "./hooks"
 import { FocusAmbientBar } from "./partials/focus-ambient-bar"
@@ -16,6 +17,7 @@ export const Focus: React.FC<FocusProps> = ({
   onClose,
   onCompleteTask,
   parkingLot,
+  parkingLotError,
   onAddParkingLotItem,
   onDeleteParkingLotItem,
 }) => {
@@ -92,6 +94,7 @@ export const Focus: React.FC<FocusProps> = ({
               id={parkingLotId}
               inputRef={lot.inputRef}
               parkingLot={parkingLot}
+              error={parkingLotError}
               parkingThought={lot.parkingThought}
               onChangeThought={lot.setParkingThought}
               onAddThought={lot.handleAddThought}

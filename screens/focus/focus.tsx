@@ -1,12 +1,15 @@
+import { Stack, useLocalSearchParams, useRouter } from "expo-router"
 import React, { useRef, useState } from "react"
 import { Alert } from "react-native"
-import { Stack, useLocalSearchParams, useRouter } from "expo-router"
+
+import { LoadingScreen } from "../../components/loading-screen/loading-screen"
 import { Screen } from "../../components/screen/screen"
 import { useAppState } from "../../hooks/app-context"
 import { useParkedThoughts, useTask } from "../../hooks/use-live-data"
 import * as Haptics from "../../utils/haptics"
 import { useClaimUndo, useFocusTimer } from "./hooks"
 import { FocusFinish } from "./partials/focus-finish"
+import { FocusMissingTask } from "./partials/focus-missing-task"
 import { FocusParkingLot } from "./partials/focus-parking-lot"
 import { FocusSpark } from "./partials/focus-spark"
 import { FocusStartCue } from "./partials/focus-start-cue"
@@ -19,7 +22,7 @@ export default function Focus() {
   const router = useRouter()
   const { id, minutes } = useLocalSearchParams<{ id: string; minutes?: string }>()
   const { setCompleted, parkThought, removeThought } = useAppState()
-  const task = useTask(id)
+  const { task, ready } = useTask(id)
   const thoughts = useParkedThoughts()
   const sprintMinutes = minutes ?? String(task?.estimatedMinutes ?? 10)
   const sprintSeconds = parseFocusSeconds(sprintMinutes)
@@ -27,22 +30,23 @@ export default function Focus() {
   const resumeAfterUndoRef = useRef(false)
   const [draft, setDraft] = useState("")
   const [parkingOpen, setParkingOpen] = useState(false)
+  const close = () => (router.canGoBack() ? router.back() : router.replace("/"))
 
   const claimUndo = useClaimUndo((reason: ClaimCommitReason) => {
     if (task) setCompleted(task.id, true)
-    if (task && reason === "timeout") router.back()
+    if (task && reason === "timeout") close()
   })
 
   const claim = () => {
     resumeAfterUndoRef.current = timer.isRunning
     timer.setIsRunning(false)
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
     claimUndo.claim()
   }
 
   const undoClaim = () => {
     claimUndo.undo()
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
     if (resumeAfterUndoRef.current) timer.setIsRunning(true)
   }
 
@@ -51,12 +55,12 @@ export default function Focus() {
     if (claimUndo.isPending) {
       resumeAfterUndoRef.current = false
       undoClaim()
-      router.back()
+      close()
       return
     }
 
     if (!timer.hasStarted) {
-      router.back()
+      close()
       return
     }
 
@@ -65,7 +69,7 @@ export default function Focus() {
       {
         text: "Leave for now",
         style: "default",
-        onPress: () => router.back(),
+        onPress: close,
       },
     ])
   }
@@ -74,7 +78,7 @@ export default function Focus() {
     if (!draft.trim()) return
     parkThought(draft)
     setDraft("")
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
   }
 
   const finish = (
@@ -86,6 +90,26 @@ export default function Focus() {
       onUndo={undoClaim}
     />
   )
+
+  if (!ready) {
+    return (
+      <>
+        <Stack.Screen options={{ headerRight: () => <LeaveFocusButton onPress={leave} /> }} />
+        <LoadingScreen />
+      </>
+    )
+  }
+
+  if (!task) {
+    return (
+      <>
+        <Stack.Screen options={{ headerRight: () => <LeaveFocusButton onPress={close} /> }} />
+        <Screen>
+          <FocusMissingTask onGoHome={close} />
+        </Screen>
+      </>
+    )
+  }
 
   return (
     <>

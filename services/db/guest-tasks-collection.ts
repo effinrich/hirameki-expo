@@ -1,7 +1,8 @@
 import "./polyfills"
 import { createCollection, localStorageCollectionOptions } from "@tanstack/db"
-import type { MicroTask } from "../api"
+
 import { INITIAL_SEED_TASKS } from "../../src/data/seed-data"
+import type { MicroTask } from "../api"
 import { STORAGE_KEYS, deviceStorage, noStorageEvents } from "./storage"
 
 export const guestTasksCollection = createCollection(
@@ -21,11 +22,12 @@ export async function ensureGuestSeeded(): Promise<void> {
   await guestTasksCollection.preload()
   if (guestTasksCollection.size === 0) {
     const createdAt = new Date().toISOString()
-    const seeds = INITIAL_SEED_TASKS.map((task) => ({
-      ...task,
-      substeps: task.substeps?.map((step) => ({ ...step })),
-      createdAt,
-    }))
+    // Hermes has no structuredClone; seed tasks are plain JSON data.
+    const seeds = INITIAL_SEED_TASKS.map((task) => {
+      const copy: MicroTask = JSON.parse(JSON.stringify(task))
+      copy.createdAt = createdAt
+      return copy
+    })
     await guestTasksCollection.insert(seeds).isPersisted.promise
   }
   deviceStorage.setItem(STORAGE_KEYS.guestSeeded, "1")

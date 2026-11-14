@@ -1,5 +1,6 @@
-import React from "react"
 import { Trash2 } from "lucide-react"
+import React from "react"
+
 import { ParkingLotItem } from "../../../../types"
 import { FOCUS_RING, PARKING_LOT_LABEL } from "../consts"
 
@@ -7,6 +8,7 @@ interface FocusParkingLotProps {
   id: string
   inputRef: React.RefObject<HTMLInputElement | null>
   parkingLot: ParkingLotItem[]
+  error?: string | null
   parkingThought: string
   onChangeThought: (value: string) => void
   onAddThought: (e: React.FormEvent) => void
@@ -18,6 +20,7 @@ export const FocusParkingLot: React.FC<FocusParkingLotProps> = ({
   id,
   inputRef,
   parkingLot,
+  error,
   parkingThought,
   onChangeThought,
   onAddThought,
@@ -35,8 +38,16 @@ export const FocusParkingLot: React.FC<FocusParkingLotProps> = ({
         <h3 id={headingId} className="text-sm font-semibold text-neutral-200">
           {PARKING_LOT_LABEL}
         </h3>
-        <p className="text-xs text-neutral-400">Park a stray thought here and get back to your step.</p>
+        <p className="text-xs text-neutral-400">
+          Park a stray thought here and get back to your step.
+        </p>
       </div>
+
+      {error ? (
+        <p role="alert" className="mb-3 text-xs text-rose-300">
+          {error}
+        </p>
+      ) : null}
 
       <form onSubmit={onAddThought} className="flex gap-2 mb-3">
         <input

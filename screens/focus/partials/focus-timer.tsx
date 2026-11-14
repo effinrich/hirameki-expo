@@ -1,7 +1,8 @@
 import React from "react"
 import { Text, View } from "react-native"
-import { Pause, Play } from "../../../theme/icons"
+
 import { Button } from "../../../components/button/button"
+import { Pause, Play } from "../../../theme/icons"
 import { formatTimer, spokenTime } from "../utils"
 
 interface FocusTimerProps {
@@ -21,7 +22,8 @@ export function FocusTimer({
   onAddMinutes,
 }: FocusTimerProps) {
   const timeUp = secondsRemaining <= 0
-  const progress = totalSeconds > 0 ? Math.min(1, Math.max(0, 1 - secondsRemaining / totalSeconds)) : 1
+  const progress =
+    totalSeconds > 0 ? Math.min(1, Math.max(0, 1 - secondsRemaining / totalSeconds)) : 1
   const status = timeUp
     ? "Time's up. Keep going or finish when you're ready."
     : isRunning

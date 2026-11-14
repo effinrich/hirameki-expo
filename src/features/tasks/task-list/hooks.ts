@@ -1,9 +1,13 @@
-import React, { useState } from "react"
 import confetti from "canvas-confetti"
-import { EnergyLevel, PriorityLevel } from "../../../types"
-import { soundService } from "../../../services/sound"
+import React, { useState } from "react"
+
 import { apiBreakdownTask } from "../../../services/api"
+import { soundService } from "../../../services/sound"
+import { SIGN_IN_TO_USE_AI } from "../../../shared/consts/ai"
 import { NewTaskInput } from "../../../shared/types/task"
+import { logError } from "../../../shared/utils/logger"
+import { errorStatus } from "../../../shared/utils/unknown"
+import { EnergyLevel, PriorityLevel } from "../../../types"
 import { completionConfetti, priorityCycle } from "./consts"
 import { TaskCardProps } from "./types"
 import { buildQuickAddTask } from "./utils"
@@ -65,11 +69,13 @@ export function useTaskCardActions({
   const [isExpanded, setIsExpanded] = useState(false)
   const [isBreakingDown, setIsBreakingDown] = useState(false)
   const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false)
+  const [breakdownError, setBreakdownError] = useState<string | null>(null)
 
-  const handleComplete = () => {
+  const handleComplete = async () => {
     if (!task.completed) {
       soundService.playCompletionChime()
-      confetti(completionConfetti)
+      await confetti(completionConfetti)
+      return
     }
     onToggleComplete(task.id)
   }
@@ -83,6 +89,7 @@ export function useTaskCardActions({
 
   const handleBreakdownFurther = async () => {
     setIsBreakingDown(true)
+    setBreakdownError(null)
     try {
       const result = await apiBreakdownTask(task.title, task.firstPhysicalStep)
       const newSubsteps = result.microSteps.map((stepText, idx) => ({
@@ -98,7 +105,18 @@ export function useTaskCardActions({
       })
       setIsExpanded(true)
     } catch (err) {
-      console.error(err)
+      logError(err)
+      const status = errorStatus(err)
+      const message = err instanceof Error ? err.message : ""
+      setBreakdownError(
+        status === 401 || message === SIGN_IN_TO_USE_AI
+          ? SIGN_IN_TO_USE_AI
+          : status === 429
+            ? "Too many AI requests. Try again in a few minutes."
+            : status === 503
+              ? "Untangle's model is busy right now. Try again in a moment."
+              : "Couldn't break that down right now. Try again in a moment.",
+      )
     } finally {
       setIsBreakingDown(false)
     }
@@ -124,6 +142,7 @@ export function useTaskCardActions({
     isExpanded,
     setIsExpanded,
     isBreakingDown,
+    breakdownError,
     isCategoryMenuOpen,
     setIsCategoryMenuOpen,
     handleComplete,

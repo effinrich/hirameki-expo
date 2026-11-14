@@ -1,5 +1,6 @@
-import React from "react"
 import { Pause, Play, RotateCcw } from "lucide-react"
+import React from "react"
+
 import { FOCUS_RING, FOCUS_SECONDARY_BUTTON as SECONDARY_BUTTON } from "../consts"
 import { formatTimer, getTimerStatus } from "../utils"
 

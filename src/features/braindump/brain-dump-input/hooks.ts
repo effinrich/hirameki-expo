@@ -1,11 +1,13 @@
-import React, { useState } from "react"
-import { EnergyLevel } from "../../../types"
+import React, { useCallback, useEffect, useRef, useState } from "react"
+
+import { SIGN_IN_TO_USE_AI } from "../../../shared/consts/ai"
 import { useAudioRecorder } from "../../../shared/hooks/use-audio-recorder"
+import { EnergyLevel } from "../../../types"
 import { ALL_AREAS } from "./consts"
 import { BrainDumpInputProps, BrainDumpTemplate } from "./types"
-import { buildUntanglePayload } from "./utils"
+import { buildUntanglePayload, hasOpenDialog, isEditableTarget, matchDumpShortcut } from "./utils"
 
-export function useBrainDump({ onUntangle, isLoading }: BrainDumpInputProps) {
+export function useBrainDump({ onUntangle, isLoading, canUseAi }: BrainDumpInputProps) {
   const [text, setText] = useState("")
   const [energyPreference, setEnergyPreference] = useState<EnergyLevel>("medium")
   const [activeTemplate, setActiveTemplate] = useState<string | null>(null)
@@ -35,10 +37,22 @@ export function useBrainDump({ onUntangle, isLoading }: BrainDumpInputProps) {
 
   const clearText = () => editText("")
 
+  const startVoice = () => {
+    if (!canUseAi) {
+      setAudioError(SIGN_IN_TO_USE_AI)
+      return
+    }
+    void recorder.startRecording()
+  }
+
+  const submitDump = useCallback(() => {
+    if (!text.trim() || isLoading) return
+    void onUntangle(buildUntanglePayload(text, selectedFocusCategory), energyPreference)
+  }, [energyPreference, isLoading, onUntangle, selectedFocusCategory, text])
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!text.trim() || isLoading) return
-    onUntangle(buildUntanglePayload(text, selectedFocusCategory), energyPreference)
+    submitDump()
   }
 
   return {
@@ -52,7 +66,60 @@ export function useBrainDump({ onUntangle, isLoading }: BrainDumpInputProps) {
     selectedFocusCategory,
     setSelectedFocusCategory,
     audioError,
-    recorder,
+    recorder: { ...recorder, startRecording: startVoice },
     handleSubmit,
+    submitDump,
   }
+}
+
+export function useBrainDumpShortcuts({
+  textareaRef,
+  onSubmit,
+  enabled = true,
+}: {
+  textareaRef: React.RefObject<HTMLTextAreaElement | null>
+  onSubmit: () => void
+  enabled?: boolean
+}) {
+  const onSubmitRef = useRef(onSubmit)
+  useEffect(() => {
+    onSubmitRef.current = onSubmit
+  }, [onSubmit])
+
+  useEffect(() => {
+    if (!enabled) return
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      const action = matchDumpShortcut(event, {
+        dialogOpen: hasOpenDialog(),
+        composerVisible: enabled,
+        dumpTarget: textareaRef.current,
+      })
+      if (!action) return
+
+      switch (action) {
+        case "focus":
+          event.preventDefault()
+          textareaRef.current?.focus()
+          return
+        case "blur":
+          if (document.activeElement !== textareaRef.current) return
+          event.preventDefault()
+          textareaRef.current?.blur()
+          return
+        case "submit":
+          if (isEditableTarget(event.target) && event.target !== textareaRef.current) return
+          event.preventDefault()
+          onSubmitRef.current()
+          return
+        default: {
+          const _exhaustive: never = action
+          return _exhaustive
+        }
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [enabled, textareaRef])
 }

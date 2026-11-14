@@ -1,6 +1,6 @@
-import { EnergyLevel, MicroTask, PriorityLevel } from "../../../types"
 import { DEFAULT_CATEGORIES } from "../../../data/categories"
 import { NewTaskInput } from "../../../shared/types/task"
+import { EnergyLevel, MicroTask, PriorityLevel } from "../../../types"
 import { SORT_OPTIONS, energyValues, priorityValues } from "./consts"
 import { FilterTab, SortOption } from "./types"
 
@@ -130,7 +130,7 @@ export function buildQuickAddTask(fields: {
     firstPhysicalStep:
       fields.firstStep.trim() ||
       `Open the relevant app or physical tool for ${fields.title.trim()}`,
-    estimatedMinutes: Number(fields.minutes) || 5,
+    estimatedMinutes: fields.minutes || 5,
     energyLevel: fields.energy,
     category: fields.category.trim() || "Personal",
     priority: fields.priority,

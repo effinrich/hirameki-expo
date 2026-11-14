@@ -1,7 +1,8 @@
 import React from "react"
 import { Pressable, Text, View } from "react-native"
-import { SlidersHorizontal } from "../../../theme/icons"
+
 import colors from "../../../theme/colors"
+import { SlidersHorizontal } from "../../../theme/icons"
 
 interface MainListHeaderProps {
   count: number

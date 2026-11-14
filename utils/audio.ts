@@ -1,5 +1,5 @@
-import { Platform } from "react-native"
 import { File } from "expo-file-system"
+import { Platform } from "react-native"
 
 export async function readAudioAsBase64(uri: string): Promise<string> {
   if (Platform.OS === "web") {

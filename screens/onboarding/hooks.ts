@@ -1,23 +1,25 @@
-import { RefObject, useState } from "react"
+import { ComponentRef, RefObject, useState } from "react"
 import {
   AccessibilityInfo,
   NativeScrollEvent,
   NativeSyntheticEvent,
-  type ScrollViewInstance,
+  ScrollView,
   useWindowDimensions,
 } from "react-native"
 import { useReducedMotion } from "react-native-reanimated"
+
 import { PAGES } from "./consts"
 
-export function useOnboardingPager(scrollRef: RefObject<ScrollViewInstance | null>) {
+function announce(next: number) {
+  AccessibilityInfo.announceForAccessibility(
+    `Page ${next + 1} of ${PAGES.length}: ${PAGES[next].title}`,
+  )
+}
+
+export function useOnboardingPager(scrollRef: RefObject<ComponentRef<typeof ScrollView> | null>) {
   const { width } = useWindowDimensions()
   const reduceMotion = useReducedMotion()
   const [index, setIndex] = useState(0)
-
-  const announce = (next: number) =>
-    AccessibilityInfo.announceForAccessibility(
-      `Page ${next + 1} of ${PAGES.length}: ${PAGES[next].title}`,
-    )
 
   const goTo = (next: number) => {
     scrollRef.current?.scrollTo({ x: next * width, animated: !reduceMotion })

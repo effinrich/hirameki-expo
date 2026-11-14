@@ -1,23 +1,6 @@
 import type { MicroTask } from "../../services/api"
-
-const ENERGY_LABEL = {
-  low: "Low energy",
-  medium: "Medium energy",
-  high: "High energy",
-} as const
-
-const ENERGY_SHORT = {
-  low: "Low",
-  medium: "Med",
-  high: "High",
-} as const
-
-function distinctFirstStep(task: MicroTask): string | null {
-  const step = task.firstPhysicalStep?.trim()
-  if (!step) return null
-  if (step.toLowerCase() === task.title.trim().toLowerCase()) return null
-  return step
-}
+import { distinctFirstStep } from "../../utils/first-step"
+import { ENERGY_LABEL, ENERGY_SHORT } from "./consts"
 
 export function taskMeta(task: MicroTask): string {
   return `${task.category} · ${ENERGY_LABEL[task.energyLevel]} · ${task.estimatedMinutes} min`

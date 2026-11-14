@@ -1,10 +1,11 @@
 import React from "react"
 import { Pressable, Text, View } from "react-native"
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from "react-native-reanimated"
-import { ChevronDown, ChevronUp } from "../../../theme/icons"
+
+import { TaskCardMobile } from "../../../components/task-card-mobile/task-card-mobile"
 import { MicroTask } from "../../../services/api"
-import { TaskCardMobile } from "../../../components/task-card-mobile"
 import colors from "../../../theme/colors"
+import { ChevronDown, ChevronUp } from "../../../theme/icons"
 
 interface MainTaskListProps {
   openTasks: MicroTask[]
@@ -13,7 +14,7 @@ interface MainTaskListProps {
   onToggleDone: () => void
   onSetCompleted: (id: string, completed: boolean) => void
   onStartFocus: (task: MicroTask) => void
-  onDelete: (id: string) => void
+  onDelete: (task: MicroTask) => void
 }
 
 export function MainTaskList({
@@ -29,21 +30,29 @@ export function MainTaskList({
 
   return (
     <View className="gap-3">
-      {openTasks.map((task, index) => (
-        <Animated.View
-          key={task.id}
-          entering={FadeInDown.delay(Math.min(index, 5) * 40)}
-          exiting={FadeOut}
-          layout={LinearTransition}
-        >
-          <TaskCardMobile
-            task={task}
-            onSetCompleted={onSetCompleted}
-            onStartFocus={onStartFocus}
-            onDelete={onDelete}
-          />
-        </Animated.View>
-      ))}
+      {openTasks.length === 0 ? (
+        <Text className="px-4 py-6 text-center text-callout text-text-secondary">
+          {doneTasks.length > 0
+            ? "Everything in this view is done. Nice."
+            : "No steps match this view. Try a different sort or area."}
+        </Text>
+      ) : (
+        openTasks.map((task, index) => (
+          <Animated.View
+            key={task.id}
+            entering={FadeInDown.delay(Math.min(index, 5) * 40)}
+            exiting={FadeOut}
+            layout={LinearTransition}
+          >
+            <TaskCardMobile
+              task={task}
+              onSetCompleted={onSetCompleted}
+              onStartFocus={onStartFocus}
+              onDelete={onDelete}
+            />
+          </Animated.View>
+        ))
+      )}
 
       {doneTasks.length > 0 ? (
         <Pressable

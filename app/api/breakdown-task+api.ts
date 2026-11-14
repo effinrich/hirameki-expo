@@ -1,16 +1,25 @@
 import { Type } from "@google/genai"
-import { ai, apiKey } from "../../server/gemini"
+
+import { guardAiRequest, parseJsonBody } from "../../server/ai-guard"
+import { JSON_BODY_MAX_BYTES } from "../../server/consts"
+import { getAi, getGeminiApiKey } from "../../server/gemini"
+import { responseForGeminiError } from "../../server/gemini-errors"
+import { logError } from "../../src/shared/utils/logger"
+import { asRecord, optionalString } from "../../src/shared/utils/unknown"
 
 // 2. Micro-breakdown of a single stuck task
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => ({}))
+  const guarded = await guardAiRequest(request, JSON_BODY_MAX_BYTES)
+  if (!guarded.ok) return guarded.response
+  const body = asRecord(parseJsonBody(guarded.bodyText))
+  const taskTitle = optionalString(body.taskTitle)
+  const currentFirstStep = optionalString(body.currentFirstStep)
   try {
-    const { taskTitle, currentFirstStep } = body
     if (!taskTitle) {
       return Response.json({ error: "Task title is required" }, { status: 400 })
     }
 
-    if (!apiKey) {
+    if (!getGeminiApiKey()) {
       return Response.json({
         microSteps: [
           `Open the exact app/tab for "${taskTitle}"`,
@@ -24,10 +33,10 @@ export async function POST(request: Request) {
     const prompt = `The user with ADHD is stuck on this task: "${taskTitle}".
 Current first step: "${currentFirstStep || ""}".
 The task still feels too intimidating or huge.
-Break it down into 3-4 ridiculously tiny, friction-free micro-steps that require almost zero willpower to start.
+Break it down into 3-4 ridiculously tiny, friction-free steps that require almost zero willpower to start.
 Also provide an even easier physical first step.`
 
-    const response = await ai.models.generateContent({
+    const response = await getAi().models.generateContent({
       model: "gemini-3.8-flash",
       contents: prompt,
       config: {
@@ -48,11 +57,13 @@ Also provide an even easier physical first step.`
 
     const parsed = JSON.parse(response.text || "{}")
     return Response.json(parsed)
-  } catch (err: any) {
-    console.error("Error in /api/breakdown-task:", err)
+  } catch (err: unknown) {
+    const locationResponse = responseForGeminiError(err)
+    if (locationResponse) return locationResponse
+    logError("Error in /api/breakdown-task:", err)
     return Response.json({
       microSteps: [
-        `Open the tool or tab for ${body.taskTitle || "this task"}`,
+        `Open the tool or tab for ${taskTitle || "this task"}`,
         "Set a 3-minute timer on your phone just to glance at it",
         "Type or do one tiny sentence/click",
       ],

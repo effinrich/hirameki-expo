@@ -1,25 +1,25 @@
 import React from "react"
 
+import { SHELL_WIDTH_CLASS } from "../consts"
+
 interface AppFooterProps {
   onOpenUnstick: () => void
 }
 
 export const AppFooter: React.FC<AppFooterProps> = ({ onOpenUnstick }) => {
   return (
-    <footer className="border-t border-neutral-900 py-6 text-xs text-neutral-500">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <span>Hira · Powered by Gemini 3.8 Flash & Gemini 3.5 Transcribe</span>
-          <span aria-hidden="true">·</span>
-          <span className="text-neutral-400">Firebase Firestore Cloud Sync</span>
-        </div>
-        <div className="flex items-center gap-4">
-          <button onClick={onOpenUnstick} className="hover:text-neutral-300 transition-colors">
-            Unstick Assistant
-          </button>
-          <span aria-hidden="true">·</span>
-          <span>Zero Guilt Guarantee</span>
-        </div>
+    <footer className="border-t border-neutral-900">
+      <div
+        className={`${SHELL_WIDTH_CLASS} py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-neutral-500`}
+      >
+        <p>Hira · your steps stay on this device until you sign in</p>
+        <button
+          type="button"
+          onClick={onOpenUnstick}
+          className="hover:text-neutral-300 transition-colors"
+        >
+          Unstick assistant
+        </button>
       </div>
     </footer>
   )

@@ -1,31 +1,34 @@
-import { useMemo, useRef, useState } from "react"
-import { AccessibilityInfo, type TextInputInstance } from "react-native"
 import { and, eq, lower } from "@tanstack/db"
 import { useLiveQuery } from "@tanstack/react-db"
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from "react"
+import { AccessibilityInfo, TextInput } from "react-native"
+
 import { useAppState } from "../../hooks/app-context"
 import { useVoiceRecorder } from "../../hooks/use-voice-recorder"
-import * as Haptics from "../../utils/haptics"
 import { MicroTask, untangleBrainDump } from "../../services/api"
-import { ApiError, friendlyErrorMessage } from "../../services/api-client"
+import { ApiError, SIGN_IN_TO_USE_AI, friendlyErrorMessage } from "../../services/api-client"
+import * as Haptics from "../../utils/haptics"
 import { ALL_AREAS } from "./consts"
 import { SortType, UntangleStatus } from "./types"
-import { areasFor, energyRank } from "./utils"
+import {
+  areasFor,
+  deletedAnnouncement,
+  doneTasksIn,
+  energyRank,
+  snapshotTask,
+  undoDurationMs,
+} from "./utils"
 
 export function useBrainDump(onUntangled: (tasks: MicroTask[]) => void) {
+  const { user } = useAppState()
   const [text, setText] = useState("")
   const [status, setStatus] = useState<UntangleStatus>({ state: "idle" })
   const [emptyError, setEmptyError] = useState(false)
-  const inputRef = useRef<TextInputInstance>(null)
-  const voice = useVoiceRecorder(
-    (spoken) => {
-      setText((prev) => (prev ? `${prev} ${spoken}` : spoken))
-      setEmptyError(false)
-      setStatus((prev) => (prev.state === "error" ? { state: "idle" } : prev))
-    },
-    (kind, message) => {
-      setStatus((prev) => (prev.state === "untangling") ? prev : { state: "error", kind, message })
-    },
-  )
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null)
+  const voice = useVoiceRecorder((spoken) => {
+    setText((prev) => (prev ? `${prev} ${spoken}` : spoken))
+    setEmptyError(false)
+  })
 
   const changeText = (next: string) => {
     setText(next)
@@ -40,15 +43,19 @@ export function useBrainDump(onUntangled: (tasks: MicroTask[]) => void) {
       return
     }
     inputRef.current?.blur()
+    if (!user) {
+      setStatus({ state: "error", kind: "sign-in", message: SIGN_IN_TO_USE_AI })
+      return
+    }
     setStatus({ state: "untangling" })
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
 
     try {
       const result = await untangleBrainDump(text)
       onUntangled(result.tasks)
       setText("")
       setStatus({ state: "idle" })
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
       AccessibilityInfo.announceForAccessibility(
         `Added ${result.tasks.length} ${result.tasks.length === 1 ? "step" : "steps"}`,
       )
@@ -58,7 +65,7 @@ export function useBrainDump(onUntangled: (tasks: MicroTask[]) => void) {
         kind: error instanceof ApiError ? error.kind : "unknown",
         message: friendlyErrorMessage(error),
       })
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
     }
   }
 
@@ -107,24 +114,22 @@ export function useTaskView(tasks: MicroTask[]) {
           }
         }
       })()
-      return sorted
-        .orderBy(({ task }) => task.createdAt, "desc")
-        .orderBy(({ task }) => task.id)
+      return sorted.orderBy(({ task }) => task.createdAt, "desc").orderBy(({ task }) => task.id)
     },
   })
-  const doneTasks = useMemo(() => tasks.filter((t) => t.completed), [tasks])
+  const doneTasks = useMemo(() => doneTasksIn(tasks, activeArea), [tasks, activeArea])
 
   return {
     sortBy,
     selectSort: (next: SortType) => {
       setSortBy(next)
-      Haptics.selectionAsync()
+      void Haptics.selectionAsync()
     },
     area: activeArea,
     areas,
     selectArea: (next: string) => {
       setArea(next)
-      Haptics.selectionAsync()
+      void Haptics.selectionAsync()
     },
     sheetOpen,
     openSheet: () => setSheetOpen(true),
@@ -134,4 +139,43 @@ export function useTaskView(tasks: MicroTask[]) {
     openTasks,
     doneTasks,
   }
+}
+
+// Deleting is immediate; the last deleted task is held for a few seconds so Undo can put it back.
+export function useDeleteWithUndo(
+  onDelete: (id: string) => void,
+  onRestore: (task: MicroTask) => void,
+) {
+  const [deleted, setDeleted] = useState<MicroTask | null>(null)
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const generation = useRef(0)
+
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  const remove = (task: MicroTask) => {
+    const current = ++generation.current
+    const snapshot = snapshotTask(task)
+    clearTimeout(timer.current)
+    onDelete(task.id)
+    setDeleted(snapshot)
+    AccessibilityInfo.announceForAccessibility(deletedAnnouncement(snapshot))
+    void AccessibilityInfo.isScreenReaderEnabled()
+      .catch(() => false)
+      .then((screenReaderOn) => {
+        if (generation.current !== current) return
+        timer.current = setTimeout(() => setDeleted(null), undoDurationMs(screenReaderOn))
+      })
+  }
+
+  const undo = () => {
+    if (!deleted) return
+    generation.current++
+    clearTimeout(timer.current)
+    onRestore(deleted)
+    setDeleted(null)
+    void Haptics.selectionAsync()
+    AccessibilityInfo.announceForAccessibility(`Restored ${deleted.title}`)
+  }
+
+  return { deleted, remove, undo }
 }

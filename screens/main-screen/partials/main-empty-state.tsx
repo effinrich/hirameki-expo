@@ -1,8 +1,9 @@
 import React from "react"
 import { Text, View } from "react-native"
-import { ListTodo } from "../../../theme/icons"
+
 import { Button } from "../../../components/button/button"
 import colors from "../../../theme/colors"
+import { ListTodo } from "../../../theme/icons"
 
 interface MainEmptyStateProps {
   onTryExample: () => void

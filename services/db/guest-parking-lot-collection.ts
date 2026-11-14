@@ -1,5 +1,6 @@
 import "./polyfills"
 import { createCollection, localStorageCollectionOptions } from "@tanstack/db"
+
 import { STORAGE_KEYS, deviceStorage, noStorageEvents } from "./storage"
 import type { ParkedThought } from "./types"
 
