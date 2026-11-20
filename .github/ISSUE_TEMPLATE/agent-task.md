@@ -1,6 +1,6 @@
 ---
 name: Agent task
-about: Scoped work for an AI coding agent. Fill every section before adding the agent-ready label.
+about: Scoped agent work. Fill every section; then add agent-ready.
 title: ""
 ---
 
@@ -18,7 +18,7 @@ Do **not** add the `agent-ready` label until Context, What to build, Done when, 
 
 <!-- This list is completion. The agent must not add work beyond it. -->
 
-- [ ]
+- [ ] Add the issue-specific completion criteria for this task
 - [ ] `bun run lint`, `bunx tsc --noEmit`, and `bun run test` pass
 - [ ] UI change: rendered on Expo web (`bun run web`) with a screenshot on the PR — or this is native-only / non-UI and the PR says so
 

@@ -1,6 +1,6 @@
 ﻿# Agent instructions
 
-Canonical instructions for any agent (Cursor, Claude Code, Codex, Copilot, Windsurf, Kiro). `CLAUDE.md` is only `@AGENTS.md`. Tool-specific copies live in `.cursor/rules/`, `.windsurf/rules/`, and `.kiro/steering/` (`00-core-principles`, `10-project-context`, `20-frontend`, `30-testing`, `40-agent-workflow`). Change a rule here and in those copies in the same edit.
+Canonical instructions for any agent (Cursor, Claude Code, Codex, Copilot, Windsurf, Kiro). `CLAUDE.md` points to `@AGENTS.md`. Copies live in `.cursor/rules/` and `.kiro/steering/` (`00-core-principles`, `10-project-context`, `20-frontend`, `30-testing`, `40-agent-workflow`) and in `.windsurf/rules/` (`10-project-context`, `30-testing`, `40-agent-workflow`). Change a rule here and in those copies in the same edit.
 
 Product briefing: `HANDOFF.md`. How to run the app: `README.md`. Feature delivery loop: `HARNESS.md`. File agent work with `.github/ISSUE_TEMPLATE/agent-task.md`.
 
@@ -89,7 +89,7 @@ This repo uses **bun**, not npm (`bun.lock`; no `package-lock.json`). There is n
 - `bun run start`: `expo start` (native). `bun run android` / `bun run ios`: `expo run:android` / `expo run:ios`.
 - `bun run lint` / `lint:fix`: oxlint (type-aware). `bun run fmt` / `fmt:fix`: oxfmt (sorted imports).
 - `bunx tsc --noEmit`: one app, root tsconfig. Do not point tsc at `mobile/`. Not a package.json script.
-- `bun run test`: `bun test` excluding `firestore-tests/`. Colocate new tests as `*.test.ts` beside the code.
+- `bun run test`: `bun test` excluding `firestore-tests/`. Colocate new tests as `*.test.ts` beside the code. Tests are the default for layers with a runner; a change that ships without tests says why in the PR.
 - `bun run test:firestore`: Auth + Firestore emulators (needs Java). Required when `firestore.rules` changes.
 - `bun run build`: `expo export -p web` into `dist/`.
 - `bun run worker:assets` / `worker:dev` / `worker:deploy`: export for the Cloudflare Worker, run locally, or deploy. Do not deploy unless the issue says to.
@@ -104,7 +104,7 @@ This repo uses **bun**, not npm (`bun.lock`; no `package-lock.json`). There is n
 A green build is not done. All of these must be true:
 
 1. Every item in the issue's **Done when** list.
-2. `bun run lint`, `bunx tsc --noEmit`, and `bun run test` pass. If you changed `firestore.rules`, `bun run test:firestore` also passes. Prefer `node scripts/verify-gates.mjs` so `_workspace/gates.json` records the gate.
+2. `bun run lint`, `bunx tsc --noEmit`, and `bun run test` pass. If you changed `firestore.rules`, `bun run test:firestore` also passes. Prefer `node scripts/verify-gates.mjs` so `_workspace/gates.json` records lint, `tsc --noEmit`, and feature-layout. That file does not cover tests; run `bun run test` separately.
 3. Any UI change was **rendered**, not only compiled:
    - Web (or shared web+native): run `bun run web`, exercise the changed flow, attach a screenshot to the PR.
    - Native-only: this environment cannot visually verify iOS/Android. Say that plainly in **Verified**. Do not claim a green typecheck as visual proof.

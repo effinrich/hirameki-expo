@@ -4,7 +4,7 @@ ADHD Brain Dump & Micro-Task Planner built as one **Expo SDK 52** / **Expo Route
 
 ## AI coding agents
 
-Canonical rules: [`AGENTS.md`](./AGENTS.md). Product briefing: [`HANDOFF.md`](./HANDOFF.md). To file work for an agent, use the **Agent task** issue template (`.github/ISSUE_TEMPLATE/agent-task.md`) and add the `agent-ready` label only after **Done when** is complete.
+Canonical rules: [`AGENTS.md`](./AGENTS.md). Product briefing: [`HANDOFF.md`](./HANDOFF.md). To file work for an agent, use the **Agent task** issue template (`.github/ISSUE_TEMPLATE/agent-task.md`) and add the `agent-ready` label only after every template section is complete.
 
 ---
 

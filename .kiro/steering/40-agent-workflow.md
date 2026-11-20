@@ -16,11 +16,11 @@ Full text: `AGENTS.md`. Product briefing: `HANDOFF.md`. Run book: `README.md`.
 - Branch: `agent/<issue#>-<slug>`. Never push `main`. Never merge. Rich squash-merges every PR.
 - Commit on the issue branch; push it; open a **ready for review** PR unless told draft.
 - Title: conventional commit with issue ref (`fix(#12): …`). Body: `Closes #N` and a **Verified** list.
-- Format-only changes are their own PR (for `.git-blame-ignore-revs`). Do not mix them with behavior.
+- Format-only changes are their own PR (for `.git-blame-ignore-revs`, created if missing). Do not mix them with behavior.
 
 ## Lint and format
 
-- oxlint with type-aware rules (`oxlint-tsgolint`, `.oxlintrc.json` `typeAware: true`). Never loosen, disable, or suppress rules; fix the code.
+- oxlint with type-aware rules (`oxlint-tsgolint`, `.oxlintrc.json` `options.typeAware: true`). Never loosen, disable, or suppress rules; fix the code.
 - oxfmt with sorted imports. Do not mass-reformat unrelated files.
 
 ## Hard boundaries

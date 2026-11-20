@@ -7,25 +7,16 @@ description: Where tests live, how to run them, and how to verify changes in thi
 
 Full text: `AGENTS.md`.
 
-## Stance
+## Tests
 
-- Tests are the default. Spec first, then red, green, refactor when the layer has a runner.
-- Every change carries the coverage its layer allows. A change that ships without tests says why in the PR.
-
-## Where tests live
-
-- Beside the code they cover: `screens/main-screen/utils.test.ts`, `server/gemini.test.ts`, `src/services/auth.test.ts`, `worker/router.test.ts`.
-- No Storybook is configured. Do not invent a second runner.
-- Firestore rules and sync: `firestore-tests/` with `bun run test:firestore`.
-
-## Running them
-
-- `bun run test` is `bun test` without `firestore-tests/`.
-- `bun run test:firestore` boots the Firestore and Auth emulators (needs Java).
+- Tests are the default for layers with a runner (`bun:test`). A change that ships without tests says why in the PR.
+- Runner is `bun:test`. `bun run test` skips `firestore-tests/`. Colocate tests beside the code: `screens/main-screen/utils.test.ts`, `server/gemini.test.ts`.
+- Firestore rules: `bun run test:firestore` (emulators, needs Java). Required when `firestore.rules` changes.
+- No Storybook. Do not invent a second runner. Component tests need a runner before they can exist; propose that as its own change.
 
 ## Verify every change
 
-- `bun run lint`, `bunx tsc --noEmit`, `bun run test`. Prefer `node scripts/verify-gates.mjs` (writes `_workspace/gates.json`).
+- `bun run lint`, `bunx tsc --noEmit`, `bun run test`. Prefer `node scripts/verify-gates.mjs` — it gates lint, `tsc --noEmit`, and feature layout into `_workspace/gates.json`. Do not write the file by hand. That file does not cover tests.
 - Never loosen, disable, or suppress oxlint rules to reduce warnings or errors. Fix the code.
-- `bun run fmt:fix`, then `bun run fmt`.
-- Web UI: exercise the flow with `bun run web` and attach a screenshot. A green build is not done. Native-only UI cannot be visually verified here; say so in **Verified**.
+- Web UI changes: exercise the changed flow on Expo web (`bun run web`, commonly port 8081) and attach a screenshot to the PR. Reuse a running server. A green build is not done.
+- Native-only UI cannot be visually verified here; say so in the PR **Verified** list.
