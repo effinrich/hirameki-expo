@@ -1,5 +1,7 @@
 # Project rules for AI coding agents
 
+Canonical agent instructions: [`AGENTS.md`](../AGENTS.md). Product briefing: [`HANDOFF.md`](../HANDOFF.md). This file is Copilot-only (tokenade). Do not treat it as a substitute for `AGENTS.md`.
+
 Auto-scaffolded by tokenade on first MCP session. Safe to edit; the tokenade block below is identified by the HTML marker and will be updated in-place on future tokenade upgrades.
 
 <!-- tokenade-scaffold -->

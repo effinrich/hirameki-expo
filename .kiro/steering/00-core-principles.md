@@ -5,6 +5,8 @@ description: How to work in this repo. File layout, file size, docs, refactors, 
 
 # Core principles
 
+Canonical file: `AGENTS.md`.
+
 Follow the feature-based-architecture skill for new projects and structural refactors: `.agents/skills/feature-based-architecture/SKILL.md` (user install: `~/.agents/skills/feature-based-architecture/SKILL.md`). Read it before creating, moving, or splitting a component or feature file.
 
 ## Layout
@@ -27,4 +29,4 @@ Follow the feature-based-architecture skill for new projects and structural refa
 - Structural refactors are incremental: bring the files you touch into line and leave untouched files where they are.
 - UI, look-and-feel, and aesthetic work is exempt: refactor it in broad strokes, repo-wide when warranted. Surface work is loosely coupled and swappable, like a VS Code theme. The incremental rule and the over-engineering guard cover logic and architecture, not visual design.
 - When a file moves or is renamed, update every doc that names the old path in the same change (`AGENTS.md`, `README.md`, `HANDOFF.md`, `PLAN.md`, these rules, the skill). No follow-up.
-- Commit at will; never ask before committing. Pushing is a separate, shared-state action and still needs the user's go-ahead.
+- Git, PRs, and merge policy live in `AGENTS.md` (and `40-agent-workflow`): commit on `agent/<issue#>-<slug>`, push that branch, open a PR. Never push `main`. Never merge. Rich squash-merges.

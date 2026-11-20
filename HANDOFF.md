@@ -1,11 +1,13 @@
 ﻿# PROJECT HANDOFF & AGENT BRIEFING: TANGLE (ADHD Brain Dump & Priority Flow)
 
+**Agent operating rules:** [`AGENTS.md`](./AGENTS.md) (intake, git/PR, lint, secrets, commands, definition of done). This file is the product and architecture briefing, not the workflow. How to run: [`README.md`](./README.md).
+
 **Date**: September 28, 2026  
 **Primary Architect**: Google AI Studio Build Agent  
 **Current User / Owner**: [richtillman@gmail.com](mailto:richtillman@gmail.com)  
 **Applet ID**: `0e6f0f3e-28a1-4517-8b78-5d76b556f7c7`  
 **Firestore Database**: `ai-studio-remixtangleadhdb-0e6f0f3e-28a1-4517-8b78-5d76b556f7c7`  
-**Firebase Project (live applet)**: `gen-lang-client-0667057417` — AI Studio rewrites this at build time; the committed `firebase-applet-config.json` says `auth-synth-503906`, which is what local `bun run web` / native builds use. Deploy Firestore rules to the live project explicitly (see AGENTS.md > Data > Firebase projects).  
+**Firebase Project (live applet)**: `gen-lang-client-0667057417` — AI Studio rewrites this at build time; the committed `firebase-applet-config.json` says `auth-synth-503906`, which is what local `bun run web` / native builds use. Deploy Firestore rules to the live project explicitly (see AGENTS.md > Apps > Firebase projects).  
 **Auth Domain (live applet)**: `gen-lang-client-0667057417.firebaseapp.com`
 
 ---
