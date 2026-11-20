@@ -5,19 +5,14 @@ alwaysApply: true
 
 # Testing and verification
 
-Full text: `AGENTS.md`.
+## Tests and stories
 
-## Tests
-
-- Tests are the default for layers with a runner (`bun:test`). A change that ships without tests says why in the PR.
-- Runner is `bun:test`. `bun run test` skips `firestore-tests/`. Colocate tests beside the code: `screens/main-screen/utils.test.ts`, `server/gemini.test.ts`.
-- Firestore rules: `bun run test:firestore` (emulators, needs Java). Required when `firestore.rules` changes.
-- No Storybook. Do not invent a second runner. Component tests need a runner before they can exist; propose that as its own change.
+- When they exist, tests and stories sit beside the component in its folder: `focus/focus.test.tsx`, `focus/focus.stories.tsx`.
+- The repo has no test runner and no test script. Do not invent one or add test files unless asked. Firestore rules tests are the exception: `bun run test:firestore`.
 
 ## Verify every change
 
-- `bun run lint`, `bunx tsc --noEmit`, `bun run test`. Prefer `node scripts/verify-gates.mjs` — it gates lint, `tsc --noEmit`, and feature layout into `_workspace/gates.json`. Do not write the file by hand. That file does not cover tests.
-- Never loosen, disable, or suppress oxlint rules to reduce warnings or errors. Fix the code.
+- `bun run verify:gates` writes `_workspace/gates.json` (lint, `tsc --noEmit`, feature layout). Those three are `pass` only when that file says `pass`. Do not write the file by hand.
 - Ponytail stays on full. It changes how an agent writes. It does not decide done.
-- Web UI changes: exercise the changed flow on Expo web (`bun run web`, commonly port 8081) and attach a screenshot to the PR. Reuse a running server. A green build is not done.
-- Native-only UI cannot be visually verified here; say so in the PR **Verified** list.
+- `bunx tsc --noEmit` uses the root tsconfig. Do not point tsc at `mobile/`.
+- Web UI changes: exercise the changed flow in the browser against the Expo web server (`bun run web`, commonly port 8081). Reuse a running server; do not start a second one.

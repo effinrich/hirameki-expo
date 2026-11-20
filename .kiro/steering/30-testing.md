@@ -4,18 +4,16 @@ inclusion: always
 
 # Testing and verification
 
-Full text: `AGENTS.md`.
+## Tests and stories
 
-## Tests
-
-- Tests are the default for layers with a runner (`bun:test`). A change that ships without tests says why in the PR.
-- Runner is `bun:test`. `bun run test` skips `firestore-tests/`. Colocate tests beside the code: `screens/main-screen/utils.test.ts`, `server/gemini.test.ts`.
-- Firestore rules: `bun run test:firestore` (emulators, needs Java). Required when `firestore.rules` changes.
-- No Storybook. Do not invent a second runner. Component tests need a runner before they can exist; propose that as its own change.
+- The repo runs its tests through Storybook's interaction tests: each story's `play` function is the test. So everything from primitive components up to full screens needs a story, and every story exercises its behavior with an interaction test.
+- A story sits beside its component in the same folder, named after it: `focus/focus.stories.tsx`.
+- Keep pages and screens as thin wrappers around an imported "dumb" UI component. The wrapper holds only the business logic, props, and data fetching; the dumb component takes that data as props and renders it. This lets a story render the dumb component with fixture props and test it in isolation.
+- Firestore rules tests are the exception, run on their own: `bun run test:firestore`.
 
 ## Verify every change
 
-- `bun run lint`, `bunx tsc --noEmit`, `bun run test`. Prefer `node scripts/verify-gates.mjs` — it gates lint, `tsc --noEmit`, and feature layout into `_workspace/gates.json`. Do not write the file by hand. That file does not cover tests.
-- Never loosen, disable, or suppress oxlint rules to reduce warnings or errors. Fix the code.
-- Web UI changes: exercise the changed flow on Expo web (`bun run web`, commonly port 8081) and attach a screenshot to the PR. Reuse a running server. A green build is not done.
-- Native-only UI cannot be visually verified here; say so in the PR **Verified** list.
+- `bun run lint`: 0 errors (existing warnings may stay).
+- `bunx tsc --noEmit`: root tsconfig (one Expo app). Do not point tsc at `mobile/`.
+- Feature layout: `node .agents/skills/feature-based-architecture/scripts/validate.mjs`.
+- Web UI changes: exercise the changed flow in the browser against the Expo web server (`bun run web`, commonly port 8081). Reuse a running server; do not start a second one.
