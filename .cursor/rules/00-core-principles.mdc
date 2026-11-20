@@ -5,8 +5,6 @@ alwaysApply: true
 
 # Core principles
 
-Canonical file: `AGENTS.md`.
-
 We build modular, not monolithic. Keep every file small, readable, and digestible for new and current devs alike: a glance should tell you what the file does, and whether something is off. The code should be clean enough that a visual scan surfaces a problem when one exists. The rules below exist to serve that.
 
 Follow the feature-based-architecture skill for new projects and structural refactors: `.agents/skills/feature-based-architecture/SKILL.md` (user install: `~/.agents/skills/feature-based-architecture/SKILL.md`). Read it before creating, moving, or splitting a component or feature file.
@@ -29,6 +27,5 @@ Follow the feature-based-architecture skill for new projects and structural refa
 
 - Refactors move code; they do not change behavior. A behavior change is its own change, called what it is.
 - Refactor incrementally: bring the files you touch into line and leave untouched files where they are.
-- UI, look-and-feel, and aesthetic work is exempt from that incremental rule: refactor surface work in broad strokes when the current state is bad. The incremental rule covers logic and architecture, not visual design.
 - When a file moves or is renamed, update every doc that names the old path in the same change (`AGENTS.md`, `HANDOFF.md`, `PLAN.md`, `README.md`, these rules). No follow-up.
-- Git, PRs, and merge policy live in `AGENTS.md` (and `40-agent-workflow`): branch `agent/<issue#>-<slug>`, never push `main`, never merge. Rich squash-merges.
+- Do not commit or push unless the user asks.

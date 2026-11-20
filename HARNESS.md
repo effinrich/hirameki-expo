@@ -17,15 +17,15 @@ New or moved React files follow `.agents/skills/feature-based-architecture/SKILL
 
 ## Gates
 
-`node scripts/verify-gates.mjs`
+`bun run verify:gates`
 
-There is no `bun run verify:gates` script in `package.json`. The script above runs `bun run lint`, `bunx tsc --noEmit`, and the feature-layout check, and writes `_workspace/gates.json`. Those three are pass only when that file says `pass`. Do not write the file by hand.
+That runs lint, `tsc --noEmit`, and the feature-layout check, and writes `_workspace/gates.json`. Those three are pass only when that file says `pass`. Do not write the file by hand.
 
-Web UI changes: exercise the changed flow on the running Expo web server. Reuse it. A green gate is not done for UI work (see `AGENTS.md` > Definition of done).
+Web UI changes: exercise the changed flow on the running Expo web server. Reuse it.
 
 ## Out
 
-- Feature, surfaces, and verify skills. The loop is this file. The gate is `node scripts/verify-gates.mjs`.
+- Feature, surfaces, and verify skills. The loop is this file. The gate is `verify:gates`.
 - `typesafe-ai` and `jev-explain`. They do not decide whether a change is done.
 - `.agents/tasks/` review writeups. Evidence is the scope, the notes, the QA report, and `gates.json`.
-- A second test runner. Unit tests are `bun run test` (`bun:test`, colocated `*.test.ts`). Firestore rules stay `bun run test:firestore`.
+- A second test runner. This repo has none. Firestore rules stay `bun run test:firestore`.
