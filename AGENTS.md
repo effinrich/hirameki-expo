@@ -51,6 +51,7 @@ Web and native are parallel implementations of the same product, not copies. Kee
 - `bun run lint` / `lint:fix`: oxlint. `bun run fmt` / `fmt:fix`: oxfmt.
 - `bunx tsc --noEmit`: one app, root tsconfig. Do not point tsc at `mobile/`.
 - `bun run verify:gates`: lint, tsc, and feature layout. Writes `_workspace/gates.json`. Those three are pass only when that file says pass.
+- `bun run check:gate-loosening`: fail the PR if quality gates got weaker. See **No loosening of quality gates**.
 - Firestore rules: `bun run test:firestore` (needs Java).
 - Web UI changes: exercise the changed flow in the browser against the running Expo web server. Reuse it; do not start a second one.
 - Do not commit or push unless asked.
@@ -58,6 +59,10 @@ Web and native are parallel implementations of the same product, not copies. Kee
 ## Secrets
 
 `.env*` is git-ignored; `.env.example` lists the names. Never write secret values or `.env` contents into code, docs, or rules.
+
+## No loosening of quality gates
+
+Agents must never weaken quality gates to get green. `scripts/check-gate-loosening.mjs` diffs the PR against its base and fails if oxlint rules were removed or downgraded, non-generated ignore patterns were added, tsconfig strictness was turned off, tests were skipped/only'd/deleted or coverage thresholds lowered, Storybook/Chromatic gates were loosened, or inline disable comments were added (`oxlint-disable`, `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`). The GitHub Actions job **`gate-loosening`** enforces this (required check). The only escape hatch is the PR label `gate-change-approved`, which only Rich applies.
 
 ## Harness: Untangle feature delivery
 
@@ -76,6 +81,7 @@ Web and native are parallel implementations of the same product, not copies. Kee
 | 2026-11-05 | `bun run verify:gates` owns the lint, tsc, and layout verdict | gates   | Agents were able to report pass without a command result                          |
 | 2026-11-05 | Ponytail stays on full                                        | voice   | Optional voice let agents drift back to long replies                              |
 | 2026-11-06 | Loop lives in `HARNESS.md`                                    | harness | Feature, surfaces, verify, TypeSafe, and jev-explain skills were a second harness |
+| 2026-11-29 | No-loosening gate (`check:gate-loosening`, job `gate-loosening`) | gates | Agents were able to weaken lint/ts/tests to get green |
 
 ## Learned Workspace Facts
 
