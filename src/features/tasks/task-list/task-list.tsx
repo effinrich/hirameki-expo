@@ -52,8 +52,20 @@ export const TaskList: React.FC<TaskListProps> = ({
     [filteredTasks, sortBy, filterTab],
   )
 
-  const completedCount = tasks.filter((t) => t.completed).length
-  const activeCount = tasks.length - completedCount
+  // Counts follow category / priority / search scope (not the status tab),
+  // so Active (N) matches the visible category filter.
+  const scopedTasks = useMemo(
+    () =>
+      filterTasks(tasks, {
+        filterTab: "all",
+        searchQuery,
+        selectedCategory,
+        selectedPriority,
+      }),
+    [tasks, searchQuery, selectedCategory, selectedPriority],
+  )
+  const completedCount = scopedTasks.filter((t) => t.completed).length
+  const activeCount = scopedTasks.length - completedCount
   const activeSortOption = SORT_OPTIONS.find((s) => s.id === sortBy) || SORT_OPTIONS[0]
 
   const handleSelectSort = (option: SortOption) => {

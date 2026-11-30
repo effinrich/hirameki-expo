@@ -39,6 +39,7 @@ export const CategoryFilterStrip: React.FC<CategoryFilterStripProps> = ({
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
         <button
           type="button"
+          aria-pressed={selectedCategory === "all"}
           onClick={() => onSelectCategory("all")}
           className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 min-h-[36px] ${
             selectedCategory === "all"
@@ -59,6 +60,7 @@ export const CategoryFilterStrip: React.FC<CategoryFilterStripProps> = ({
             <button
               key={catName}
               type="button"
+              aria-pressed={isSelected}
               onClick={() => onSelectCategory(isSelected ? "all" : catName)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all flex items-center gap-1.5 border min-h-[36px] ${
                 isSelected

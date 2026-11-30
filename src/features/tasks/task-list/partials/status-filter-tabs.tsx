@@ -19,6 +19,7 @@ export const StatusFilterTabs: React.FC<StatusFilterTabsProps> = ({
     <div className="flex items-center gap-1 overflow-x-auto pb-1 lg:pb-0 no-scrollbar">
       <button
         type="button"
+        aria-pressed={filterTab === "all"}
         onClick={() => onChange("all")}
         className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap min-h-[36px] ${
           filterTab === "all"
@@ -30,6 +31,7 @@ export const StatusFilterTabs: React.FC<StatusFilterTabsProps> = ({
       </button>
       <button
         type="button"
+        aria-pressed={filterTab === "quick-wins"}
         onClick={() => onChange("quick-wins")}
         className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 min-h-[36px] ${
           filterTab === "quick-wins"
@@ -43,6 +45,7 @@ export const StatusFilterTabs: React.FC<StatusFilterTabsProps> = ({
       </button>
       <button
         type="button"
+        aria-pressed={filterTab === "low-energy"}
         onClick={() => onChange("low-energy")}
         className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap min-h-[36px] ${
           filterTab === "low-energy"
@@ -54,6 +57,7 @@ export const StatusFilterTabs: React.FC<StatusFilterTabsProps> = ({
       </button>
       <button
         type="button"
+        aria-pressed={filterTab === "high-focus"}
         onClick={() => onChange("high-focus")}
         className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap min-h-[36px] ${
           filterTab === "high-focus"
@@ -65,6 +69,7 @@ export const StatusFilterTabs: React.FC<StatusFilterTabsProps> = ({
       </button>
       <button
         type="button"
+        aria-pressed={filterTab === "completed"}
         onClick={() => onChange("completed")}
         className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap min-h-[36px] ${
           filterTab === "completed"
