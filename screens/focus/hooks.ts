@@ -4,15 +4,18 @@ import * as Notifications from "expo-notifications"
 import * as Haptics from "../../utils/haptics"
 import { parseFocusSeconds } from "./utils"
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-    shouldShowBanner: true,
-    shouldShowList: true,
-  }),
-})
+// Module-load handler must not run during Expo web SSR (Platform.OS is "web" there).
+if (Platform.OS !== "web") {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowAlert: true,
+      shouldPlaySound: true,
+      shouldSetBadge: false,
+      shouldShowBanner: true,
+      shouldShowList: true,
+    }),
+  })
+}
 
 // Countdown plus a local push notification scheduled for when the sprint ends
 export function useFocusTimer(title: string | undefined, minutes: string | undefined) {

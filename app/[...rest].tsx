@@ -1,10 +1,7 @@
-import { Platform, Text, View } from "react-native"
+import { Text, View } from "react-native"
 import { Link, Stack } from "expo-router"
-import WebApp from "../components/web-app"
 
 export default function NotFound() {
-  if (Platform.OS === "web") return <WebApp />
-
   return (
     <>
       <Stack.Screen options={{ title: "Not found" }} />
