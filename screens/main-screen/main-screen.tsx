@@ -33,7 +33,7 @@ export default function MainScreen() {
     setReturning(tasks.some((task) => !task.completed))
   }, [tasks, app.dataReady])
 
-  if (app.onboardingComplete === null) return null
+  if (app.onboardingComplete === null) return <View className="flex-1 bg-canvas" />
   if (!app.onboardingComplete) return <Redirect href="/onboarding" />
 
   const untangling = dump.status.state === "untangling"
@@ -61,19 +61,17 @@ export default function MainScreen() {
 
   return (
     <>
-      <Stack.Screen
-        options={{
-          headerRight: () => (
-            <MainAccountButton
-              user={app.user}
-              canSignIn={app.canSignIn}
-              onSignIn={app.signIn}
-              onSignOut={app.signOut}
-              hasUnsyncedChanges={app.hasUnsyncedChanges}
-            />
-          ),
-        }}
-      />
+      <Stack.Toolbar placement="right">
+        <Stack.Toolbar.View hidesSharedBackground>
+          <MainAccountButton
+            user={app.user}
+            canSignIn={app.canSignIn}
+            onSignIn={app.signIn}
+            onSignOut={app.signOut}
+            hasUnsyncedChanges={app.hasUnsyncedChanges}
+          />
+        </Stack.Toolbar.View>
+      </Stack.Toolbar>
       <Screen>
         {returning && view.openTasks.length > 0 ? (
           <Text className="text-callout text-text-secondary -mt-2">

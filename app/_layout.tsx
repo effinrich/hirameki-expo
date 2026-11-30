@@ -1,5 +1,5 @@
 import React from "react"
-import { Platform } from "react-native"
+import { LogBox, Platform } from "react-native"
 import { Slot } from "expo-router"
 import Head from "expo-router/head"
 import { StatusBar } from "expo-status-bar"
@@ -10,7 +10,11 @@ import { AppProvider } from "../components/app-provider/app-provider"
 import { NativeStack } from "../components/native-stack/native-stack"
 import "../global.css"
 
-if (Platform.OS !== "web") SplashScreen.preventAutoHideAsync().catch(() => {})
+if (Platform.OS !== "web") {
+  // RN LogBox is a light system toast; it fights the dark theme and duplicates StatusBanner.
+  LogBox.ignoreAllLogs(true)
+  SplashScreen.preventAutoHideAsync().catch(() => {})
+}
 
 const queryClient = new QueryClient()
 

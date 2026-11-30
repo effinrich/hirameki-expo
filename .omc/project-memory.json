@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastScanned": 1793935681297,
+  "lastScanned": 1795804335728,
   "projectRoot": "/Users/richtillman/Documents/GitHub/untangle-expo",
   "techStack": {
     "languages": [
@@ -50,7 +50,6 @@
       "lint:fix": "oxlint --fix",
       "fmt": "oxfmt",
       "fmt:fix": "oxfmt --fix",
-      "verify:gates": "node scripts/verify-gates.mjs",
       "test:firestore": "npx -y firebase-tools@13 emulators:exec --only firestore,auth --project demo-untangle \"bun test --timeout 30000 firestore-tests\""
     }
   },
@@ -83,24 +82,27 @@
       "path": "ContextPool",
       "purpose": null,
       "fileCount": 0,
-      "lastAccessed": 1793935681277,
+      "lastAccessed": 1795804335645,
       "keyFiles": []
     },
     "_workspace": {
       "path": "_workspace",
       "purpose": null,
-      "fileCount": 2,
-      "lastAccessed": 1793935681281,
+      "fileCount": 8,
+      "lastAccessed": 1795804335648,
       "keyFiles": [
         "gates.json",
-        "hira-ux-audit.md"
+        "hira-after-reload.png",
+        "hira-sim-2.png",
+        "hira-sim-3.png",
+        "hira-sim.png"
       ]
     },
     "android": {
       "path": "android",
       "purpose": null,
       "fileCount": 6,
-      "lastAccessed": 1793935681282,
+      "lastAccessed": 1795804335701,
       "keyFiles": [
         "build.gradle",
         "gradle.properties",
@@ -113,7 +115,7 @@
       "path": "app",
       "purpose": "Application code",
       "fileCount": 8,
-      "lastAccessed": 1793935681283,
+      "lastAccessed": 1795804335701,
       "keyFiles": [
         "+html.tsx",
         "[...rest].tsx",
@@ -126,7 +128,7 @@
       "path": "assets",
       "purpose": "Static assets",
       "fileCount": 11,
-      "lastAccessed": 1793935681284,
+      "lastAccessed": 1795804335702,
       "keyFiles": [
         "adaptive-icon.png",
         "apple-touch-icon.png",
@@ -139,7 +141,7 @@
       "path": "components",
       "purpose": "UI components",
       "fileCount": 3,
-      "lastAccessed": 1793935681284,
+      "lastAccessed": 1795804335703,
       "keyFiles": [
         "task-card-mobile.tsx",
         "web-app.tsx"
@@ -149,7 +151,7 @@
       "path": "dist",
       "purpose": "Distribution/build output",
       "fileCount": 2,
-      "lastAccessed": 1793935681285,
+      "lastAccessed": 1795804335704,
       "keyFiles": [
         "assetmap.json",
         "metadata.json"
@@ -159,7 +161,7 @@
       "path": "docs",
       "purpose": "Documentation",
       "fileCount": 1,
-      "lastAccessed": 1793935681286,
+      "lastAccessed": 1795804335704,
       "keyFiles": [
         "hira-branding-migration-2026-11-02.md"
       ]
@@ -168,7 +170,7 @@
       "path": "firestore-tests",
       "purpose": null,
       "fileCount": 3,
-      "lastAccessed": 1793935681287,
+      "lastAccessed": 1795804335705,
       "keyFiles": [
         "emulator.ts",
         "rules.test.ts",
@@ -179,7 +181,7 @@
       "path": "hooks",
       "purpose": null,
       "fileCount": 7,
-      "lastAccessed": 1793935681288,
+      "lastAccessed": 1795804335705,
       "keyFiles": [
         "app-context.ts",
         "google-oauth.ts",
@@ -192,7 +194,7 @@
       "path": "ios",
       "purpose": null,
       "fileCount": 7,
-      "lastAccessed": 1793935681288,
+      "lastAccessed": 1795804335713,
       "keyFiles": [
         "Podfile",
         "Podfile.lock",
@@ -203,7 +205,7 @@
       "path": "public",
       "purpose": "Public files",
       "fileCount": 7,
-      "lastAccessed": 1793935681289,
+      "lastAccessed": 1795804335714,
       "keyFiles": [
         "apple-touch-icon.png",
         "favicon.ico",
@@ -216,14 +218,14 @@
       "path": "screens",
       "purpose": null,
       "fileCount": 1,
-      "lastAccessed": 1793935681290,
+      "lastAccessed": 1795804335714,
       "keyFiles": []
     },
     "scripts": {
       "path": "scripts",
       "purpose": "Build/utility scripts",
       "fileCount": 1,
-      "lastAccessed": 1793935681290,
+      "lastAccessed": 1795804335715,
       "keyFiles": [
         "verify-gates.mjs"
       ]
@@ -232,7 +234,7 @@
       "path": "server",
       "purpose": null,
       "fileCount": 1,
-      "lastAccessed": 1793935681291,
+      "lastAccessed": 1795804335715,
       "keyFiles": [
         "gemini.ts"
       ]
@@ -241,7 +243,7 @@
       "path": "services",
       "purpose": "Business logic services",
       "fileCount": 4,
-      "lastAccessed": 1793935681291,
+      "lastAccessed": 1795804335715,
       "keyFiles": [
         "api-client.ts",
         "api.ts",
@@ -253,14 +255,14 @@
       "path": "skills",
       "purpose": null,
       "fileCount": 0,
-      "lastAccessed": 1793935681292,
+      "lastAccessed": 1795804335716,
       "keyFiles": []
     },
     "src": {
       "path": "src",
       "purpose": "Source code",
       "fileCount": 1,
-      "lastAccessed": 1793935681292,
+      "lastAccessed": 1795804335716,
       "keyFiles": [
         "index.css"
       ]
@@ -269,7 +271,7 @@
       "path": "theme",
       "purpose": null,
       "fileCount": 4,
-      "lastAccessed": 1793935681293,
+      "lastAccessed": 1795804335716,
       "keyFiles": [
         "colors.d.ts",
         "colors.js",
@@ -281,7 +283,7 @@
       "path": "utils",
       "purpose": "Utility functions",
       "fileCount": 3,
-      "lastAccessed": 1793935681293,
+      "lastAccessed": 1795804335716,
       "keyFiles": [
         "audio.ts",
         "focus-href.ts",
@@ -292,7 +294,7 @@
       "path": "android/app",
       "purpose": "Application code",
       "fileCount": 3,
-      "lastAccessed": 1793935681294,
+      "lastAccessed": 1795804335717,
       "keyFiles": [
         "build.gradle",
         "debug.keystore",
@@ -303,14 +305,14 @@
       "path": "android/build",
       "purpose": "Build output",
       "fileCount": 0,
-      "lastAccessed": 1793935681294,
+      "lastAccessed": 1795804335720,
       "keyFiles": []
     },
     "app/api": {
       "path": "app/api",
       "purpose": "API routes",
       "fileCount": 4,
-      "lastAccessed": 1793935681295,
+      "lastAccessed": 1795804335721,
       "keyFiles": [
         "breakdown-task+api.ts",
         "transcribe-audio+api.ts",
@@ -321,7 +323,7 @@
       "path": "dist/assets",
       "purpose": "Static assets",
       "fileCount": 28,
-      "lastAccessed": 1793935681296,
+      "lastAccessed": 1795804335723,
       "keyFiles": [
         "02bc1fa7c0313217bde2d65ccbff40c9",
         "069d99eb1fa6712c0b9034a58c6b57dd",
@@ -332,7 +334,7 @@
       "path": "src/data",
       "purpose": "Data files",
       "fileCount": 2,
-      "lastAccessed": 1793935681297,
+      "lastAccessed": 1795804335726,
       "keyFiles": [
         "categories.ts",
         "seed-data.ts"
@@ -342,7 +344,7 @@
       "path": "src/services",
       "purpose": "Business logic services",
       "fileCount": 8,
-      "lastAccessed": 1793935681297,
+      "lastAccessed": 1795804335727,
       "keyFiles": [
         "ambient.ts",
         "api.ts",
@@ -353,7 +355,7 @@
       "path": "src/types",
       "purpose": "Type definitions",
       "fileCount": 1,
-      "lastAccessed": 1793935681297,
+      "lastAccessed": 1795804335728,
       "keyFiles": [
         "index.ts"
       ]

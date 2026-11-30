@@ -1,5 +1,5 @@
 import React, { useState } from "react"
-import { Pressable, Text, View } from "react-native"
+import { Text, View } from "react-native"
 import { Stack, useLocalSearchParams, useRouter } from "expo-router"
 import { Screen } from "../../components/screen/screen"
 import { useAppState } from "../../hooks/app-context"
@@ -9,12 +9,14 @@ import { useFocusTimer } from "./hooks"
 import { FocusParkingLot } from "./partials/focus-parking-lot"
 import { FocusTimer } from "./partials/focus-timer"
 import { parseFocusSeconds } from "./utils"
+import { Button } from "../../components/button/button"
 
 export default function Focus() {
   const router = useRouter()
   const { id, minutes } = useLocalSearchParams<{ id: string; minutes?: string }>()
-  const { setCompleted, parkThought, removeThought } = useAppState()
+  const { dataReady, setCompleted, parkThought, removeThought } = useAppState()
   const task = useTask(id)
+  const taskMissing = Boolean(id) && dataReady && !task
   const thoughts = useParkedThoughts()
   const sprintMinutes = minutes ?? String(task?.estimatedMinutes ?? 10)
   const { secondsRemaining, isRunning, toggleRunning } = useFocusTimer(task?.title, sprintMinutes)
@@ -33,22 +35,34 @@ export default function Focus() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
   }
 
+  if (taskMissing) {
+    return (
+      <>
+        <Stack.Toolbar placement="right">
+          <Stack.Toolbar.View hidesSharedBackground>
+            <Button label="Close" onPress={() => router.back()} accessibilityLabel="Close" />
+          </Stack.Toolbar.View>
+        </Stack.Toolbar>
+        <Screen>
+          <Text className="text-title2 font-bold text-text-primary" accessibilityRole="header">
+            Step not found
+          </Text>
+          <Text className="text-body text-text-secondary">
+            This step may have been removed or completed. Head back and pick another.
+          </Text>
+          <Button label="Go back" size="lg" onPress={() => router.back()} />
+        </Screen>
+      </>
+    )
+  }
+
   return (
     <>
-      <Stack.Screen
-        options={{
-          headerRight: () => (
-            <Pressable
-              onPress={() => router.back()}
-              accessibilityRole="button"
-              accessibilityLabel="Close"
-              className="min-h-touch justify-center px-1 active:opacity-70"
-            >
-              <Text className="text-body font-semibold text-on-accent">Close</Text>
-            </Pressable>
-          ),
-        }}
-      />
+      <Stack.Toolbar placement="right">
+        <Stack.Toolbar.View hidesSharedBackground>
+          <Button label="Close" onPress={() => router.back()} accessibilityLabel="Close" />
+        </Stack.Toolbar.View>
+      </Stack.Toolbar>
       <Screen>
         <View className="gap-3">
           <Text className="text-title2 font-bold text-text-primary" accessibilityRole="header">

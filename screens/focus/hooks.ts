@@ -44,17 +44,14 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
       }
       if (cancelled || secondsRemainingRef.current <= 0) return
 
-      const { status: existingStatus } = await Notifications.getPermissionsAsync()
-      const status =
-        existingStatus === "granted"
-          ? existingStatus
-          : (await Notifications.requestPermissionsAsync()).status
+      const { status } = await Notifications.getPermissionsAsync()
+      // Do not prompt from timer; avoids mid-sprint system sheet.
       if (cancelled || status !== "granted") return
 
       const notificationId = await Notifications.scheduleNotificationAsync({
         content: {
-          title: "Time is up! ⚡",
-          body: `Your focus sprint "${title ?? "your next step"}" is complete. Claim your dopamine!`,
+          title: "Focus time is up",
+          body: `Focus time is up for "${title ?? "your next step"}".`,
           sound: true,
         },
         trigger: {
@@ -70,7 +67,7 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
     }
 
     updateScheduledNotification().catch((error) => {
-      console.error("Failed to update focus notification:", error)
+      console.warn("Failed to update focus notification:", error)
     })
 
     return () => {
@@ -82,7 +79,7 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
     return () => {
       if (notificationIdRef.current) {
         Notifications.cancelScheduledNotificationAsync(notificationIdRef.current).catch((error) => {
-          console.error("Failed to cancel focus notification:", error)
+          console.warn("Failed to cancel focus notification:", error)
         })
       }
     }

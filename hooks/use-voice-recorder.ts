@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Alert } from "react-native"
+import { Alert, Linking } from "react-native"
 import {
   RecordingPresets,
   requestRecordingPermissionsAsync,
@@ -23,7 +23,14 @@ export function useVoiceRecorder(
     try {
       const permission = await requestRecordingPermissionsAsync()
       if (!permission.granted) {
-        Alert.alert("Microphone Needed", "Permission is required to dictate your brain dump.")
+        Alert.alert(
+          "Microphone Needed",
+          "Permission is required to dictate your brain dump. You can turn it on in Settings.",
+          [
+            { text: "Cancel", style: "cancel" },
+            { text: "Open Settings", onPress: () => Linking.openSettings() },
+          ],
+        )
         return
       }
 
@@ -37,7 +44,7 @@ export function useVoiceRecorder(
       setIsRecording(true)
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
     } catch (err: unknown) {
-      console.error("Failed to start recording", err)
+      console.warn("Failed to start recording", err)
       onError?.("unknown", "Couldn't start the microphone. Try again.")
     }
   }
@@ -68,8 +75,8 @@ export function useVoiceRecorder(
       // 429/503 are expected under free-tier load — banner already tells the user.
       const busy =
         err instanceof ApiError && (err.status === 429 || err.status === 503)
-      if (busy) console.warn("Transcription busy", err.cause ?? err.message)
-      else console.error("Failed to transcribe", err)
+      // StatusBanner already shows the message — keep Metro terminal noise as warn only.
+      console.warn("Failed to transcribe", err instanceof Error ? err.message : err)
       onError?.(
         err instanceof ApiError ? err.kind : "unknown",
         friendlyErrorMessage(err),

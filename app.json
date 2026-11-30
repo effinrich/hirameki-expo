@@ -11,12 +11,14 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "app.gethira.ios",
+      "deploymentTarget": "16.4",
       "infoPlist": {
         "CFBundleDisplayName": "Hira",
         "NSMicrophoneUsageDescription": "Hira needs access to your microphone to transcribe ADHD brain dumps.",
         "NSSpeechRecognitionUsageDescription": "Hira uses on-device speech recognition to turn your spoken brain dump into text.",
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "appleTeamId": "N4J4X997BZ"
     },
     "android": {
       "adaptiveIcon": {
