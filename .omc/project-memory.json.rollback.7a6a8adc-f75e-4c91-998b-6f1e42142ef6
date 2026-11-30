@@ -1,0 +1,379 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1795804335728,
+  "projectRoot": "/Users/richtillman/Documents/GitHub/untangle-expo",
+  "techStack": {
+    "languages": [
+      {
+        "name": "JavaScript/TypeScript",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "package.json"
+        ]
+      },
+      {
+        "name": "TypeScript",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "tsconfig.json"
+        ]
+      }
+    ],
+    "frameworks": [
+      {
+        "name": "react",
+        "version": "19.3.0",
+        "category": "frontend"
+      },
+      {
+        "name": "react-dom",
+        "version": "19.3.0",
+        "category": "frontend"
+      }
+    ],
+    "packageManager": "npm",
+    "runtime": null
+  },
+  "build": {
+    "buildCommand": null,
+    "testCommand": null,
+    "lintCommand": "npm run lint",
+    "devCommand": "npm run start",
+    "scripts": {
+      "start": "expo start",
+      "android": "expo start --android",
+      "ios": "expo start --ios",
+      "web": "expo start --web",
+      "lint": "oxlint",
+      "lint:fix": "oxlint --fix",
+      "fmt": "oxfmt",
+      "fmt:fix": "oxfmt --fix",
+      "test:firestore": "npx -y firebase-tools@13 emulators:exec --only firestore,auth --project demo-untangle \"bun test --timeout 30000 firestore-tests\""
+    }
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": "feature-based"
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [
+      "app",
+      "assets",
+      "components",
+      "docs",
+      "public",
+      "scripts",
+      "src"
+    ],
+    "gitBranches": {
+      "defaultBranch": "main",
+      "branchingStrategy": null
+    }
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "ContextPool": {
+      "path": "ContextPool",
+      "purpose": null,
+      "fileCount": 0,
+      "lastAccessed": 1795804335645,
+      "keyFiles": []
+    },
+    "_workspace": {
+      "path": "_workspace",
+      "purpose": null,
+      "fileCount": 8,
+      "lastAccessed": 1795804335648,
+      "keyFiles": [
+        "gates.json",
+        "hira-after-reload.png",
+        "hira-sim-2.png",
+        "hira-sim-3.png",
+        "hira-sim.png"
+      ]
+    },
+    "android": {
+      "path": "android",
+      "purpose": null,
+      "fileCount": 6,
+      "lastAccessed": 1795804335701,
+      "keyFiles": [
+        "build.gradle",
+        "gradle.properties",
+        "gradlew",
+        "gradlew.bat",
+        "settings.gradle"
+      ]
+    },
+    "app": {
+      "path": "app",
+      "purpose": "Application code",
+      "fileCount": 8,
+      "lastAccessed": 1795804335701,
+      "keyFiles": [
+        "+html.tsx",
+        "[...rest].tsx",
+        "_layout.tsx",
+        "_sitemap.tsx",
+        "focus.tsx"
+      ]
+    },
+    "assets": {
+      "path": "assets",
+      "purpose": "Static assets",
+      "fileCount": 11,
+      "lastAccessed": 1795804335702,
+      "keyFiles": [
+        "adaptive-icon.png",
+        "apple-touch-icon.png",
+        "favicon.ico",
+        "favicon.png",
+        "hira-icon-master.jpg"
+      ]
+    },
+    "components": {
+      "path": "components",
+      "purpose": "UI components",
+      "fileCount": 3,
+      "lastAccessed": 1795804335703,
+      "keyFiles": [
+        "task-card-mobile.tsx",
+        "web-app.tsx"
+      ]
+    },
+    "dist": {
+      "path": "dist",
+      "purpose": "Distribution/build output",
+      "fileCount": 2,
+      "lastAccessed": 1795804335704,
+      "keyFiles": [
+        "assetmap.json",
+        "metadata.json"
+      ]
+    },
+    "docs": {
+      "path": "docs",
+      "purpose": "Documentation",
+      "fileCount": 1,
+      "lastAccessed": 1795804335704,
+      "keyFiles": [
+        "hira-branding-migration-2026-11-02.md"
+      ]
+    },
+    "firestore-tests": {
+      "path": "firestore-tests",
+      "purpose": null,
+      "fileCount": 3,
+      "lastAccessed": 1795804335705,
+      "keyFiles": [
+        "emulator.ts",
+        "rules.test.ts",
+        "sync.test.ts"
+      ]
+    },
+    "hooks": {
+      "path": "hooks",
+      "purpose": null,
+      "fileCount": 7,
+      "lastAccessed": 1795804335705,
+      "keyFiles": [
+        "app-context.ts",
+        "google-oauth.ts",
+        "use-app-data.ts",
+        "use-auth-session.ts",
+        "use-live-data.ts"
+      ]
+    },
+    "ios": {
+      "path": "ios",
+      "purpose": null,
+      "fileCount": 7,
+      "lastAccessed": 1795804335713,
+      "keyFiles": [
+        "Podfile",
+        "Podfile.lock",
+        "Podfile.properties.json"
+      ]
+    },
+    "public": {
+      "path": "public",
+      "purpose": "Public files",
+      "fileCount": 7,
+      "lastAccessed": 1795804335714,
+      "keyFiles": [
+        "apple-touch-icon.png",
+        "favicon.ico",
+        "favicon.png",
+        "icon-192.png",
+        "icon-512-maskable.png"
+      ]
+    },
+    "screens": {
+      "path": "screens",
+      "purpose": null,
+      "fileCount": 1,
+      "lastAccessed": 1795804335714,
+      "keyFiles": []
+    },
+    "scripts": {
+      "path": "scripts",
+      "purpose": "Build/utility scripts",
+      "fileCount": 1,
+      "lastAccessed": 1795804335715,
+      "keyFiles": [
+        "verify-gates.mjs"
+      ]
+    },
+    "server": {
+      "path": "server",
+      "purpose": null,
+      "fileCount": 1,
+      "lastAccessed": 1795804335715,
+      "keyFiles": [
+        "gemini.ts"
+      ]
+    },
+    "services": {
+      "path": "services",
+      "purpose": "Business logic services",
+      "fileCount": 4,
+      "lastAccessed": 1795804335715,
+      "keyFiles": [
+        "api-client.ts",
+        "api.ts",
+        "firebase.ts",
+        "storage.ts"
+      ]
+    },
+    "skills": {
+      "path": "skills",
+      "purpose": null,
+      "fileCount": 0,
+      "lastAccessed": 1795804335716,
+      "keyFiles": []
+    },
+    "src": {
+      "path": "src",
+      "purpose": "Source code",
+      "fileCount": 1,
+      "lastAccessed": 1795804335716,
+      "keyFiles": [
+        "index.css"
+      ]
+    },
+    "theme": {
+      "path": "theme",
+      "purpose": null,
+      "fileCount": 4,
+      "lastAccessed": 1795804335716,
+      "keyFiles": [
+        "colors.d.ts",
+        "colors.js",
+        "icons.ts",
+        "lucide-icons.d.ts"
+      ]
+    },
+    "utils": {
+      "path": "utils",
+      "purpose": "Utility functions",
+      "fileCount": 3,
+      "lastAccessed": 1795804335716,
+      "keyFiles": [
+        "audio.ts",
+        "focus-href.ts",
+        "haptics.ts"
+      ]
+    },
+    "android/app": {
+      "path": "android/app",
+      "purpose": "Application code",
+      "fileCount": 3,
+      "lastAccessed": 1795804335717,
+      "keyFiles": [
+        "build.gradle",
+        "debug.keystore",
+        "proguard-rules.pro"
+      ]
+    },
+    "android/build": {
+      "path": "android/build",
+      "purpose": "Build output",
+      "fileCount": 0,
+      "lastAccessed": 1795804335720,
+      "keyFiles": []
+    },
+    "app/api": {
+      "path": "app/api",
+      "purpose": "API routes",
+      "fileCount": 4,
+      "lastAccessed": 1795804335721,
+      "keyFiles": [
+        "breakdown-task+api.ts",
+        "transcribe-audio+api.ts",
+        "unstick-me+api.ts"
+      ]
+    },
+    "dist/assets": {
+      "path": "dist/assets",
+      "purpose": "Static assets",
+      "fileCount": 28,
+      "lastAccessed": 1795804335723,
+      "keyFiles": [
+        "02bc1fa7c0313217bde2d65ccbff40c9",
+        "069d99eb1fa6712c0b9034a58c6b57dd",
+        "0747a1317bbe9c6fc340b889ef8ab3ae"
+      ]
+    },
+    "src/data": {
+      "path": "src/data",
+      "purpose": "Data files",
+      "fileCount": 2,
+      "lastAccessed": 1795804335726,
+      "keyFiles": [
+        "categories.ts",
+        "seed-data.ts"
+      ]
+    },
+    "src/services": {
+      "path": "src/services",
+      "purpose": "Business logic services",
+      "fileCount": 8,
+      "lastAccessed": 1795804335727,
+      "keyFiles": [
+        "ambient.ts",
+        "api.ts",
+        "auth.ts"
+      ]
+    },
+    "src/types": {
+      "path": "src/types",
+      "purpose": "Type definitions",
+      "fileCount": 1,
+      "lastAccessed": 1795804335728,
+      "keyFiles": [
+        "index.ts"
+      ]
+    }
+  },
+  "hotPaths": [
+    {
+      "path": "HANDOFF.md",
+      "accessCount": 1,
+      "lastAccessed": 1793937237970,
+      "type": "file"
+    },
+    {
+      "path": "PLAN.md",
+      "accessCount": 1,
+      "lastAccessed": 1793937238126,
+      "type": "file"
+    }
+  ],
+  "userDirectives": []
+}
