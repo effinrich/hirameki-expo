@@ -86,6 +86,6 @@ export const completionConfetti: confetti.Options = {
   particleCount: 45,
   spread: 55,
   origin: { y: 0.75 },
-  colors: ['#F59E0B', '#10B981', '#6366F1', '#EC4899'],
+  colors: ['#fbbf24', '#34d399', '#818cf8', '#e879f9'],
   disableForReducedMotion: true
 }

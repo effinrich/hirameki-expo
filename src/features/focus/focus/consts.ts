@@ -15,5 +15,5 @@ export const FOCUS_COMPLETE_CONFETTI = {
   particleCount: 60,
   spread: 70,
   origin: { y: 0.6 },
-  colors: ["#F59E0B", "#10B981", "#6366F1", "#EC4899"],
+  colors: ["#fbbf24", "#34d399", "#818cf8", "#e879f9"],
 }
