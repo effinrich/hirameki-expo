@@ -12,6 +12,7 @@
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
     "fmt:fix": "oxfmt --fix",
+    "verify:gates": "node scripts/verify-gates.mjs",
     "test:firestore": "npx -y firebase-tools@13 emulators:exec --only firestore,auth --project demo-untangle \"bun test --timeout 30000 firestore-tests\""
   },
   "dependencies": {
