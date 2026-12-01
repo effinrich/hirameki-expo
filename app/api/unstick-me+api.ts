@@ -1,16 +1,33 @@
 import { Type } from "@google/genai"
-import { ai, apiKey } from "../../server/gemini"
+
+import { guardAiRequest, parseJsonBody } from "../../server/ai-guard"
+import { JSON_BODY_MAX_BYTES } from "../../server/consts"
+import { getAi, getGeminiApiKey } from "../../server/gemini"
+import { responseForGeminiError } from "../../server/gemini-errors"
+import { logError } from "../../src/shared/utils/logger"
+import { asArray, asRecord, optionalNumber, optionalString } from "../../src/shared/utils/unknown"
 
 // 3. Unstick Me (Emergency Decision Helper)
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => ({}))
+  const guarded = await guardAiRequest(request, JSON_BODY_MAX_BYTES)
+  if (!guarded.ok) return guarded.response
+  const body = asRecord(parseJsonBody(guarded.bodyText))
+  const currentMood = optionalString(body.currentMood)
+  const tasks = asArray(body.tasks).map((item) => {
+    const task = asRecord(item)
+    return {
+      id: optionalString(task.id),
+      title: optionalString(task.title),
+      estimatedMinutes: optionalNumber(task.estimatedMinutes),
+      energyLevel: optionalString(task.energyLevel),
+    }
+  })
   try {
-    const { tasks, currentMood } = body
     if (!tasks || !Array.isArray(tasks) || tasks.length === 0) {
       return Response.json({ error: "No tasks provided" }, { status: 400 })
     }
 
-    if (!apiKey) {
+    if (!getGeminiApiKey()) {
       const easiest = tasks[0]
       return Response.json({
         chosenTaskId: easiest.id,
@@ -32,7 +49,7 @@ Pick the SINGLE best task for them right now. Bias heavily toward:
 2. High immediate dopamine/relief.
 Provide warm, compassionate ADHD-friendly reasoning and a 2-minute "Spark Challenge".`
 
-    const response = await ai.models.generateContent({
+    const response = await getAi().models.generateContent({
       model: "gemini-3.8-flash",
       contents: prompt,
       config: {
@@ -51,9 +68,11 @@ Provide warm, compassionate ADHD-friendly reasoning and a 2-minute "Spark Challe
 
     const parsed = JSON.parse(response.text || "{}")
     return Response.json(parsed)
-  } catch (err: any) {
-    console.error("Error in /api/unstick-me:", err)
-    const first = body.tasks?.[0] || {
+  } catch (err: unknown) {
+    const locationResponse = responseForGeminiError(err)
+    if (locationResponse) return locationResponse
+    logError("Error in /api/unstick-me:", err)
+    const first = tasks[0] || {
       id: "fallback",
       title: "Start simplest item",
     }

@@ -190,12 +190,12 @@ Each tool reads a different place, so the rules exist in several copies that mus
 
 The four topics:
 
-| File                 | Scope          | Holds                                                                                        |
-| -------------------- | -------------- | -------------------------------------------------------------------------------------------- |
-| `00-core-principles` | always         | Naming, like-named folders, partials, sibling files, `src/shared/`, ~200 lines, docs, git    |
-| `10-project-context` | always         | This project only: apps, backend, data layer, feature paths, a reference feature, real scripts |
-| `20-frontend`        | `*.ts, *.tsx`  | One component per file, lint rules actually configured, hooks/consts/utils split, imports, deps |
-| `30-testing`         | always         | Where tests and stories go, the real verify commands, browser check for UI changes           |
+| File                 | Scope         | Holds                                                                                           |
+| -------------------- | ------------- | ----------------------------------------------------------------------------------------------- |
+| `00-core-principles` | always        | Naming, like-named folders, partials, sibling files, `src/shared/`, ~200 lines, docs, git       |
+| `10-project-context` | always        | This project only: apps, backend, data layer, feature paths, a reference feature, real scripts  |
+| `20-frontend`        | `*.ts, *.tsx` | One component per file, lint rules actually configured, hooks/consts/utils split, imports, deps |
+| `30-testing`         | always        | Where tests and stories go, the real verify commands, browser check for UI changes              |
 
 Rules are the enforceable summary; do not paste this skill into them. State only what the repo's config confirms (lint rules, scripts, ignore patterns). When a rule changes, edit `AGENTS.md`, both rule folders, and this skill together.
 

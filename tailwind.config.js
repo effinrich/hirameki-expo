@@ -7,6 +7,7 @@ module.exports = {
     "./components/**/*.{js,jsx,ts,tsx}",
     "./screens/**/*.{js,jsx,ts,tsx}",
     "./hooks/**/*.{js,jsx,ts,tsx}",
+    "./src/**/*.{js,jsx,ts,tsx}",
   ],
   presets: [require("nativewind/preset")],
   theme: {
@@ -34,6 +35,7 @@ module.exports = {
       },
       // iOS HIG default (Large) sizes; RN scales them with Dynamic Type / Android font scale.
       fontSize: {
+        micro: ["10px", "14px"],
         footnote: ["13px", "18px"],
         subhead: ["15px", "20px"],
         callout: ["16px", "22px"],

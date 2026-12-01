@@ -11,11 +11,11 @@ export interface MicroTask {
   category: string
   priority?: PriorityLevel
   whyItMatters: string
-  substeps: {
+  substeps: Array<{
     id: string
     text: string
     completed: boolean
-  }[]
+  }>
   completed: boolean
   completedAt?: string
   createdAt: string

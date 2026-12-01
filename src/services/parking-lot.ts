@@ -1,4 +1,6 @@
 import { collection, deleteDoc, doc, onSnapshot, setDoc } from "firebase/firestore"
+
+import { fromParkingDoc } from "../../services/db/doc-shapes"
 import { ParkingLotItem } from "../types"
 import { db } from "./firebase"
 import { OperationType, handleFirestoreError } from "./firestore-errors"
@@ -16,7 +18,7 @@ export function subscribeToParkingLot(
     (snapshot) => {
       const items: ParkingLotItem[] = []
       snapshot.forEach((docSnap) => {
-        items.push(docSnap.data() as ParkingLotItem)
+        items.push(fromParkingDoc(docSnap.data()))
       })
       items.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
       onItemsUpdated(items)

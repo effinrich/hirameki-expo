@@ -1,5 +1,6 @@
 import "./polyfills"
 import { createCollection } from "@tanstack/db"
+
 import type { MicroTask } from "../api"
 import { db } from "../firebase"
 import { fromTaskDoc } from "./doc-shapes"

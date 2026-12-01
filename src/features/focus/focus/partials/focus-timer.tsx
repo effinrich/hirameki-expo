@@ -1,6 +1,8 @@
-import React from "react"
 import { Pause, Play, RotateCcw } from "lucide-react"
-import { formatTimer } from "../utils"
+import React from "react"
+
+import { FOCUS_RING, FOCUS_SECONDARY_BUTTON as SECONDARY_BUTTON } from "../consts"
+import { formatTimer, getTimerStatus } from "../utils"
 
 interface FocusTimerProps {
   secondsRemaining: number
@@ -10,6 +12,7 @@ interface FocusTimerProps {
   onReset: () => void
 }
 
+// Cockpit timer: only rendered after Start, below the spark
 export const FocusTimer: React.FC<FocusTimerProps> = ({
   secondsRemaining,
   isRunning,
@@ -19,53 +22,50 @@ export const FocusTimer: React.FC<FocusTimerProps> = ({
 }) => {
   return (
     <>
-      {/* Large Timer Display */}
-      <div className="my-2">
-        <div className="text-6xl md:text-7xl font-mono tabular-nums font-extrabold tracking-tight text-neutral-100 selection:bg-transparent">
+      <div className="mt-6">
+        <div
+          role="timer"
+          className="text-3xl md:text-4xl font-mono tabular-nums font-semibold tracking-tight text-neutral-300"
+        >
           {formatTimer(secondsRemaining)}
         </div>
-        <div className="text-xs text-neutral-500 mt-1">
-          {secondsRemaining === 0
-            ? "Time is up! Great focus push."
-            : "Dedicated single-task sprint"}
+        <div className="text-sm text-neutral-400 mt-1" aria-live="polite">
+          {getTimerStatus(secondsRemaining, isRunning)}
         </div>
       </div>
 
-      {/* Timer Controls */}
-      <div className="flex items-center gap-3 my-5">
+      <div className="flex items-center gap-3 mt-5">
         <button
           type="button"
+          data-focus-initial
           onClick={onToggleRunning}
-          className="px-5 py-2.5 rounded-xl bg-amber-400 text-neutral-950 font-semibold text-sm hover:bg-amber-300 transition-all flex items-center gap-2 shadow-lg shadow-amber-500/10 active:scale-95"
+          className={`min-h-11 px-5 rounded-xl bg-amber-400 text-neutral-950 font-semibold text-sm hover:bg-amber-300 transition-colors flex items-center gap-2 motion-safe:active:scale-95 ${FOCUS_RING}`}
         >
           {isRunning ? (
-            <>
-              <Pause className="w-4 h-4 fill-neutral-950" />
-              <span>Pause</span>
-            </>
+            <Pause className="w-4 h-4 fill-neutral-950" aria-hidden="true" />
           ) : (
-            <>
-              <Play className="w-4 h-4 fill-neutral-950" />
-              <span>Resume</span>
-            </>
+            <Play className="w-4 h-4 fill-neutral-950" aria-hidden="true" />
           )}
+          <span>{isRunning ? "Pause" : "Resume"}</span>
         </button>
 
         <button
           type="button"
           onClick={() => onAddMinutes(5)}
-          className="px-3.5 py-2.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-medium border border-neutral-700 transition-colors"
+          aria-label="Add 5 minutes"
+          className={`px-3.5 text-xs font-medium ${SECONDARY_BUTTON}`}
         >
-          +5 Min
+          +5 min
         </button>
 
         <button
           type="button"
           onClick={onReset}
-          className="p-2.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-400 hover:text-neutral-200 border border-neutral-700 transition-colors"
+          aria-label="Reset timer"
           title="Reset timer"
+          className={`w-11 flex items-center justify-center text-neutral-400 hover:text-neutral-100 ${SECONDARY_BUTTON}`}
         >
-          <RotateCcw className="w-4 h-4" />
+          <RotateCcw className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
     </>

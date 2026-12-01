@@ -1,13 +1,29 @@
 import { User, signInWithPopup, signOut } from "firebase/auth"
 import { doc, getDoc, setDoc } from "firebase/firestore"
+
+import { logError, logWarn } from "../shared/utils/logger"
+import { friendlySignInError } from "./auth-errors"
 import { auth, db, googleProvider } from "./firebase"
 
+export { friendlySignInError }
+
 export async function signInWithGoogle(): Promise<User> {
+  let user: User
   try {
     const result = await signInWithPopup(auth, googleProvider)
-    const user = result.user
+    user = result.user
+  } catch (err) {
+    logError("Sign in failed:", err)
+    throw err
+  }
 
-    // Save or update user profile in Firestore; createdAt is immutable once written
+  await upsertUserProfile(user)
+  return user
+}
+
+async function upsertUserProfile(user: User): Promise<void> {
+  try {
+    // createdAt is immutable once written; merge keeps it on later sign-ins
     const userDocRef = doc(db, "users", user.uid)
     const existing = await getDoc(userDocRef)
     await setDoc(
@@ -21,11 +37,8 @@ export async function signInWithGoogle(): Promise<User> {
       },
       { merge: true },
     )
-
-    return user
   } catch (err) {
-    console.error("Sign in failed:", err)
-    throw err
+    logWarn("Couldn't save user profile:", err)
   }
 }
 

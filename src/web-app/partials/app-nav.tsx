@@ -1,5 +1,6 @@
 import React from "react"
-import { NAV_ITEMS } from "../consts"
+
+import { NAV_ITEMS, SHELL_WIDTH_CLASS } from "../consts"
 import { ActiveView } from "../types"
 
 interface AppNavProps {
@@ -7,20 +8,32 @@ interface AppNavProps {
   onChangeView: (view: ActiveView) => void
 }
 
+// The nav is its own hairline row, not a third occupant of the wordmark row.
+// It scrolls horizontally before it ever cramps, so it is always reachable.
 export const AppNav: React.FC<AppNavProps> = ({ activeView, onChangeView }) => {
   return (
-    <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-neutral-400">
-      {NAV_ITEMS.map(({ view, label }) => (
-        <button
-          key={view}
-          onClick={() => onChangeView(view)}
-          className={`hover:text-neutral-100 transition-colors ${
-            activeView === view ? "text-amber-400 underline underline-offset-4" : ""
-          }`}
-        >
-          {label}
-        </button>
-      ))}
+    <nav
+      aria-label="Views"
+      className={`${SHELL_WIDTH_CLASS} py-2 flex items-center gap-5 overflow-x-auto text-sm text-neutral-400`}
+    >
+      {NAV_ITEMS.map(({ view, label }) => {
+        const isActive = activeView === view
+        return (
+          <button
+            key={view}
+            type="button"
+            onClick={() => onChangeView(view)}
+            aria-current={isActive ? "page" : undefined}
+            className={`whitespace-nowrap transition-colors hover:text-neutral-100 ${
+              isActive
+                ? "text-neutral-100 font-medium underline underline-offset-4 decoration-neutral-600"
+                : ""
+            }`}
+          >
+            {label}
+          </button>
+        )
+      })}
     </nav>
   )
 }

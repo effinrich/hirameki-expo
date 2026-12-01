@@ -5,6 +5,8 @@ alwaysApply: true
 
 # Core principles
 
+We build modular, not monolithic. Keep every file small, readable, and digestible for new and current devs alike: a glance should tell you what the file does, and whether something is off. The code should be clean enough that a visual scan surfaces a problem when one exists. The rules below exist to serve that.
+
 Follow the feature-based-architecture skill for new projects and structural refactors: `.agents/skills/feature-based-architecture/SKILL.md` (user install: `~/.agents/skills/feature-based-architecture/SKILL.md`). Read it before creating, moving, or splitting a component or feature file.
 
 ## Layout

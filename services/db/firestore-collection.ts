@@ -1,5 +1,5 @@
 import type { CollectionConfig, StorageApi } from "@tanstack/db"
-import { collection, onSnapshot, type DocumentData, type Firestore } from "firebase/firestore"
+import { collection, onSnapshot, type Firestore } from "firebase/firestore"
 
 export interface FirestoreCollectionConfig<T extends object> {
   id: string
@@ -8,14 +8,20 @@ export interface FirestoreCollectionConfig<T extends object> {
   cache: StorageApi
   cacheKey: string
   getKey: (item: T) => string
-  fromDoc: (data: DocumentData) => T
+  fromDoc: (data: unknown) => T
   onError?: (error: unknown) => void
 }
 
-function readCache<T>(cache: StorageApi, cacheKey: string): T[] {
+function readCache<T extends object>(
+  cache: StorageApi,
+  cacheKey: string,
+  fromDoc: (data: unknown) => T,
+): T[] {
   try {
     const raw = cache.getItem(cacheKey)
-    return raw ? (JSON.parse(raw) as T[]) : []
+    if (!raw) return []
+    const parsed: unknown = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed.map((item) => fromDoc(item)) : []
   } catch {
     return []
   }
@@ -43,7 +49,7 @@ export function firestoreCollectionOptions<T extends object>(
           ready = true
           markReady()
         }
-        const cached = readCache<T>(cache, cacheKey)
+        const cached = readCache(cache, cacheKey, fromDoc)
 
         if (cached.length > 0) {
           begin()
@@ -51,7 +57,7 @@ export function firestoreCollectionOptions<T extends object>(
             known.set(getKey(item), JSON.stringify(item))
             write({ type: "insert", value: item })
           }
-          commit()
+          void commit()
           markReadyOnce()
         }
 
@@ -76,10 +82,13 @@ export function firestoreCollectionOptions<T extends object>(
             })
             if (fromServer) {
               for (const [key, json] of known) {
-                if (!next.has(key)) write({ type: "delete", value: JSON.parse(json) as T })
+                if (!next.has(key)) {
+                  const parsed: unknown = JSON.parse(json)
+                  write({ type: "delete", value: fromDoc(parsed) })
+                }
               }
             }
-            commit()
+            void commit()
             known = next
             if (fromServer) cache.setItem(cacheKey, JSON.stringify(items))
             markReadyOnce()
