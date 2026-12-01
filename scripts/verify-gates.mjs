@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
+/** @type {Array<[string, string[]]>} */
 const COMMANDS = [
   ["bun", ["run", "lint"]],
   ["bunx", ["tsc", "--noEmit"]],
