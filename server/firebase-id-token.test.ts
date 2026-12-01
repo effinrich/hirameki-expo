@@ -36,19 +36,19 @@ describe("verifyFirebaseIdToken", () => {
   test("returns the uid for a valid token", async () => {
     const { privateKey, jwks } = await testKeys()
     const token = await signToken(privateKey, { sub: "uid-42" })
-    expect(verifyFirebaseIdToken(token, { jwks, projectId: PROJECT })).resolves.toBe("uid-42")
+    await expect(verifyFirebaseIdToken(token, { jwks, projectId: PROJECT })).resolves.toBe("uid-42")
   })
 
   test("rejects a token for another project", async () => {
     const { privateKey, jwks } = await testKeys()
     const token = await signToken(privateKey, { sub: "uid-42", aud: "other-project" })
-    expect(verifyFirebaseIdToken(token, { jwks, projectId: PROJECT })).rejects.toThrow()
+    await expect(verifyFirebaseIdToken(token, { jwks, projectId: PROJECT })).rejects.toThrow()
   })
 
   test("rejects an expired token", async () => {
     const { privateKey, jwks } = await testKeys()
     const token = await signToken(privateKey, { sub: "uid-42", exp: "0s" })
-    expect(
+    await expect(
       verifyFirebaseIdToken(token, {
         jwks,
         projectId: PROJECT,
@@ -64,7 +64,7 @@ describe("verifyFirebaseIdToken", () => {
       throw Object.assign(new Error("key service unavailable"), { code: "ERR_JWKS_FETCH" })
     }) as JWTVerifyGetKey
 
-    expect(
+    await expect(
       verifyFirebaseIdToken(token, { jwks: unavailableJwks, projectId: PROJECT }),
     ).rejects.toBeInstanceOf(FirebaseSigningKeyUnavailableError)
   })
