@@ -29,8 +29,10 @@ const easConfig = asRecord(readJson("eas.json"))
 const build = asRecord(easConfig.build)
 const development = asRecord(build.development)
 const preview = asRecord(build.preview)
+const production = asRecord(build.production)
 const previewSimulator = asRecord(build["preview-simulator"])
 const previewIos = asRecord(previewSimulator.ios)
+const workerApiBaseUrl = "https://untangle.effinrich-e13.workers.dev"
 
 describe("native app config", () => {
   test("pins the iOS bundle identifier and Android package", () => {
@@ -65,6 +67,15 @@ describe("native app config", () => {
     expect(preview).not.toEqual({})
     expect(development.distribution).toBe("internal")
     expect(preview.distribution).toBe("internal")
+    expect(asRecord(preview.android).buildType).toBe("apk")
+    expect(production.android).toBeUndefined()
+  })
+
+  test("preview and production pin EAS environments and the Worker API URL", () => {
+    expect(preview.environment).toBe("preview")
+    expect(production.environment).toBe("production")
+    expect(asRecord(preview.env).EXPO_PUBLIC_API_BASE_URL).toBe(workerApiBaseUrl)
+    expect(asRecord(production.env).EXPO_PUBLIC_API_BASE_URL).toBe(workerApiBaseUrl)
   })
 
   test("preview-simulator embeds JS for iOS Simulator via the preview env, with Bun/Node pins", () => {
@@ -75,6 +86,8 @@ describe("native app config", () => {
     expect(previewIos.simulator).toBe(true)
     expect(previewIos.buildConfiguration).not.toBe("Debug")
     expect(previewSimulator.developmentClient).not.toBe(true)
+    expect(previewSimulator.env).toBeUndefined()
+    expect(asRecord(preview.env).EXPO_PUBLIC_API_BASE_URL).toBe(workerApiBaseUrl)
   })
 
   test("EAS project id matches the Expo project created by eas init", () => {
