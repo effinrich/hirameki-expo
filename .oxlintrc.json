@@ -96,9 +96,6 @@
     "android/**",
     "web-build/**",
     "build/**",
-    "coverage/**",
-    "**/*.{test,spec}.{ts,tsx}",
-    "scripts/gate-loosening/**",
-    "scripts/verify-gates.mjs"
+    "coverage/**"
   ]
 }
