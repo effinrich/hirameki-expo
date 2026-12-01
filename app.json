@@ -6,7 +6,7 @@
     "description": "Turn a chaotic brain dump into short steps you can start in two minutes. An energy level on every step, a two-minute focus timer, and no streaks, no guilt. Mobile first; the same app runs in the browser.",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": "hira",
+    "scheme": ["hira", "untangle", "app.untangle.adhd"],
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
@@ -14,6 +14,12 @@
       "deploymentTarget": "16.4",
       "infoPlist": {
         "CFBundleDisplayName": "Hira",
+        "CFBundleURLTypes": [
+          {
+            "CFBundleURLName": "google-oauth",
+            "CFBundleURLSchemes": ["hira", "untangle", "app.untangle.adhd", "app.gethira.ios"]
+          }
+        ],
         "NSMicrophoneUsageDescription": "Hira needs access to your microphone to transcribe ADHD brain dumps.",
         "NSSpeechRecognitionUsageDescription": "Hira uses on-device speech recognition to turn your spoken brain dump into text.",
         "ITSAppUsesNonExemptEncryption": false
@@ -31,6 +37,18 @@
         "RECORD_AUDIO",
         "android.permission.RECORD_AUDIO",
         "android.permission.MODIFY_AUDIO_SETTINGS"
+      ],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "category": ["BROWSABLE", "DEFAULT"],
+          "data": [
+            { "scheme": "hira" },
+            { "scheme": "untangle" },
+            { "scheme": "app.untangle.adhd" },
+            { "scheme": "app.gethira.android" }
+          ]
+        }
       ]
     },
     "web": {

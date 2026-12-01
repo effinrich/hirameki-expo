@@ -1,16 +1,5 @@
 import type { MicroTask } from "../../services/api"
-
-const ENERGY_LABEL = {
-  low: "Low energy",
-  medium: "Medium energy",
-  high: "High energy",
-} as const
-
-const ENERGY_SHORT = {
-  low: "Low",
-  medium: "Med",
-  high: "High",
-} as const
+import { ENERGY_LABEL, ENERGY_SHORT } from "./consts"
 
 function distinctFirstStep(task: MicroTask): string | null {
   const step = task.firstPhysicalStep?.trim()
