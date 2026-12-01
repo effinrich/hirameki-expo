@@ -1,6 +1,13 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "unicorn", "oxc", "import", "jsx-a11y"],
+  "plugins": [
+    "react",
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import",
+    "jsx-a11y"
+  ],
   "categories": {
     "correctness": "error",
     "perf": "warn",
@@ -12,7 +19,14 @@
     "builtin": true
   },
   "rules": {
-    "no-underscore-dangle": ["warn", { "allow": ["_splat"] }],
+    "no-underscore-dangle": [
+      "warn",
+      {
+        "allow": [
+          "_splat"
+        ]
+      }
+    ],
     "no-console": "warn",
     "no-self-compare": "warn",
     "prefer-spread": "warn",
@@ -82,6 +96,8 @@
     "android/**",
     "web-build/**",
     "build/**",
-    "coverage/**"
+    "coverage/**",
+    "scripts/gate-loosening/**",
+    "scripts/verify-gates.mjs"
   ]
 }

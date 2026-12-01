@@ -7,7 +7,12 @@ import { ALL_AREAS } from "./consts"
 import { BrainDumpInputProps, BrainDumpTemplate } from "./types"
 import { buildUntanglePayload, hasOpenDialog, isEditableTarget, matchDumpShortcut } from "./utils"
 
-export function useBrainDump({ onUntangle, isLoading, canUseAi }: BrainDumpInputProps) {
+export function useBrainDump({
+  onUntangle,
+  isLoading,
+  canUseAi,
+  composerVisible = true,
+}: BrainDumpInputProps) {
   const [text, setText] = useState("")
   const [energyPreference, setEnergyPreference] = useState<EnergyLevel>("medium")
   const [activeTemplate, setActiveTemplate] = useState<string | null>(null)
@@ -24,6 +29,11 @@ export function useBrainDump({ onUntangle, isLoading, canUseAi }: BrainDumpInput
       setAudioError(err)
     },
   })
+
+  const cancelRecording = recorder.cancelRecording
+  useEffect(() => {
+    if (!composerVisible) cancelRecording()
+  }, [composerVisible, cancelRecording])
 
   const applyTemplate = (tpl: BrainDumpTemplate) => {
     setActiveTemplate(tpl.id)

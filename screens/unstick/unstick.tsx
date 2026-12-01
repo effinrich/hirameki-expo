@@ -21,29 +21,18 @@ export default function UnstickScreen() {
   const openTasks = useOpenTasks()
   const unstick = useUnstick(openTasks)
 
-  const closeToolbar = (
-    <Stack.Toolbar placement="right">
-      <Stack.Toolbar.View hidesSharedBackground>
-        <Button label="Close" onPress={() => router.back()} accessibilityLabel="Close" />
-      </Stack.Toolbar.View>
-    </Stack.Toolbar>
-  )
+  const closeButton = () => <Button label="Close" variant="ghost" onPress={() => router.back()} />
 
   if (openTasks.length === 0) {
     return (
       <>
-        {closeToolbar}
+        <Stack.Screen options={{ headerRight: closeButton }} />
         <Screen>
           <Text className="text-title2 font-bold text-text-primary">Nothing to pick from yet</Text>
           <Text className="text-body text-text-secondary">
             Do a quick brain dump first. Then Hira can pick the easiest step for you.
           </Text>
-          <Button
-            label="Go dump thoughts"
-            size="lg"
-            onPress={() => router.replace("/")}
-          />
-          <Button label="Close" variant="ghost" onPress={() => router.back()} />
+          <Button label="Back to brain dump" size="lg" onPress={() => router.back()} />
         </Screen>
       </>
     )
@@ -76,7 +65,7 @@ export default function UnstickScreen() {
 
   return (
     <>
-      {closeToolbar}
+      <Stack.Screen options={{ headerRight: closeButton }} />
       <Screen footer={footer}>
         {unstick.result ? (
           <UnstickResultCard result={unstick.result} task={unstick.chosenTask} />

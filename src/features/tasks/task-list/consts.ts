@@ -1,6 +1,11 @@
-import confetti from 'canvas-confetti'
-import { EnergyLevel, PriorityLevel } from '../../../types'
-import { SortOptionConfig } from './types'
+import confetti from "canvas-confetti"
+
+import { EnergyLevel, PriorityLevel } from "../../../types"
+import { SortOptionConfig } from "./types"
+
+export const FILTER_TABS = ["all", "quick-wins", "low-energy", "high-focus", "completed"] as const
+export const ENERGY_LEVELS = ["low", "medium", "high"] as const
+export const PRIORITY_LEVELS = ["high", "medium", "low"] as const
 
 export const SORT_OPTIONS: SortOptionConfig[] = [
   {

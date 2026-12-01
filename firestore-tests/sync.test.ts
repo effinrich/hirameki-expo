@@ -188,7 +188,8 @@ describe.skipIf(!EMULATOR)("firestore collection", () => {
     const { tasks } = userCollections(user.uid, cache)
     await tasks.preload()
     expect(tasks.has("cached_only")).toBe(true)
-    await waitFor(() => !tasks.has("cached_only"))
+    // Cold emulator + first snapshot can exceed the default 5s wait.
+    await waitFor(() => !tasks.has("cached_only"), 15_000)
     await tasks.cleanup()
   })
 
