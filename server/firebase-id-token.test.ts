@@ -32,29 +32,38 @@ async function signToken(
   return jwt.sign(privateKey)
 }
 
+function rejection(p: Promise<unknown>) {
+  return p.then(
+    () => null,
+    (e: unknown) => e,
+  )
+}
+
 describe("verifyFirebaseIdToken", () => {
   test("returns the uid for a valid token", async () => {
     const { privateKey, jwks } = await testKeys()
     const token = await signToken(privateKey, { sub: "uid-42" })
-    await expect(verifyFirebaseIdToken(token, { jwks, projectId: PROJECT })).resolves.toBe("uid-42")
+    expect(await verifyFirebaseIdToken(token, { jwks, projectId: PROJECT })).toBe("uid-42")
   })
 
   test("rejects a token for another project", async () => {
     const { privateKey, jwks } = await testKeys()
     const token = await signToken(privateKey, { sub: "uid-42", aud: "other-project" })
-    await expect(verifyFirebaseIdToken(token, { jwks, projectId: PROJECT })).rejects.toThrow()
+    const err = await rejection(verifyFirebaseIdToken(token, { jwks, projectId: PROJECT }))
+    expect(err).toBeInstanceOf(Error)
   })
 
   test("rejects an expired token", async () => {
     const { privateKey, jwks } = await testKeys()
     const token = await signToken(privateKey, { sub: "uid-42", exp: "0s" })
-    await expect(
+    const err = await rejection(
       verifyFirebaseIdToken(token, {
         jwks,
         projectId: PROJECT,
         currentDate: new Date(Date.now() + 1000),
       }),
-    ).rejects.toThrow()
+    )
+    expect(err).toBeInstanceOf(Error)
   })
 
   test("distinguishes a signing-key fetch failure from an invalid token", async () => {
@@ -64,8 +73,9 @@ describe("verifyFirebaseIdToken", () => {
       throw Object.assign(new Error("key service unavailable"), { code: "ERR_JWKS_FETCH" })
     }) as JWTVerifyGetKey
 
-    await expect(
+    const err = await rejection(
       verifyFirebaseIdToken(token, { jwks: unavailableJwks, projectId: PROJECT }),
-    ).rejects.toBeInstanceOf(FirebaseSigningKeyUnavailableError)
+    )
+    expect(err).toBeInstanceOf(FirebaseSigningKeyUnavailableError)
   })
 })
