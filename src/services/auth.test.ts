@@ -15,24 +15,24 @@ const setDocMock = mock(() => Promise.resolve())
 const logErrorMock = mock((_message?: string, _err?: unknown) => {})
 const logWarnMock = mock((_message?: string, _err?: unknown) => {})
 
-mock.module("firebase/auth", () => ({
+void mock.module("firebase/auth", () => ({
   signInWithPopup: signInWithPopupMock,
   signOut: mock(() => Promise.resolve()),
 }))
 
-mock.module("firebase/firestore", () => ({
+void mock.module("firebase/firestore", () => ({
   doc: mock(() => ({ path: "users/uid-1" })),
   getDoc: getDocMock,
   setDoc: setDocMock,
 }))
 
-mock.module("./firebase", () => ({
+void mock.module("./firebase", () => ({
   auth: {},
   db: {},
   googleProvider: {},
 }))
 
-mock.module("../shared/utils/logger", () => ({
+void mock.module("../shared/utils/logger", () => ({
   logError: logErrorMock,
   logWarn: logWarnMock,
 }))
