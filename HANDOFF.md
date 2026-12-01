@@ -34,7 +34,7 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, `ap
 
 ### Web Architecture (`src/` + `app/api/`)
 
-- **Backend (**`app/api/`**)**: Expo Router API routes, one `+api.ts` file per endpoint, served by the Expo server (`web.output: "server"` in `app.json`). `GEMINI_API_KEY` is read server-side only. The shared Gemini client lives in `server/gemini.ts`.
+- **Backend (**`app/api/`**)**: Expo Router API routes, one `+api.ts` file per endpoint, served with prerendered HTML (`web.output: "static"` plus `apiRoutes: true` on the `expo-router` plugin in `app.json`). `GEMINI_API_KEY` is read server-side only. The shared Gemini client lives in `server/gemini.ts`.
   - Endpoints:
     - `POST /api/untangle` (`app/api/untangle+api.ts`): Slices raw brain dumps into categorized micro-tasks using `gemini-3.8-flash`.
     - `POST /api/transcribe-audio` (`app/api/transcribe-audio+api.ts`): Transcribes microphone audio payloads using `gemini-3.5-transcribe`.
