@@ -1,4 +1,5 @@
 import { MicroTask, UnstickResult } from "../types"
+import { createUnstickPayload } from "../shared/utils/unstick-payload"
 
 export interface UntangleResponse {
   summary: string
@@ -101,7 +102,7 @@ export async function apiUnstickMe(
   const res = await fetch("/api/unstick-me", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ tasks, currentMood }),
+    body: JSON.stringify(createUnstickPayload(tasks, currentMood)),
   })
 
   if (!res.ok) {
