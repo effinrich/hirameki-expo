@@ -23,6 +23,10 @@
       "bun": "1.4.2",
       "node": "22.14.0",
       "distribution": "internal",
+      "environment": "preview",
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://untangle.effinrich-e13.workers.dev"
+      },
       "android": {
         "buildType": "apk"
       },
@@ -42,7 +46,11 @@
       "channel": "preview-simulator"
     },
     "production": {
-      "channel": "production"
+      "channel": "production",
+      "environment": "production",
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://untangle.effinrich-e13.workers.dev"
+      }
     }
   }
 }
