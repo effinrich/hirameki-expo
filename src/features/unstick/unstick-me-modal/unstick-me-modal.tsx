@@ -32,7 +32,7 @@ export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
       <div className="relative w-full max-w-lg rounded-lg border border-neutral-800 bg-neutral-900 p-6">
         <div className="flex items-start justify-between gap-4 mb-4">
           <h2 id="unstick-dialog-title" className="text-lg text-neutral-100">
-            Let Untangle pick
+            Let Hira pick
           </h2>
           <button
             type="button"

@@ -20,7 +20,8 @@ interface AppHeaderProps {
 }
 
 // Command bar: wordmark and the one amber action on the top row, the view
-// switch on its own row below. Two jobs, two rows, no cramping.
+// switch on its own row below. Narrow widths keep the actions as icon-only
+// so the bar fits without a horizontal page scroll.
 export const AppHeader: React.FC<AppHeaderProps> = ({
   activeView,
   onChangeView,
@@ -32,14 +33,16 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   onResetToSeed,
 }) => {
   return (
-    <header className="sticky top-0 z-40 bg-neutral-950 border-b border-neutral-800">
-      <div className={`${SHELL_WIDTH_CLASS} h-14 flex items-center justify-between gap-4`}>
-        <span className="flex items-center gap-2 select-none">
+    <header className="sticky top-0 z-40 bg-neutral-950 border-b border-neutral-800 max-w-full">
+      <div
+        className={`${SHELL_WIDTH_CLASS} min-h-14 min-w-0 flex items-center justify-between gap-2 sm:gap-4`}
+      >
+        <span className="flex items-center gap-2 select-none shrink-0">
           <BrandMark className="w-5 h-5 text-amber-400" />
           <span className="text-lg font-semibold tracking-tight text-neutral-100">Hira</span>
         </span>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-1 sm:gap-4 min-w-0">
           <AppAuthStatus
             currentUser={currentUser}
             authLoading={authLoading}
@@ -50,10 +53,12 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           <button
             type="button"
             onClick={onOpenUnstick}
-            className="px-4 py-2 text-sm font-semibold rounded-md bg-amber-400 text-neutral-950 hover:bg-amber-300 transition-colors flex items-center gap-2 whitespace-nowrap"
+            aria-label="Unstick me"
+            title="Unstick me"
+            className="min-h-11 min-w-11 px-2 sm:px-4 py-2 text-sm font-semibold rounded-md bg-amber-400 text-neutral-950 hover:bg-amber-300 transition-colors flex items-center justify-center gap-2"
           >
             <Zap className="w-4 h-4 fill-neutral-950" aria-hidden="true" />
-            <span>Unstick me</span>
+            <span className="hidden sm:inline">Unstick me</span>
           </button>
 
           <button
@@ -61,7 +66,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             onClick={onResetToSeed}
             aria-label="Reset sample tasks"
             title="Reset sample tasks"
-            className="p-2 text-neutral-500 hover:text-neutral-200 transition-colors rounded-md"
+            className="min-h-11 min-w-11 p-2 text-neutral-500 hover:text-neutral-200 transition-colors rounded-md flex items-center justify-center"
           >
             <RotateCcw className="w-4 h-4" aria-hidden="true" />
           </button>

@@ -45,7 +45,7 @@ export async function apiUntangleBrainDump(
 
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}))
-    throw apiError(errorData.error || "Failed to untangle brain dump", res)
+    throw apiError(errorData.error || "Failed to break down brain dump", res)
   }
 
   const data = await res.json()

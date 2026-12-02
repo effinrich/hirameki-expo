@@ -8,7 +8,7 @@ export const EmptyPlan: React.FC = () => {
     >
       <h2 className="text-xl text-neutral-100">Plan</h2>
       <p className="mt-3 max-w-prose">
-        Steps from your dump will land here. Write whatever is in your head, then untangle it.
+        Steps from your dump will land here. Write whatever is in your head, then break it down.
       </p>
     </section>
   )
