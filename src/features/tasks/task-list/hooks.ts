@@ -6,12 +6,11 @@ import { soundService } from "../../../services/sound"
 import { SIGN_IN_TO_USE_AI } from "../../../shared/consts/ai"
 import { NewTaskInput } from "../../../shared/types/task"
 import { logError } from "../../../shared/utils/logger"
-import { runCompleteTaskRow } from "../../../shared/utils/task"
 import { errorStatus } from "../../../shared/utils/unknown"
 import { EnergyLevel, PriorityLevel } from "../../../types"
 import { completionConfetti, priorityCycle } from "./consts"
 import { TaskCardProps } from "./types"
-import { buildQuickAddTask } from "./utils"
+import { buildQuickAddTask, runCompleteTaskRow } from "./utils"
 
 // Lives in the list (not the form) so minutes/energy/category/priority persist between openings.
 export function useQuickAddForm(onAddTask: (task: NewTaskInput) => void, onSaved: () => void) {
@@ -77,7 +76,7 @@ export function useTaskCardActions({
       completed: task.completed,
       celebrate: () => {
         soundService.playCompletionChime()
-        void confetti(completionConfetti)
+        return confetti(completionConfetti)
       },
       toggle: () => onToggleComplete(task.id),
     })
