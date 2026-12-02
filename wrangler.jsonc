@@ -16,7 +16,10 @@
   },
   "assets": {
     "directory": "./dist/client",
-    "not_found_handling": "single-page-application",
+    // Prerendered HTML (/, /focus, /onboarding, /unstick) is copied into
+    // dist/client. Unknown paths serve 404.html with HTTP 404.
+    // https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/#custom-404-pages
+    "not_found_handling": "404-page",
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"],
   },
