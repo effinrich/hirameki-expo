@@ -1,12 +1,41 @@
-import { afterEach, describe, expect, mock, test } from "bun:test"
+import { afterEach, describe, expect, mock, spyOn, test } from "bun:test"
 
-import {
-  apiBreakdownTask,
-  apiTranscribeAudio,
-  apiUnstickMe,
-  apiUntangleBrainDump,
-} from "./api"
+import { apiBreakdownTask, apiTranscribeAudio, apiUnstickMe, apiUntangleBrainDump } from "./api"
 import { resolveWebApiUrl } from "./api-url"
+
+const FAKE_ID_TOKEN = "test-id-token"
+
+void mock.module("./firebase", () => ({
+  auth: { currentUser: { getIdToken: () => Promise.resolve(FAKE_ID_TOKEN) } },
+  db: {},
+  googleProvider: {},
+}))
+
+function requestUrl(input: RequestInfo | URL): string {
+  if (typeof input === "string") return input
+  if (input instanceof URL) return input.href
+  return input.url
+}
+
+function requestBody(body: BodyInit | null | undefined): string {
+  if (typeof body === "string") return body
+  throw new Error("expected string body")
+}
+
+/** Bun's mockImplementation wants full `typeof fetch` (incl. preconnect). */
+function stubFetch(impl: (...args: Parameters<typeof fetch>) => ReturnType<typeof fetch>) {
+  const fakeFetch: typeof fetch = Object.assign(impl, { preconnect: fetch.preconnect })
+  return spyOn(globalThis, "fetch").mockImplementation(fakeFetch)
+}
+
+async function errorMessage(promise: Promise<unknown>): Promise<string> {
+  try {
+    await promise
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error)
+  }
+  throw new Error("expected promise to reject")
+}
 
 describe("resolveWebApiUrl", () => {
   test("stays same-origin when no public base URL is set", () => {
@@ -31,10 +60,11 @@ describe("apiUntangleBrainDump", () => {
   })
 
   test("POSTs relative /api/untangle and normalizes tasks", async () => {
-    const fetchMock = mock(async (input: RequestInfo | URL, init?: RequestInit) => {
-      expect(String(input)).toBe("/api/untangle")
+    const fetchMock = stubFetch(async (input, init) => {
+      expect(requestUrl(input)).toBe("/api/untangle")
       expect(init?.method).toBe("POST")
-      const body = JSON.parse(String(init?.body))
+      expect(new Headers(init?.headers).get("Authorization")).toBe(`Bearer ${FAKE_ID_TOKEN}`)
+      const body = JSON.parse(requestBody(init?.body))
       expect(body).toEqual({ rawDump: "buy milk", userEnergyPreference: "low" })
       return new Response(
         JSON.stringify({
@@ -44,7 +74,6 @@ describe("apiUntangleBrainDump", () => {
         { status: 200, headers: { "Content-Type": "application/json" } },
       )
     })
-    globalThis.fetch = fetchMock as typeof fetch
 
     const result = await apiUntangleBrainDump("buy milk", "low")
     expect(result.summary).toBe("ok")
@@ -55,14 +84,15 @@ describe("apiUntangleBrainDump", () => {
   })
 
   test("throws the API error body when the response is not ok", async () => {
-    globalThis.fetch = mock(async () =>
-      new Response(JSON.stringify({ error: "rate limited" }), {
-        status: 429,
-        headers: { "Content-Type": "application/json" },
-      }),
-    ) as typeof fetch
+    stubFetch(
+      async () =>
+        new Response(JSON.stringify({ error: "rate limited" }), {
+          status: 429,
+          headers: { "Content-Type": "application/json" },
+        }),
+    )
 
-    await expect(apiUntangleBrainDump("x")).rejects.toThrow("rate limited")
+    expect(await errorMessage(apiUntangleBrainDump("x"))).toContain("rate limited")
   })
 })
 
@@ -72,16 +102,15 @@ describe("apiTranscribeAudio", () => {
   })
 
   test("POSTs relative /api/transcribe-audio", async () => {
-    const fetchMock = mock(async (input: RequestInfo | URL) => {
-      expect(String(input)).toBe("/api/transcribe-audio")
+    stubFetch(async (input) => {
+      expect(requestUrl(input)).toBe("/api/transcribe-audio")
       return new Response(JSON.stringify({ text: "hello" }), {
         status: 200,
         headers: { "Content-Type": "application/json" },
       })
     })
-    globalThis.fetch = fetchMock as typeof fetch
 
-    await expect(apiTranscribeAudio("abc", "audio/m4a")).resolves.toEqual({ text: "hello" })
+    expect(await apiTranscribeAudio("abc", "audio/m4a")).toEqual({ text: "hello" })
   })
 })
 
@@ -91,9 +120,9 @@ describe("apiBreakdownTask", () => {
   })
 
   test("POSTs relative /api/breakdown-task", async () => {
-    const fetchMock = mock(async (input: RequestInfo | URL, init?: RequestInit) => {
-      expect(String(input)).toBe("/api/breakdown-task")
-      expect(JSON.parse(String(init?.body))).toEqual({
+    stubFetch(async (input, init) => {
+      expect(requestUrl(input)).toBe("/api/breakdown-task")
+      expect(JSON.parse(requestBody(init?.body))).toEqual({
         taskTitle: "Email",
         currentFirstStep: "Open inbox",
       })
@@ -102,8 +131,7 @@ describe("apiBreakdownTask", () => {
         { status: 200, headers: { "Content-Type": "application/json" } },
       )
     })
-    globalThis.fetch = fetchMock as typeof fetch
-    await expect(apiBreakdownTask("Email", "Open inbox")).resolves.toEqual({
+    expect(await apiBreakdownTask("Email", "Open inbox")).toEqual({
       easierFirstStep: "Open Gmail",
       microSteps: ["Click compose"],
     })
@@ -116,9 +144,9 @@ describe("apiUnstickMe", () => {
   })
 
   test("POSTs relative /api/unstick-me", async () => {
-    const fetchMock = mock(async (input: RequestInfo | URL, init?: RequestInit) => {
-      expect(String(input)).toBe("/api/unstick-me")
-      const body = JSON.parse(String(init?.body))
+    stubFetch(async (input, init) => {
+      expect(requestUrl(input)).toBe("/api/unstick-me")
+      const body = JSON.parse(requestBody(init?.body))
       expect(body.currentMood).toBe("tired")
       expect(body.tasks).toEqual([])
       return new Response(
@@ -130,8 +158,7 @@ describe("apiUnstickMe", () => {
         { status: 200, headers: { "Content-Type": "application/json" } },
       )
     })
-    globalThis.fetch = fetchMock as typeof fetch
-    await expect(apiUnstickMe([], "tired")).resolves.toMatchObject({
+    expect(await apiUnstickMe([], "tired")).toMatchObject({
       recommendedTaskId: "t1",
       encouragement: "One tiny step",
     })
