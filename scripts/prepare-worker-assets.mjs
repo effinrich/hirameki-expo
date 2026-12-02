@@ -23,3 +23,16 @@ await Promise.all(
     process.stdout.write(`copied ${name} -> dist/client/${name}\n`)
   }),
 )
+
+const notFoundName = names.includes("+not-found.html")
+  ? "+not-found.html"
+  : names.includes("404.html")
+    ? "404.html"
+    : null
+
+if (!notFoundName) {
+  throw new Error("No +not-found.html in dist/server. Add app/+not-found.tsx and rebuild.")
+}
+
+await copyFile(join(serverDir, notFoundName), join(clientDir, "404.html"))
+process.stdout.write(`copied ${notFoundName} -> dist/client/404.html\n`)

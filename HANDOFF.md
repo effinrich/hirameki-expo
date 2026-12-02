@@ -62,7 +62,7 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, `ap
 - **Framework**: Expo SDK 52 with Expo Router (`app/`) and NativeWind v4 (Tailwind).
 - **Core Screens** (route files in `app/` re-export screens from `screens/`):
   - `app/index.tsx` -> `screens/main-screen/main-screen.tsx` (native only; web renders `components/web-app.tsx`): Brain-dump composer (type or speak), task list, and one Sort and filter sheet for energy order and life area. Redirects to onboarding until it is completed.
-  - `app/focus.tsx` -> `screens/focus/focus.tsx` (native only; on web `/focus`, `/unstick`, and unknown paths render `components/web-app.tsx`, like the old SPA fallback): Fullscreen One Thing sprint with timer and mental parking lot.
+  - `app/focus.tsx` -> `screens/focus/focus.tsx` (native only; on web `/focus` and `/unstick` render `components/web-app.tsx`): Fullscreen One Thing sprint with timer and mental parking lot.
   - `app/unstick.tsx` -> `screens/unstick/unstick.tsx`: Pick a mood, and `/api/unstick-me` chooses the easiest open step, then starts a 2-minute Focus.
   - `app/onboarding.tsx` -> `screens/onboarding/onboarding.tsx` (native only; web renders `components/web-app.tsx`): Three swipeable pages with Skip, ending in Start as guest or Sign in with Google.
   - Focus and Unstick open as native modals (swipe down or Close). `components/native-stack/native-stack.tsx` holds the Stack options.
@@ -89,7 +89,8 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, `ap
 â”‚   â”œâ”€â”€ focus.tsx           # Web: components/web-app; native: screens/focus/focus
 â”‚   â”œâ”€â”€ unstick.tsx         # Web: components/web-app; native: screens/unstick/unstick
 â”‚   â”œâ”€â”€ onboarding.tsx      # Web: components/web-app; native: screens/onboarding/onboarding
-â”‚   â”œâ”€â”€ [...rest].tsx       # Unknown paths. Web: components/web-app (HTTP 200); native: link home
+â”‚   â”œâ”€â”€ [...rest].tsx       # Unknown paths. Native: link home. Web (Expo): app shell
+â”‚   â”œâ”€â”€ +not-found.tsx      # Worker 404.html. Cloudflare serves it with HTTP 404
 â”‚   â”œâ”€â”€ _sitemap.tsx        # Replaces Expo's sitemap with [...rest]
 â”‚   â””â”€â”€ api/                # untangle, transcribe-audio, breakdown-task, unstick-me (+api.ts)
 â”œâ”€â”€ server/gemini.ts        # Shared Gemini client for API routes

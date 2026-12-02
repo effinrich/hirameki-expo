@@ -5,6 +5,7 @@ import { POST as postUntangle } from "../app/api/untangle+api"
 import { configureAiGuard } from "../server/ai-guard"
 import { AI_RATE_LIMIT_MAX, AI_RATE_LIMIT_WINDOW_MS } from "../server/consts"
 import { createDurableObjectRateLimiter, RateLimitDurableObject } from "./rate-limit-durable"
+import { withRobotsTag } from "./robots"
 import { handleApiRequest } from "./router"
 import type { WorkerEnv } from "./types"
 
@@ -30,9 +31,9 @@ export default {
     const path = new URL(request.url).pathname
     if (!path.startsWith("/api")) {
       if (env.ASSETS) return env.ASSETS.fetch(request)
-      return new Response("Not Found", { status: 404 })
+      return withRobotsTag(new Response("Not Found", { status: 404 }))
     }
 
-    return handleApiRequest(request, handlers)
+    return withRobotsTag(await handleApiRequest(request, handlers))
   },
 }
