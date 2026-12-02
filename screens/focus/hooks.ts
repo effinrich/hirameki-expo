@@ -7,15 +7,18 @@ import { UNDO_WINDOW_MS } from "./consts"
 import { ClaimCommitReason } from "./types"
 import { parseFocusSeconds } from "./utils"
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-    shouldShowBanner: true,
-    shouldShowList: true,
-  }),
-})
+// Module-load handler must not run during Expo web SSR (Platform.OS is "web" there).
+if (Platform.OS !== "web") {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowAlert: true,
+      shouldPlaySound: true,
+      shouldSetBadge: false,
+      shouldShowBanner: true,
+      shouldShowList: true,
+    }),
+  })
+}
 
 // Countdown plus a gentle end-of-sprint nudge. Nothing runs (and no permission ask) until start().
 export function useFocusTimer(title: string | undefined, minutes: string | undefined) {

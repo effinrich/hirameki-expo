@@ -26,8 +26,8 @@ const noStorageEvents: StorageEventApi = {
   removeEventListener: () => {},
 }
 
-mock.module("./polyfills", () => ({}))
-mock.module("./storage", () => ({ STORAGE_KEYS, deviceStorage, noStorageEvents }))
+void mock.module("./polyfills", () => ({}))
+void mock.module("./storage", () => ({ STORAGE_KEYS, deviceStorage, noStorageEvents }))
 
 // Imported after mock.module so the real expo-sqlite and expo-crypto modules never load.
 const { ensureGuestSeeded, guestTasksCollection } = await import("./guest-tasks-collection")
