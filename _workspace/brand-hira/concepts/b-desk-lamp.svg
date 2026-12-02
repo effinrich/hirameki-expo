@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Hira concept B — Desk Lamp">
+  <title>Hira — Desk Lamp</title>
+  <defs>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBBF24" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FBBF24" stop-opacity="0.02"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="#0A0A0A"/>
+  <!-- Gooseneck arm: short stem up out of shade then curves off the top (suspension hint) -->
+  <path d="M128 76 L128 52 Q128 36 148 36 L188 36"
+        fill="none" stroke="#FBBF24" stroke-width="6" stroke-linecap="round"/>
+  <!-- Small anchor cap where the arm meets the frame -->
+  <circle cx="188" cy="36" r="6" fill="#FBBF24"/>
+  <!-- Light cone (amber gradient) -->
+  <path d="M96 118 L160 118 L200 196 L56 196 Z" fill="url(#beam)"/>
+  <!-- Teal rim at the base of the light pool (desk) -->
+  <path d="M60 196 L196 196" stroke="#2DD4BF" stroke-width="2" stroke-opacity="0.6" stroke-linecap="round"/>
+  <!-- Lamp shade (trapezoid) -->
+  <path d="M96 76 L160 76 L176 118 L80 118 Z" fill="#FBBF24"/>
+  <!-- Bulb glow dot under the shade -->
+  <circle cx="128" cy="124" r="4" fill="#FBBF24"/>
+  <!-- Desk surface -->
+  <path d="M24 196 L232 196" stroke="#FBBF24" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round"/>
+</svg>
