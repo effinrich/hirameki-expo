@@ -42,7 +42,7 @@ export const BrainDumpFooter: React.FC<BrainDumpFooterProps> = ({
         className="w-full sm:w-auto min-h-11 px-5 rounded-md bg-amber-400 text-neutral-950 font-semibold text-base hover:bg-amber-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
       >
         {isLoading && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-        <span>Untangle</span>
+        <span>Break it down</span>
       </button>
     </div>
   )

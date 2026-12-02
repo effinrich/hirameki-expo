@@ -117,7 +117,7 @@ export function useTaskCardActions({
           : status === 429
             ? "Too many AI requests. Try again in a few minutes."
             : status === 503
-              ? "Untangle's model is busy right now. Try again in a moment."
+              ? "Hira's model is busy right now. Try again in a moment."
               : "Couldn't break that down right now. Try again in a moment.",
       )
     } finally {

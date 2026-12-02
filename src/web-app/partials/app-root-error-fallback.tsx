@@ -10,7 +10,7 @@ export function AppRootErrorFallback({ onRetry }: AppRootErrorFallbackProps) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-2 px-6 text-center">
       <h1 className="text-lg font-bold tracking-tight text-neutral-100">
-        Untangle hit an unexpected error
+        Hira hit an unexpected error
       </h1>
       <p className="max-w-sm text-xs leading-relaxed text-neutral-400">
         Reload to get back to your tasks. Nothing you saved is lost.
@@ -20,7 +20,7 @@ export function AppRootErrorFallback({ onRetry }: AppRootErrorFallbackProps) {
         onClick={() => window.location.reload()}
         className="mt-3 rounded-xl bg-amber-400 px-5 py-2.5 text-xs font-semibold text-neutral-950 hover:bg-amber-300"
       >
-        Reload Untangle
+        Reload Hira
       </button>
       <button
         type="button"

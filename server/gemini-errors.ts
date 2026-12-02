@@ -1,7 +1,7 @@
 import { logError } from "../src/shared/utils/logger"
 
 export const GEMINI_LOCATION_UNSUPPORTED =
-  "Untangle's AI isn't available from this region right now. Please try again in a moment."
+  "Hira's AI isn't available from this region right now. Please try again in a moment."
 
 export function isGeminiLocationUnsupported(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error)
