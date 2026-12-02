@@ -6,6 +6,7 @@ import { soundService } from "../../../services/sound"
 import { SIGN_IN_TO_USE_AI } from "../../../shared/consts/ai"
 import { NewTaskInput } from "../../../shared/types/task"
 import { logError } from "../../../shared/utils/logger"
+import { runCompleteTaskRow } from "../../../shared/utils/task"
 import { errorStatus } from "../../../shared/utils/unknown"
 import { EnergyLevel, PriorityLevel } from "../../../types"
 import { completionConfetti, priorityCycle } from "./consts"
@@ -71,13 +72,15 @@ export function useTaskCardActions({
   const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false)
   const [breakdownError, setBreakdownError] = useState<string | null>(null)
 
-  const handleComplete = async () => {
-    if (!task.completed) {
-      soundService.playCompletionChime()
-      await confetti(completionConfetti)
-      return
-    }
-    onToggleComplete(task.id)
+  const handleComplete = () => {
+    runCompleteTaskRow({
+      completed: task.completed,
+      celebrate: () => {
+        soundService.playCompletionChime()
+        void confetti(completionConfetti)
+      },
+      toggle: () => onToggleComplete(task.id),
+    })
   }
 
   const handleSubstepCheck = (subId: string, currentCompleted: boolean) => {

@@ -1,6 +1,23 @@
 import { MicroTask } from "../../types"
 import { NewTaskInput } from "../types/task"
 
+// Completing a row always persists the toggle. Celebration is best-effort and must
+// not skip or delay that write (awaiting confetti used to return before persist).
+export function runCompleteTaskRow(options: {
+  completed: boolean
+  celebrate: () => void | Promise<void>
+  toggle: () => void
+}): void {
+  if (!options.completed) {
+    try {
+      void options.celebrate()
+    } catch {
+      // Celebration is optional; the write still happens.
+    }
+  }
+  options.toggle()
+}
+
 export function toggleTaskCompleted(task: MicroTask): MicroTask {
   return {
     ...task,
