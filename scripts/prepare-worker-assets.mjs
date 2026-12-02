@@ -3,7 +3,6 @@ import { join } from "node:path"
 
 const serverDir = "dist/server"
 const clientDir = "dist/client"
-const publicDir = "public"
 
 const names = await readdir(serverDir)
 const htmlFiles = names.filter(
@@ -37,10 +36,3 @@ if (!notFoundName) {
 
 await copyFile(join(serverDir, notFoundName), join(clientDir, "404.html"))
 process.stdout.write(`copied ${notFoundName} -> dist/client/404.html\n`)
-
-await Promise.all(
-  ["_headers", "robots.txt"].map(async (name) => {
-    await copyFile(join(publicDir, name), join(clientDir, name))
-    process.stdout.write(`copied public/${name} -> dist/client/${name}\n`)
-  }),
-)
