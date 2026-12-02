@@ -9,12 +9,12 @@ interface AppNavProps {
 }
 
 // The nav is its own hairline row, not a third occupant of the wordmark row.
-// It scrolls horizontally before it ever cramps, so it is always reachable.
+// Tabs wrap on narrow widths so "Momentum Ledger" stays on-screen.
 export const AppNav: React.FC<AppNavProps> = ({ activeView, onChangeView }) => {
   return (
     <nav
       aria-label="Views"
-      className={`${SHELL_WIDTH_CLASS} py-2 flex items-center gap-5 overflow-x-auto text-sm text-neutral-400`}
+      className={`${SHELL_WIDTH_CLASS} min-w-0 py-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-neutral-400`}
     >
       {NAV_ITEMS.map(({ view, label }) => {
         const isActive = activeView === view
@@ -23,6 +23,7 @@ export const AppNav: React.FC<AppNavProps> = ({ activeView, onChangeView }) => {
             key={view}
             type="button"
             onClick={() => onChangeView(view)}
+            aria-label={label}
             aria-current={isActive ? "page" : undefined}
             className={`whitespace-nowrap transition-colors hover:text-neutral-100 ${
               isActive
