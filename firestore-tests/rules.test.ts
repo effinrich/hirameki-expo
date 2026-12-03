@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 
+const EMULATOR = Boolean(process.env.FIRESTORE_EMULATOR_HOST)
+
 import type { DocumentData } from "firebase/firestore"
 import {
   collection,
@@ -56,13 +58,14 @@ const taskRef = (user: TestUser, ownerUid: string, id: string) =>
   doc(user.liteDb, `users/${ownerUid}/tasks/${id}`)
 
 beforeAll(async () => {
+  if (!EMULATOR) return
   alice = await signedInUser("alice")
   bob = await signedInUser("bob")
 })
 
 afterAll(disposeApps)
 
-describe("tasks", () => {
+describe.skipIf(!EMULATOR)("tasks", () => {
   test("web-shaped task (completedAt: null, merge) is accepted", async () => {
     const task = { ...sampleTask, id: "web_task" }
     await setDoc(taskRef(alice, alice.uid, task.id), webTaskDoc(task, alice.uid), { merge: true })
@@ -155,7 +158,7 @@ describe("tasks", () => {
   })
 })
 
-describe("parking lot", () => {
+describe.skipIf(!EMULATOR)("parking lot", () => {
   const thought = { id: "thought_1", text: "Buy stamps", createdAt: "2026-09-29T12:00:00.000Z" }
 
   test("owner can create and delete; web and native shapes match", async () => {
@@ -184,7 +187,7 @@ function profile(user: TestUser, createdAt: string) {
   }
 }
 
-describe("profiles", () => {
+describe.skipIf(!EMULATOR)("profiles", () => {
   test("create-once profile (native) is accepted; user listing is denied", async () => {
     await setDoc(
       doc(alice.liteDb, `users/${alice.uid}`),

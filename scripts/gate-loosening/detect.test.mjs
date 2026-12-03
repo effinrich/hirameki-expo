@@ -18,8 +18,8 @@ function messages(violations) {
   return violations.map((item) => item.message)
 }
 
-describe("gate-loosening fixtures that must fail", () => {
-  test("oxlint rule downgrade error -> warn/off", () => {
+void describe("gate-loosening fixtures that must fail", () => {
+  void test("oxlint rule downgrade error -> warn/off", () => {
     const violations = fromFixture("fail-rule-downgrade.diff")
     assert.ok(
       messages(violations).some((text) => text.includes("no-console") && text.includes("downgraded")),
@@ -33,64 +33,64 @@ describe("gate-loosening fixtures that must fail", () => {
     }
   })
 
-  test("oxlint rule removed", () => {
+  void test("oxlint rule removed", () => {
     const violations = fromFixture("fail-rule-removed.diff")
     assert.ok(messages(violations).includes("oxlint rule react/no-multi-comp removed"))
   })
 
-  test("new ignorePattern outside generated dirs", () => {
+  void test("new ignorePattern outside generated dirs", () => {
     const violations = fromFixture("fail-ignore-pattern.diff")
     assert.ok(messages(violations).some((text) => text.includes("src/**")))
   })
 
-  test("tsconfig strictness flags turned off", () => {
+  void test("tsconfig strictness flags turned off", () => {
     const violations = fromFixture("fail-tsconfig-strict.diff")
     assert.ok(messages(violations).some((text) => text.includes("strict turned off")))
   })
 
-  test("coverage threshold lowered", () => {
+  void test("coverage threshold lowered", () => {
     const violations = fromFixture("fail-coverage.diff")
     assert.ok(messages(violations).some((text) => text.includes("lines") && text.includes("80 -> 50")))
   })
 
-  test("a11y.test downgraded from error", () => {
+  void test("a11y.test downgraded from error", () => {
     const violations = fromFixture("fail-a11y.diff")
     assert.ok(messages(violations).some((text) => text.includes("a11y.test downgraded")))
   })
 
-  test("Chromatic diffThreshold raised", () => {
+  void test("Chromatic diffThreshold raised", () => {
     const violations = fromFixture("fail-diff-threshold.diff")
     assert.ok(messages(violations).some((text) => text.includes("diffThreshold raised")))
   })
 
-  test("disableSnapshot and chromatic auto-accept flags added", () => {
+  void test("disableSnapshot and chromatic auto-accept flags added", () => {
     const violations = fromFixture("fail-chromatic-flags.diff")
     assert.ok(messages(violations).includes("disableSnapshot added"))
     assert.ok(messages(violations).includes("exitZeroOnChanges added"))
     assert.ok(messages(violations).includes("autoAcceptChanges added"))
   })
 
-  test("test file deleted", () => {
+  void test("test file deleted", () => {
     const violations = fromFixture("fail-test-deleted.diff")
     assert.ok(messages(violations).includes("test file deleted"))
     assert.match(formatViolations(violations)[0], /^src\/shared\/utils\/unknown\.test\.ts:1:/)
   })
 })
 
-describe("gate-loosening fixtures that must pass", () => {
-  test("tightening an oxlint rule", () => {
+void describe("gate-loosening fixtures that must pass", () => {
+  void test("tightening an oxlint rule", () => {
     assert.deepEqual(fromFixture("pass-rule-tightened.diff"), [])
   })
 
-  test("generated ignorePattern is allowed", () => {
+  void test("generated ignorePattern is allowed", () => {
     assert.deepEqual(fromFixture("pass-generated-ignore.diff"), [])
   })
 
-  test("unrelated source change", () => {
+  void test("unrelated source change", () => {
     assert.deepEqual(fromFixture("pass-unrelated.diff"), [])
   })
 
-  test("empty diff", () => {
+  void test("empty diff", () => {
     assert.deepEqual(detect(parseDiff("")), [])
   })
 })

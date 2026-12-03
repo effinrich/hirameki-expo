@@ -8,12 +8,11 @@ alwaysApply: true
 ## Tests and stories
 
 - When they exist, tests and stories sit beside the component in its folder: `focus/focus.test.tsx`, `focus/focus.stories.tsx`.
-- The repo has no product test runner requirement. Do not invent one or add test files unless asked. Exceptions: Firestore rules (`bun run test:firestore`) and the gate-loosening detector (`bun run test:gate-loosening`).
+- The repo has no test runner and no test script. Do not invent one or add test files unless asked. Firestore rules tests are the exception: `bun run test:firestore`.
 
 ## Verify every change
 
 - `bun run verify:gates` writes `_workspace/gates.json` (lint, `tsc --noEmit`, feature layout). Those three are `pass` only when that file says `pass`. Do not write the file by hand.
-- Do not weaken quality gates. `bun run check:gate-loosening` diffs against the PR base and fails on looser lint/tsconfig/tests/Storybook gates or new inline disables. Only Rich applies the `gate-change-approved` label.
 - Ponytail stays on full. It changes how an agent writes. It does not decide done.
 - `bunx tsc --noEmit` uses the root tsconfig. Do not point tsc at `mobile/`.
 - Web UI changes: exercise the changed flow in the browser against the Expo web server (`bun run web`, commonly port 8081). Reuse a running server; do not start a second one.

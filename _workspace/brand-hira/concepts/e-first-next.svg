@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Hira concept E — First to Next">
+  <title>Hira — First to Next</title>
+  <rect width="256" height="256" rx="56" fill="#0A0A0A"/>
+  <!-- Amber filled dot = Now / the first physical action -->
+  <circle cx="64" cy="128" r="28" fill="#FBBF24"/>
+  <!-- Vector line amber -->
+  <path d="M100 128 L172 128" stroke="#FBBF24" stroke-width="10" stroke-linecap="round"/>
+  <!-- Teal 4-point spark = Next -->
+  <path d="M202 94
+           Q208 122 232 128
+           Q208 134 202 162
+           Q196 134 172 128
+           Q196 122 202 94 Z"
+        fill="#2DD4BF"/>
+</svg>

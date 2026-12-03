@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Hira concept C — Knot to Vector">
+  <title>Hira — Knot to Vector</title>
+  <rect width="256" height="256" rx="56" fill="#0A0A0A"/>
+  <!-- Tangle: overlapping ellipses with slightly different centres and angles for a messier feel -->
+  <g fill="none" stroke="#FBBF24" stroke-width="7" stroke-linecap="round">
+    <ellipse cx="82" cy="126" rx="54" ry="22" transform="rotate(8 82 126)"/>
+    <ellipse cx="88" cy="130" rx="52" ry="20" transform="rotate(46 88 130)"/>
+    <ellipse cx="80" cy="132" rx="55" ry="21" transform="rotate(82 80 132)"/>
+    <ellipse cx="86" cy="124" rx="50" ry="23" transform="rotate(118 86 124)"/>
+    <ellipse cx="84" cy="128" rx="54" ry="20" transform="rotate(155 84 128)"/>
+  </g>
+  <!-- Vector line emerging rightward -->
+  <path d="M140 128 L204 128" stroke="#FBBF24" stroke-width="7" stroke-linecap="round"/>
+  <!-- 4-point spark at the end -->
+  <path d="M224 108
+           Q226 124 238 128
+           Q226 132 224 148
+           Q222 132 210 128
+           Q222 124 224 108 Z"
+        fill="#FBBF24"/>
+</svg>
