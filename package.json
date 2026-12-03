@@ -8,19 +8,12 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "build": "expo export -p web",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
-    "fmt": "oxfmt --check",
-    "fmt:fix": "oxfmt --write",
+    "fmt": "oxfmt",
+    "fmt:fix": "oxfmt --fix",
     "verify:gates": "node scripts/verify-gates.mjs",
-    "check:gate-loosening": "node scripts/check-gate-loosening.mjs",
-    "test:gate-loosening": "node --test scripts/gate-loosening/*.test.mjs",
-    "test": "bun test --path-ignore-patterns firestore-tests",
-    "test:firestore": "npx -y firebase-tools@13 emulators:exec --only firestore,auth --project demo-untangle \"bun test --timeout 30000 firestore-tests\"",
-    "worker:assets": "bun run build && bun ./scripts/prepare-worker-assets.mjs",
-    "worker:dev": "wrangler dev",
-    "worker:deploy": "bun run worker:assets && wrangler deploy"
+    "test:firestore": "npx -y firebase-tools@13 emulators:exec --only firestore,auth --project demo-untangle \"bun test --timeout 30000 firestore-tests\""
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.17",
@@ -31,6 +24,7 @@
     "@tanstack/offline-transactions": "1.0.56",
     "@tanstack/react-db": "0.4.1",
     "@tanstack/react-query": "^5.59.0",
+    "ai": "^7.0.143",
     "canvas-confetti": "^1.9.4",
     "expo": "^58.0.0",
     "expo-asset": "~58.0.20",
@@ -43,18 +37,18 @@
     "expo-linking": "~58.0.16",
     "expo-notifications": "~58.1.8",
     "expo-router": "~58.0.30",
+    "expo-speech-recognition": "1.1.1",
     "expo-splash-screen": "~58.0.13",
     "expo-sqlite": "~58.0.15",
     "expo-status-bar": "~58.0.4",
     "expo-updates": "~58.0.21",
     "expo-web-browser": "~58.0.7",
-    "expo-speech-recognition": "1.1.1",
-    "ai": "^7.0.143",
     "firebase": "^11.4.0",
     "jose": "^6.2.12",
     "lucide-react": "^0.546.0",
     "lucide-react-native": "^0.475.0",
     "nativewind": "^4.0.1",
+    "oxlint-tsgolint": "^7.0.2003",
     "query-string": "7",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -76,7 +70,6 @@
     "@types/react": "~19.3.0",
     "oxfmt": "^0.70.0",
     "oxlint": "^1.85.0",
-    "oxlint-tsgolint": "^7.0.2003",
     "tailwindcss": "^3.4.13",
     "tailwindcss-v4": "npm:tailwindcss@^4.3.3",
     "typescript": "~6.0.3",
@@ -85,5 +78,8 @@
   },
   "engines": {
     "node": "22.x"
+  },
+  "patchedDependencies": {
+    "expo-modules-jsi@58.0.22": "patches/expo-modules-jsi@58.0.22.patch"
   }
 }

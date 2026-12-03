@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>Hira logo</title><g transform="translate(-35.84 -35.84) scale(1.28)">
+  
+  <rect x="40" y="32" width="40" height="192" rx="10" fill="#FBBF24"/>
+  <rect x="176" y="32" width="40" height="192" rx="10" fill="#FBBF24"/>
+  <path fill="#FBBF24" d="M128 64 Q140 116 172 128 Q140 140 128 192 Q116 140 84 128 Q116 116 128 64 Z"/>
+</g></svg>

@@ -1,0 +1,16 @@
+<svg fill="#ffffff" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 256" role="img"><title>Hira logo</title>
+  
+  <g transform="translate(8 20) scale(0.84)">
+    <rect x="44" y="36" width="34" height="184" rx="8" fill="#ffffff"/>
+    <rect x="178" y="36" width="34" height="184" rx="8" fill="#ffffff"/>
+    <path fill="#ffffff" d="M128 52 Q136 118 168 128 Q136 138 128 204 Q120 138 88 128 Q120 118 128 52 Z"/>
+  </g>
+  <g fill="none" stroke="#ffffff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M300 58 V198 M300 128 H372 M372 58 V198"/>
+    <path d="M430 92 V198"/>
+    <circle cx="430" cy="62" r="11" fill="#ffffff" stroke="none"/>
+    <path d="M488 198 V96 H548 Q578 96 578 128"/>
+    <path d="M668 198 V96"/>
+    <circle cx="632" cy="150" r="42" />
+  </g>
+</svg>

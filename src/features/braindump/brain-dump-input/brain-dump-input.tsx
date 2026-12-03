@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react"
+import React, { useRef, useState } from "react"
 
 import { useBrainDump, useBrainDumpShortcuts } from "./hooks"
 import { BrainDumpAreaFilter } from "./partials/brain-dump-area-filter"
@@ -17,14 +17,13 @@ export const BrainDumpInput: React.FC<BrainDumpInputProps> = ({
   canUseAi,
   composerVisible = true,
 }) => {
-  const dump = useBrainDump({ onUntangle, isLoading, canUseAi })
+  const dump = useBrainDump({ onUntangle, isLoading, canUseAi, composerVisible })
   const {
     isRecording,
     isTranscribing,
     recordingSeconds,
     startRecording,
     stopRecording,
-    cancelRecording,
   } = dump.recorder
   const [isFocused, setIsFocused] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -33,10 +32,6 @@ export const BrainDumpInput: React.FC<BrainDumpInputProps> = ({
     onSubmit: dump.submitDump,
     enabled: composerVisible,
   })
-
-  useEffect(() => {
-    if (!composerVisible) cancelRecording()
-  }, [composerVisible, cancelRecording])
 
   // Collapsed to a single row until someone actually wants it. That keeps the
   // composer above the list, so an untangle result lands below where the eye

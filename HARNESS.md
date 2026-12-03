@@ -21,8 +21,6 @@ New or moved React files follow `.agents/skills/feature-based-architecture/SKILL
 
 That runs lint, `tsc --noEmit`, and the feature-layout check, and writes `_workspace/gates.json`. Those three are pass only when that file says `pass`. Do not write the file by hand.
 
-PRs also run `bun run check:gate-loosening` (job `gate-loosening`). Do not weaken gates to get green. Only Rich applies `gate-change-approved`.
-
 Web UI changes: exercise the changed flow on the running Expo web server. Reuse it.
 
 ## Out

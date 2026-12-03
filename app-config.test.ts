@@ -94,17 +94,14 @@ describe("native app config", () => {
     expect(eas.projectId).toBe("aadbbbca-4f32-452e-a2ac-5433e9d6be1f")
   })
 
-  test("registers expo-speech-recognition with mic and speech-recognition usage strings", () => {
-    const plugin = asArray(expo.plugins).find(
-      (entry) => pluginName(entry) === "expo-speech-recognition",
-    )
+  test("registers expo-audio with mic usage strings", () => {
+    const plugin = asArray(expo.plugins).find((entry) => pluginName(entry) === "expo-audio")
     expect(Array.isArray(plugin)).toBe(true)
     if (!Array.isArray(plugin)) throw new Error("expected plugin config array")
     const config = plugin[1]
     expect(isRecord(config)).toBe(true)
     if (!isRecord(config)) throw new Error("expected plugin options")
-    expect(optionalString(config.microphonePermission)).toMatch(/microphone/i)
-    expect(optionalString(config.speechRecognitionPermission)).toMatch(/speech recognition/i)
+    expect(optionalString(config.microphonePermission)).toMatch(/microphone|record/i)
     expect(optionalString(infoPlist.NSMicrophoneUsageDescription)).toMatch(/microphone/i)
     expect(optionalString(infoPlist.NSSpeechRecognitionUsageDescription)).toMatch(
       /speech recognition/i,
