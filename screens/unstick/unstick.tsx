@@ -104,7 +104,7 @@ export default function UnstickScreen() {
               <StatusBanner
                 tone="info"
                 title={SIGN_IN_TO_USE_AI}
-                message="Untangle's AI needs a Google account to pick a step for you."
+                message="Hira's AI needs a Google account to pick a step for you."
                 actionLabel={canSignIn ? "Sign in with Google" : undefined}
                 onAction={signIn}
               />

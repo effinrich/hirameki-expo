@@ -47,7 +47,8 @@ bun run start   # iOS/Android
 │   ├── focus.tsx      # Web: components/web-app; native: screens/focus/focus
 │   ├── unstick.tsx    # Web: components/web-app; native: screens/unstick/unstick
 │   ├── onboarding.tsx # Web: components/web-app; native: screens/onboarding/onboarding
-│   ├── [...rest].tsx  # Unknown paths. Web: components/web-app (HTTP 200); native: link home
+│   ├── [...rest].tsx  # Unknown paths. Native: link home. Web (Expo): app shell
+│   ├── +not-found.tsx # Worker 404.html. Cloudflare serves it with HTTP 404
 │   ├── _sitemap.tsx   # Replaces Expo's sitemap with [...rest]
 │   └── api/           # Gemini API routes (+api.ts)
 ├── server/gemini.ts   # Shared Gemini client for API routes

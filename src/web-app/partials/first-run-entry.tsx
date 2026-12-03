@@ -8,7 +8,7 @@ const BEATS: { name: string; detail: string }[] = [
     detail: "Everything on your mind, in any order. Type it or say it.",
   },
   {
-    name: "Untangle",
+    name: "Break it down",
     detail: "It comes back as short steps, with an energy level on each.",
   },
   {
@@ -26,12 +26,12 @@ export const FirstRunEntry: React.FC = () => {
       <BrandMark className="w-8 h-8 text-amber-400" />
 
       <h1 className="mt-4 text-2xl leading-tight text-neutral-100 max-w-prose">
-        An ADHD brain dump, untangled into steps you can start
+        An ADHD brain dump, broken into steps you can start
       </h1>
 
       <p className="mt-3 text-base text-neutral-400 max-w-prose">
-        Write or say everything in your head, in any order. Untangle breaks it into short steps,
-        each with one small physical move to begin.
+        Write or say everything in your head, in any order. Hira breaks it into short steps, each
+        with one small physical move to begin.
       </p>
 
       <ol className="mt-8 divide-y divide-neutral-800 border-y border-neutral-800">

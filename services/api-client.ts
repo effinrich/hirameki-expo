@@ -8,9 +8,9 @@ export type ApiErrorKind = "offline" | "server" | "bad-response" | "sign-in" | "
 export const SIGN_IN_TO_USE_AI = "Sign in to use AI"
 
 const FRIENDLY_MESSAGES: Record<ApiErrorKind, string> = {
-  offline: "Can't reach Untangle right now. Check your connection and try again.",
-  server: "Untangle hit a snag on its side. Try again in a moment.",
-  "bad-response": "Untangle got an unexpected reply from the server. Try again in a moment.",
+  offline: "Can't reach Hira right now. Check your connection and try again.",
+  server: "Hira hit a snag on its side. Try again in a moment.",
+  "bad-response": "Hira got an unexpected reply from the server. Try again in a moment.",
   "sign-in": SIGN_IN_TO_USE_AI,
   "rate-limited": "Too many AI requests. Please wait a few minutes before trying again.",
 }
