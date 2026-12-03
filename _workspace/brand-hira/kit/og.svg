@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img">
+  <title>Hira share image</title>
+  <rect width="1200" height="630" fill="#0A0A0A"/>
+  <g transform="translate(150 188) scale(1)">
+    <rect x="44" y="36" width="34" height="184" rx="8" fill="#FBBF24"/>
+    <rect x="178" y="36" width="34" height="184" rx="8" fill="#FBBF24"/>
+    <path fill="#FBBF24" d="M128 52 Q136 118 168 128 Q136 138 128 204 Q120 138 88 128 Q120 118 128 52 Z"/>
+  </g>
+  <g fill="none" stroke="#F5F5F4" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" transform="translate(470 210)">
+    <path d="M20 16 V200 M20 108 H112 M112 16 V200"/>
+    <path d="M190 56 V200"/>
+    <circle cx="190" cy="22" r="14" fill="#F5F5F4" stroke="none"/>
+    <path d="M268 200 V60 H348 Q390 60 390 104"/>
+    <path d="M500 200 V60"/>
+    <circle cx="456" cy="134" r="54"/>
+  </g>
+</svg>
