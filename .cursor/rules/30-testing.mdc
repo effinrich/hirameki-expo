@@ -12,7 +12,7 @@ alwaysApply: true
 
 ## Verify every change
 
-- `bun run verify:gates` writes `_workspace/gates.json` (lint, `tsc --noEmit`, feature layout). Those three are `pass` only when that file says `pass`. Do not write the file by hand.
+- `bun run verify:gates` writes `_workspace/gates.json` (lint, `tsc --noEmit`, feature layout). Those three are `pass` only when that file says `pass`. Do not write the file by hand; a hook blocks it, and the CI `gates` job is the real verdict.
 - Do not weaken quality gates. `bun run check:gate-loosening` diffs against the PR base and fails on looser lint/tsconfig/tests/Storybook gates or new inline disables. Only Rich applies the `gate-change-approved` label.
 - Ponytail stays on full. It changes how an agent writes. It does not decide done.
 - `bunx tsc --noEmit` uses the root tsconfig. Do not point tsc at `mobile/`.

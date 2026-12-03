@@ -1,4 +1,6 @@
 import { FIXTURE_DIR } from "./consts.mjs"
+import { checkEslint } from "./eslint.mjs"
+import { checkHarness } from "./harness.mjs"
 import { checkInline } from "./inline.mjs"
 import { checkOxlint } from "./oxlint.mjs"
 import { checkStorybook } from "./storybook.mjs"
@@ -15,6 +17,8 @@ export function detect(changes) {
     if (isHarnessFixture(change.path) || isHarnessFixture(change.oldPath)) continue
     violations.push(
       ...checkOxlint(change),
+      ...checkEslint(change),
+      ...checkHarness(change),
       ...checkTsconfig(change),
       ...checkInline(change),
       ...checkTestSkip(change),

@@ -62,11 +62,18 @@ Web and native are parallel implementations of the same product, not copies. Kee
 
 ## No loosening of quality gates
 
-Agents must never weaken quality gates to get green. `scripts/check-gate-loosening.mjs` diffs the PR against its base and fails if oxlint rules were removed or downgraded, non-generated ignore patterns were added, tsconfig strictness was turned off, tests were skipped/only'd/deleted or coverage thresholds lowered, Storybook/Chromatic gates were loosened, or inline disable comments were added (`oxlint-disable`, `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`). The GitHub Actions job **`gate-loosening`** enforces this (required check). The only escape hatch is the PR label `gate-change-approved`, which only Rich applies.
+Agents must never weaken quality gates to get green. `scripts/check-gate-loosening.mjs` diffs the PR against its base and fails if oxlint or ESLint rules were removed or downgraded, a gate command in `harness.config.json` was removed or changed, the gate scripts or workflows were edited, non-generated ignore patterns were added, tsconfig strictness was turned off, tests were skipped/only'd/deleted or coverage thresholds lowered, Storybook/Chromatic gates were loosened, or inline disable comments were added (`oxlint-disable`, `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`). The GitHub Actions job **`gate-loosening`** enforces this (required check). The job **`gates`** re-runs `verify:gates` in CI; that, not a local `_workspace/gates.json`, is the verdict. A Claude Code hook (`scripts/guard-gates-file.mjs`) blocks agents from writing `gates.json`. The only escape hatch is the PR label `gate-change-approved`, which only Rich applies.
 
 ## Harness: Untangle feature delivery
 
 **Goal:** Ship product changes on the live Expo surfaces (web, native, API, data) and verify contracts, not only compile.
+
+**Agents:** `harness-architect` → `harness-implementer` → `harness-qa` (from `@forgekit.cloud/agent-harness`). They hold no product rules; they read this file and `HARNESS.md`.
+
+**Product rules the loop must keep:**
+
+- Keep ADHD friction low. No added setup, extra decisions, or walls of configuration in a flow that should start from a dump, a mood, or one task.
+- First physical steps stay concrete. Energy tags stay `low | medium | high`. Unstick stays a short, non-judgmental start.
 
 **Invoke when:** the user asks to add, change, ship, implement, or port an Untangle feature, or to rerun, update, fix, patch, or improve a previous feature result. Follow `HARNESS.md`. Answer a simple question directly.
 
@@ -74,14 +81,15 @@ Agents must never weaken quality gates to get green. `scripts/check-gate-looseni
 
 **Changelog:**
 
-| Date       | Change                                                        | Target  | Why                                                                               |
-| ---------- | ------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------- |
-| 2026-10-24 | Harness v2 first build                                        | all     | No agents or orchestrator existed; `jev-explain` stayed in place                  |
-| 2026-10-24 | AGENTS.md is the single source of truth                       | docs    | CLAUDE.md imports only this file; rules and harness follow the live Expo tree     |
-| 2026-11-05 | `bun run verify:gates` owns the lint, tsc, and layout verdict | gates   | Agents were able to report pass without a command result                          |
-| 2026-11-05 | Ponytail stays on full                                        | voice   | Optional voice let agents drift back to long replies                              |
-| 2026-11-06 | Loop lives in `HARNESS.md`                                    | harness | Feature, surfaces, verify, TypeSafe, and jev-explain skills were a second harness |
-| 2026-11-29 | No-loosening gate (`check:gate-loosening`, job `gate-loosening`) | gates | Agents were able to weaken lint/ts/tests to get green |
+| Date       | Change                                                                                          | Target  | Why                                                                                                 |
+| ---------- | ----------------------------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------- |
+| 2026-10-24 | Harness v2 first build                                                                          | all     | No agents or orchestrator existed; `jev-explain` stayed in place                                    |
+| 2026-10-24 | AGENTS.md is the single source of truth                                                         | docs    | CLAUDE.md imports only this file; rules and harness follow the live Expo tree                       |
+| 2026-11-05 | `bun run verify:gates` owns the lint, tsc, and layout verdict                                   | gates   | Agents were able to report pass without a command result                                            |
+| 2026-11-05 | Ponytail stays on full                                                                          | voice   | Optional voice let agents drift back to long replies                                                |
+| 2026-11-06 | Loop lives in `HARNESS.md`                                                                      | harness | Feature, surfaces, verify, TypeSafe, and jev-explain skills were a second harness                   |
+| 2026-11-29 | No-loosening gate (`check:gate-loosening`, job `gate-loosening`)                                | gates   | Agents were able to weaken lint/ts/tests to get green                                               |
+| 2026-12-03 | Harness comes from `@forgekit.cloud/agent-harness`; `untangle-*` agents replaced by `harness-*` | harness | One shared harness instead of per-repo copies; adds CI `gates` job and the `gates.json` write guard |
 
 ## Learned Workspace Facts
 

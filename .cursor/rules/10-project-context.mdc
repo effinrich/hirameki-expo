@@ -22,7 +22,7 @@ Web and native are parallel implementations. Keep JSON contracts aligned; do not
 - `bun run start` / `android` / `ios`: native.
 - `bun run lint` / `lint:fix`: oxlint. `bun run fmt` / `fmt:fix`: oxfmt.
 - `bun run verify:gates`: lint, tsc, and feature layout. Writes `_workspace/gates.json`.
-- `bun run check:gate-loosening`: fail if the PR weakened lint, tsconfig, tests, or Storybook/Chromatic gates. Only Rich may apply `gate-change-approved`.
+- `bun run check:gate-loosening`: fail if the PR weakened lint (oxlint, ESLint), tsconfig, tests, Storybook/Chromatic gates, or the harness gate commands and scripts. Only Rich may apply `gate-change-approved`.
 - `bunx tsc --noEmit`: one app, root tsconfig. Do not point tsc at `mobile/`.
 - Firestore rules: `bun run test:firestore` (needs Java).
 

@@ -22,8 +22,8 @@ function fromPair(path, oldText, newText) {
   return detect(parseDiff(toUnifiedDiff(path, oldText, newText)))
 }
 
-describe("inline disable comments", () => {
-  test("flags oxlint, eslint, and ts directives on added lines", () => {
+void describe("inline disable comments", () => {
+  void test("flags oxlint, eslint, and ts directives on added lines", () => {
     const src = "export const n = 1\n"
     const next = [
       "export const n = 1",
@@ -45,7 +45,7 @@ describe("inline disable comments", () => {
     assert.ok(found.every((item) => item.line > 0))
   })
 
-  test("does not flag existing disables that were not added", () => {
+  void test("does not flag existing disables that were not added", () => {
     const body = `${slashComment(oxDisable())}\nexport const n = 1\n`
     assert.deepEqual(
       detect([
@@ -64,8 +64,8 @@ describe("inline disable comments", () => {
   })
 })
 
-describe("skipped or focused tests", () => {
-  test("flags skip, only, todo, and x-prefixed cases", () => {
+void describe("skipped or focused tests", () => {
+  void test("flags skip, only, todo, and x-prefixed cases", () => {
     const skip = ["test", "skip"].join(".")
     const only = ["test", "only"].join(".")
     const todo = ["test", "todo"].join(".")
@@ -90,8 +90,8 @@ describe("skipped or focused tests", () => {
   })
 })
 
-describe("gate-change-approved label", () => {
-  test("reads pull_request labels from the GitHub event payload", () => {
+void describe("gate-change-approved label", () => {
+  void test("reads pull_request labels from the GitHub event payload", () => {
     assert.equal(
       hasApprovalLabel({ pull_request: { labels: [{ name: "gate-change-approved" }] } }),
       true,
