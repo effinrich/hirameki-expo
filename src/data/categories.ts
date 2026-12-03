@@ -1,20 +1,21 @@
 import { CategoryConfig } from "../types"
 
+// Priority Areas hues from DESIGN_SYSTEM.md §2 (Obsidian & Solar).
 export const DEFAULT_CATEGORIES: CategoryConfig[] = [
   {
     id: "work",
     name: "Work",
-    color: "#3B82F6", // Blue
-    bgLight: "bg-blue-500/10",
-    textColor: "text-blue-400",
-    borderColor: "border-blue-500/30",
+    color: "#818cf8", // Indigo
+    bgLight: "bg-indigo-500/10",
+    textColor: "text-indigo-400",
+    borderColor: "border-indigo-500/30",
     icon: "Briefcase",
     description: "Professional projects, deadlines, emails, and meetings",
   },
   {
     id: "personal",
     name: "Personal",
-    color: "#F59E0B", // Amber
+    color: "#fbbf24", // Solar amber
     bgLight: "bg-amber-500/10",
     textColor: "text-amber-400",
     borderColor: "border-amber-500/30",
@@ -24,7 +25,7 @@ export const DEFAULT_CATEGORIES: CategoryConfig[] = [
   {
     id: "health",
     name: "Health",
-    color: "#10B981", // Emerald
+    color: "#34d399", // Emerald (battery-low / success)
     bgLight: "bg-emerald-500/10",
     textColor: "text-emerald-400",
     borderColor: "border-emerald-500/30",
@@ -34,30 +35,30 @@ export const DEFAULT_CATEGORIES: CategoryConfig[] = [
   {
     id: "admin",
     name: "Finance / Admin",
-    color: "#8B5CF6", // Purple
-    bgLight: "bg-purple-500/10",
-    textColor: "text-purple-400",
-    borderColor: "border-purple-500/30",
+    color: "#38bdf8", // Sky
+    bgLight: "bg-sky-500/10",
+    textColor: "text-sky-400",
+    borderColor: "border-sky-500/30",
     icon: "Landmark",
     description: "Bills, paperwork, taxes, banking, subscriptions",
   },
   {
     id: "errands",
     name: "Errands",
-    color: "#06B6D4", // Cyan
-    bgLight: "bg-cyan-500/10",
-    textColor: "text-cyan-400",
-    borderColor: "border-cyan-500/30",
+    color: "#a78bfa", // Violet
+    bgLight: "bg-violet-500/10",
+    textColor: "text-violet-400",
+    borderColor: "border-violet-500/30",
     icon: "ShoppingBag",
     description: "Groceries, pickups, post office, car maintenance",
   },
   {
     id: "creative",
     name: "Creative",
-    color: "#EC4899", // Pink
-    bgLight: "bg-pink-500/10",
-    textColor: "text-pink-400",
-    borderColor: "border-pink-500/30",
+    color: "#e879f9", // Fuchsia
+    bgLight: "bg-fuchsia-500/10",
+    textColor: "text-fuchsia-400",
+    borderColor: "border-fuchsia-500/30",
     icon: "Palette",
     description: "Writing, building, designing, coding, and brainstorming",
   },

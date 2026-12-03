@@ -1,6 +1,7 @@
-import { User } from "firebase/auth"
 import React from "react"
 import { Alert, Pressable, Text, View } from "react-native"
+import { User } from "firebase/auth"
+import { Button } from "../../../components/button/button"
 
 interface MainAccountButtonProps {
   user: User | null
@@ -18,19 +19,15 @@ export function MainAccountButton({
   hasUnsyncedChanges,
 }: MainAccountButtonProps) {
   if (!user) {
+    // Filled accent pill; parent uses Stack.Toolbar.View hidesSharedBackground so iOS 26 glass stays off.
     return (
-      <Pressable
+      <Button
+        label="Sign in"
         onPress={onSignIn}
         disabled={!canSignIn}
-        accessibilityRole="button"
         accessibilityLabel="Sign in with Google"
         accessibilityHint="Syncs your steps across devices"
-        accessibilityState={{ disabled: !canSignIn }}
-        hitSlop={8}
-        className="min-h-touch min-w-touch justify-center px-2 active:opacity-70"
-      >
-        <Text className="text-body font-semibold text-accent-text">Sign in</Text>
-      </Pressable>
+      />
     )
   }
 
@@ -56,9 +53,7 @@ export function MainAccountButton({
       className="min-h-touch min-w-touch items-center justify-center active:opacity-70"
     >
       <View className="w-9 h-9 rounded-full bg-accent items-center justify-center">
-        <Text className="text-callout font-bold text-on-accent">
-          {name.charAt(0).toUpperCase()}
-        </Text>
+        <Text className="text-callout font-bold text-on-accent">{name.charAt(0).toUpperCase()}</Text>
       </View>
     </Pressable>
   )

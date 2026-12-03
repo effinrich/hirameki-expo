@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Hira concept A — Spark H">
+  <title>Hira — Spark H</title>
+  <!-- Dark canvas -->
+  <rect width="256" height="256" rx="56" fill="#0A0A0A"/>
+  <!-- H uprights -->
+  <rect x="36" y="40" width="36" height="176" rx="6" fill="#FBBF24"/>
+  <rect x="184" y="40" width="36" height="176" rx="6" fill="#FBBF24"/>
+  <!-- 4-point spark crossbar (concave quadratic sides) -->
+  <path d="M128 40
+           Q138 118 184 128
+           Q138 138 128 216
+           Q118 138 72 128
+           Q118 118 128 40 Z"
+        fill="#FBBF24"/>
+</svg>

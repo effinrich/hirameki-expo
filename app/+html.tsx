@@ -1,12 +1,11 @@
-import { useServerDocumentContext } from "expo-router/html"
+import { ScrollViewStyleReset, useServerDocumentContext } from "expo-router/html"
 import type { PropsWithChildren } from "react"
 
-const TITLE = "Hira"
-const DESCRIPTION =
-  "Turn chaotic thoughts and ADHD brain dumps into short, bite-sized steps with energy levels, dopamine rewards, and one-thing-at-a-time focus."
-
+// Web-only root HTML for server/static rendering (Node). Scripts and head
+// tags from Expo land via useServerDocumentContext — omit them and the
+// client bundle never hydrates (SDK 58+).
 export default function Root({ children }: PropsWithChildren) {
-  const { bodyAttributes, bodyNodes, htmlAttributes, headNodes } = useServerDocumentContext()
+  const { headNodes, bodyNodes, htmlAttributes, bodyAttributes } = useServerDocumentContext()
 
   return (
     <html lang="en" {...htmlAttributes}>
@@ -33,12 +32,7 @@ export default function Root({ children }: PropsWithChildren) {
       </head>
       <body
         {...bodyAttributes}
-        className={[
-          "bg-neutral-950 text-neutral-100 antialiased selection:bg-amber-400 selection:text-neutral-950 font-sans",
-          bodyAttributes?.className,
-        ]
-          .filter(Boolean)
-          .join(" ")}
+        className="bg-neutral-950 text-neutral-100 antialiased selection:bg-amber-400 selection:text-neutral-950 font-sans"
       >
         {children}
         {bodyNodes}

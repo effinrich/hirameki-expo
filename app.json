@@ -11,18 +11,20 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "app.gethira.ios",
+      "deploymentTarget": "16.4",
       "infoPlist": {
         "CFBundleDisplayName": "Hira",
-        "NSMicrophoneUsageDescription": "Hira needs access to your microphone to transcribe ADHD brain dumps.",
-        "NSSpeechRecognitionUsageDescription": "Hira uses on-device speech recognition to turn your spoken brain dump into text.",
         "CFBundleURLTypes": [
           {
             "CFBundleURLName": "google-oauth",
             "CFBundleURLSchemes": ["hira", "untangle", "app.untangle.adhd", "app.gethira.ios"]
           }
         ],
+        "NSMicrophoneUsageDescription": "Hira needs access to your microphone to transcribe ADHD brain dumps.",
+        "NSSpeechRecognitionUsageDescription": "Hira uses on-device speech recognition to turn your spoken brain dump into text.",
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "appleTeamId": "N4J4X997BZ"
     },
     "android": {
       "adaptiveIcon": {
@@ -31,6 +33,11 @@
       },
       "label": "Hira",
       "package": "app.gethira.android",
+      "permissions": [
+        "RECORD_AUDIO",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ],
       "intentFilters": [
         {
           "action": "VIEW",
@@ -42,11 +49,6 @@
             { "scheme": "app.gethira.android" }
           ]
         }
-      ],
-      "permissions": [
-        "RECORD_AUDIO",
-        "android.permission.RECORD_AUDIO",
-        "android.permission.MODIFY_AUDIO_SETTINGS"
       ]
     },
     "web": {
@@ -55,6 +57,7 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
+      "expo-speech-recognition",
       [
         "expo-router",
         {
@@ -65,13 +68,6 @@
         "expo-audio",
         {
           "microphonePermission": "Allow Hira to record your voice to transcribe brain dumps into steps."
-        }
-      ],
-      [
-        "expo-speech-recognition",
-        {
-          "microphonePermission": "Hira needs access to your microphone to transcribe ADHD brain dumps.",
-          "speechRecognitionPermission": "Hira uses on-device speech recognition to turn your spoken brain dump into text."
         }
       ],
       [

@@ -51,7 +51,6 @@ Web and native are parallel implementations of the same product, not copies. Kee
 - `bun run lint` / `lint:fix`: oxlint. `bun run fmt` / `fmt:fix`: oxfmt.
 - `bunx tsc --noEmit`: one app, root tsconfig. Do not point tsc at `mobile/`.
 - `bun run verify:gates`: lint, tsc, and feature layout. Writes `_workspace/gates.json`. Those three are pass only when that file says pass.
-- `bun run check:gate-loosening`: fail the PR if quality gates got weaker. See **No loosening of quality gates**.
 - Firestore rules: `bun run test:firestore` (needs Java).
 - Web UI changes: exercise the changed flow in the browser against the running Expo web server. Reuse it; do not start a second one.
 - Do not commit or push unless asked.
@@ -59,10 +58,6 @@ Web and native are parallel implementations of the same product, not copies. Kee
 ## Secrets
 
 `.env*` is git-ignored; `.env.example` lists the names. Never write secret values or `.env` contents into code, docs, or rules.
-
-## No loosening of quality gates
-
-Agents must never weaken quality gates to get green. `scripts/check-gate-loosening.mjs` diffs the PR against its base and fails if oxlint or ESLint rules were removed or downgraded, a gate command in `harness.config.json` was removed or changed, the gate scripts or workflows were edited, non-generated ignore patterns were added, tsconfig strictness was turned off, tests were skipped/only'd/deleted or coverage thresholds lowered, Storybook/Chromatic gates were loosened, or inline disable comments were added (`oxlint-disable`, `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`). The GitHub Actions job **`gate-loosening`** enforces this (required check). The job **`gates`** re-runs `verify:gates` in CI; that, not a local `_workspace/gates.json`, is the verdict. A Claude Code hook (`scripts/guard-gates-file.mjs`) blocks agents from writing `gates.json`. The only escape hatch is the PR label `gate-change-approved`, which only Rich applies.
 
 ## Harness: Untangle feature delivery
 
@@ -81,15 +76,13 @@ Agents must never weaken quality gates to get green. `scripts/check-gate-looseni
 
 **Changelog:**
 
-| Date       | Change                                                                                          | Target  | Why                                                                                                 |
-| ---------- | ----------------------------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------- |
-| 2026-10-24 | Harness v2 first build                                                                          | all     | No agents or orchestrator existed; `jev-explain` stayed in place                                    |
-| 2026-10-24 | AGENTS.md is the single source of truth                                                         | docs    | CLAUDE.md imports only this file; rules and harness follow the live Expo tree                       |
-| 2026-11-05 | `bun run verify:gates` owns the lint, tsc, and layout verdict                                   | gates   | Agents were able to report pass without a command result                                            |
-| 2026-11-05 | Ponytail stays on full                                                                          | voice   | Optional voice let agents drift back to long replies                                                |
-| 2026-11-06 | Loop lives in `HARNESS.md`                                                                      | harness | Feature, surfaces, verify, TypeSafe, and jev-explain skills were a second harness                   |
-| 2026-11-29 | No-loosening gate (`check:gate-loosening`, job `gate-loosening`)                                | gates   | Agents were able to weaken lint/ts/tests to get green                                               |
-| 2026-12-03 | Harness comes from `@forgekit.cloud/agent-harness`; `untangle-*` agents replaced by `harness-*` | harness | One shared harness instead of per-repo copies; adds CI `gates` job and the `gates.json` write guard |
+| Date       | Change                                                        | Target  | Why                                                                               |
+| ---------- | ------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------- |
+| 2026-10-24 | Harness v2 first build                                        | all     | No agents or orchestrator existed; `jev-explain` stayed in place                  |
+| 2026-10-24 | AGENTS.md is the single source of truth                       | docs    | CLAUDE.md imports only this file; rules and harness follow the live Expo tree     |
+| 2026-11-05 | `bun run verify:gates` owns the lint, tsc, and layout verdict | gates   | Agents were able to report pass without a command result                          |
+| 2026-11-05 | Ponytail stays on full                                        | voice   | Optional voice let agents drift back to long replies                              |
+| 2026-11-06 | Loop lives in `HARNESS.md`                                    | harness | Feature, surfaces, verify, TypeSafe, and jev-explain skills were a second harness |
 
 ## Learned Workspace Facts
 

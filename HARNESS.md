@@ -43,12 +43,7 @@ Web and native are parallel implementations. Touch native only when the behavior
 | Tasks          | Firestore / TanStack DB writers   | web `use-tasks`, native `use-app-data` / live queries |
 | Routes         | `app/*.tsx`                       | `href`, router pushes, native modal links             |
 
-## This repo
-
-- New or moved React files follow `.agents/skills/feature-based-architecture/SKILL.md`.
-- Web UI changes: exercise the changed flow on the running Expo web server (`bun run web`). Reuse it; do not start a second one.
-- Firestore rules: `bun run test:firestore` (needs Java). There is no other test runner.
-- `typesafe-ai` and `jev-explain` do not decide whether a change is done.
+Web UI changes: exercise the changed flow on the running Expo web server. Reuse it.
 
 ## Out
 

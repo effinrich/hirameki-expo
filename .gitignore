@@ -37,3 +37,10 @@ web-build/
 .wrangler
 .dev.vars
 !.vscode/settings.json
+
+.env.eas-simulator
+/.playwright-cli
+.kilo
+
+# tokenade — legacy per-project embedding model cache (now global)
+.fastembed_cache/
