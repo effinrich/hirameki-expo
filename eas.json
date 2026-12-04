@@ -1,7 +1,7 @@
 {
   "cli": {
     "version": ">= 13.2.0",
-    "appVersionSource": "local"
+    "appVersionSource": "remote"
   },
   "build": {
     "development": {
@@ -46,6 +46,7 @@
       "channel": "preview-simulator"
     },
     "production": {
+      "autoIncrement": true,
       "channel": "production",
       "environment": "production",
       "env": {
@@ -60,7 +61,7 @@
         "releaseStatus": "draft"
       },
       "ios": {
-        "ascAppId": "463578489"
+        "ascAppId": "6842955530"
       }
     }
   }

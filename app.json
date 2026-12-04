@@ -23,6 +23,7 @@
         ],
         "NSMicrophoneUsageDescription": "Hira needs access to your microphone to transcribe ADHD brain dumps.",
         "NSSpeechRecognitionUsageDescription": "Hira uses on-device speech recognition to turn your spoken brain dump into text.",
+        "NSPhotoLibraryUsageDescription": "Hira doesn't access your photos. This permission is never requested.",
         "ITSAppUsesNonExemptEncryption": false
       },
       "appleTeamId": "N4J4X997BZ"
