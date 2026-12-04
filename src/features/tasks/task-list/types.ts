@@ -18,7 +18,6 @@ export type FilterTab = "all" | "quick-wins" | "low-energy" | "high-focus" | "co
 export type SortOption =
   | "energy-asc" // Low → High Energy (Gentle low friction)
   | "energy-desc" // High → Low Energy (Hyperfocus surge)
-  | "time-asc" // Shortest First (Quick dopamine)
   | "priority-desc" // Highest Priority
   | "newest" // Recently Added
 

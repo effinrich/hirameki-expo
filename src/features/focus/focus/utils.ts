@@ -1,8 +1,7 @@
-import { MicroTask } from "../../../types"
 import { DEFAULT_FOCUS_MINUTES } from "./consts"
 
-export function getTaskFocusSeconds(task: MicroTask): number {
-  return (task.estimatedMinutes || DEFAULT_FOCUS_MINUTES) * 60
+export function getTaskFocusSeconds(): number {
+  return DEFAULT_FOCUS_MINUTES * 60
 }
 
 export function formatTimer(totalSeconds: number): string {

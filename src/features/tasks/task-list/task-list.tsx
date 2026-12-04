@@ -15,6 +15,7 @@ import {
   filterTasks,
   getAllCategoryNames,
   getCategoryCounts,
+  resolveSortOption,
   sortTasks,
 } from "./utils"
 
@@ -32,7 +33,7 @@ export const TaskList: React.FC<TaskListProps> = ({
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedCategory, setSelectedCategory] = useState<string>("all")
   const [selectedPriority, setSelectedPriority] = useState<string>("all")
-  const [sortBy, setSortBy] = useState<SortOption>("energy-asc")
+  const [sortBy, setSortBy] = useState<SortOption>(() => resolveSortOption("energy-asc"))
   const [isSortModalOpen, setIsSortModalOpen] = useState(false)
   const [isAddingNew, setIsAddingNew] = useState(false)
   const [copiedNotification, setCopiedNotification] = useState(false)
@@ -67,7 +68,7 @@ export const TaskList: React.FC<TaskListProps> = ({
   const activeSortOption = SORT_OPTIONS.find((s) => s.id === sortBy) || SORT_OPTIONS[0]
 
   const handleSelectSort = (option: SortOption) => {
-    setSortBy(option)
+    setSortBy(resolveSortOption(option))
     soundService.playTick()
     setIsSortModalOpen(false)
   }

@@ -9,36 +9,36 @@ const task: MicroTask = {
   title: "Call the dentist",
   category: "Health",
   energyLevel: "low",
-  estimatedMinutes: 3,
   firstPhysicalStep: "Unlock your phone",
   completed: false,
 }
 
 describe("taskMeta", () => {
-  test("joins area, energy and minutes", () => {
-    expect(taskMeta(task)).toBe("Health · Low energy · 3 min")
+  test("joins area and energy without a duration", () => {
+    expect(taskMeta(task)).toBe("Health · Low energy")
+    expect(taskMeta(Object.assign({}, task, { estimatedMinutes: 15 }))).toBe("Health · Low energy")
   })
 })
 
 describe("compactTaskMeta", () => {
-  test("keeps minutes and energy and drops the area", () => {
-    expect(compactTaskMeta(task)).toBe("3 min · Low")
-    expect(compactTaskMeta({ ...task, energyLevel: "medium", estimatedMinutes: 15 })).toBe(
-      "15 min · Medium",
-    )
+  test("keeps energy and drops the area and duration", () => {
+    expect(compactTaskMeta(task)).toBe("Low")
+    expect(
+      compactTaskMeta(Object.assign({}, task, { energyLevel: "medium", estimatedMinutes: 15 })),
+    ).toBe("Medium")
   })
 })
 
 describe("cardAccessibilityLabel", () => {
   test("an open step reads its title, meta and first step", () => {
     expect(cardAccessibilityLabel(task)).toBe(
-      "Call the dentist. Health · Low energy · 3 min. First step: Unlock your phone",
+      "Call the dentist. Health · Low energy. First step: Unlock your phone",
     )
   })
 
   test("an open step whose first step repeats the title reads it once", () => {
     expect(cardAccessibilityLabel({ ...task, firstPhysicalStep: "call the dentist " })).toBe(
-      "Call the dentist. Health · Low energy · 3 min",
+      "Call the dentist. Health · Low energy",
     )
   })
 

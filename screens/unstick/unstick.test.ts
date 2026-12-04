@@ -14,3 +14,10 @@ describe("Unstick Apple sign-in", () => {
     expect(source).not.toContain("Google account")
   })
 })
+
+describe("Unstick copy", () => {
+  test("does not label the spark with a duration", () => {
+    expect(source).not.toContain("2-minute")
+    expect(source).not.toContain("2 minutes")
+  })
+})
