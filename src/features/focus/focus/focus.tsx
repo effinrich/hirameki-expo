@@ -26,7 +26,7 @@ export const Focus: React.FC<FocusProps> = ({
   const dialogRef = useFocusDialog({
     isOpen,
     onEscape: session.leave,
-    initialFocusKey: `${session.hasStarted}-${session.isClaimPending}`,
+    initialFocusKey: `${session.hasStarted}`,
   })
   const titleId = useId()
   const sparkId = useId()
@@ -77,17 +77,10 @@ export const Focus: React.FC<FocusProps> = ({
               />
             </>
           ) : (
-            !session.isClaimPending && (
-              <FocusStartCue sprintMinutes={session.sprintMinutes} onStart={session.start} />
-            )
+            <FocusStartCue sprintMinutes={session.sprintMinutes} onStart={session.start} />
           )}
 
-          <FocusFinish
-            quiet={!session.hasStarted}
-            isPending={session.isClaimPending}
-            onClaim={session.claim}
-            onUndo={session.undoClaim}
-          />
+          <FocusFinish quiet={!session.hasStarted} onClaim={session.claim} />
 
           {lot.isParkingLotOpen && (
             <FocusParkingLot

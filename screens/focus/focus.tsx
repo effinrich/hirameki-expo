@@ -1,13 +1,14 @@
 import { Stack, useLocalSearchParams, useRouter } from "expo-router"
-import React, { useRef, useState } from "react"
+import React, { useState } from "react"
 import { Alert } from "react-native"
 
 import { LoadingScreen } from "../../components/loading-screen/loading-screen"
 import { Screen } from "../../components/screen/screen"
 import { useAppState } from "../../hooks/app-context"
 import { useParkedThoughts, useTask } from "../../hooks/use-live-data"
+import { celebrateIfAllowed } from "../../utils/celebrate"
 import * as Haptics from "../../utils/haptics"
-import { useClaimUndo, useFocusTimer } from "./hooks"
+import { useFocusTimer } from "./hooks"
 import { FocusFinish } from "./partials/focus-finish"
 import { FocusMissingTask } from "./partials/focus-missing-task"
 import { FocusParkingLot } from "./partials/focus-parking-lot"
@@ -15,50 +16,32 @@ import { FocusSpark } from "./partials/focus-spark"
 import { FocusStartCue } from "./partials/focus-start-cue"
 import { FocusTimer } from "./partials/focus-timer"
 import { LeaveFocusButton } from "./partials/leave-focus-button"
-import { ClaimCommitReason } from "./types"
 import { parseFocusSeconds } from "./utils"
 
 export default function Focus() {
   const router = useRouter()
   const { id, minutes } = useLocalSearchParams<{ id: string; minutes?: string }>()
-  const { setCompleted, parkThought, removeThought } = useAppState()
+  const { setCompleted, parkThought, removeThought, recordComplete } = useAppState()
   const { task, ready } = useTask(id)
   const thoughts = useParkedThoughts()
   const sprintMinutes = minutes ?? "10"
   const sprintSeconds = parseFocusSeconds(sprintMinutes)
   const timer = useFocusTimer(task?.title, sprintMinutes)
-  const resumeAfterUndoRef = useRef(false)
   const [draft, setDraft] = useState("")
   const [parkingOpen, setParkingOpen] = useState(false)
   const close = () => (router.canGoBack() ? router.back() : router.replace("/"))
 
-  const claimUndo = useClaimUndo((reason: ClaimCommitReason) => {
-    if (task) setCompleted(task.id, true)
-    if (task && reason === "timeout") close()
-  })
-
   const claim = () => {
-    resumeAfterUndoRef.current = timer.isRunning
+    if (!task) return
     timer.setIsRunning(false)
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-    claimUndo.claim()
+    setCompleted(task.id, true)
+    recordComplete(task)
+    void celebrateIfAllowed()
+    close()
   }
 
-  const undoClaim = () => {
-    claimUndo.undo()
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
-    if (resumeAfterUndoRef.current) timer.setIsRunning(true)
-  }
-
-  // Leave never silently saves a pending win (ADHD forgiveness: abort beats surprise commit).
   const leave = () => {
-    if (claimUndo.isPending) {
-      resumeAfterUndoRef.current = false
-      undoClaim()
-      close()
-      return
-    }
-
     if (!timer.hasStarted) {
       close()
       return
@@ -82,13 +65,7 @@ export default function Focus() {
   }
 
   const finish = (
-    <FocusFinish
-      quiet={!timer.hasStarted}
-      isPending={claimUndo.isPending}
-      secondsLeft={claimUndo.secondsLeft}
-      onClaim={claim}
-      onUndo={undoClaim}
-    />
+    <FocusFinish quiet={!timer.hasStarted} onClaim={claim} />
   )
 
   if (!ready) {
@@ -133,9 +110,9 @@ export default function Focus() {
             onToggleRunning={timer.toggleRunning}
             onAddMinutes={timer.addMinutes}
           />
-        ) : !claimUndo.isPending ? (
+        ) : (
           <FocusStartCue sprintMinutes={sprintSeconds / 60} onStart={timer.start} />
-        ) : null}
+        )}
 
         <FocusParkingLot
           open={parkingOpen}

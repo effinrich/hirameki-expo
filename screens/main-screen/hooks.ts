@@ -7,6 +7,7 @@ import { useAppState } from "../../hooks/app-context"
 import { useVoiceRecorder } from "../../hooks/use-voice-recorder"
 import { MicroTask, untangleBrainDump } from "../../services/api"
 import { ApiError, SIGN_IN_TO_USE_AI, friendlyErrorMessage } from "../../services/api-client"
+import { hasEnoughDumpText } from "../../src/shared/utils/dump-text"
 import * as Haptics from "../../utils/haptics"
 import { ALL_AREAS } from "./consts"
 import { SortType, UntangleStatus } from "./types"
@@ -34,12 +35,12 @@ export function useBrainDump(onUntangled: (tasks: MicroTask[]) => void) {
 
   const changeText = (next: string) => {
     setText(next)
-    if (next.trim()) setEmptyError(false)
+    if (hasEnoughDumpText(next)) setEmptyError(false)
   }
 
   const submit = async () => {
     if (status.state === "untangling") return
-    if (!text.trim()) {
+    if (!hasEnoughDumpText(text)) {
       setEmptyError(true)
       inputRef.current?.focus()
       return
@@ -76,6 +77,7 @@ export function useBrainDump(onUntangled: (tasks: MicroTask[]) => void) {
     changeText,
     status,
     emptyError,
+    canSubmit: hasEnoughDumpText(text),
     inputRef,
     submit,
     fillExample: (example: string) => changeText(example),
