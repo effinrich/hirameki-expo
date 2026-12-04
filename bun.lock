@@ -26,7 +26,7 @@
         "expo-linking": "~58.0.16",
         "expo-notifications": "~58.1.8",
         "expo-router": "~58.0.30",
-        "expo-speech-recognition": "1.1.1",
+        "expo-speech-recognition": "58.1.2",
         "expo-splash-screen": "~58.0.13",
         "expo-sqlite": "~58.0.15",
         "expo-status-bar": "~58.0.4",
@@ -1113,7 +1113,7 @@
 
     "expo-server": ["expo-server@58.0.6", "", {}, "sha512-6DBlSZwxk3J0y1j2s4XebAWNiwGaMp32NcWX7b2kJC2+EFf1g+pCcVmx8ylawt2tyLmbDHswm4MHOfrd4bqfvA=="],
 
-    "expo-speech-recognition": ["expo-speech-recognition@1.1.1", "", { "peerDependencies": { "expo": "*", "react": "*", "react-native": "*" } }, "sha512-snQ1rsmQOXUIkkvwW3eCxSZ1FHYQ0lNLeguDTGX0Xg0xOug7zhQDk0/HppAvagfennQBYvQfAHvzUe936aK2LQ=="],
+    "expo-speech-recognition": ["expo-speech-recognition@58.1.2", "", { "peerDependencies": { "expo": "*", "react": "*", "react-native": "*" } }, "sha512-VtP5rQmY8D868wNBEFcSjdIlyQyVdvXI64F+Ue/lmqSqrUPqwjWHe2eQoDLoZihmr/zMzl1Qm+1HX/n6e8CcCQ=="],
 
     "expo-splash-screen": ["expo-splash-screen@58.0.13", "", { "dependencies": { "@expo/config-plugins": "~58.0.12", "@expo/image-utils": "^0.12.6", "xml2js": "0.6.0" }, "peerDependencies": { "expo": "*" } }, "sha512-RsvDF13tU1wQIy2blzmdbZoWpPWNTYks2A0CUq2AENR7i7u8elSSEfQOdh5TeC0lrrFVbiWfPj2JiM7y/m08Ig=="],
 
