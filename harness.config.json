@@ -1,0 +1,7 @@
+{
+  "gates": [
+    "bun run lint",
+    "bunx tsc --noEmit",
+    "node .agents/skills/feature-based-architecture/scripts/validate.mjs"
+  ]
+}

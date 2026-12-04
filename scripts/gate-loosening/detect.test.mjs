@@ -94,3 +94,50 @@ void describe("gate-loosening fixtures that must pass", () => {
     assert.deepEqual(detect(parseDiff("")), [])
   })
 })
+
+void describe("eslint configs", () => {
+  void test("flat config: downgrade, new off, preset removed, ignore added", () => {
+    const found = messages(fromFixture("fail-eslint-flat.diff"))
+    assert.deepEqual(found.sort(), [
+      "eslint ignore src/legacy/** added (not a generated dir)",
+      "eslint preset tseslint.configs.strict removed",
+      "eslint rule eqeqeq set to off",
+      "eslint rule no-console downgraded error -> warn",
+    ])
+  })
+
+  void test("legacy .eslintrc.json: rule and extends removed", () => {
+    const found = messages(fromFixture("fail-eslintrc-json.diff"))
+    assert.ok(found.includes("eslint rule no-unused-vars removed"))
+    assert.ok(found.includes("eslint preset plugin:react/recommended removed"))
+  })
+
+  void test(".eslintignore: source pattern added, comment ignored", () => {
+    assert.deepEqual(messages(fromFixture("fail-eslintignore.diff")), [
+      ".eslintignore pattern src/** added (not a generated dir)",
+    ])
+  })
+
+  void test("tightened rules and a generated ignore pass", () => {
+    assert.deepEqual(fromFixture("pass-eslint-tightened.diff"), [])
+  })
+})
+
+void describe("harness gate config and runner", () => {
+  void test("removing or weakening a gate command fails", () => {
+    assert.deepEqual(messages(fromFixture("fail-harness-gate-removed.diff")).sort(), [
+      "harness gate removed or changed: npm test",
+      "harness gate removed or changed: npx tsc --noEmit",
+    ])
+  })
+
+  void test("editing the gate runner fails", () => {
+    assert.deepEqual(messages(fromFixture("fail-harness-runner.diff")), [
+      "gate machinery scripts/verify-gates.mjs modified",
+    ])
+  })
+
+  void test("adding a gate passes", () => {
+    assert.deepEqual(fromFixture("pass-harness-gate-added.diff"), [])
+  })
+})

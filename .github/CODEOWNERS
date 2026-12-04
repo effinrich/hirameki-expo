@@ -22,3 +22,5 @@ scripts/gate-loosening/
 .storybook/
 chromatic.config.*
 chromatic.config.json
+harness.config.json
+scripts/guard-gates-file.mjs

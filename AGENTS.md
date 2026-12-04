@@ -63,6 +63,13 @@ Web and native are parallel implementations of the same product, not copies. Kee
 
 **Goal:** Ship product changes on the live Expo surfaces (web, native, API, data) and verify contracts, not only compile.
 
+**Agents:** `harness-architect` → `harness-implementer` → `harness-qa` (from `@forgekit.cloud/agent-harness`). They hold no product rules; they read this file and `HARNESS.md`.
+
+**Product rules the loop must keep:**
+
+- Keep ADHD friction low. No added setup, extra decisions, or walls of configuration in a flow that should start from a dump, a mood, or one task.
+- First physical steps stay concrete. Energy tags stay `low | medium | high`. Unstick stays a short, non-judgmental start.
+
 **Invoke when:** the user asks to add, change, ship, implement, or port an Untangle feature, or to rerun, update, fix, patch, or improve a previous feature result. Follow `HARNESS.md`. Answer a simple question directly.
 
 **Voice:** Ponytail stays on full. It shortens how an agent writes. It does not decide done.
