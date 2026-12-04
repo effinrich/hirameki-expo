@@ -1,0 +1,16 @@
+import { describe, expect, test } from "bun:test"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+
+const source = readFileSync(join(process.cwd(), "screens/unstick/unstick.tsx"), "utf8")
+
+describe("Unstick Apple sign-in", () => {
+  test("places the native Apple button above the Google sign-in action when available", () => {
+    expect(source).toContain("AppleSignInButton")
+    expect(source).toContain("appleSignInAvailable")
+    expect(source).toContain("onPress={signInWithApple}")
+    expect(source.indexOf("AppleSignInButton")).toBeLessThan(source.indexOf("Sign in with Google"))
+    expect(source).toContain("Hira's AI needs an account")
+    expect(source).not.toContain("Google account")
+  })
+})

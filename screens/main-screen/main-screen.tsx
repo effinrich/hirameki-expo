@@ -45,11 +45,13 @@ export default function MainScreen() {
         user={app.user}
         canSignIn={app.canSignIn}
         onSignIn={app.signIn}
+        appleSignInAvailable={app.appleSignInAvailable}
+        onSignInWithApple={app.signInWithApple}
         onSignOut={app.signOut}
         hasUnsyncedChanges={app.hasUnsyncedChanges}
       />
     ),
-    [app.user, app.canSignIn, app.signIn, app.signOut, app.hasUnsyncedChanges],
+    [app.user, app.canSignIn, app.signIn, app.appleSignInAvailable, app.signInWithApple, app.signOut, app.hasUnsyncedChanges],
   )
 
   if (app.onboardingComplete === null) return <LoadingScreen />
@@ -98,6 +100,8 @@ export default function MainScreen() {
           signedIn={!!app.user}
           canSignIn={app.canSignIn}
           onSignIn={app.signIn}
+          appleSignInAvailable={app.appleSignInAvailable}
+          onSignInWithApple={app.signInWithApple}
         />
 
         <MainAddStep onAdd={(text) => app.addTasks([buildManualTask(text)])} />
