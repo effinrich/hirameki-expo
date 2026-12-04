@@ -17,8 +17,7 @@ export function MainEmptyState({ onTryExample }: MainEmptyStateProps) {
         Nothing on your plate yet
       </Text>
       <Text className="text-subhead text-text-secondary text-center">
-        Write or say what’s swirling around. Hira breaks it into steps you can start in under 2
-        minutes.
+        Write or say what’s swirling around. Hira breaks it into steps you can start.
       </Text>
       <Button
         label="Try an example"

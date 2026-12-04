@@ -42,7 +42,7 @@ export default function UnstickScreen() {
   const footer = unstick.result ? (
     <>
       <Button
-        label="Start 2-minute spark"
+        label="Start spark"
         icon={Play}
         size="lg"
         disabled={!unstick.chosenTask}

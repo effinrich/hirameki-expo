@@ -72,7 +72,7 @@ export async function apiUntangleBrainDump(
         : [
             {
               id: `sub_${Date.now()}_${index}_0`,
-              text: "Start with 2-minute timer",
+              text: "Start the first tiny piece",
               completed: false,
             },
             {

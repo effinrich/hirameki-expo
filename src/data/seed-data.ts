@@ -59,7 +59,7 @@ export const INITIAL_SEED_TASKS: MicroTask[] = [
     energyLevel: "low",
     category: "Health",
     priority: "medium",
-    whyItMatters: "Takes 120 seconds and prevents clinic check-in stress",
+    whyItMatters: "Prevents clinic check-in stress",
     substeps: [
       { id: "sub-9", text: "Open insurance portal bookmark", completed: false },
       { id: "sub-10", text: "Download PDF to phone Wallet/Files", completed: false },

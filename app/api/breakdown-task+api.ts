@@ -23,8 +23,8 @@ export async function POST(request: Request) {
       return Response.json({
         microSteps: [
           `Open the exact app/tab for "${taskTitle}"`,
-          "Spend just 60 seconds looking at the first screen",
-          "Do one small 2-minute action and pause",
+          "Look at the first screen",
+          "Do one small action and pause",
         ],
         easierFirstStep: `Touch your keyboard and open the relevant app for ${taskTitle}`,
       })
@@ -34,7 +34,8 @@ export async function POST(request: Request) {
 Current first step: "${currentFirstStep || ""}".
 The task still feels too intimidating or huge.
 Break it down into 3-4 ridiculously tiny, friction-free steps that require almost zero willpower to start.
-Also provide an even easier physical first step.`
+Also provide an even easier physical first step.
+Do not estimate how long anything takes. Do not mention minutes, seconds, hours, or timers.`
 
     const response = await getAi().models.generateContent({
       model: "gemini-3.8-flash",
@@ -64,7 +65,7 @@ Also provide an even easier physical first step.`
     return Response.json({
       microSteps: [
         `Open the tool or tab for ${taskTitle || "this task"}`,
-        "Set a 3-minute timer on your phone just to glance at it",
+        "Open the first screen and glance at it",
         "Type or do one tiny sentence/click",
       ],
       easierFirstStep: "Just sit down and open the screen, nothing more required",

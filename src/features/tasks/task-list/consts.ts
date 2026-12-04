@@ -23,7 +23,7 @@ export const SORT_OPTIONS: SortOptionConfig[] = [
   {
     id: "time-asc",
     label: "Shortest first",
-    description: "Knock out the 2 to 5 minute steps to build momentum.",
+    description: "Knock out the smallest steps to build momentum.",
     mentalState: "Need rapid positive reinforcement to unblock inertia.",
   },
   {

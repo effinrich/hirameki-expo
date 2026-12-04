@@ -83,6 +83,23 @@ describe("apiUntangleBrainDump", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
+  test("accepts tasks that omit estimatedMinutes", async () => {
+    stubFetch(
+      async () =>
+        new Response(
+          JSON.stringify({
+            summary: "ok",
+            tasks: [{ title: "Buy milk", firstPhysicalStep: "Open notes" }],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+    )
+
+    const result = await apiUntangleBrainDump("buy milk")
+    expect(result.tasks[0]?.title).toBe("Buy milk")
+    expect(result.tasks[0]?.estimatedMinutes).toBe(10)
+  })
+
   test("throws the API error body when the response is not ok", async () => {
     stubFetch(
       async () =>

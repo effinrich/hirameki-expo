@@ -137,7 +137,6 @@ export function sortTasks(
 export function buildQuickAddTask(fields: {
   title: string
   firstStep: string
-  minutes: number
   energy: EnergyLevel
   category: string
   priority: PriorityLevel
@@ -147,13 +146,13 @@ export function buildQuickAddTask(fields: {
     firstPhysicalStep:
       fields.firstStep.trim() ||
       `Open the relevant app or physical tool for ${fields.title.trim()}`,
-    estimatedMinutes: fields.minutes || 5,
+    estimatedMinutes: 5,
     energyLevel: fields.energy,
     category: fields.category.trim() || "Personal",
     priority: fields.priority,
     whyItMatters: "Quick momentum to free up mental space",
     substeps: [
-      { id: `sub_${Date.now()}_0`, text: "2-minute timer start", completed: false },
+      { id: `sub_${Date.now()}_0`, text: "Start the first tiny piece", completed: false },
       { id: `sub_${Date.now()}_1`, text: "Execute the action", completed: false },
     ],
   }
@@ -175,7 +174,7 @@ export function buildMarkdownPlan(params: {
       .filter((t) => !t.completed)
       .map(
         (t) =>
-          `- [ ] **${t.title}** [${t.category}] (${t.estimatedMinutes}m · ${t.energyLevel} energy · ${t.priority || "med"} priority)\n  - *First step:* ${t.firstPhysicalStep}`,
+          `- [ ] **${t.title}** [${t.category}] (${t.energyLevel} energy · ${t.priority || "med"} priority)\n  - *First step:* ${t.firstPhysicalStep}`,
       ),
     "",
     `## Completed (${completedCount})`,
