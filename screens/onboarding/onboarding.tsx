@@ -3,6 +3,7 @@ import React, { useRef } from "react"
 import { ScrollView, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import { AppleSignInButton } from "../../components/apple-sign-in-button/apple-sign-in-button"
 import { Button } from "../../components/button/button"
 import { useAppState } from "../../hooks/app-context"
 import { ArrowRight } from "../../theme/icons"
@@ -14,7 +15,8 @@ import { OnboardingPage } from "./partials/onboarding-page"
 export default function OnboardingScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
-  const { completeOnboarding, signIn, canSignIn } = useAppState()
+  const { completeOnboarding, signIn, canSignIn, appleSignInAvailable, signInWithApple } =
+    useAppState()
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null)
   const pager = useOnboardingPager(scrollRef)
 
@@ -65,6 +67,15 @@ export default function OnboardingScreen() {
         {pager.isLast ? (
           <>
             <Button label="Start as guest" size="lg" onPress={() => finish(false)} />
+            {appleSignInAvailable ? (
+              <AppleSignInButton
+                onPress={() => {
+                  completeOnboarding()
+                  signInWithApple()
+                  router.replace("/")
+                }}
+              />
+            ) : null}
             <Button
               label="Sign in with Google"
               variant="secondary"

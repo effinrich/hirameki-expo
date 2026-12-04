@@ -94,6 +94,14 @@ describe("native app config", () => {
     expect(eas.projectId).toBe("aadbbbca-4f32-452e-a2ac-5433e9d6be1f")
   })
 
+  test("enables Sign in with Apple on iOS via usesAppleSignIn and the config plugin", () => {
+    expect(ios.usesAppleSignIn).toBe(true)
+    expect(
+      asArray(expo.plugins).some((entry) => pluginName(entry) === "expo-apple-authentication"),
+    ).toBe(true)
+    expect(android.usesAppleSignIn).toBeUndefined()
+  })
+
   test("registers expo-audio with mic usage strings", () => {
     const plugin = asArray(expo.plugins).find((entry) => pluginName(entry) === "expo-audio")
     expect(Array.isArray(plugin)).toBe(true)

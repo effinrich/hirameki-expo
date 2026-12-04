@@ -2,6 +2,7 @@ import { Stack, useRouter } from "expo-router"
 import React from "react"
 import { Text, View } from "react-native"
 
+import { AppleSignInButton } from "../../components/apple-sign-in-button/apple-sign-in-button"
 import { Button } from "../../components/button/button"
 import { OptionRow } from "../../components/option-row/option-row"
 import { Screen } from "../../components/screen/screen"
@@ -17,7 +18,7 @@ import { UnstickResultCard } from "./partials/unstick-result-card"
 
 export default function UnstickScreen() {
   const router = useRouter()
-  const { signIn, canSignIn } = useAppState()
+  const { signIn, canSignIn, appleSignInAvailable, signInWithApple } = useAppState()
   const openTasks = useOpenTasks()
   const unstick = useUnstick(openTasks)
 
@@ -101,13 +102,16 @@ export default function UnstickScreen() {
             </View>
 
             {!unstick.canUseAi ? (
-              <StatusBanner
-                tone="info"
-                title={SIGN_IN_TO_USE_AI}
-                message="Hira's AI needs a Google account to pick a step for you."
-                actionLabel={canSignIn ? "Sign in with Google" : undefined}
-                onAction={signIn}
-              />
+              <>
+                {appleSignInAvailable ? <AppleSignInButton onPress={signInWithApple} /> : null}
+                <StatusBanner
+                  tone="info"
+                  title={SIGN_IN_TO_USE_AI}
+                  message="Hira's AI needs an account to pick a step for you."
+                  actionLabel={canSignIn ? "Sign in with Google" : undefined}
+                  onAction={signIn}
+                />
+              </>
             ) : null}
 
             {unstick.error ? (
