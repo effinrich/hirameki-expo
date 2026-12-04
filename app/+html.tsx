@@ -1,4 +1,4 @@
-import { ScrollViewStyleReset, useServerDocumentContext } from "expo-router/html"
+import { useServerDocumentContext } from "expo-router/html"
 import type { PropsWithChildren } from "react"
 
 const TITLE = "Hira"
