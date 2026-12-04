@@ -1,6 +1,7 @@
 import { Platform } from "react-native"
 import Constants from "expo-constants"
 import firebaseConfig from "../firebase-applet-config.json"
+import { logWarn } from "../src/shared/utils/logger"
 import { googleSignInBlockerCopy, warnGoogleSignInSetupDetail } from "./google-sign-in-blocker"
 
 /** Web OAuth client from Firebase / Google Cloud (works with Firebase Auth id tokens). */
@@ -54,6 +55,5 @@ export function googleSignInBlocker(): string | null {
 /** Env/setup detail for developers. No-op in release builds. */
 export function warnGoogleSignInSetup(): void {
   if (!__DEV__) return
-  // oxlint-disable-next-line no-console
-  warnGoogleSignInSetupDetail(currentGoogleSignInBlockerCopy()?.setupDetail ?? null, console.warn)
+  warnGoogleSignInSetupDetail(currentGoogleSignInBlockerCopy()?.setupDetail ?? null, logWarn)
 }

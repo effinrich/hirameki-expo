@@ -122,11 +122,13 @@ describe("warnGoogleSignInSetupDetail", () => {
 })
 
 describe("googleSignInBlocker wiring", () => {
-  test("logs setup detail with console.warn only under __DEV__", () => {
+  test("logs setup detail with logWarn only under __DEV__", () => {
     const source = readFileSync(join(process.cwd(), "hooks/google-oauth.ts"), "utf8")
     expect(source).toContain("warnGoogleSignInSetupDetail")
-    expect(source).toContain("console.warn")
+    expect(source).toContain("logWarn")
     expect(source).toContain("if (!__DEV__) return")
+    expect(source).not.toContain("console.warn")
+    expect(source).not.toContain("oxlint-disable")
     expect(source).not.toMatch(/return ["']Missing EXPO_PUBLIC/)
   })
 })
