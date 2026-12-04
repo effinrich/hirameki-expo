@@ -11,7 +11,6 @@ interface DeconstructedTask {
   id: string
   title: string
   firstPhysicalStep: string
-  estimatedMinutes: number
   energyLevel: "low" | "medium" | "high"
   category: string
   whyItMatters: string
@@ -42,14 +41,14 @@ export async function POST(request: Request) {
     const prompt = `You are an expert ADHD Executive Function coach and productivity architect.
 The user just provided a chaotic, overwhelming "brain dump" of thoughts, tasks, worries, or to-dos.
 ADHD brains get paralyzed by ambiguous, large tasks. Your job is to:
-1. Untangle this into concrete, bite-sized steps (ideally 3 to 20 minutes each).
+1. Untangle this into concrete, bite-sized steps.
 2. For each task, extract the EXACT "First Physical Step" (the frictionless spark action, e.g. "Pick up your phone and open the banking app", "Open Chrome and search for John's email", "Stand up and grab a trash bag").
-3. Assign realistic estimatedMinutes (e.g., 3, 5, 10, 15, 20, 25).
-4. Assign energyLevel: "low" (brain fried/lazy), "medium" (standard), or "high" (requires hyperfocus/deep creativity).
-5. Assign a concise priority category (e.g. Work, Personal, Health, Finance / Admin, Errands, Creative).
-6. Assign priority: "high", "medium", or "low".
-7. Give a 1-sentence "whyItMatters" that gives a quick dopamine reason or removes anxiety.
-8. Break down any medium/larger task into 2-3 tiny sequential steps.
+3. Assign energyLevel: "low" (brain fried/lazy), "medium" (standard), or "high" (requires hyperfocus/deep creativity).
+4. Assign a concise priority category (e.g. Work, Personal, Health, Finance / Admin, Errands, Creative).
+5. Assign priority: "high", "medium", or "low".
+6. Give a 1-sentence "whyItMatters" that gives a quick dopamine reason or removes anxiety.
+7. Break down any medium/larger task into 2-3 tiny sequential steps.
+8. Do not estimate how long anything takes. Do not mention minutes, seconds, hours, or timers.
 
 User's current state/energy preference: ${userEnergyPreference || "all"}
 User's raw brain dump:
@@ -86,10 +85,6 @@ ${rawDump}
                     type: Type.STRING,
                     description: "The immediate physical movement to start",
                   },
-                  estimatedMinutes: {
-                    type: Type.INTEGER,
-                    description: "Estimated time in minutes (3 to 30)",
-                  },
                   energyLevel: {
                     type: Type.STRING,
                     description: "'low', 'medium', or 'high'",
@@ -116,7 +111,6 @@ ${rawDump}
                 required: [
                   "title",
                   "firstPhysicalStep",
-                  "estimatedMinutes",
                   "energyLevel",
                   "category",
                   "whyItMatters",
@@ -143,7 +137,7 @@ ${rawDump}
         task.id = (typeof id === "string" && id) || `task_${Date.now()}_${idx}`
         const energy = task.energyLevel
         task.energyLevel = ["low", "medium", "high"].includes(String(energy)) ? energy : "medium"
-        task.estimatedMinutes = Math.max(1, Number(task.estimatedMinutes) || 10)
+        delete task.estimatedMinutes
         return task
       })
     }
@@ -175,7 +169,6 @@ function generateFallbackUntangle(raw: string): DeconstructedTask[] {
         id: `task_${Date.now()}_1`,
         title: "Clear desk of empty cups",
         firstPhysicalStep: "Grab the nearest mug and carry it to the sink",
-        estimatedMinutes: 3,
         energyLevel: "low",
         category: "Home",
         whyItMatters: "Clears visual noise so your brain feels lighter",
@@ -185,7 +178,6 @@ function generateFallbackUntangle(raw: string): DeconstructedTask[] {
         id: `task_${Date.now()}_2`,
         title: "Review unread message from team",
         firstPhysicalStep: "Unlock phone and tap the chat icon",
-        estimatedMinutes: 5,
         energyLevel: "low",
         category: "Work",
         whyItMatters: "Removes the background dread of people waiting",
@@ -198,10 +190,9 @@ function generateFallbackUntangle(raw: string): DeconstructedTask[] {
     id: `task_${Date.now()}_${idx}`,
     title: line.charAt(0).toUpperCase() + line.slice(1),
     firstPhysicalStep: `Open or step toward the first item needed for "${line.slice(0, 20)}..."`,
-    estimatedMinutes: idx % 2 === 0 ? 5 : 15,
     energyLevel: idx === 0 ? "low" : idx % 2 === 0 ? "medium" : "high",
     category: idx % 2 === 0 ? "Quick Win" : "Focus Project",
     whyItMatters: "Completing this frees up mental RAM in your working memory",
-    substeps: [`Step 1: Start 2-min timer`, `Step 2: Do the first tiny piece`],
+    substeps: [`Step 1: Open the first tool`, `Step 2: Do the first tiny piece`],
   }))
 }

@@ -63,7 +63,7 @@ export const TaskFilterBar: React.FC<TaskFilterBarProps> = ({
         className={CONTROL}
       >
         <option value="all">Active steps ({activeCount})</option>
-        <option value="quick-wins">Quick wins, 5 min or less</option>
+        <option value="quick-wins">Quick wins</option>
         <option value="low-energy">Low energy</option>
         <option value="high-focus">Deep focus</option>
         <option value="completed">Done ({completedCount})</option>

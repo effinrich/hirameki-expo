@@ -12,11 +12,10 @@ import { completionConfetti, priorityCycle } from "./consts"
 import { TaskCardProps } from "./types"
 import { buildQuickAddTask, runCompleteTaskRow } from "./utils"
 
-// Lives in the list (not the form) so minutes/energy/category/priority persist between openings.
+// Lives in the list (not the form) so energy/category/priority persist between openings.
 export function useQuickAddForm(onAddTask: (task: NewTaskInput) => void, onSaved: () => void) {
   const [newTitle, setNewTitle] = useState("")
   const [newFirstStep, setNewFirstStep] = useState("")
-  const [newMinutes, setNewMinutes] = useState(5)
   const [newEnergy, setNewEnergy] = useState<EnergyLevel>("low")
   const [newCategory, setNewCategory] = useState("Personal")
   const [newPriority, setNewPriority] = useState<PriorityLevel>("medium")
@@ -29,7 +28,6 @@ export function useQuickAddForm(onAddTask: (task: NewTaskInput) => void, onSaved
       buildQuickAddTask({
         title: newTitle,
         firstStep: newFirstStep,
-        minutes: newMinutes,
         energy: newEnergy,
         category: newCategory,
         priority: newPriority,
@@ -46,8 +44,6 @@ export function useQuickAddForm(onAddTask: (task: NewTaskInput) => void, onSaved
     setNewTitle,
     newFirstStep,
     setNewFirstStep,
-    newMinutes,
-    setNewMinutes,
     newEnergy,
     setNewEnergy,
     newCategory,

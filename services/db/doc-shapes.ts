@@ -7,12 +7,6 @@ import type { ParkedThought } from "./types"
 const ENERGY_LEVELS = ["low", "medium", "high"] as const
 const PRIORITIES = ["high", "medium", "low"] as const
 
-function minutesFrom(value: unknown): number {
-  const numeric = typeof value === "number" ? value : Number(value)
-  if (!Number.isFinite(numeric)) return 5
-  return Math.min(Math.max(numeric, 0), 1440)
-}
-
 function substepsFrom(value: unknown): MicroTask["substeps"] {
   if (!Array.isArray(value)) return []
   return value.slice(0, 50).map((sub, index) => {
@@ -32,7 +26,6 @@ export function toTaskDoc(task: MicroTask, userId: string): DocumentData {
     userId,
     title: task.title.slice(0, 300),
     firstPhysicalStep: task.firstPhysicalStep.slice(0, 500),
-    estimatedMinutes: minutesFrom(task.estimatedMinutes),
     energyLevel: pickLiteral(task.energyLevel, ENERGY_LEVELS, "medium"),
     category: (task.category || "Personal").slice(0, 50),
     priority: pickLiteral(task.priority, PRIORITIES, "medium"),
@@ -57,7 +50,6 @@ export function fromTaskDoc(data: unknown): MicroTask {
     ...(userId ? { userId } : {}),
     title: stringOr(record.title, ""),
     firstPhysicalStep: stringOr(record.firstPhysicalStep, ""),
-    estimatedMinutes: minutesFrom(record.estimatedMinutes),
     energyLevel: pickLiteral(record.energyLevel, ENERGY_LEVELS, "medium"),
     category: stringOr(record.category, "Personal"),
     priority: pickLiteral(record.priority, PRIORITIES, "medium"),

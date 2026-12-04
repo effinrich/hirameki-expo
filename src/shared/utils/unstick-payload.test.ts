@@ -23,9 +23,9 @@ describe("createUnstickPayload", () => {
     expect(payload.tasks[0]).toEqual({
       id: "task-0",
       title: "🧠 Task 0",
-      estimatedMinutes: 5,
       energyLevel: "low",
     })
+    expect(payload.tasks[0]).not.toHaveProperty("estimatedMinutes")
   })
 
   test("skips a candidate that cannot fit and still includes later small tasks", () => {

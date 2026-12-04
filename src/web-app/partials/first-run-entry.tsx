@@ -49,7 +49,7 @@ export const FirstRunEntry: React.FC = () => {
       </ol>
 
       <p className="mt-6 text-sm text-neutral-400 max-w-prose">
-        If you still want to stop after two minutes, you can. No streaks, no shame.
+        You can stop whenever you want. No streaks, no shame.
       </p>
       <p className="mt-2 text-sm text-neutral-500">Your steps stay on this device.</p>
     </section>

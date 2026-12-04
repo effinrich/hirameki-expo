@@ -6,6 +6,7 @@ import {
   ALL_AREAS,
   ENERGY_ORDER,
   MANUAL_STEP_DEFAULTS,
+  PRIORITY_ORDER,
   MANUAL_TITLE_MAX,
   SORT_OPTIONS,
   UNDO_MS,
@@ -23,6 +24,21 @@ export function energyRank(energyLevel: QueryExpression) {
     ENERGY_ORDER.medium,
     ENERGY_ORDER.high,
   )
+}
+
+export function priorityRank(priority: QueryExpression) {
+  return caseWhen(
+    eq(priority, "high"),
+    PRIORITY_ORDER.high,
+    eq(priority, "low"),
+    PRIORITY_ORDER.low,
+    PRIORITY_ORDER.medium,
+  )
+}
+
+export function resolveSortType(value: unknown): SortType {
+  if (value === "energy-desc") return "energy-desc"
+  return "energy-asc"
 }
 
 export function areasFor(tasks: MicroTask[]): string[] {
@@ -81,8 +97,9 @@ export function composerBanner(
   }
 }
 
-export function viewSummary(sortBy: SortType, area: string): string {
-  const sortLabel = SORT_OPTIONS.find((o) => o.id === sortBy)?.label ?? ""
+export function viewSummary(sortBy: string, area: string): string {
+  const resolved = resolveSortType(sortBy)
+  const sortLabel = SORT_OPTIONS.find((o) => o.id === resolved)?.label ?? ""
   return `${sortLabel} · ${area}`
 }
 

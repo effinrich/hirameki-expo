@@ -7,7 +7,6 @@ export interface MicroTask {
   userId?: string
   title: string
   firstPhysicalStep: string
-  estimatedMinutes: number
   energyLevel: "low" | "medium" | "high"
   category: string
   priority?: "high" | "medium" | "low"
@@ -46,7 +45,6 @@ export async function untangleBrainDump(
         id: stringOr(t.id, `task_${Date.now()}_${index}`),
         title: stringOr(t.title, "Untitled Action"),
         firstPhysicalStep: stringOr(t.firstPhysicalStep, "Open relevant tool or app"),
-        estimatedMinutes: Number(t.estimatedMinutes) || 10,
         energyLevel: pickLiteral(t.energyLevel, ["low", "medium", "high"], "medium"),
         category: stringOr(t.category, "Personal"),
         priority: pickLiteral(t.priority, ["high", "medium", "low"], "medium"),

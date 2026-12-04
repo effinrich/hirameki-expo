@@ -60,10 +60,7 @@ export function useUnstickMeModal({
 
   const acceptSpark = () => {
     if (chosenTask) {
-      onStartFocus({
-        ...chosenTask,
-        estimatedMinutes: 2,
-      })
+      onStartFocus(chosenTask)
       onClose()
     }
   }

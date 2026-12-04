@@ -58,7 +58,6 @@ export async function apiUntangleBrainDump(
       id: stringOr(t.id, `task_${Date.now()}_${index}`),
       title: stringOr(t.title, "Untitled Action"),
       firstPhysicalStep: stringOr(t.firstPhysicalStep, "Open relevant tool or app"),
-      estimatedMinutes: Number(t.estimatedMinutes) || 10,
       energyLevel: pickLiteral(t.energyLevel, ["low", "medium", "high"], "medium"),
       category: stringOr(t.category, "Personal"),
       priority: pickLiteral(priority, ["high", "medium", "low"], "medium"),
@@ -72,7 +71,7 @@ export async function apiUntangleBrainDump(
         : [
             {
               id: `sub_${Date.now()}_${index}_0`,
-              text: "Start with 2-minute timer",
+              text: "Start the first tiny piece",
               completed: false,
             },
             {

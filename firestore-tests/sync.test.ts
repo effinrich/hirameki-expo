@@ -84,7 +84,6 @@ const task = (id: string, extra: Partial<MicroTask> = {}): MicroTask => ({
   id,
   title: `Task ${id}`,
   firstPhysicalStep: "Stand up",
-  estimatedMinutes: 5,
   energyLevel: "low",
   category: "Home",
   priority: "medium",

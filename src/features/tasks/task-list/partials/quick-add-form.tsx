@@ -86,21 +86,6 @@ export const QuickAddForm: React.FC<QuickAddFormProps> = ({ form, categoryNames,
         </div>
 
         <div className="flex items-center gap-2">
-          <label htmlFor="quick-add-minutes" className="text-micro text-neutral-400">
-            Minutes
-          </label>
-          <input
-            id="quick-add-minutes"
-            type="number"
-            min={1}
-            max={60}
-            value={form.newMinutes}
-            onChange={(e) => form.setNewMinutes(Number(e.target.value))}
-            className="w-16 bg-neutral-950 border border-neutral-800 rounded-lg px-2 py-1 text-base text-neutral-200 text-center font-mono tabular-nums focus-visible:ring-2 focus-visible:ring-amber-400"
-          />
-        </div>
-
-        <div className="flex items-center gap-2">
           <label htmlFor="quick-add-energy" className="text-micro text-neutral-400">
             Energy
           </label>

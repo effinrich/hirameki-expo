@@ -3,7 +3,7 @@
     "name": "Hira",
     "slug": "untangle",
     "version": "1.0.0",
-    "description": "Turn a chaotic brain dump into short steps you can start in two minutes. An energy level on every step, a two-minute focus timer, and no streaks, no guilt. Mobile first; the same app runs in the browser.",
+    "description": "Turn a chaotic brain dump into short steps you can start. An energy level on every step, a focus timer, and no streaks, no guilt. Mobile first; the same app runs in the browser.",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": ["hira", "untangle", "app.untangle.adhd"],

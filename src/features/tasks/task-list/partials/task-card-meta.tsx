@@ -49,9 +49,6 @@ export const TaskCardMeta: React.FC<TaskCardMetaProps> = ({
       )}
 
       {dot}
-      <span className="tabular-nums">{task.estimatedMinutes} min</span>
-
-      {dot}
       <span className={`capitalize ${energyColors[task.energyLevel]}`}>
         {task.energyLevel} energy
       </span>

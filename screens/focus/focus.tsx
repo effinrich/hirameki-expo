@@ -24,7 +24,7 @@ export default function Focus() {
   const { setCompleted, parkThought, removeThought } = useAppState()
   const { task, ready } = useTask(id)
   const thoughts = useParkedThoughts()
-  const sprintMinutes = minutes ?? String(task?.estimatedMinutes ?? 10)
+  const sprintMinutes = minutes ?? "10"
   const sprintSeconds = parseFocusSeconds(sprintMinutes)
   const timer = useFocusTimer(task?.title, sprintMinutes)
   const resumeAfterUndoRef = useRef(false)
