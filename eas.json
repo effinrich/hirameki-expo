@@ -52,5 +52,16 @@
         "EXPO_PUBLIC_API_BASE_URL": "https://untangle.effinrich-e13.workers.dev"
       }
     }
+  },
+  "submit": {
+    "production": {
+      "android": {
+        "track": "internal",
+        "releaseStatus": "draft"
+      },
+      "ios": {
+        "ascAppId": "463578489"
+      }
+    }
   }
 }

@@ -67,7 +67,12 @@ export default function MainScreen() {
         <MainGreeting greeting={arrival} openCount={openCount} />
 
         {app.signInError ? (
-          <StatusBanner title="Sign-in didn't work" message={app.signInError} />
+          <StatusBanner
+            title="Sign-in didn't work"
+            message={app.signInError}
+            actionLabel="Dismiss"
+            onAction={app.clearSignInError}
+          />
         ) : null}
 
         {app.syncError ? (
