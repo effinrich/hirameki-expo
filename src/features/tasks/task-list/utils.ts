@@ -4,6 +4,23 @@ import { EnergyLevel, MicroTask, PriorityLevel } from "../../../types"
 import { SORT_OPTIONS, energyValues, priorityValues } from "./consts"
 import { FilterTab, SortOption } from "./types"
 
+// Completing a row always persists the toggle. Celebration is best-effort and must
+// not skip or delay that write (awaiting confetti used to return before persist).
+export function runCompleteTaskRow(options: {
+  completed: boolean
+  celebrate: () => unknown
+  toggle: () => void
+}): void {
+  if (!options.completed) {
+    try {
+      void Promise.resolve(options.celebrate()).catch(() => {})
+    } catch {
+      // Celebration is optional; the write still happens.
+    }
+  }
+  options.toggle()
+}
+
 // Available categories from tasks plus defaults
 export function getAllCategoryNames(tasks: MicroTask[]): string[] {
   const set = new Set<string>()

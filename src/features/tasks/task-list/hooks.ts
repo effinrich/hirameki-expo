@@ -10,7 +10,7 @@ import { errorStatus } from "../../../shared/utils/unknown"
 import { EnergyLevel, PriorityLevel } from "../../../types"
 import { completionConfetti, priorityCycle } from "./consts"
 import { TaskCardProps } from "./types"
-import { buildQuickAddTask } from "./utils"
+import { buildQuickAddTask, runCompleteTaskRow } from "./utils"
 
 // Lives in the list (not the form) so minutes/energy/category/priority persist between openings.
 export function useQuickAddForm(onAddTask: (task: NewTaskInput) => void, onSaved: () => void) {
@@ -71,13 +71,15 @@ export function useTaskCardActions({
   const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false)
   const [breakdownError, setBreakdownError] = useState<string | null>(null)
 
-  const handleComplete = async () => {
-    if (!task.completed) {
-      soundService.playCompletionChime()
-      await confetti(completionConfetti)
-      return
-    }
-    onToggleComplete(task.id)
+  const handleComplete = () => {
+    runCompleteTaskRow({
+      completed: task.completed,
+      celebrate: () => {
+        soundService.playCompletionChime()
+        return confetti(completionConfetti)
+      },
+      toggle: () => onToggleComplete(task.id),
+    })
   }
 
   const handleSubstepCheck = (subId: string, currentCompleted: boolean) => {
@@ -114,7 +116,7 @@ export function useTaskCardActions({
           : status === 429
             ? "Too many AI requests. Try again in a few minutes."
             : status === 503
-              ? "Untangle's model is busy right now. Try again in a moment."
+              ? "Hira's model is busy right now. Try again in a moment."
               : "Couldn't break that down right now. Try again in a moment.",
       )
     } finally {

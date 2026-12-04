@@ -70,7 +70,7 @@ export function composerBanner(
     case "unknown":
       return {
         tone: "error",
-        title: "Couldn't untangle that",
+        title: "Couldn't sort that out",
         message: `${status.message} Your text is still here.`,
         action: "retry",
       }

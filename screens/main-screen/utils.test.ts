@@ -120,7 +120,7 @@ describe("composerBanner", () => {
     const banner = composerBanner({ state: "error", kind: "server", message: "Snag." }, true)
     expect(banner).toMatchObject({
       tone: "error",
-      title: "Couldn't untangle that",
+      title: "Couldn't sort that out",
       action: "retry",
     })
     expect(banner?.message).toBe("Snag. Your text is still here.")

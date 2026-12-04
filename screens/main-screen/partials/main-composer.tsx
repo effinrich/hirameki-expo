@@ -83,8 +83,8 @@ export function MainComposer({
           onPress={isRecording ? onStopRecording : onStartRecording}
         />
         <Button
-          label="Untangle"
-          loadingLabel="Untangling…"
+          label="Break it down"
+          loadingLabel="Breaking it down…"
           accessibilityHint="Turns your thoughts into small next steps"
           icon={Sparkles}
           size="lg"
