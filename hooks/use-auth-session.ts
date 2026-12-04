@@ -10,6 +10,7 @@ import {
   googleNativeRedirectUri,
   googleSignInBlocker,
   googleWebClientId,
+  warnGoogleSignInSetup,
 } from "./google-oauth"
 
 // Dismiss the auth browser/sheet when the redirect returns into the app.
@@ -53,6 +54,7 @@ export function useAuthSession() {
     setSignInError(null)
     const blocker = googleSignInBlocker()
     if (blocker) {
+      warnGoogleSignInSetup()
       setSignInError(blocker)
       return
     }

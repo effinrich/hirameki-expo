@@ -1,6 +1,8 @@
-import { Platform } from "react-native"
 import Constants from "expo-constants"
+import { Platform } from "react-native"
+
 import firebaseConfig from "../firebase-applet-config.json"
+import { googleSignInBlockerCopy, warnGoogleSignInSetupDetail } from "./google-sign-in-blocker"
 
 /** Web OAuth client from Firebase / Google Cloud (works with Firebase Auth id tokens). */
 export const googleWebClientId = firebaseConfig.oAuthClientId
@@ -28,22 +30,30 @@ export function googleNativeRedirectUri(): string | undefined {
     return `${googleReversedIosScheme(googleIosClientId)}:/oauthredirect`
   }
   if (Platform.OS === "android") {
-    const packageName =
-      Constants.expoConfig?.android?.package ?? "app.gethira.android"
+    const packageName = Constants.expoConfig?.android?.package ?? "app.gethira.android"
     return `${packageName}:/oauthredirect`
   }
   return undefined
 }
 
+function currentGoogleSignInBlockerCopy() {
+  return googleSignInBlockerCopy({
+    isExpoGo,
+    platform: Platform.OS,
+    hasIosClientId: Boolean(googleIosClientId),
+    hasAndroidClientId: Boolean(googleAndroidClientId),
+    isDev: __DEV__,
+  })
+}
+
+/** User-facing blocker copy. Safe to call during render: no console side effects. */
 export function googleSignInBlocker(): string | null {
-  if (isExpoGo) {
-    return "Google sign-in isn't available in Expo Go (Google blocks exp:// redirects). Use an iOS development build instead."
-  }
-  if (Platform.OS === "ios" && !googleIosClientId) {
-    return "Missing EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID. Create an iOS OAuth client (bundle app.gethira.ios) and set it before signing in."
-  }
-  if (Platform.OS === "android" && !googleAndroidClientId) {
-    return "Missing EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID. Create an Android OAuth client (package app.gethira.android) and set it before signing in."
-  }
-  return null
+  return currentGoogleSignInBlockerCopy()?.userMessage ?? null
+}
+
+/** Env/setup detail for developers. No-op in release builds. */
+export function warnGoogleSignInSetup(): void {
+  if (!__DEV__) return
+  // oxlint-disable-next-line no-console
+  warnGoogleSignInSetupDetail(currentGoogleSignInBlockerCopy()?.setupDetail ?? null, console.warn)
 }
