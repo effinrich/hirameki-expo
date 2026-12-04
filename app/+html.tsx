@@ -1,9 +1,5 @@
-import { useServerDocumentContext } from "expo-router/html"
+import { ScrollViewStyleReset, useServerDocumentContext } from "expo-router/html"
 import type { PropsWithChildren } from "react"
-
-const TITLE = "Hira"
-const DESCRIPTION =
-  "Turn chaotic thoughts and ADHD brain dumps into short, bite-sized steps with energy levels, dopamine rewards, and one-thing-at-a-time focus."
 
 // Web-only root HTML for server/static rendering (Node). Scripts and head
 // tags from Expo land via useServerDocumentContext — omit them and the
