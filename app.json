@@ -18,7 +18,13 @@
         "CFBundleURLTypes": [
           {
             "CFBundleURLName": "google-oauth",
-            "CFBundleURLSchemes": ["hira", "untangle", "app.untangle.adhd", "app.gethira.ios"]
+            "CFBundleURLSchemes": [
+              "hira",
+              "untangle",
+              "app.untangle.adhd",
+              "app.gethira.ios",
+              "com.googleusercontent.apps.81719345451-1vsd0h54sld1tv5l9bhqepb1cj0s3vpj"
+            ]
           }
         ],
         "NSMicrophoneUsageDescription": "Hira needs access to your microphone to transcribe ADHD brain dumps.",
