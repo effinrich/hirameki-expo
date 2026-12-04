@@ -26,7 +26,9 @@ const eas = asRecord(extra.eas)
 const infoPlist = asRecord(ios.infoPlist)
 
 const easConfig = asRecord(readJson("eas.json"))
+const easCli = asRecord(easConfig.cli)
 const build = asRecord(easConfig.build)
+const submit = asRecord(easConfig.submit)
 const development = asRecord(build.development)
 const preview = asRecord(build.preview)
 const production = asRecord(build.production)
@@ -94,6 +96,12 @@ describe("native app config", () => {
     expect(eas.projectId).toBe("aadbbbca-4f32-452e-a2ac-5433e9d6be1f")
   })
 
+  test("production builds take the version from EAS and submit to the Hira App Store app", () => {
+    expect(easCli.appVersionSource).toBe("remote")
+    expect(production.autoIncrement).toBe(true)
+    expect(asRecord(asRecord(submit.production).ios).ascAppId).toBe("6842955530")
+  })
+
   test("enables Sign in with Apple on iOS via usesAppleSignIn and the config plugin", () => {
     expect(ios.usesAppleSignIn).toBe(true)
     expect(
@@ -114,6 +122,11 @@ describe("native app config", () => {
     expect(optionalString(infoPlist.NSSpeechRecognitionUsageDescription)).toMatch(
       /speech recognition/i,
     )
+    expect(optionalString(infoPlist.NSPhotoLibraryUsageDescription)).toMatch(
+      /doesn't access your photos/i,
+    )
+    expect(infoPlist.NSPhotoLibraryAddUsageDescription).toBeUndefined()
+    expect(infoPlist.NSCameraUsageDescription).toBeUndefined()
     expect(asArray(android.permissions)).toContain("RECORD_AUDIO")
   })
 })
