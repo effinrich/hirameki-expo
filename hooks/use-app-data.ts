@@ -124,7 +124,11 @@ export function useAppData(user: User | null, authReady: boolean) {
       ),
     )
 
-  const setCompleted = (id: string, completed: boolean) =>
+  const setCompleted = (id: string, completed: boolean) => {
+    if (!source.tasks.has(id)) {
+      logWarn("setCompleted skipped: task is gone", id)
+      return
+    }
     write(({ tasks }) =>
       tasks.update(id, (draft) => {
         draft.completed = completed
@@ -132,6 +136,7 @@ export function useAppData(user: User | null, authReady: boolean) {
         else delete draft.completedAt
       }),
     )
+  }
 
   const deleteTask = (id: string) => write(({ tasks }) => tasks.delete(id))
 

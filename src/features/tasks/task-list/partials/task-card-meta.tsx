@@ -20,17 +20,14 @@ export const TaskCardMeta: React.FC<TaskCardMetaProps> = ({
   onTogglePriority,
 }) => {
   const currentPriority = task.priority || "medium"
-  const category = task.category?.trim()
   const parts = [
-    category ? (
-      <TaskCardCategoryMenu
-        key="category"
-        task={task}
-        isOpen={isCategoryMenuOpen}
-        onToggle={onToggleCategoryMenu}
-        onSelectCategory={onSelectCategory}
-      />
-    ) : null,
+    <TaskCardCategoryMenu
+      key="category"
+      task={task}
+      isOpen={isCategoryMenuOpen}
+      onToggle={onToggleCategoryMenu}
+      onSelectCategory={onSelectCategory}
+    />,
     !task.completed ? (
       <button
         key="priority"
