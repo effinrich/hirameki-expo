@@ -15,6 +15,8 @@ import {
   deletedAnnouncement,
   doneTasksIn,
   energyRank,
+  priorityRank,
+  resolveSortType,
   snapshotTask,
   undoDurationMs,
 } from "./utils"
@@ -83,7 +85,7 @@ export function useBrainDump(onUntangled: (tasks: MicroTask[]) => void) {
 
 export function useTaskView(tasks: MicroTask[]) {
   const { collections } = useAppState()
-  const [sortBy, setSortBy] = useState<SortType>("energy-asc")
+  const [sortBy, setSortBy] = useState<SortType>(() => resolveSortType("energy-asc"))
   const [area, setArea] = useState(ALL_AREAS)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [showDone, setShowDone] = useState(false)
@@ -101,15 +103,18 @@ export function useTaskView(tasks: MicroTask[]) {
             : and(eq(task.completed, false), eq(lower(task.category), activeArea.toLowerCase())),
         )
       const sorted = (() => {
-        switch (sortBy) {
+        const sort = resolveSortType(sortBy)
+        switch (sort) {
           case "energy-asc":
-            return open.orderBy(({ task }) => energyRank(task.energyLevel), "asc")
+            return open
+              .orderBy(({ task }) => energyRank(task.energyLevel), "asc")
+              .orderBy(({ task }) => priorityRank(task.priority), "desc")
           case "energy-desc":
-            return open.orderBy(({ task }) => energyRank(task.energyLevel), "desc")
-          case "time-asc":
-            return open.orderBy(({ task }) => task.estimatedMinutes, "asc")
+            return open
+              .orderBy(({ task }) => energyRank(task.energyLevel), "desc")
+              .orderBy(({ task }) => priorityRank(task.priority), "desc")
           default: {
-            const unhandled: never = sortBy
+            const unhandled: never = sort
             return unhandled
           }
         }
@@ -122,7 +127,7 @@ export function useTaskView(tasks: MicroTask[]) {
   return {
     sortBy,
     selectSort: (next: SortType) => {
-      setSortBy(next)
+      setSortBy(resolveSortType(next))
       void Haptics.selectionAsync()
     },
     area: activeArea,

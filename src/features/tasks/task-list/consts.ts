@@ -21,12 +21,6 @@ export const SORT_OPTIONS: SortOptionConfig[] = [
     mentalState: "Riding a hyperfocus wave or high morning motivation.",
   },
   {
-    id: "time-asc",
-    label: "Shortest first",
-    description: "Knock out the smallest steps to build momentum.",
-    mentalState: "Need rapid positive reinforcement to unblock inertia.",
-  },
-  {
     id: "priority-desc",
     label: "Highest priority",
     description: "Surface critical commitments and deadline-sensitive items.",

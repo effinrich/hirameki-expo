@@ -80,6 +80,7 @@ describe("apiUntangleBrainDump", () => {
     expect(result.tasks).toHaveLength(1)
     expect(result.tasks[0]?.title).toBe("Buy milk")
     expect(result.tasks[0]?.energyLevel).toBe("medium")
+    expect(result.tasks[0]).not.toHaveProperty("estimatedMinutes")
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
@@ -97,7 +98,7 @@ describe("apiUntangleBrainDump", () => {
 
     const result = await apiUntangleBrainDump("buy milk")
     expect(result.tasks[0]?.title).toBe("Buy milk")
-    expect(result.tasks[0]?.estimatedMinutes).toBe(10)
+    expect(result.tasks[0]).not.toHaveProperty("estimatedMinutes")
   })
 
   test("throws the API error body when the response is not ok", async () => {

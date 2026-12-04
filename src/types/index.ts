@@ -6,7 +6,6 @@ export interface MicroTask {
   userId?: string
   title: string
   firstPhysicalStep: string
-  estimatedMinutes: number
   energyLevel: EnergyLevel
   category: string
   priority?: PriorityLevel

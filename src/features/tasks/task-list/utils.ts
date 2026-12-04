@@ -1,8 +1,30 @@
 import { DEFAULT_CATEGORIES } from "../../../data/categories"
 import { NewTaskInput } from "../../../shared/types/task"
+import { matchLiteral } from "../../../shared/utils/unknown"
 import { EnergyLevel, MicroTask, PriorityLevel } from "../../../types"
 import { SORT_OPTIONS, energyValues, priorityValues } from "./consts"
 import { FilterTab, SortOption } from "./types"
+
+const SORT_OPTION_IDS: readonly SortOption[] = [
+  "energy-asc",
+  "energy-desc",
+  "priority-desc",
+  "newest",
+]
+
+export function resolveSortOption(value: unknown): SortOption {
+  return matchLiteral(value, SORT_OPTION_IDS) ?? "energy-asc"
+}
+
+function comparePriorityDesc(a: MicroTask, b: MicroTask): number {
+  return priorityValues[b.priority || "medium"] - priorityValues[a.priority || "medium"]
+}
+
+function isQuickWin(task: MicroTask): boolean {
+  if (task.completed) return false
+  if (task.energyLevel !== "low") return false
+  return (task.substeps?.length ?? 0) <= 2
+}
 
 // Completing a row always persists the toggle. Celebration is best-effort and must
 // not skip or delay that write (awaiting confetti used to return before persist).
@@ -55,7 +77,7 @@ export function filterTasks(
   return tasks.filter((t) => {
     // Tab filter
     if (filterTab === "quick-wins") {
-      if (t.estimatedMinutes > 5 || t.completed) return false
+      if (!isQuickWin(t)) return false
     } else if (filterTab === "low-energy") {
       if (t.energyLevel !== "low" || t.completed) return false
     } else if (filterTab === "high-focus") {
@@ -93,9 +115,10 @@ export function filterTasks(
 // Sort by selected mental state / energy order
 export function sortTasks(
   filteredTasks: MicroTask[],
-  sortBy: SortOption,
+  sortBy: string,
   filterTab: FilterTab,
 ): MicroTask[] {
+  const resolved = resolveSortOption(sortBy)
   const result = [...filteredTasks]
   result.sort((a, b) => {
     // Keep incomplete tasks ahead of completed items (unless in 'completed' tab)
@@ -103,33 +126,29 @@ export function sortTasks(
       return a.completed ? 1 : -1
     }
 
-    if (sortBy === "energy-asc") {
-      const aVal = energyValues[a.energyLevel] || 2
-      const bVal = energyValues[b.energyLevel] || 2
-      if (aVal !== bVal) return aVal - bVal
-      return (a.estimatedMinutes || 10) - (b.estimatedMinutes || 10)
+    switch (resolved) {
+      case "energy-asc": {
+        const energy = (energyValues[a.energyLevel] || 2) - (energyValues[b.energyLevel] || 2)
+        if (energy !== 0) return energy
+        return comparePriorityDesc(a, b)
+      }
+      case "energy-desc": {
+        const energy = (energyValues[b.energyLevel] || 2) - (energyValues[a.energyLevel] || 2)
+        if (energy !== 0) return energy
+        return comparePriorityDesc(a, b)
+      }
+      case "priority-desc": {
+        const priority = comparePriorityDesc(a, b)
+        if (priority !== 0) return priority
+        return (energyValues[a.energyLevel] || 2) - (energyValues[b.energyLevel] || 2)
+      }
+      case "newest":
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      default: {
+        const unhandled: never = resolved
+        return unhandled
+      }
     }
-
-    if (sortBy === "energy-desc") {
-      const aVal = energyValues[a.energyLevel] || 2
-      const bVal = energyValues[b.energyLevel] || 2
-      if (bVal !== aVal) return bVal - aVal
-      return (b.estimatedMinutes || 10) - (a.estimatedMinutes || 10)
-    }
-
-    if (sortBy === "time-asc") {
-      return (a.estimatedMinutes || 10) - (b.estimatedMinutes || 10)
-    }
-
-    if (sortBy === "priority-desc") {
-      const aPri = priorityValues[a.priority || "medium"]
-      const bPri = priorityValues[b.priority || "medium"]
-      if (bPri !== aPri) return bPri - aPri
-      return (energyValues[a.energyLevel] || 2) - (energyValues[b.energyLevel] || 2)
-    }
-
-    // 'newest' default
-    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
   })
   return result
 }
@@ -146,7 +165,6 @@ export function buildQuickAddTask(fields: {
     firstPhysicalStep:
       fields.firstStep.trim() ||
       `Open the relevant app or physical tool for ${fields.title.trim()}`,
-    estimatedMinutes: 5,
     energyLevel: fields.energy,
     category: fields.category.trim() || "Personal",
     priority: fields.priority,
@@ -166,10 +184,11 @@ export function buildMarkdownPlan(params: {
   completedCount: number
 }): string {
   const { tasks, sortedTasks, sortBy, activeCount, completedCount } = params
+  const sortLabel = SORT_OPTIONS.find((s) => s.id === resolveSortOption(sortBy))?.label
   const lines = [
     `# ADHD Action Plan (${new Date().toLocaleDateString()})`,
     "",
-    `## Incomplete Tasks (${activeCount}) - Sorted by ${SORT_OPTIONS.find((s) => s.id === sortBy)?.label}`,
+    `## Incomplete Tasks (${activeCount}) - Sorted by ${sortLabel}`,
     ...sortedTasks
       .filter((t) => !t.completed)
       .map(

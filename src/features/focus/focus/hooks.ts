@@ -16,8 +16,8 @@ interface FocusSessionOptions {
 }
 
 // Cocoon until an explicit Start; `hasStarted` (not `isRunning`) keeps the cockpit open while paused.
-function useFocusTimer(task: MicroTask, isOpen: boolean) {
-  const defaultSeconds = getTaskFocusSeconds(task)
+function useFocusTimer(isOpen: boolean) {
+  const defaultSeconds = getTaskFocusSeconds()
   const [secondsRemaining, setSecondsRemaining] = useState(defaultSeconds)
   const [isRunning, setIsRunning] = useState(false)
   const [hasStarted, setHasStarted] = useState(false)
@@ -94,7 +94,7 @@ function useAmbientSound(isOpen: boolean) {
 }
 
 export function useFocusSession({ task, isOpen, onCompleteTask, onClose }: FocusSessionOptions) {
-  const timer = useFocusTimer(task, isOpen)
+  const timer = useFocusTimer(isOpen)
   const ambient = useAmbientSound(isOpen)
   const resumeAfterUndoRef = useRef(false)
 

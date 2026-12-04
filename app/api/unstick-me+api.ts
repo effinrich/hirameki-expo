@@ -5,7 +5,7 @@ import { JSON_BODY_MAX_BYTES } from "../../server/consts"
 import { getAi, getGeminiApiKey } from "../../server/gemini"
 import { responseForGeminiError } from "../../server/gemini-errors"
 import { logError } from "../../src/shared/utils/logger"
-import { asArray, asRecord, optionalNumber, optionalString } from "../../src/shared/utils/unknown"
+import { asArray, asRecord, optionalString } from "../../src/shared/utils/unknown"
 
 // 3. Unstick Me (Emergency Decision Helper)
 export async function POST(request: Request) {
@@ -18,7 +18,6 @@ export async function POST(request: Request) {
     return {
       id: optionalString(task.id),
       title: optionalString(task.title),
-      estimatedMinutes: optionalNumber(task.estimatedMinutes),
       energyLevel: optionalString(task.energyLevel),
     }
   })

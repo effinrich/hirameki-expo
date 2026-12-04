@@ -44,7 +44,6 @@ export async function saveTaskToFirestore(userId: string, task: MicroTask): Prom
       userId,
       title: task.title.slice(0, 300),
       firstPhysicalStep: task.firstPhysicalStep.slice(0, 500),
-      estimatedMinutes: task.estimatedMinutes || 5,
       energyLevel: task.energyLevel || "medium",
       category: task.category || "Personal",
       priority: task.priority || "medium",

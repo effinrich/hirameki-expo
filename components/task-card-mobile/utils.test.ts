@@ -9,7 +9,6 @@ const task: MicroTask = {
   title: "Call the dentist",
   category: "Health",
   energyLevel: "low",
-  estimatedMinutes: 3,
   firstPhysicalStep: "Unlock your phone",
   completed: false,
 }
@@ -17,14 +16,16 @@ const task: MicroTask = {
 describe("taskMeta", () => {
   test("joins area and energy without a duration", () => {
     expect(taskMeta(task)).toBe("Health · Low energy")
-    expect(taskMeta({ ...task, estimatedMinutes: 15 })).toBe("Health · Low energy")
+    expect(taskMeta(Object.assign({}, task, { estimatedMinutes: 15 }))).toBe("Health · Low energy")
   })
 })
 
 describe("compactTaskMeta", () => {
   test("keeps energy and drops the area and duration", () => {
     expect(compactTaskMeta(task)).toBe("Low")
-    expect(compactTaskMeta({ ...task, energyLevel: "medium", estimatedMinutes: 15 })).toBe("Medium")
+    expect(
+      compactTaskMeta(Object.assign({}, task, { energyLevel: "medium", estimatedMinutes: 15 })),
+    ).toBe("Medium")
   })
 })
 
