@@ -1,9 +1,17 @@
+import * as AppleAuthentication from "expo-apple-authentication"
 import * as Google from "expo-auth-session/providers/google"
 import * as WebBrowser from "expo-web-browser"
 import { onAuthStateChanged, User } from "firebase/auth"
 import { useEffect, useState } from "react"
+import { Platform } from "react-native"
 
-import { auth, signInWithGoogleCredential, signOutUser } from "../services/firebase"
+import {
+  APPLE_SIGN_IN_FAILED,
+  isAppleSignInCanceled,
+  requestAppleIdToken,
+} from "../services/apple-oauth"
+import { auth, signInWithAppleCredential, signInWithGoogleCredential, signOutUser } from "../services/firebase"
+import { logWarn } from "../src/shared/utils/logger"
 import {
   googleAndroidClientId,
   googleIosClientId,
@@ -20,6 +28,7 @@ export function useAuthSession() {
   const [user, setUser] = useState<User | null>(null)
   const [authReady, setAuthReady] = useState(false)
   const [signInError, setSignInError] = useState<string | null>(null)
+  const [appleSignInAvailable, setAppleSignInAvailable] = useState(false)
 
   const nativeRedirectUri = googleNativeRedirectUri()
 
@@ -39,6 +48,13 @@ export function useAuthSession() {
       setAuthReady(true)
     })
     return () => unsubscribe()
+  }, [])
+
+  useEffect(() => {
+    if (Platform.OS !== "ios") return
+    AppleAuthentication.isAvailableAsync()
+      .then(setAppleSignInAvailable)
+      .catch(() => setAppleSignInAvailable(false))
   }, [])
 
   useEffect(() => {
@@ -63,12 +79,26 @@ export function useAuthSession() {
     })
   }
 
+  const signInWithApple = () => {
+    if (Platform.OS !== "ios") return
+    setSignInError(null)
+    requestAppleIdToken()
+      .then(({ idToken, rawNonce }) => signInWithAppleCredential(idToken, rawNonce))
+      .catch((error: unknown) => {
+        if (isAppleSignInCanceled(error)) return
+        if (__DEV__) logWarn("Apple sign-in failed:", error)
+        setSignInError(APPLE_SIGN_IN_FAILED)
+      })
+  }
+
   return {
     user,
     authReady,
     // Keep tappable when blocked so signIn() can surface the Expo Go / missing-client message.
     canSignIn: !!request || !!googleSignInBlocker(),
     signIn,
+    signInWithApple,
+    appleSignInAvailable,
     signOut: signOutUser,
     signInError,
     clearSignInError: () => setSignInError(null),

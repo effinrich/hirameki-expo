@@ -11,6 +11,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "app.gethira.ios",
+      "usesAppleSignIn": true,
       "deploymentTarget": "16.4",
       "infoPlist": {
         "CFBundleDisplayName": "Hira",
@@ -57,6 +58,7 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
+      "expo-apple-authentication",
       "expo-speech-recognition",
       [
         "expo-router",

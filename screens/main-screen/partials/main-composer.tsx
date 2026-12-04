@@ -1,6 +1,7 @@
 import React, { ComponentRef, RefObject } from "react"
 import { Text, TextInput, View } from "react-native"
 
+import { AppleSignInButton } from "../../../components/apple-sign-in-button/apple-sign-in-button"
 import { Button } from "../../../components/button/button"
 import { StatusBanner } from "../../../components/status-banner/status-banner"
 import { TextField } from "../../../components/text-field/text-field"
@@ -24,6 +25,8 @@ interface MainComposerProps {
   signedIn: boolean
   canSignIn: boolean
   onSignIn: () => void
+  appleSignInAvailable: boolean
+  onSignInWithApple: () => void
 }
 
 export function MainComposer({
@@ -40,6 +43,8 @@ export function MainComposer({
   signedIn,
   canSignIn,
   onSignIn,
+  appleSignInAvailable,
+  onSignInWithApple,
 }: MainComposerProps) {
   const untangling = status.state === "untangling"
   const banner = composerBanner(status, signedIn)
@@ -96,13 +101,18 @@ export function MainComposer({
       </View>
 
       {banner ? (
-        <StatusBanner
-          tone={banner.tone}
-          title={banner.title}
-          message={banner.message}
-          actionLabel={signInAction ? (canSignIn ? "Sign in with Google" : undefined) : "Try again"}
-          onAction={signInAction ? onSignIn : onSubmit}
-        />
+        <>
+          {signInAction && appleSignInAvailable ? (
+            <AppleSignInButton onPress={onSignInWithApple} />
+          ) : null}
+          <StatusBanner
+            tone={banner.tone}
+            title={banner.title}
+            message={banner.message}
+            actionLabel={signInAction ? (canSignIn ? "Sign in with Google" : undefined) : "Try again"}
+            onAction={signInAction ? onSignIn : onSubmit}
+          />
+        </>
       ) : null}
     </View>
   )
