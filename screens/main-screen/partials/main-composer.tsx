@@ -109,9 +109,7 @@ export function MainComposer({
             tone={banner.tone}
             title={banner.title}
             message={banner.message}
-            actionLabel={
-              signInAction ? (canSignIn ? "Sign in with Google" : undefined) : "Try again"
-            }
+            actionLabel={signInAction ? (canSignIn ? "Sign in with Google" : undefined) : "Try again"}
             onAction={signInAction ? onSignIn : onSubmit}
           />
         </>

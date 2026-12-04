@@ -10,12 +10,7 @@ import {
   isAppleSignInCanceled,
   requestAppleIdToken,
 } from "../services/apple-oauth"
-import {
-  auth,
-  signInWithAppleCredential,
-  signInWithGoogleCredential,
-  signOutUser,
-} from "../services/firebase"
+import { auth, signInWithAppleCredential, signInWithGoogleCredential, signOutUser } from "../services/firebase"
 import { logWarn } from "../src/shared/utils/logger"
 import {
   googleAndroidClientId,
