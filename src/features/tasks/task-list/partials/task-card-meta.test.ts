@@ -13,4 +13,9 @@ describe("TaskCardMeta", () => {
     expect(source).not.toMatch(/\bmin\b/)
     expect(source).not.toMatch(/minute/i)
   })
+
+  test("always mounts the category menu, even for an empty area", () => {
+    expect(source).toContain("<TaskCardCategoryMenu")
+    expect(source).not.toMatch(/category\s*\?/)
+  })
 })

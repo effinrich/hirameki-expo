@@ -5,6 +5,7 @@ import { apiBreakdownTask } from "../../../services/api"
 import { soundService } from "../../../services/sound"
 import { SIGN_IN_TO_USE_AI } from "../../../shared/consts/ai"
 import { NewTaskInput } from "../../../shared/types/task"
+import { celebrateIfAllowed } from "../../../shared/utils/celebrate"
 import { logError } from "../../../shared/utils/logger"
 import { errorStatus } from "../../../shared/utils/unknown"
 import { SpoonCount, spoonsFields } from "../../../shared/utils/spoons"
@@ -73,7 +74,7 @@ export function useTaskCardActions({
       completed: task.completed,
       celebrate: () => {
         soundService.playCompletionChime()
-        return confetti(completionConfetti)
+        return celebrateIfAllowed(() => confetti(completionConfetti))
       },
       toggle: () => onToggleComplete(task.id),
     })

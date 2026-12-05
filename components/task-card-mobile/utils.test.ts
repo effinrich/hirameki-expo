@@ -21,6 +21,11 @@ describe("taskMeta", () => {
       "Health · 1 of 3 spoons",
     )
   })
+
+  test("drops an empty area so a stray dash is not left behind", () => {
+    expect(taskMeta(Object.assign({}, task, { category: "" }))).toBe("1 of 3 spoons")
+    expect(taskMeta(Object.assign({}, task, { category: "  " }))).toBe("1 of 3 spoons")
+  })
 })
 
 describe("compactTaskMeta", () => {

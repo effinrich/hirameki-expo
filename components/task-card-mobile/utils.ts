@@ -1,10 +1,11 @@
 import type { MicroTask } from "../../services/api"
+import { joinMeta } from "../../src/shared/utils/meta"
 import { parseSpoons, spoonsLabel } from "../../src/shared/utils/spoons"
 import { distinctFirstStep } from "../../utils/first-step"
 import { SPOON_SHORT } from "./consts"
 
 export function taskMeta(task: MicroTask): string {
-  return `${task.category} · ${spoonsLabel(parseSpoons(task))}`
+  return joinMeta([task.category, spoonsLabel(parseSpoons(task))])
 }
 
 // For accessibility text sizes, where the area would wrap the meta line onto several lines.

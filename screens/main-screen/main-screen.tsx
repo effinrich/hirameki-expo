@@ -6,6 +6,7 @@ import { Screen } from "../../components/screen/screen"
 import { StatusBanner } from "../../components/status-banner/status-banner"
 import { useAppState } from "../../hooks/app-context"
 import { useTasks } from "../../hooks/use-live-data"
+import { celebrateIfAllowed } from "../../utils/celebrate"
 import { focusHref } from "../../utils/focus-href"
 import { EXAMPLE_DUMP } from "./consts"
 import { useBrainDump, useDeleteWithUndo, useTaskView } from "./hooks"
@@ -62,6 +63,17 @@ export default function MainScreen() {
   const hasTasks = tasks.length > 0
   const openCount = countOpen(tasks)
 
+  const markDone = (id: string, completed: boolean) => {
+    if (completed) {
+      const task = tasks.find((item) => item.id === id)
+      if (task) {
+        app.recordComplete(task)
+        void celebrateIfAllowed()
+      }
+    }
+    app.setCompleted(id, completed)
+  }
+
   return (
     <>
       <Stack.Screen options={{ headerRight }} />
@@ -92,6 +104,7 @@ export default function MainScreen() {
           onChangeText={dump.changeText}
           status={dump.status}
           emptyError={dump.emptyError}
+          canSubmit={dump.canSubmit}
           isRecording={dump.isRecording}
           isTranscribing={dump.isTranscribing}
           onStartRecording={dump.startRecording}
@@ -130,7 +143,7 @@ export default function MainScreen() {
             doneTasks={view.doneTasks}
             showDone={view.showDone}
             onToggleDone={view.toggleDone}
-            onSetCompleted={app.setCompleted}
+            onSetCompleted={markDone}
             onSetSpoons={app.setSpoons}
             onStartFocus={(task) => router.push(focusHref(task.id))}
             onDelete={undoable.remove}

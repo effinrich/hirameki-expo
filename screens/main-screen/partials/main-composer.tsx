@@ -17,6 +17,7 @@ interface MainComposerProps {
   onChangeText: (text: string) => void
   status: UntangleStatus
   emptyError: boolean
+  canSubmit: boolean
   isRecording: boolean
   isTranscribing: boolean
   onStartRecording: () => void
@@ -35,6 +36,7 @@ export function MainComposer({
   onChangeText,
   status,
   emptyError,
+  canSubmit,
   isRecording,
   isTranscribing,
   onStartRecording,
@@ -94,7 +96,7 @@ export function MainComposer({
           icon={Sparkles}
           size="lg"
           loading={untangling}
-          disabled={isRecording || isTranscribing}
+          disabled={!canSubmit || isRecording || isTranscribing}
           onPress={onSubmit}
           className={stacked ? "" : "flex-1"}
         />
