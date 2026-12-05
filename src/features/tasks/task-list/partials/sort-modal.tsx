@@ -1,10 +1,15 @@
-import React from "react"
 import { Check, X } from "lucide-react"
+import React from "react"
 
+import {
+  DIALOG_CLOSE,
+  PRIMARY_BUTTON,
+  SELECTED_ROW,
+  SHEET_FOOTER,
+} from "../../../../shared/consts/chrome"
+import { useModalDialog } from "../../../../shared/hooks/use-modal-dialog"
 import { SORT_OPTIONS } from "../consts"
 import { SortOption } from "../types"
-
-import { useModalDialog } from "../../../../shared/hooks/use-modal-dialog"
 
 interface SortModalProps {
   sortBy: SortOption

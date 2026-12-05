@@ -1,5 +1,6 @@
 import { Play } from "lucide-react"
 
+import { PRIMARY_BUTTON_LG } from "../../../../shared/consts/chrome"
 import { FOCUS_RING } from "../consts"
 
 interface FocusStartCueProps {

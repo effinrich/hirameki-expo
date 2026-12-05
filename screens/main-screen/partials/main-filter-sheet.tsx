@@ -1,14 +1,15 @@
 import React from "react"
 import { Modal, ScrollView, Text, View } from "react-native"
 
-import { SORT_OPTIONS } from "../consts"
-import { SortType } from "../types"
-
+import { Button } from "../../../components/button/button"
 import { FilterChip } from "../../../components/filter-chip/filter-chip"
 import { IconButton } from "../../../components/icon-button/icon-button"
 import { SegmentedControl } from "../../../components/segmented-control/segmented-control"
 import { SheetFooter } from "../../../components/sheet-footer/sheet-footer"
 import { X } from "../../../theme/icons"
+import { SORT_OPTIONS } from "../consts"
+import { useFilterSheetDraft } from "../hooks"
+import { SortType } from "../types"
 
 interface MainFilterSheetProps {
   visible: boolean
