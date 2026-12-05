@@ -8,6 +8,7 @@ const task: MicroTask = {
   ...INITIAL_SEED_TASKS[0],
   title: "Call the dentist",
   category: "Health",
+  spoons: 1,
   energyLevel: "low",
   firstPhysicalStep: "Unlock your phone",
   completed: false,
@@ -15,35 +16,37 @@ const task: MicroTask = {
 
 describe("taskMeta", () => {
   test("joins area and energy without a duration", () => {
-    expect(taskMeta(task)).toBe("Health · Low energy")
-    expect(taskMeta(Object.assign({}, task, { estimatedMinutes: 15 }))).toBe("Health · Low energy")
+    expect(taskMeta(task)).toBe("Health · 1 of 3 spoons")
+    expect(taskMeta(Object.assign({}, task, { estimatedMinutes: 15 }))).toBe(
+      "Health · 1 of 3 spoons",
+    )
   })
 
   test("drops an empty area so a stray dash is not left behind", () => {
-    expect(taskMeta(Object.assign({}, task, { category: "" }))).toBe("Low energy")
-    expect(taskMeta(Object.assign({}, task, { category: "  " }))).toBe("Low energy")
+    expect(taskMeta(Object.assign({}, task, { category: "" }))).toBe("1 of 3 spoons")
+    expect(taskMeta(Object.assign({}, task, { category: "  " }))).toBe("1 of 3 spoons")
   })
 })
 
 describe("compactTaskMeta", () => {
   test("keeps energy and drops the area and duration", () => {
-    expect(compactTaskMeta(task)).toBe("Low")
+    expect(compactTaskMeta(task)).toBe("1 spoon")
     expect(
-      compactTaskMeta(Object.assign({}, task, { energyLevel: "medium", estimatedMinutes: 15 })),
-    ).toBe("Medium")
+      compactTaskMeta(Object.assign({}, task, { spoons: 2, energyLevel: "medium", estimatedMinutes: 15 })),
+    ).toBe("2 spoons")
   })
 })
 
 describe("cardAccessibilityLabel", () => {
   test("an open step reads its title, meta and first step", () => {
     expect(cardAccessibilityLabel(task)).toBe(
-      "Call the dentist. Health · Low energy. First step: Unlock your phone",
+      "Call the dentist. Health · 1 of 3 spoons. First step: Unlock your phone",
     )
   })
 
   test("an open step whose first step repeats the title reads it once", () => {
     expect(cardAccessibilityLabel({ ...task, firstPhysicalStep: "call the dentist " })).toBe(
-      "Call the dentist. Health · Low energy",
+      "Call the dentist. Health · 1 of 3 spoons",
     )
   })
 

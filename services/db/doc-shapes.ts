@@ -1,10 +1,10 @@
 import type { DocumentData } from "firebase/firestore"
 
+import { spoonsFields } from "../../src/shared/utils/spoons"
 import { asRecord, optionalString, pickLiteral, stringOr } from "../../src/shared/utils/unknown"
 import type { MicroTask } from "../api"
 import type { ParkedThought } from "./types"
 
-const ENERGY_LEVELS = ["low", "medium", "high"] as const
 const PRIORITIES = ["high", "medium", "low"] as const
 
 function substepsFrom(value: unknown): MicroTask["substeps"] {
@@ -26,7 +26,7 @@ export function toTaskDoc(task: MicroTask, userId: string): DocumentData {
     userId,
     title: task.title.slice(0, 300),
     firstPhysicalStep: task.firstPhysicalStep.slice(0, 500),
-    energyLevel: pickLiteral(task.energyLevel, ENERGY_LEVELS, "medium"),
+    ...spoonsFields(task),
     category: (task.category || "Personal").slice(0, 50),
     priority: pickLiteral(task.priority, PRIORITIES, "medium"),
     whyItMatters: (task.whyItMatters || "").slice(0, 500),
@@ -50,7 +50,7 @@ export function fromTaskDoc(data: unknown): MicroTask {
     ...(userId ? { userId } : {}),
     title: stringOr(record.title, ""),
     firstPhysicalStep: stringOr(record.firstPhysicalStep, ""),
-    energyLevel: pickLiteral(record.energyLevel, ENERGY_LEVELS, "medium"),
+    ...spoonsFields(record),
     category: stringOr(record.category, "Personal"),
     priority: pickLiteral(record.priority, PRIORITIES, "medium"),
     whyItMatters: stringOr(record.whyItMatters, ""),

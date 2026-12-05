@@ -144,6 +144,7 @@ export default function MainScreen() {
             showDone={view.showDone}
             onToggleDone={view.toggleDone}
             onSetCompleted={markDone}
+            onSetSpoons={app.setSpoons}
             onStartFocus={(task) => router.push(focusHref(task.id))}
             onDelete={undoable.remove}
           />

@@ -1,4 +1,5 @@
 import { SIGN_IN_TO_USE_AI } from "../shared/consts/ai"
+import { spoonsFields } from "../shared/utils/spoons"
 import { asRecord, pickLiteral, stringOr } from "../shared/utils/unknown"
 import { createUnstickPayload } from "../shared/utils/unstick-payload"
 import { MicroTask, UnstickResult } from "../types"
@@ -35,12 +36,12 @@ async function aiHeaders(): Promise<Record<string, string>> {
 
 export async function apiUntangleBrainDump(
   rawDump: string,
-  userEnergyPreference: string = "all",
+  userSpoonsPreference: string = "all",
 ): Promise<UntangleResponse> {
   const res = await fetch(resolveWebApiUrl("/api/untangle"), {
     method: "POST",
     headers: await aiHeaders(),
-    body: JSON.stringify({ rawDump, userEnergyPreference }),
+    body: JSON.stringify({ rawDump, userSpoonsPreference }),
   })
 
   if (!res.ok) {
@@ -58,7 +59,7 @@ export async function apiUntangleBrainDump(
       id: stringOr(t.id, `task_${Date.now()}_${index}`),
       title: stringOr(t.title, "Untitled Action"),
       firstPhysicalStep: stringOr(t.firstPhysicalStep, "Open relevant tool or app"),
-      energyLevel: pickLiteral(t.energyLevel, ["low", "medium", "high"], "medium"),
+      ...spoonsFields(t),
       category: stringOr(t.category, "Personal"),
       priority: pickLiteral(priority, ["high", "medium", "low"], "medium"),
       whyItMatters: stringOr(t.whyItMatters, "Frees up mental RAM and eases overwhelm"),

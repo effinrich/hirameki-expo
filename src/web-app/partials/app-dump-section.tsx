@@ -5,7 +5,7 @@ import { ErrorBoundary } from "../../shared/ui/error-boundary/error-boundary"
 
 interface AppDumpSectionProps {
   untangleError: string | null
-  onUntangle: (rawDump: string, energyPreference: string) => Promise<void>
+  onUntangle: (rawDump: string, spoonsPreference: string) => Promise<void>
   isUntangling: boolean
   canUseAi: boolean
   composerVisible: boolean

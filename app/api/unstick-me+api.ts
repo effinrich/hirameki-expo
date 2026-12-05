@@ -5,6 +5,7 @@ import { JSON_BODY_MAX_BYTES } from "../../server/consts"
 import { getAi, getGeminiApiKey } from "../../server/gemini"
 import { responseForGeminiError } from "../../server/gemini-errors"
 import { logError } from "../../src/shared/utils/logger"
+import { parseSpoons } from "../../src/shared/utils/spoons"
 import { asArray, asRecord, optionalString } from "../../src/shared/utils/unknown"
 
 // 3. Unstick Me (Emergency Decision Helper)
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
     return {
       id: optionalString(task.id),
       title: optionalString(task.title),
-      energyLevel: optionalString(task.energyLevel),
+      spoons: parseSpoons(task),
     }
   })
   try {
@@ -39,12 +40,12 @@ export async function POST(request: Request) {
     const prompt = `A user with ADHD is experiencing executive paralysis / overwhelm.
 They cannot decide what to work on.
 Here are their uncompleted tasks:
-${JSON.stringify(tasks.map((t) => ({ id: t.id, title: t.title, energy: t.energyLevel })))}
+${JSON.stringify(tasks.map((t) => ({ id: t.id, title: t.title, spoons: t.spoons })))}
 
-User's reported state: "${currentMood || "feeling stuck / low energy"}".
+User's reported state: "${currentMood || "feeling stuck"}".
 
 Pick the SINGLE best task for them right now. Bias heavily toward:
-1. Low energy requirement.
+1. 1-spoon steps.
 2. High immediate dopamine/relief.
 Provide warm, compassionate ADHD-friendly reasoning and a short "Spark Challenge".
 Do not estimate how long anything takes. Do not mention minutes, seconds, hours, or timers.`

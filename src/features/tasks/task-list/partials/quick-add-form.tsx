@@ -1,8 +1,9 @@
 import React from "react"
 
 import { matchLiteral } from "../../../../shared/utils/unknown"
-import { ENERGY_LEVELS, PRIORITY_LEVELS } from "../consts"
+import { PRIORITY_LEVELS } from "../consts"
 import { QuickAddFormState } from "../hooks"
+import { TaskCardSpoons } from "./task-card-spoons"
 
 interface QuickAddFormProps {
   form: QuickAddFormState
@@ -86,22 +87,10 @@ export const QuickAddForm: React.FC<QuickAddFormProps> = ({ form, categoryNames,
         </div>
 
         <div className="flex items-center gap-2">
-          <label htmlFor="quick-add-energy" className="text-micro text-neutral-400">
-            Energy
-          </label>
-          <select
-            id="quick-add-energy"
-            value={form.newEnergy}
-            onChange={(e) => {
-              const next = matchLiteral(e.target.value, ENERGY_LEVELS)
-              if (next) form.setNewEnergy(next)
-            }}
-            className="bg-neutral-950 border border-neutral-800 rounded-lg px-2.5 py-1 text-base text-neutral-200 focus-visible:ring-2 focus-visible:ring-amber-400"
-          >
-            <option value="low">Low Energy</option>
-            <option value="medium">Medium</option>
-            <option value="high">High Focus</option>
-          </select>
+          <span id="quick-add-spoons" className="text-micro text-neutral-400">
+            Spoons
+          </span>
+          <TaskCardSpoons value={form.newSpoons} onChange={form.setNewSpoons} />
         </div>
 
         <div className="flex items-center gap-2 ml-auto">

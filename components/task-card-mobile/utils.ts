@@ -1,15 +1,16 @@
 import type { MicroTask } from "../../services/api"
 import { joinMeta } from "../../src/shared/utils/meta"
+import { parseSpoons, spoonsLabel } from "../../src/shared/utils/spoons"
 import { distinctFirstStep } from "../../utils/first-step"
-import { ENERGY_LABEL, ENERGY_SHORT } from "./consts"
+import { SPOON_SHORT } from "./consts"
 
 export function taskMeta(task: MicroTask): string {
-  return joinMeta([task.category, ENERGY_LABEL[task.energyLevel]])
+  return joinMeta([task.category, spoonsLabel(parseSpoons(task))])
 }
 
 // For accessibility text sizes, where the area would wrap the meta line onto several lines.
 export function compactTaskMeta(task: MicroTask): string {
-  return ENERGY_SHORT[task.energyLevel]
+  return SPOON_SHORT[parseSpoons(task)]
 }
 
 export function cardAccessibilityLabel(task: MicroTask): string {

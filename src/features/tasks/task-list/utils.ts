@@ -1,8 +1,9 @@
 import { DEFAULT_CATEGORIES } from "../../../data/categories"
 import { NewTaskInput } from "../../../shared/types/task"
 import { matchLiteral } from "../../../shared/utils/unknown"
-import { EnergyLevel, MicroTask, PriorityLevel } from "../../../types"
-import { SORT_OPTIONS, energyValues, priorityValues } from "./consts"
+import { SpoonCount, parseSpoons, spoonsFields } from "../../../shared/utils/spoons"
+import { MicroTask, PriorityLevel } from "../../../types"
+import { SORT_OPTIONS, priorityValues } from "./consts"
 import { FilterTab, SortOption } from "./types"
 
 const SORT_OPTION_IDS: readonly SortOption[] = [
@@ -27,7 +28,7 @@ function comparePriorityDesc(a: MicroTask, b: MicroTask): number {
 
 function isQuickWin(task: MicroTask): boolean {
   if (task.completed) return false
-  if (task.energyLevel !== "low") return false
+  if (parseSpoons(task) !== 1) return false
   return (task.substeps?.length ?? 0) <= 2
 }
 
@@ -84,9 +85,9 @@ export function filterTasks(
     if (filterTab === "quick-wins") {
       if (!isQuickWin(t)) return false
     } else if (filterTab === "low-energy") {
-      if (t.energyLevel !== "low" || t.completed) return false
+      if (parseSpoons(t) !== 1 || t.completed) return false
     } else if (filterTab === "high-focus") {
-      if (t.energyLevel !== "high" || t.completed) return false
+      if (parseSpoons(t) !== 3 || t.completed) return false
     } else if (filterTab === "completed") {
       if (!t.completed) return false
     }
@@ -133,19 +134,19 @@ export function sortTasks(
 
     switch (resolved) {
       case "energy-asc": {
-        const energy = (energyValues[a.energyLevel] || 2) - (energyValues[b.energyLevel] || 2)
-        if (energy !== 0) return energy
+        const spoons = parseSpoons(a) - parseSpoons(b)
+        if (spoons !== 0) return spoons
         return comparePriorityDesc(a, b)
       }
       case "energy-desc": {
-        const energy = (energyValues[b.energyLevel] || 2) - (energyValues[a.energyLevel] || 2)
-        if (energy !== 0) return energy
+        const spoons = parseSpoons(b) - parseSpoons(a)
+        if (spoons !== 0) return spoons
         return comparePriorityDesc(a, b)
       }
       case "priority-desc": {
         const priority = comparePriorityDesc(a, b)
         if (priority !== 0) return priority
-        return (energyValues[a.energyLevel] || 2) - (energyValues[b.energyLevel] || 2)
+        return parseSpoons(a) - parseSpoons(b)
       }
       case "newest":
         return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -161,7 +162,7 @@ export function sortTasks(
 export function buildQuickAddTask(fields: {
   title: string
   firstStep: string
-  energy: EnergyLevel
+  spoons: SpoonCount
   category: string
   priority: PriorityLevel
 }): NewTaskInput {
@@ -170,7 +171,7 @@ export function buildQuickAddTask(fields: {
     firstPhysicalStep:
       fields.firstStep.trim() ||
       `Open the relevant app or physical tool for ${fields.title.trim()}`,
-    energyLevel: fields.energy,
+    ...spoonsFields({ spoons: fields.spoons }),
     category: fields.category.trim() || "Personal",
     priority: fields.priority,
     whyItMatters: "Quick momentum to free up mental space",
@@ -198,7 +199,7 @@ export function buildMarkdownPlan(params: {
       .filter((t) => !t.completed)
       .map(
         (t) =>
-          `- [ ] **${t.title}** [${t.category}] (${t.energyLevel} energy · ${t.priority || "med"} priority)\n  - *First step:* ${t.firstPhysicalStep}`,
+          `- [ ] **${t.title}** [${t.category}] (${parseSpoons(t)} spoons · ${t.priority || "med"} priority)\n  - *First step:* ${t.firstPhysicalStep}`,
       ),
     "",
     `## Completed (${completedCount})`,

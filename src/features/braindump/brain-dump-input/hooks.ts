@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react"
 import { SIGN_IN_TO_USE_AI } from "../../../shared/consts/ai"
 import { useAudioRecorder } from "../../../shared/hooks/use-audio-recorder"
 import { hasEnoughDumpText } from "../../../shared/utils/dump-text"
-import { EnergyLevel } from "../../../types"
+import { SpoonCount } from "../../../shared/utils/spoons"
 import { ALL_AREAS } from "./consts"
 import { BrainDumpInputProps, BrainDumpTemplate } from "./types"
 import { buildUntanglePayload, hasOpenDialog, isEditableTarget, matchDumpShortcut } from "./utils"
@@ -15,7 +15,7 @@ export function useBrainDump({
   composerVisible = true,
 }: BrainDumpInputProps) {
   const [text, setText] = useState("")
-  const [energyPreference, setEnergyPreference] = useState<EnergyLevel>("medium")
+  const [spoonsPreference, setSpoonsPreference] = useState<SpoonCount>(2)
   const [activeTemplate, setActiveTemplate] = useState<string | null>(null)
   const [selectedFocusCategory, setSelectedFocusCategory] = useState<string>(ALL_AREAS)
   const [audioError, setAudioError] = useState<string | null>(null)
@@ -58,8 +58,8 @@ export function useBrainDump({
 
   const submitDump = useCallback(() => {
     if (!hasEnoughDumpText(text) || isLoading) return
-    void onUntangle(buildUntanglePayload(text, selectedFocusCategory), energyPreference)
-  }, [energyPreference, isLoading, onUntangle, selectedFocusCategory, text])
+    void onUntangle(buildUntanglePayload(text, selectedFocusCategory), String(spoonsPreference))
+  }, [isLoading, onUntangle, selectedFocusCategory, spoonsPreference, text])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -70,8 +70,8 @@ export function useBrainDump({
     text,
     editText,
     clearText,
-    energyPreference,
-    setEnergyPreference,
+    spoonsPreference,
+    setSpoonsPreference,
     activeTemplate,
     applyTemplate,
     selectedFocusCategory,

@@ -4,6 +4,7 @@ import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from "react-n
 
 import { TaskCardMobile } from "../../../components/task-card-mobile/task-card-mobile"
 import { MicroTask } from "../../../services/api"
+import { SpoonCount } from "../../../src/shared/utils/spoons"
 import colors from "../../../theme/colors"
 import { ChevronDown, ChevronUp } from "../../../theme/icons"
 
@@ -13,6 +14,7 @@ interface MainTaskListProps {
   showDone: boolean
   onToggleDone: () => void
   onSetCompleted: (id: string, completed: boolean) => void
+  onSetSpoons: (id: string, spoons: SpoonCount) => void
   onStartFocus: (task: MicroTask) => void
   onDelete: (task: MicroTask) => void
 }
@@ -23,6 +25,7 @@ export function MainTaskList({
   showDone,
   onToggleDone,
   onSetCompleted,
+  onSetSpoons,
   onStartFocus,
   onDelete,
 }: MainTaskListProps) {
@@ -47,6 +50,7 @@ export function MainTaskList({
             <TaskCardMobile
               task={task}
               onSetCompleted={onSetCompleted}
+              onSetSpoons={onSetSpoons}
               onStartFocus={onStartFocus}
               onDelete={onDelete}
             />
@@ -75,6 +79,7 @@ export function MainTaskList({
               <TaskCardMobile
                 task={task}
                 onSetCompleted={onSetCompleted}
+                onSetSpoons={onSetSpoons}
                 onStartFocus={onStartFocus}
                 onDelete={onDelete}
               />

@@ -44,10 +44,10 @@ export function MainFilterSheet({
           <View
             className="gap-3"
             accessibilityRole="radiogroup"
-            accessibilityLabel="Sort by energy"
+            accessibilityLabel="Sort by spoons"
           >
             <Text className="text-callout font-semibold text-text-secondary">
-              Match your energy
+              Match your spoons
             </Text>
             {SORT_OPTIONS.map((option) => (
               <OptionRow

@@ -9,7 +9,7 @@ const BEATS: { name: string; detail: string }[] = [
   },
   {
     name: "Break it down",
-    detail: "It comes back as short steps, with an energy level on each.",
+    detail: "It comes back as short steps, with spoons on each.",
   },
   {
     name: "Do one",

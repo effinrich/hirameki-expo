@@ -13,6 +13,7 @@ function task(overrides: Partial<MicroTask> & { id: string }): MicroTask {
   return {
     title: overrides.title ?? overrides.id,
     firstPhysicalStep: "Start",
+    spoons: 1,
     energyLevel: "low",
     category: "Personal",
     priority: "medium",
@@ -106,7 +107,7 @@ describe("filterTasks quick-wins", () => {
         { id: "s3", text: "c", completed: false },
       ],
     })
-    const medium = task({ id: "medium", energyLevel: "medium" })
+    const medium = task({ id: "medium", spoons: 2, energyLevel: "medium" })
     const done = task({ id: "done", completed: true })
     const leftoverMinutes = Object.assign(task({ id: "leftover" }), { estimatedMinutes: 20 })
     const ids = filterTasks([none, two, three, medium, done, leftoverMinutes], {

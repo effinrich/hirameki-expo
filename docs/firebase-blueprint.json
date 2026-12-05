@@ -34,7 +34,13 @@
         "energyLevel": {
           "type": "string",
           "enum": ["low", "medium", "high"],
-          "description": "Energy level needed"
+          "description": "Legacy energy level; mapped to spoons on read"
+        },
+        "spoons": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3,
+          "description": "Spoons for the step (1-3)"
         },
         "category": {
           "type": "string",
