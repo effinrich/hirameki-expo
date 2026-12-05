@@ -5,6 +5,7 @@ import { useAppState } from "../../hooks/app-context"
 import { MicroTask, UnstickResult, unstickMe } from "../../services/api"
 import { SIGN_IN_TO_USE_AI, friendlyErrorMessage } from "../../services/api-client"
 import * as Haptics from "../../utils/haptics"
+
 import { MOODS } from "./consts"
 
 export function useUnstick(openTasks: MicroTask[]) {

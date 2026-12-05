@@ -1,5 +1,5 @@
-import { Copy } from "lucide-react"
 import React from "react"
+import { Copy } from "lucide-react"
 
 interface TaskListFooterProps {
   activeCount: number

@@ -1,7 +1,7 @@
+import React from "react"
 import { Stack } from "expo-router"
 import type { LucideIcon } from "lucide-react-native"
-import React from "react"
-import { Platform, Pressable } from "react-native"
+import { Platform } from "react-native"
 
 import colors from "../../theme/colors"
 import { IconButton } from "../icon-button/icon-button"

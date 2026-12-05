@@ -1,9 +1,10 @@
-import { Pause, Play, RotateCcw } from "lucide-react"
 import React from "react"
+import { Pause, Play, RotateCcw } from "lucide-react"
 
-import { FOCUS_ADJUST_MINUTES, canAdjustFocusMinutes } from "../../../../shared/utils/focus-minutes"
 import { FOCUS_RING, FOCUS_SECONDARY_BUTTON as SECONDARY_BUTTON } from "../consts"
 import { formatTimer, getTimerStatus } from "../utils"
+
+import { FOCUS_ADJUST_MINUTES, canAdjustFocusMinutes } from "../../../../shared/utils/focus-minutes"
 
 interface FocusTimerProps {
   secondsRemaining: number

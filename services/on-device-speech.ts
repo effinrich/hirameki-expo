@@ -1,4 +1,4 @@
-import { canUseOnDevice, type SpeechCapability } from "./speech-capability"
+import { type SpeechCapability, canUseOnDevice } from "./speech-capability"
 
 export const OnDeviceSpeech = {
   canUse: canUseOnDevice,

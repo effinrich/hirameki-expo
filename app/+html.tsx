@@ -1,5 +1,5 @@
-import { useServerDocumentContext } from "expo-router/html"
 import type { PropsWithChildren } from "react"
+import { useServerDocumentContext } from "expo-router/html"
 
 const TITLE = "Hira"
 const DESCRIPTION =

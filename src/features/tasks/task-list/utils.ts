@@ -1,8 +1,9 @@
 import { DEFAULT_CATEGORIES } from "../../../data/categories"
 import { NewTaskInput } from "../../../shared/types/task"
-import { matchLiteral } from "../../../shared/utils/unknown"
 import { SpoonCount, parseSpoons, spoonsFields } from "../../../shared/utils/spoons"
+import { matchLiteral } from "../../../shared/utils/unknown"
 import { MicroTask, PriorityLevel } from "../../../types"
+
 import { SORT_OPTIONS, priorityValues } from "./consts"
 import { FilterTab, SortOption } from "./types"
 

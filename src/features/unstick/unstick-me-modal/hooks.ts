@@ -5,6 +5,7 @@ import { SIGN_IN_TO_USE_AI } from "../../../shared/consts/ai"
 import { logError } from "../../../shared/utils/logger"
 import { errorStatus } from "../../../shared/utils/unknown"
 import { UnstickResult } from "../../../types"
+
 import { MOOD_OPTIONS } from "./consts"
 import { UnstickMeModalProps } from "./types"
 

@@ -1,11 +1,12 @@
-import confetti from "canvas-confetti"
 import React, { useEffect, useRef, useState } from "react"
+import confetti from "canvas-confetti"
 
 import { ambientEngine } from "../../../services/ambient"
 import { soundService } from "../../../services/sound"
 import { celebrateIfAllowed } from "../../../shared/utils/celebrate"
 import { clampFocusSeconds } from "../../../shared/utils/focus-minutes"
 import { AmbientSoundType, MicroTask } from "../../../types"
+
 import { FOCUS_COMPLETE_CONFETTI } from "./consts"
 import { getTaskFocusSeconds } from "./utils"
 

@@ -1,7 +1,9 @@
 import { collection, deleteDoc, doc, onSnapshot, setDoc } from "firebase/firestore"
 
-import { fromParkingDoc } from "../../services/db/doc-shapes"
 import { ParkingLotItem } from "../types"
+
+import { fromParkingDoc } from "../../services/db/doc-shapes"
+
 import { db } from "./firebase"
 import { OperationType, handleFirestoreError } from "./firestore-errors"
 

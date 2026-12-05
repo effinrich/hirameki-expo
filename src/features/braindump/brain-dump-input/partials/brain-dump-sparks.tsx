@@ -1,8 +1,8 @@
 import React from "react"
 
-import { BRAIN_DUMP_TEMPLATES } from "../../../../data/seed-data"
-import { CONTROL } from "../../../../shared/consts/chrome"
 import { BrainDumpTemplate } from "../types"
+
+import { BRAIN_DUMP_TEMPLATES } from "../../../../data/seed-data"
 
 interface BrainDumpSparksProps {
   activeTemplate: string | null

@@ -2,7 +2,7 @@
 target: focus screen
 total_score: 29
 max_score: 40
-na_heuristics: 
+na_heuristics:
 p0_count: 0
 p1_count: 2
 target_identity: "file:D:\\documents-from-c\\GitHub\\untangle-expo\\src\\features\\focus\\focus\\focus.tsx"
@@ -11,6 +11,7 @@ target_path: "D:\\documents-from-c\\GitHub\\untangle-expo\\src\\features\\focus\
 timestamp: 2026-11-12T03-43-44Z
 slug: src-features-focus-focus-focus-tsx
 ---
+
 # Critique RE-SCORE: Focus (cocoon → cockpit)
 
 Target: src/features/focus/focus/focus.tsx
@@ -19,6 +20,7 @@ Score: 29/40 (Good)
 Prior: 23/40 (Acceptable)
 
 ## Heuristics
+
 1 Visibility — 3
 2 Match Real World — 4
 3 User Control — 3 — Esc during undo commits
@@ -32,9 +34,11 @@ Prior: 23/40 (Acceptable)
 Total 29/40 Good
 
 ## Detector
+
 CLI clean []. Browser 21 shell FPs; 0 inside Focus modal.
 
 ## Priority
+
 P1 Cockpit timer still crowns hierarchy
 P1 Esc/Leave during undo commits
 P2 Dual primary Pause + Claim

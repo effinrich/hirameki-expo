@@ -1,10 +1,11 @@
+import React from "react"
 import { User } from "firebase/auth"
 import { RotateCcw, Zap } from "lucide-react"
-import React from "react"
 
 import { SECONDARY_BUTTON } from "../../shared/consts/chrome"
 import { SHELL_WIDTH_CLASS } from "../consts"
 import { ActiveView } from "../types"
+
 import { AppAuthStatus } from "./app-auth-status"
 import { AppNav } from "./app-nav"
 import { BrandMark } from "./brand-mark"

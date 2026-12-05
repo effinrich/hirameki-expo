@@ -1,15 +1,16 @@
 import {
+  type DocumentData,
+  type Firestore,
   collection,
   doc,
   getDocs,
   limit,
   query,
   runTransaction,
-  type DocumentData,
-  type Firestore,
 } from "firebase/firestore"
 
 import type { MicroTask } from "../api"
+
 import { toParkingDoc, toTaskDoc } from "./doc-shapes"
 import { isUntouchedSeed } from "./seed-tasks"
 import type { ParkedThought } from "./types"

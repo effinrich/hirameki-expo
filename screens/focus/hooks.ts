@@ -1,9 +1,10 @@
-import * as Notifications from "expo-notifications"
 import { useEffect, useRef, useState } from "react"
+import * as Notifications from "expo-notifications"
 import { Platform } from "react-native"
 
 import { clampFocusSeconds } from "../../src/shared/utils/focus-minutes"
 import * as Haptics from "../../utils/haptics"
+
 import { parseFocusSeconds } from "./utils"
 
 // Module-load handler must not run during Expo web SSR (Platform.OS is "web" there).

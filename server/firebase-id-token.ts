@@ -1,4 +1,4 @@
-import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from "jose"
+import { type JWTVerifyGetKey, createRemoteJWKSet, jwtVerify } from "jose"
 
 import firebaseConfig from "../firebase-applet-config.json"
 

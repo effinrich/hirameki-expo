@@ -1,8 +1,10 @@
 import type { DocumentData } from "firebase/firestore"
 
+import type { MicroTask } from "../api"
+
 import { spoonsFields } from "../../src/shared/utils/spoons"
 import { asRecord, optionalString, pickLiteral, stringOr } from "../../src/shared/utils/unknown"
-import type { MicroTask } from "../api"
+
 import type { ParkedThought } from "./types"
 
 const PRIORITIES = ["high", "medium", "low"] as const

@@ -1,12 +1,13 @@
 import React from "react"
 import { Pressable, Text, View } from "react-native"
 
+import { PARKING_LOT_LABEL } from "../consts"
+
 import { Button } from "../../../components/button/button"
 import { TextField } from "../../../components/text-field/text-field"
 import type { ParkedThought } from "../../../services/db/types"
 import colors from "../../../theme/colors"
 import { ChevronDown, X } from "../../../theme/icons"
-import { PARKING_LOT_LABEL } from "../consts"
 
 interface FocusParkingLotProps {
   open: boolean

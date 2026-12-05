@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 
-import { loadJson, saveJson, STORAGE_KEYS } from "../services/storage"
+import { STORAGE_KEYS, loadJson, saveJson } from "../services/storage"
 
 // null while loading from storage
 export function useOnboardingFlag() {

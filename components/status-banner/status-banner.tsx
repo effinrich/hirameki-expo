@@ -1,10 +1,12 @@
 import React from "react"
 import { Pressable, Text, View } from "react-native"
 
+import { IconButton } from "../icon-button/icon-button"
+
 import { useAccessibleAnnouncement } from "../../hooks/use-accessible-announcement"
 import colors from "../../theme/colors"
 import { X } from "../../theme/icons"
-import { IconButton } from "../icon-button/icon-button"
+
 import { TONE_STYLES } from "./consts"
 import { StatusBannerTone } from "./types"
 

@@ -1,6 +1,7 @@
-import { User as FirebaseUser } from "firebase/auth"
 import React from "react"
-import { Alert, Keyboard, Pressable, Text, View } from "react-native"
+import { Stack } from "expo-router"
+import { User as FirebaseUser } from "firebase/auth"
+import { Alert, Pressable, Text, View } from "react-native"
 
 import colors from "../../../theme/colors"
 import { User } from "../../../theme/icons"

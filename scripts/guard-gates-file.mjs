@@ -9,7 +9,9 @@ const WRITE_TOOLS = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"])
 export function blockReason({ tool_name: tool, tool_input: input = {} }) {
   if (WRITE_TOOLS.has(tool)) {
     const path = String(input.file_path ?? input.notebook_path ?? "")
-    return TARGET.test(path) ? "gates.json is written only by scripts/verify-gates.mjs. Run that instead." : null
+    return TARGET.test(path)
+      ? "gates.json is written only by scripts/verify-gates.mjs. Run that instead."
+      : null
   }
   if (tool === "Bash") {
     const command = String(input.command ?? "")
@@ -26,12 +28,19 @@ function selfCheck() {
     [{ tool_name: "Edit", tool_input: { file_path: "C:\\repo\\_workspace\\gates.json" } }, true],
     [{ tool_name: "Bash", tool_input: { command: "echo '{}' > _workspace/gates.json" } }, true],
     [{ tool_name: "Bash", tool_input: { command: "node scripts/verify-gates.mjs" } }, false],
-    [{ tool_name: "Bash", tool_input: { command: "node scripts/verify-gates.mjs; echo x > _workspace/gates.json" } }, true],
+    [
+      {
+        tool_name: "Bash",
+        tool_input: { command: "node scripts/verify-gates.mjs; echo x > _workspace/gates.json" },
+      },
+      true,
+    ],
     [{ tool_name: "Write", tool_input: { file_path: "src/app.ts" } }, false],
     [{ tool_name: "Read", tool_input: { file_path: "_workspace/gates.json" } }, false],
   ]
   for (const [event, blocked] of cases) {
-    if (Boolean(blockReason(event)) !== blocked) throw new Error(`wrong verdict for ${JSON.stringify(event)}`)
+    if (Boolean(blockReason(event)) !== blocked)
+      throw new Error(`wrong verdict for ${JSON.stringify(event)}`)
   }
   console.log("self-check ok")
 }

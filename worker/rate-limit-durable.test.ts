@@ -1,10 +1,11 @@
 import { describe, expect, test } from "bun:test"
 
 import { asRecord, optionalNumber } from "../src/shared/utils/unknown"
+
 import {
+  RateLimitDurableObject,
   createDurableObjectRateLimiter,
   nextRateLimitWindow,
-  RateLimitDurableObject,
 } from "./rate-limit-durable"
 import type { RateLimitNamespace } from "./types"
 

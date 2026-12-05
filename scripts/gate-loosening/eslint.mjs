@@ -7,11 +7,16 @@ const RULE_RE =
   /(["']?)((?:@[\w-]+\/)?[\w-]+(?:\/[\w-]+)*)\1\s*:\s*\[?\s*(["']?)(off|warn|error|[012])\3(?!\w)/g
 const PRESET_RE =
   /eslint:[\w-]+|plugin:[\w@/.-]+|[\w$]+(?:\.[\w$]+)*\.configs(?:\.[\w$-]+|\[["'][\w/-]+["']\])+/g
-const IGNORE_RE = /["']?(?:ignores|ignorePatterns)["']?\s*:\s*\[([^\]]*)\]|globalIgnores\(\s*\[([^\]]*)\]/g
+const IGNORE_RE =
+  /["']?(?:ignores|ignorePatterns)["']?\s*:\s*\[([^\]]*)\]|globalIgnores\(\s*\[([^\]]*)\]/g
 const STRING_RE = /["']([^"']+)["']/g
 
 function base(path) {
-  return String(path ?? "").split("/").pop() ?? ""
+  return (
+    String(path ?? "")
+      .split("/")
+      .pop() ?? ""
+  )
 }
 
 export function isEslintConfig(path) {
@@ -70,14 +75,19 @@ function checkConfig(change) {
 
   const newPresets = presets(newText)
   for (const preset of presets(oldText)) {
-    if (!newPresets.has(preset)) found.push(violation(change.path, 1, `eslint preset ${preset} removed`))
+    if (!newPresets.has(preset))
+      found.push(violation(change.path, 1, `eslint preset ${preset} removed`))
   }
 
   const oldIgnores = ignores(oldText)
   for (const pattern of ignores(newText)) {
     if (!oldIgnores.has(pattern) && !isGeneratedIgnore(pattern)) {
       found.push(
-        violation(change.path, lineOf(newText, pattern), `eslint ignore ${pattern} added (not a generated dir)`),
+        violation(
+          change.path,
+          lineOf(newText, pattern),
+          `eslint ignore ${pattern} added (not a generated dir)`,
+        ),
       )
     }
   }
@@ -89,7 +99,9 @@ function checkIgnoreFile(change) {
     .map(({ line, text }) => ({ line, pattern: text.trim() }))
     .filter(({ pattern }) => pattern && !pattern.startsWith("#") && !pattern.startsWith("!"))
     .filter(({ pattern }) => !isGeneratedIgnore(pattern))
-    .map(({ line, pattern }) => violation(change.path, line, `.eslintignore pattern ${pattern} added (not a generated dir)`))
+    .map(({ line, pattern }) =>
+      violation(change.path, line, `.eslintignore pattern ${pattern} added (not a generated dir)`),
+    )
 }
 
 export function checkEslint(change) {

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react"
+
 import { FOCUSABLE_SELECTOR } from "./consts"
 
 interface FocusDialogOptions {

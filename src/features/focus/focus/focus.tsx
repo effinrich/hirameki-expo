@@ -2,6 +2,7 @@ import React, { useId } from "react"
 
 import { SHEET_FOOTER } from "../../../shared/consts/chrome"
 import { useFocusDialog } from "../use-focus-dialog"
+
 import { useFocusSession, useParkingThought } from "./hooks"
 import { FocusAmbientBar } from "./partials/focus-ambient-bar"
 import { FocusFinish } from "./partials/focus-finish"

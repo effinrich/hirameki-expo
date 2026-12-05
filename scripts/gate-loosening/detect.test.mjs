@@ -22,10 +22,14 @@ void describe("gate-loosening fixtures that must fail", () => {
   void test("oxlint rule downgrade error -> warn/off", () => {
     const violations = fromFixture("fail-rule-downgrade.diff")
     assert.ok(
-      messages(violations).some((text) => text.includes("no-console") && text.includes("downgraded")),
+      messages(violations).some(
+        (text) => text.includes("no-console") && text.includes("downgraded"),
+      ),
     )
     assert.ok(
-      messages(violations).some((text) => text.includes("react/jsx-key") && text.includes("downgraded")),
+      messages(violations).some(
+        (text) => text.includes("react/jsx-key") && text.includes("downgraded"),
+      ),
     )
     for (const item of violations) {
       assert.equal(item.path, ".oxlintrc.json")
@@ -50,7 +54,9 @@ void describe("gate-loosening fixtures that must fail", () => {
 
   void test("coverage threshold lowered", () => {
     const violations = fromFixture("fail-coverage.diff")
-    assert.ok(messages(violations).some((text) => text.includes("lines") && text.includes("80 -> 50")))
+    assert.ok(
+      messages(violations).some((text) => text.includes("lines") && text.includes("80 -> 50")),
+    )
   })
 
   void test("a11y.test downgraded from error", () => {

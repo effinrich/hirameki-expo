@@ -8,6 +8,7 @@ import colors from "../../theme/colors"
 import { ChevronRight } from "../../theme/icons"
 import { distinctFirstStep } from "../../utils/first-step"
 import * as Haptics from "../../utils/haptics"
+
 import { STACKED_TITLE_LINES } from "./consts"
 import { SwipeToDelete } from "./partials/swipe-to-delete"
 import { TaskCheckbox } from "./partials/task-checkbox"

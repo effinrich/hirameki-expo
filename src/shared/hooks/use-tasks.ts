@@ -1,5 +1,12 @@
-import { User } from "firebase/auth"
 import { useEffect, useState } from "react"
+import { User } from "firebase/auth"
+
+import { TASKS_STORAGE_KEY } from "../consts/storage-keys"
+import { NewTaskInput } from "../types/task"
+import { logError } from "../utils/logger"
+import { spoonsFields } from "../utils/spoons"
+import { readStoredList, writeStoredList } from "../utils/storage"
+import { createTask, toggleTaskCompleted, toggleTaskSubstep } from "../utils/task"
 
 import { INITIAL_SEED_TASKS } from "../../data/seed-data"
 import {
@@ -8,12 +15,6 @@ import {
   subscribeToUserTasks,
 } from "../../services/tasks"
 import { MicroTask } from "../../types"
-import { TASKS_STORAGE_KEY } from "../consts/storage-keys"
-import { NewTaskInput } from "../types/task"
-import { logError } from "../utils/logger"
-import { spoonsFields } from "../utils/spoons"
-import { readStoredList, writeStoredList } from "../utils/storage"
-import { createTask, toggleTaskCompleted, toggleTaskSubstep } from "../utils/task"
 
 const WRITE_ERROR_MESSAGE = "It may have been undone, so check your tasks and try again."
 

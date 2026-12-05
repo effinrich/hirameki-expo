@@ -1,6 +1,7 @@
 import { AccessibilityInfo } from "react-native"
 
 import { logWarn } from "../src/shared/utils/logger"
+
 import { notifyNativeConfetti } from "./confetti-bus"
 
 export async function celebrateIfAllowed(): Promise<void> {

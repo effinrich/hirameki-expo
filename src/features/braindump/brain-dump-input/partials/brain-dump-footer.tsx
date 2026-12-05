@@ -1,5 +1,5 @@
-import { Loader2 } from "lucide-react"
 import React from "react"
+import { Loader2 } from "lucide-react"
 
 import { SIGN_IN_TO_USE_AI } from "../../../../shared/consts/ai"
 import { PRIMARY_BUTTON } from "../../../../shared/consts/chrome"

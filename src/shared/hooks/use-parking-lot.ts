@@ -1,5 +1,9 @@
-import { User } from "firebase/auth"
 import { useEffect, useState } from "react"
+import { User } from "firebase/auth"
+
+import { PARKING_LOT_STORAGE_KEY } from "../consts/storage-keys"
+import { createParkingLotItem } from "../utils/parking-lot"
+import { readStoredList, writeStoredList } from "../utils/storage"
 
 import {
   deleteParkingItemFromFirestore,
@@ -7,9 +11,6 @@ import {
   subscribeToParkingLot,
 } from "../../services/parking-lot"
 import { ParkingLotItem } from "../../types"
-import { PARKING_LOT_STORAGE_KEY } from "../consts/storage-keys"
-import { createParkingLotItem } from "../utils/parking-lot"
-import { readStoredList, writeStoredList } from "../utils/storage"
 
 const SYNC_FAILED = "Couldn't sync with your account. Your change is saved on this device."
 

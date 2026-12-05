@@ -1,9 +1,10 @@
-import { Stack } from "expo-router"
 import React from "react"
+import { Stack } from "expo-router"
 import { View } from "react-native"
 
-import colors from "../../theme/colors"
 import { CompleteUndoHost } from "../complete-undo-host/complete-undo-host"
+
+import colors from "../../theme/colors"
 
 export function NativeStack() {
   return (

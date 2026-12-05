@@ -51,9 +51,9 @@ describe("matchDumpShortcut", () => {
     const dump = { tagName: "TEXTAREA" }
     expect(matchDumpShortcut(event({ key: "k", metaKey: true }))).toBe("focus")
     expect(matchDumpShortcut(event({ key: "K", ctrlKey: true }))).toBe("focus")
-    expect(matchDumpShortcut(event({ key: "k", metaKey: true, target: { tagName: "INPUT" } }))).toBe(
-      null,
-    )
+    expect(
+      matchDumpShortcut(event({ key: "k", metaKey: true, target: { tagName: "INPUT" } })),
+    ).toBe(null)
     expect(
       matchDumpShortcut(event({ key: "k", metaKey: true, target: dump }), { dumpTarget: dump }),
     ).toBe("focus")

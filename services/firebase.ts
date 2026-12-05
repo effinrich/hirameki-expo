@@ -4,18 +4,19 @@ import { getReactNativePersistence } from "@firebase/auth"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { initializeApp } from "firebase/app"
 import {
-  initializeAuth,
-  signOut,
-  User,
   Auth,
   GoogleAuthProvider,
+  User,
+  initializeAuth,
   signInWithCredential,
+  signOut,
 } from "firebase/auth"
-import { getFirestore, doc, getDoc, setDoc } from "firebase/firestore"
+import { doc, getDoc, getFirestore, setDoc } from "firebase/firestore"
 import { Platform } from "react-native"
 
 import firebaseConfig from "../firebase-applet-config.json"
 import { logWarn } from "../src/shared/utils/logger"
+
 import { appleFirebaseCredential } from "./apple-oauth"
 
 const app = initializeApp(firebaseConfig)

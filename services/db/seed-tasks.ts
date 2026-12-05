@@ -1,5 +1,6 @@
-import { INITIAL_SEED_TASKS } from "../../src/data/seed-data"
 import type { MicroTask } from "../api"
+
+import { INITIAL_SEED_TASKS } from "../../src/data/seed-data"
 
 function seedFingerprint(task: MicroTask): string {
   return JSON.stringify([

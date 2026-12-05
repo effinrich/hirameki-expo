@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
 
 import { JSON_BODY_MAX_BYTES } from "../consts/ai"
+
 import { createUnstickPayload } from "./unstick-payload"
 
 describe("createUnstickPayload", () => {

@@ -1,9 +1,11 @@
-import { ArrowRight, Loader2, X } from "lucide-react"
 import React from "react"
+import { ArrowRight, Check, Loader2, X } from "lucide-react"
 
 import { SIGN_IN_TO_USE_AI } from "../../../shared/consts/ai"
 import { DIALOG_CLOSE, PRIMARY_BUTTON, SHEET_FOOTER } from "../../../shared/consts/chrome"
 import { useModalDialog } from "../../../shared/hooks/use-modal-dialog"
+
+import { MOOD_OPTIONS } from "./consts"
 import { useUnstickMeModal } from "./hooks"
 import { UnstickMoodList } from "./partials/unstick-mood-list"
 import { UnstickPickResult } from "./partials/unstick-pick-result"

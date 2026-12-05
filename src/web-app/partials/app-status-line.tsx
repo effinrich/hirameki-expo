@@ -1,7 +1,8 @@
 import React from "react"
 
-import { MicroTask } from "../../types"
 import { countActive, countActiveInCategory } from "../utils"
+
+import { MicroTask } from "../../types"
 
 interface AppStatusLineProps {
   tasks: MicroTask[]

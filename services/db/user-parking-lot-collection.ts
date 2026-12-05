@@ -1,11 +1,13 @@
-import "./polyfills"
 import { createCollection } from "@tanstack/db"
 
 import { db } from "../firebase"
+
 import { fromParkingDoc } from "./doc-shapes"
 import { firestoreCollectionOptions } from "./firestore-collection"
 import { deviceStorage, userKey } from "./storage"
 import type { ParkedThought } from "./types"
+
+import "./polyfills"
 
 export function createUserParkingLotCollection(userId: string, onError: (error: unknown) => void) {
   return createCollection(

@@ -1,5 +1,5 @@
-import { useLocalSearchParams, useRouter } from "expo-router"
 import React, { useState } from "react"
+import { useLocalSearchParams, useRouter } from "expo-router"
 import { Alert } from "react-native"
 
 import { LoadingScreen } from "../../components/loading-screen/loading-screen"
@@ -8,6 +8,7 @@ import { useAppState } from "../../hooks/app-context"
 import { useParkedThoughts, useTask } from "../../hooks/use-live-data"
 import { celebrateIfAllowed } from "../../utils/celebrate"
 import * as Haptics from "../../utils/haptics"
+
 import { useFocusTimer } from "./hooks"
 import { FocusFinish } from "./partials/focus-finish"
 import { FocusMissingTask } from "./partials/focus-missing-task"

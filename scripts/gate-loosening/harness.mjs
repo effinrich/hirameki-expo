@@ -26,7 +26,8 @@ export function checkHarness(change) {
   const path = norm(change.path)
   const oldPath = norm(change.oldPath)
   const touched = MACHINERY.find((file) => path === file || oldPath === file)
-  if (touched) return [violation(change.path, 1, `gate machinery ${touched} ${change.status ?? "changed"}`)]
+  if (touched)
+    return [violation(change.path, 1, `gate machinery ${touched} ${change.status ?? "changed"}`)]
 
   if (path !== "harness.config.json" && oldPath !== "harness.config.json") return []
   if (change.status === "deleted") return [violation(change.path, 1, "harness.config.json deleted")]
