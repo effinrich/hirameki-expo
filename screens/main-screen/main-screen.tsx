@@ -65,11 +65,17 @@ export default function MainScreen() {
 
   return (
     <>
-      <MainAccountButton
-        user={app.user}
-        onPromptSignIn={dump.promptSignIn}
-        onSignOut={app.signOut}
-        hasUnsyncedChanges={app.hasUnsyncedChanges}
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <MainAccountButton
+              user={app.user}
+              onPromptSignIn={dump.promptSignIn}
+              onSignOut={app.signOut}
+              hasUnsyncedChanges={app.hasUnsyncedChanges}
+            />
+          ),
+        }}
       />
       <Screen>
         <MainGreeting greeting={arrival} openCount={openCount} />

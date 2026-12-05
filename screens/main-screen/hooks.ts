@@ -38,8 +38,9 @@ export function useBrainDump(onUntangled: (tasks: MicroTask[]) => void) {
   }
 
   const promptSignIn = () => {
+    Keyboard.dismiss()
+    inputRef.current?.blur()
     setStatus({ state: "error", kind: "sign-in", message: SIGN_IN_TO_USE_AI })
-    inputRef.current?.focus()
   }
 
   const submit = async () => {

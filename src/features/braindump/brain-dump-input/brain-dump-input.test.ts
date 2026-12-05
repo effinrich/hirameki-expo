@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 
 import { isEditableTarget, matchDumpShortcut } from "./utils"
 
@@ -82,5 +84,25 @@ describe("matchDumpShortcut", () => {
     expect(matchDumpShortcut(event({ key: "k", metaKey: true }), { composerVisible: false })).toBe(
       null,
     )
+  })
+})
+
+describe("hasEnoughDumpText wiring", () => {
+  test("submit guard and disabled button share hasEnoughDumpText", () => {
+    const input = readFileSync(
+      join(process.cwd(), "src/features/braindump/brain-dump-input/brain-dump-input.tsx"),
+      "utf8",
+    )
+    const hooks = readFileSync(
+      join(process.cwd(), "src/features/braindump/brain-dump-input/hooks.ts"),
+      "utf8",
+    )
+    const footer = readFileSync(
+      join(process.cwd(), "src/features/braindump/brain-dump-input/partials/brain-dump-footer.tsx"),
+      "utf8",
+    )
+    expect(hooks).toContain("if (!hasEnoughDumpText(text) || isLoading) return")
+    expect(input).toContain("canSubmit={hasEnoughDumpText(dump.text) && !isLoading}")
+    expect(footer).toContain("disabled={!canSubmit}")
   })
 })
