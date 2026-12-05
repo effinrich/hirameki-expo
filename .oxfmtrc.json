@@ -14,18 +14,15 @@
   "ignorePatterns": [
     "node_modules",
     "dist",
+    "dist-ssr",
     ".output",
-    ".expo/**",
+    ".vinxi",
+    ".tanstack/**",
     ".nitro",
+    ".vercel/",
+    ".wrangler/",
     "storybook-static/**",
-    ".wrangler/**",
-    "ios/**",
-    "android/**",
-    "web-build/**",
-    "build/**",
-    "coverage/**",
-    ".commandcode/**",
-    "docs/design/**",
-    ".agents/**"
+    "bun.lock",
+    "apps/frontend/src/routeTree.gen.ts"
   ]
 }
