@@ -127,7 +127,7 @@ export default function App() {
   )
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-100 flex flex-col font-sans selection:bg-amber-400 selection:text-neutral-950">
+    <div className="min-h-screen bg-neutral-950 text-neutral-100 flex flex-col font-sans selection:bg-accent selection:text-on-accent">
       <ErrorBoundary fallback={renderRootErrorFallback}>
         <AppHeader
           activeView={activeView}

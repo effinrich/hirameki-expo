@@ -1,5 +1,6 @@
 import React, { useId } from "react"
 
+import { SHEET_FOOTER } from "../../../shared/consts/chrome"
 import { useFocusDialog } from "../use-focus-dialog"
 import { useFocusSession, useParkingThought } from "./hooks"
 import { FocusAmbientBar } from "./partials/focus-ambient-bar"
@@ -76,9 +77,7 @@ export const Focus: React.FC<FocusProps> = ({
                 onChangeVolume={session.changeVolume}
               />
             </>
-          ) : (
-            <FocusStartCue sprintMinutes={session.sprintMinutes} onStart={session.start} />
-          )}
+          ) : null}
 
           <FocusFinish quiet={!session.hasStarted} onClaim={session.claim} />
 
@@ -95,6 +94,12 @@ export const Focus: React.FC<FocusProps> = ({
             />
           )}
         </div>
+
+        {!session.hasStarted ? (
+          <div className={SHEET_FOOTER}>
+            <FocusStartCue sprintMinutes={session.sprintMinutes} onStart={session.start} />
+          </div>
+        ) : null}
       </div>
     </dialog>
   )

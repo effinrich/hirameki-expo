@@ -41,7 +41,7 @@ export const priorityValues: Record<PriorityLevel, number> = {
 
 export const priorityStyles: Record<PriorityLevel, { text: string; label: string }> = {
   high: { text: "text-rose-400", label: "High priority" },
-  medium: { text: "text-amber-400", label: "Medium priority" },
+  medium: { text: "text-emphasis-text", label: "Medium priority" },
   low: { text: "text-neutral-500", label: "Low priority" },
 }
 

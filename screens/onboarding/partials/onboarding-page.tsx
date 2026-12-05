@@ -22,9 +22,9 @@ export function OnboardingPage({ icon: Icon, title, body, width, active }: Onboa
     >
       <View
         accessible={false}
-        className="w-28 h-28 rounded-full bg-accent-muted border border-accent items-center justify-center self-center"
+        className="w-28 h-28 rounded-full bg-emphasis-muted border border-emphasis-border items-center justify-center self-center"
       >
-        <Icon size={52} color={colors["accent-text"]} />
+        <Icon size={52} color={colors["emphasis-text"]} />
       </View>
       <View className="gap-3">
         <Text

@@ -21,7 +21,7 @@ export const TaskCardSpoons: React.FC<TaskCardSpoonsProps> = ({ value, energyLev
         return (
           <label
             key={count}
-            className="min-h-11 min-w-11 flex items-center justify-center rounded-md text-neutral-100 focus-within:ring-2 focus-within:ring-amber-400"
+            className="min-h-11 min-w-11 flex items-center justify-center rounded-md text-neutral-100 focus-within:ring-2 focus-within:ring-focus-ring"
           >
             <input
               type="radio"

@@ -1,6 +1,7 @@
 import { RotateCcw } from "lucide-react"
 import React from "react"
 
+import { CONTROL } from "../../../../shared/consts/chrome"
 import { ALL_AREAS, TARGET_AREA_CATEGORIES } from "../consts"
 
 interface BrainDumpAreaFilterProps {
@@ -26,7 +27,7 @@ export const BrainDumpAreaFilter: React.FC<BrainDumpAreaFilterProps> = ({
           id="dump-area"
           value={selectedFocusCategory}
           onChange={(e) => onSelectCategory(e.target.value)}
-          className="min-h-11 rounded-md border border-neutral-800 bg-neutral-950 px-3 text-base text-neutral-200 focus-visible:ring-2 focus-visible:ring-amber-400"
+          className={CONTROL}
         >
           <option value={ALL_AREAS}>Auto-detect</option>
           {TARGET_AREA_CATEGORIES.map((cat) => (

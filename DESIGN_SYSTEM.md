@@ -10,7 +10,7 @@
 
 - **Symbolism**: The logo consists of a continuous, fluid ribbon line that begins as a tangled, dense cognitive loop on the left (the overwhelmed mind) and seamlessly resolves and straightens out into a luminous, linear golden trajectory on the right, punctuated by an action spark (`✦`).
 - **Assets**: `assets/icon.png`, `assets/adaptive-icon.png`, `assets/splash-icon.png`, `assets/favicon.png`, plus web `apple-touch-icon.png` / `icon-*.png` / `og-image.png`. The header (`src/web-app/partials/app-header.tsx`) still renders the text wordmark.
-- **Wordmark**: `Hira` in `font-bold tracking-tight`, accompanied by the neutral subheading `ADHD Brain Dump & Priority Areas`. Origin note only: Hira comes from *hirameki* (ひらめき, flash of insight).
+- **Wordmark**: `Hira` in `font-bold tracking-tight`, accompanied by the neutral subheading `ADHD Brain Dump & Priority Areas`. Origin note only: Hira comes from _hirameki_ (ひらめき, flash of insight).
 
 ---
 
@@ -89,18 +89,21 @@ Every category has a dedicated hue with subtle 10% opacity backdrops and crisp b
 
 The native app uses semantic tokens from `theme/colors.js` through NativeWind (`bg-surface`, `text-text-secondary`, `border-border-field`, and so on). The web UI keeps the palette above. Ratios are WCAG 2.2 contrast against the surface each token sits on.
 
-| Token                                     | Hex                                           | Role                                     | Contrast                           |
-| :---------------------------------------- | :-------------------------------------------- | :--------------------------------------- | :--------------------------------- |
-| `canvas` / `surface` / `field` / `raised` | `#0a0a0a` / `#171717` / `#1f1f1f` / `#262626` | Screen, cards, inputs, secondary buttons | —                                  |
-| `text-primary`                            | `#e5e5e5`                                     | Body and titles                          | 12.6:1 on field, 16.1:1 on canvas  |
-| `text-secondary`                          | `#c4c4c4`                                     | Supporting text                          | 8.7:1 on raised                    |
-| `text-tertiary`                           | `#a3a3a3`                                     | Placeholders, done tasks                 | 6.0:1 on raised                    |
-| `border-field`                            | `#8a8a8a`                                     | Input borders                            | 4.8:1 on field (3:1 needed)        |
-| `border-control`                          | `#737373`                                     | Pill and control borders                 | 3.2:1 on raised                    |
-| `accent` + `on-accent`                    | `#fbbf24` + `#0a0a0a`                         | The one primary action per screen        | 11.9:1                             |
-| `accent-text`                             | `#fcd34d`                                     | Links and highlights                     | 10.5:1 on raised                   |
-| `success` + `on-success`                  | `#34d399` + `#0a0a0a`                         | Mark done                                | 10.3:1                             |
-| `danger-text` on `danger-muted`           | `#fda4af` on `#3b0d14`                        | Error banners                            | 8.9:1                              |
+| Token                                     | Hex                                           | Role                                        | Contrast                          |
+| :---------------------------------------- | :-------------------------------------------- | :------------------------------------------ | :-------------------------------- |
+| `canvas` / `surface` / `field` / `raised` | `#0a0a0a` / `#171717` / `#1f1f1f` / `#262626` | Screen, cards, inputs, secondary buttons    | —                                 |
+| `text-primary`                            | `#e5e5e5`                                     | Body and titles                             | 12.6:1 on field, 16.1:1 on canvas |
+| `text-secondary`                          | `#c4c4c4`                                     | Supporting text                             | 8.7:1 on raised                   |
+| `text-tertiary`                           | `#a3a3a3`                                     | Placeholders, done tasks                    | 6.0:1 on raised                   |
+| `border-field`                            | `#8a8a8a`                                     | Input borders                               | 4.8:1 on field (3:1 needed)       |
+| `border-control`                          | `#737373`                                     | Pill and control borders                    | 3.2:1 on raised                   |
+| `accent` + `on-accent`                    | `#fbbf24` + `#0a0a0a`                         | The one primary action fill per screen      | 11.9:1                            |
+| `selected` + `selected-border`            | `#333338` + `#9c9ca6`                         | Chosen chips, radios, segmented options     | 4.6:1 border on fill              |
+| `link`                                    | `#e8d5a3`                                     | Inline / text links                         | 10.4:1 on raised                  |
+| `emphasis` / `emphasis-text` / muted      | `#c4a35a` / `#e4d09a` / `#241f12`             | Informational highlight (spark, first step) | 10.8:1 text on muted              |
+| `focus-ring`                              | `#c4a35a`                                     | Keyboard and caret focus, not a button      | 6.9:1 on field                    |
+| `success` + `on-success`                  | `#34d399` + `#0a0a0a`                         | Mark done                                   | 10.3:1                            |
+| `danger-text` on `danger-muted`           | `#fda4af` on `#3b0d14`                        | Error banners                               | 8.9:1                             |
 
 - **Type ramp** (iOS text styles, scales with Dynamic Type): `text-footnote` 13, `text-subhead` 15, `text-body` 17, `text-title2` 22, `text-title1` 28. Weights 400 and 600; `font-bold` only for screen titles. `text-title3` remains for rare 20pt needs.
 - **Targets**: `min-h-touch` 44pt, `min-h-control` 48pt, `min-h-cta` 56pt; spacing on the 8pt grid.

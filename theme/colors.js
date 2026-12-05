@@ -1,5 +1,12 @@
 // Native color tokens, shared by tailwind.config.js (NativeWind) and TS code (icons, navigation).
 // Contrast is WCAG 2.2 vs the darkest surface each is used on: text >= 4.5:1, UI borders/shapes >= 3:1.
+//
+// Roles (one job each):
+//   accent        — the single primary action fill on a screen
+//   selected      — chosen chips, radios, segmented options (quiet pewter, not gold, not white)
+//   link          — inline/text links
+//   emphasis      — informational highlight (spark cards, first-step labels)
+//   focus-ring    — keyboard/caret focus, not a button fill
 module.exports = {
   canvas: "#0a0a0a",
   surface: "#171717",
@@ -14,10 +21,23 @@ module.exports = {
   "border-field": "#8a8a8a", // 4.8:1 on field
   "border-control": "#737373", // 3.2:1 on raised
 
-  accent: "#fbbf24", // primary buttons; 11.9:1 vs canvas
+  accent: "#fbbf24", // primary action fill; 11.9:1 vs canvas
+  "accent-hover": "#fcd34d", // 13.7:1 vs canvas
   "on-accent": "#0a0a0a", // 11.9:1 on accent
-  "accent-text": "#fcd34d", // 10.5:1 on raised
-  "accent-muted": "#3a2e10", // selected rows; accent-text on it 9.2:1
+
+  selected: "#333338", // selected row/chip fill; text-primary on it 10.0:1
+  "selected-border": "#9c9ca6", // 4.6:1 on selected
+  "on-selected": "#0a0a0a", // check on selected-border fill; 7.3:1
+
+  link: "#e8d5a3", // 10.4:1 on raised
+  "link-hover": "#f3e6c0",
+
+  emphasis: "#c4a35a", // 8.2:1 on canvas
+  "emphasis-text": "#e4d09a", // 9.9:1 on raised; 10.8:1 on emphasis-muted
+  "emphasis-muted": "#241f12",
+  "emphasis-border": "#5c4d28",
+
+  "focus-ring": "#c4a35a", // 6.9:1 on field
 
   success: "#34d399", // 7.9:1 on raised
   "on-success": "#0a0a0a", // 10.3:1 on success

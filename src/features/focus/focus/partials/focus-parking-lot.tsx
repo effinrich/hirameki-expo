@@ -57,12 +57,12 @@ export const FocusParkingLot: React.FC<FocusParkingLotProps> = ({
           onChange={(e) => onChangeThought(e.target.value)}
           aria-label="Park a thought"
           placeholder="e.g. Buy milk, reply to mom..."
-          className="flex-1 min-w-0 min-h-10 bg-neutral-950 border border-neutral-700 rounded-lg px-3 text-sm text-neutral-100 placeholder-neutral-500 focus:outline-none focus:border-amber-400 focus-visible:ring-2 focus-visible:ring-amber-300/60"
+          className="flex-1 min-w-0 min-h-11 bg-neutral-950 border border-neutral-700 rounded-lg px-3 text-sm text-neutral-100 placeholder-neutral-500 focus:outline-none focus:border-focus-ring focus-visible:ring-2 focus-visible:ring-focus-ring"
         />
         <button
           type="submit"
           disabled={!parkingThought.trim()}
-          className={`min-h-10 px-3 text-sm font-medium rounded-lg bg-neutral-800 text-neutral-100 hover:bg-neutral-700 disabled:opacity-50 disabled:cursor-not-allowed ${FOCUS_RING}`}
+          className={`min-h-11 px-3 text-sm font-medium rounded-lg bg-neutral-800 text-neutral-100 hover:bg-neutral-700 disabled:opacity-50 disabled:cursor-not-allowed ${FOCUS_RING}`}
         >
           Park it
         </button>

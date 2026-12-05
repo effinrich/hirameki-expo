@@ -64,7 +64,14 @@ export default function Focus() {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
   }
 
-  const finish = <FocusFinish quiet={!timer.hasStarted} onClaim={claim} />
+  const finish = timer.hasStarted ? (
+    <FocusFinish quiet={false} onClaim={claim} />
+  ) : (
+    <>
+      <FocusStartCue sprintMinutes={sprintSeconds / 60} onStart={timer.start} />
+      <FocusFinish quiet onClaim={claim} />
+    </>
+  )
 
   if (!ready) {
     return (
@@ -104,9 +111,7 @@ export default function Focus() {
             onToggleRunning={timer.toggleRunning}
             onAddMinutes={timer.addMinutes}
           />
-        ) : (
-          <FocusStartCue sprintMinutes={sprintSeconds / 60} onStart={timer.start} />
-        )}
+        ) : null}
 
         <FocusParkingLot
           open={parkingOpen}

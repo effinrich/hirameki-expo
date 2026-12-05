@@ -19,7 +19,7 @@ export function OverlayErrorFallback({ onClose }: OverlayErrorFallbackProps) {
         <button
           type="button"
           onClick={onClose}
-          className="mt-4 w-full rounded-xl bg-neutral-800 py-2.5 text-xs font-medium text-neutral-200 hover:bg-neutral-700"
+          className="mt-4 w-full min-h-11 rounded-xl bg-neutral-800 py-2.5 text-xs font-medium text-neutral-200 hover:bg-neutral-700"
         >
           Close
         </button>

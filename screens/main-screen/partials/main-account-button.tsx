@@ -65,8 +65,8 @@ export function MainAccountButton({
       accessibilityLabel={`Account, signed in as ${name}`}
       style={hitTargetStyle}
     >
-      <View className="w-9 h-9 rounded-full bg-accent items-center justify-center">
-        <Text className="text-body font-semibold text-on-accent">
+      <View className="w-9 h-9 rounded-full bg-selected items-center justify-center">
+        <Text className="text-body font-semibold text-text-primary">
           {name.charAt(0).toUpperCase()}
         </Text>
       </View>

@@ -29,17 +29,17 @@ export function OptionRow({
       accessibilityState={{ checked: selected, selected }}
       className={`min-h-cta flex-row items-center gap-3 rounded-2xl active:opacity-80 ${
         selected
-          ? "bg-raised border-2 border-text-primary px-[15px] py-[11px]"
+          ? "bg-selected border-2 border-selected-border px-[15px] py-[11px]"
           : "bg-raised px-4 py-3"
       }`}
     >
       <View
         accessible={false}
         className={`w-6 h-6 items-center justify-center ${role === "radio" ? "rounded-full" : "rounded-md"} ${
-          selected ? "bg-text-primary" : "border-2 border-border-field"
+          selected ? "bg-selected-border" : "border-2 border-border-field"
         }`}
       >
-        {selected && <Check size={16} color={colors.canvas} strokeWidth={3} />}
+        {selected && <Check size={16} color={colors["on-selected"]} strokeWidth={3} />}
       </View>
       <View className="flex-1 gap-0.5">
         <Text className="text-body font-semibold text-text-primary">{label}</Text>

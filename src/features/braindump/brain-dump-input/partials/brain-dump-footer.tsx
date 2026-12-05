@@ -2,6 +2,7 @@ import { Loader2 } from "lucide-react"
 import React from "react"
 
 import { SIGN_IN_TO_USE_AI } from "../../../../shared/consts/ai"
+import { PRIMARY_BUTTON } from "../../../../shared/consts/chrome"
 
 interface BrainDumpFooterProps {
   wordCount: number
@@ -40,7 +41,7 @@ export const BrainDumpFooter: React.FC<BrainDumpFooterProps> = ({
         type="submit"
         disabled={!canSubmit}
         aria-disabled={!canSubmit}
-        className="w-full sm:w-auto min-h-11 px-5 rounded-md bg-amber-400 text-neutral-950 font-semibold text-base hover:bg-amber-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+        className={`w-full sm:w-auto ${PRIMARY_BUTTON}`}
       >
         {isLoading && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
         <span>Break it down</span>

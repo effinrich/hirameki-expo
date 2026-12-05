@@ -86,7 +86,10 @@ describe("MainScreen density and filter", () => {
     expect(filterSource).toContain("SegmentedControl")
     expect(filterSource).toContain("FilterChip")
     expect(filterSource).toContain("flex-row flex-wrap gap-2")
-    expect(filterSource).toContain('accessibilityLabel="Done"')
+    expect(filterSource).toContain('accessibilityLabel="Close"')
+    expect(filterSource).toContain('label="Done"')
+    expect(filterSource).toContain("SheetFooter")
+    expect(filterSource).toContain("useFilterSheetDraft")
     expect(filterSource).not.toContain("OptionRow")
   })
 

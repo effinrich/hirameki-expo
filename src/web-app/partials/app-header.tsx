@@ -2,6 +2,7 @@ import { User } from "firebase/auth"
 import { RotateCcw, Zap } from "lucide-react"
 import React from "react"
 
+import { SECONDARY_BUTTON } from "../../shared/consts/chrome"
 import { SHELL_WIDTH_CLASS } from "../consts"
 import { ActiveView } from "../types"
 import { AppAuthStatus } from "./app-auth-status"
@@ -38,7 +39,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         className={`${SHELL_WIDTH_CLASS} min-h-14 min-w-0 flex items-center justify-between gap-2 sm:gap-4`}
       >
         <span className="flex items-center gap-2 select-none shrink-0">
-          <BrandMark className="w-5 h-5 text-amber-400" />
+          <BrandMark className="w-5 h-5 text-accent" />
           <span className="text-lg font-semibold tracking-tight text-neutral-100">Hira</span>
         </span>
 
@@ -55,9 +56,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             onClick={onOpenUnstick}
             aria-label="Unstick me"
             title="Unstick me"
-            className="min-h-11 min-w-11 px-2 sm:px-4 py-2 text-sm font-semibold rounded-md bg-amber-400 text-neutral-950 hover:bg-amber-300 transition-colors flex items-center justify-center gap-2"
+            className={`min-w-11 px-2 sm:px-4 ${SECONDARY_BUTTON}`}
           >
-            <Zap className="w-4 h-4 fill-neutral-950" aria-hidden="true" />
+            <Zap className="w-4 h-4 text-emphasis-text" aria-hidden="true" />
             <span className="hidden sm:inline">Unstick me</span>
           </button>
 

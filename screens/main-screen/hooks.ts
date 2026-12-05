@@ -197,3 +197,16 @@ export function useDeleteWithUndo(
 
   return { deleted, remove, undo }
 }
+
+export function useFilterSheetDraft(visible: boolean, sortBy: SortType, area: string) {
+  const [draftSort, setDraftSort] = useState(sortBy)
+  const [draftArea, setDraftArea] = useState(area)
+
+  useEffect(() => {
+    if (!visible) return
+    setDraftSort(sortBy)
+    setDraftArea(area)
+  }, [visible, sortBy, area])
+
+  return { draftSort, setDraftSort, draftArea, setDraftArea }
+}

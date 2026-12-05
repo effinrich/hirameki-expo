@@ -61,7 +61,10 @@ export function FocusTimer({
             now: Math.round(progress * 100),
           }}
         >
-          <View className="h-full bg-accent" style={{ width: `${Math.round(progress * 100)}%` }} />
+          <View
+            className="h-full bg-emphasis"
+            style={{ width: `${Math.round(progress * 100)}%` }}
+          />
         </View>
       </View>
 

@@ -32,7 +32,7 @@ export const BrainDumpVoiceButton: React.FC<BrainDumpVoiceButtonProps> = ({
           isRecording
             ? "bg-rose-500 text-white border-rose-400 animate-pulse motion-reduce:animate-none ring-2 ring-rose-400/40"
             : isTranscribing
-              ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
+              ? "bg-emphasis-muted text-emphasis-text border-emphasis-border"
               : "bg-neutral-900 border-neutral-700 text-neutral-400 hover:text-neutral-100 hover:bg-neutral-800"
         }`}
         aria-label={
@@ -49,7 +49,7 @@ export const BrainDumpVoiceButton: React.FC<BrainDumpVoiceButtonProps> = ({
         }
       >
         {isTranscribing ? (
-          <Loader2 className="w-4 h-4 animate-spin text-amber-300" />
+          <Loader2 className="w-4 h-4 animate-spin text-emphasis-text" />
         ) : isRecording ? (
           <MicOff className="w-4 h-4" />
         ) : (

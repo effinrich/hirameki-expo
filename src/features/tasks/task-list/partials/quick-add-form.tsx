@@ -1,5 +1,6 @@
 import React from "react"
 
+import { CONTROL, EMPHASIS_LABEL, PRIMARY_BUTTON } from "../../../../shared/consts/chrome"
 import { matchLiteral } from "../../../../shared/utils/unknown"
 import { PRIORITY_LEVELS } from "../consts"
 import { QuickAddFormState } from "../hooks"
@@ -15,9 +16,9 @@ export const QuickAddForm: React.FC<QuickAddFormProps> = ({ form, categoryNames,
   return (
     <form
       onSubmit={form.handleCreateTask}
-      className="p-4 bg-neutral-900/90 border border-amber-500/30 rounded-xl space-y-3"
+      className="p-4 bg-neutral-900/90 border border-emphasis-border rounded-xl space-y-3"
     >
-      <div className="text-xs font-semibold text-amber-300">Add a step</div>
+      <div className={`text-xs font-semibold ${EMPHASIS_LABEL}`}>Add a step</div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label htmlFor="quick-add-title" className="text-micro text-neutral-400 block mb-1">
@@ -30,7 +31,7 @@ export const QuickAddForm: React.FC<QuickAddFormProps> = ({ form, categoryNames,
             onChange={(e) => form.setNewTitle(e.target.value)}
             placeholder="e.g. Call pharmacy for refill"
             required
-            className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-3 py-1.5 text-base text-neutral-200 focus-visible:ring-2 focus-visible:ring-amber-400"
+            className={`w-full ${CONTROL}`}
           />
         </div>
         <div>
@@ -43,7 +44,7 @@ export const QuickAddForm: React.FC<QuickAddFormProps> = ({ form, categoryNames,
             value={form.newFirstStep}
             onChange={(e) => form.setNewFirstStep(e.target.value)}
             placeholder="e.g. Tap green phone icon and dial 1-800..."
-            className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-3 py-1.5 text-base text-neutral-200 focus-visible:ring-2 focus-visible:ring-amber-400"
+            className={`w-full ${CONTROL}`}
           />
         </div>
       </div>
@@ -57,7 +58,7 @@ export const QuickAddForm: React.FC<QuickAddFormProps> = ({ form, categoryNames,
             id="quick-add-category"
             value={form.newCategory}
             onChange={(e) => form.setNewCategory(e.target.value)}
-            className="bg-neutral-950 border border-neutral-800 rounded-lg px-2.5 py-1 text-base text-neutral-200 focus-visible:ring-2 focus-visible:ring-amber-400"
+            className={CONTROL}
           >
             {categoryNames.map((cat) => (
               <option key={cat} value={cat}>
@@ -78,7 +79,7 @@ export const QuickAddForm: React.FC<QuickAddFormProps> = ({ form, categoryNames,
               const next = matchLiteral(e.target.value, PRIORITY_LEVELS)
               if (next) form.setNewPriority(next)
             }}
-            className="bg-neutral-950 border border-neutral-800 rounded-lg px-2.5 py-1 text-base text-neutral-200 focus-visible:ring-2 focus-visible:ring-amber-400"
+            className={CONTROL}
           >
             <option value="high">High Priority</option>
             <option value="medium">Medium Priority</option>
@@ -97,14 +98,11 @@ export const QuickAddForm: React.FC<QuickAddFormProps> = ({ form, categoryNames,
           <button
             type="button"
             onClick={onCancel}
-            className="px-3 py-1.5 text-xs text-neutral-400 hover:text-neutral-200"
+            className="min-h-11 px-3 text-sm text-neutral-400 hover:text-neutral-200"
           >
             Cancel
           </button>
-          <button
-            type="submit"
-            className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-amber-400 text-neutral-950 hover:bg-amber-300"
-          >
+          <button type="submit" className={`px-4 ${PRIMARY_BUTTON}`}>
             Save step
           </button>
         </div>

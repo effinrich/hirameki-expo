@@ -25,7 +25,7 @@ export const AppAuthStatus: React.FC<AppAuthStatusProps> = ({
         className="min-h-11 min-w-11 px-2 sm:px-2.5 py-1.5 text-xs font-medium rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-700/80 text-neutral-200 transition-colors flex items-center justify-center gap-1.5"
         title="Sign in with Google to sync to Firestore"
       >
-        <LogIn className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+        <LogIn className="w-3.5 h-3.5 text-neutral-400" aria-hidden="true" />
         <span className="hidden sm:inline">Google Sign-In</span>
       </button>
     )
@@ -41,7 +41,7 @@ export const AppAuthStatus: React.FC<AppAuthStatusProps> = ({
           referrerPolicy="no-referrer"
         />
       ) : (
-        <div className="w-5 h-5 rounded-full bg-amber-400/20 text-amber-300 flex items-center justify-center text-micro font-bold">
+        <div className="w-5 h-5 rounded-full bg-selected text-neutral-100 flex items-center justify-center text-micro font-bold">
           {currentUser.displayName ? currentUser.displayName[0] : "U"}
         </div>
       )}

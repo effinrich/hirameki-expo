@@ -19,14 +19,14 @@ export const AppUndoBar: React.FC<AppUndoBarProps> = ({ message, onUndo, onDismi
           <button
             type="button"
             onClick={onUndo}
-            className="font-semibold text-amber-400 hover:text-amber-300 transition-colors"
+            className="min-h-11 font-semibold text-link hover:text-link-hover transition-colors"
           >
             Undo
           </button>
           <button
             type="button"
             onClick={onDismiss}
-            className="text-neutral-500 hover:text-neutral-300 transition-colors"
+            className="min-h-11 text-neutral-500 hover:text-neutral-300 transition-colors"
           >
             Dismiss
           </button>

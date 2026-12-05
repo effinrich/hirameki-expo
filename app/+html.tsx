@@ -36,7 +36,7 @@ export default function Root({ children }: PropsWithChildren) {
       </head>
       <body
         {...bodyAttributes}
-        className="bg-neutral-950 text-neutral-100 antialiased selection:bg-amber-400 selection:text-neutral-950 font-sans"
+        className="bg-neutral-950 text-neutral-100 antialiased selection:bg-accent selection:text-on-accent font-sans"
       >
         {children}
         {bodyNodes}
