@@ -22,8 +22,8 @@ export function useUntangle(onUntangled: (tasks: MicroTask[]) => void) {
   const [untangleError, setUntangleError] = useState<string | null>(null)
 
   const untangleMutation = useMutation({
-    mutationFn: ({ rawDump, energy }: { rawDump: string; energy: string }) =>
-      apiUntangleBrainDump(rawDump, energy),
+    mutationFn: ({ rawDump, spoons }: { rawDump: string; spoons: string }) =>
+      apiUntangleBrainDump(rawDump, spoons),
     onSuccess: (data) => {
       setAiSummary(data.summary)
       setUntangleError(null)
@@ -37,13 +37,13 @@ export function useUntangle(onUntangled: (tasks: MicroTask[]) => void) {
     },
   })
 
-  const handleUntangle = async (rawDump: string, energyPreference: string) => {
+  const handleUntangle = async (rawDump: string, spoonsPreference: string) => {
     if (!auth.currentUser) {
       setUntangleError(SIGN_IN_TO_USE_AI)
       return
     }
     try {
-      await untangleMutation.mutateAsync({ rawDump, energy: energyPreference })
+      await untangleMutation.mutateAsync({ rawDump, spoons: spoonsPreference })
     } catch {
       // Surfaced via untangleError; the dump stays in the composer for retry.
     }

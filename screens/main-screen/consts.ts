@@ -9,13 +9,13 @@ export const SORT_OPTIONS: Array<{
 }> = [
   {
     id: 'energy-asc',
-    label: 'Low energy first',
-    description: "Easiest steps on top when you're running low"
+    label: 'Fewest spoons first',
+    description: '1-spoon steps on top'
   },
   {
     id: 'energy-desc',
-    label: 'High energy first',
-    description: "Big stuff on top while you're charged up"
+    label: 'Most spoons first',
+    description: '3-spoon steps on top'
   }
 ]
 
@@ -35,6 +35,7 @@ export const UNDO_SCREEN_READER_MS = 10_000
 
 // Same defaults as the web quick-add: a short, low-energy personal step.
 export const MANUAL_STEP_DEFAULTS = {
+  spoons: 1,
   energyLevel: "low",
   category: "Personal",
   priority: "medium",

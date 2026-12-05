@@ -1,6 +1,7 @@
 import { collection, deleteDoc, doc, onSnapshot, setDoc } from "firebase/firestore"
 
 import { fromTaskDoc } from "../../services/db/doc-shapes"
+import { spoonsFields } from "../shared/utils/spoons"
 import { MicroTask } from "../types"
 import { db } from "./firebase"
 import { OperationType, handleFirestoreError } from "./firestore-errors"
@@ -44,7 +45,7 @@ export async function saveTaskToFirestore(userId: string, task: MicroTask): Prom
       userId,
       title: task.title.slice(0, 300),
       firstPhysicalStep: task.firstPhysicalStep.slice(0, 500),
-      energyLevel: task.energyLevel || "medium",
+      ...spoonsFields(task),
       category: task.category || "Personal",
       priority: task.priority || "medium",
       whyItMatters: (task.whyItMatters || "").slice(0, 500),

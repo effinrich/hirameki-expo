@@ -5,6 +5,7 @@ import type { User } from "firebase/auth"
 import { useEffect, useState } from "react"
 
 import type { MicroTask } from "../services/api"
+import { SpoonCount, spoonsFields } from "../src/shared/utils/spoons"
 import { guestParkingLotCollection } from "../services/db/guest-parking-lot-collection"
 import { ensureGuestSeeded, guestTasksCollection } from "../services/db/guest-tasks-collection"
 import { importLegacyGuestData } from "../services/db/legacy-guest-data"
@@ -118,6 +119,7 @@ export function useAppData(user: User | null, authReady: boolean) {
       tasks.insert(
         newTasks.map((task) => ({
           ...task,
+          ...spoonsFields(task),
           id: `task_${randomUUID()}`,
           ...(userId ? { userId } : {}),
         })),
@@ -130,6 +132,15 @@ export function useAppData(user: User | null, authReady: boolean) {
         draft.completed = completed
         if (completed) draft.completedAt = new Date().toISOString()
         else delete draft.completedAt
+      }),
+    )
+
+  const setSpoons = (id: string, spoons: SpoonCount) =>
+    write(({ tasks }) =>
+      tasks.update(id, (draft) => {
+        const next = spoonsFields({ spoons })
+        draft.spoons = next.spoons
+        draft.energyLevel = next.energyLevel
       }),
     )
 
@@ -167,6 +178,7 @@ export function useAppData(user: User | null, authReady: boolean) {
     hasUnsyncedChanges: () => (source.outbox?.getPendingCount() ?? 0) > 0,
     addTasks,
     setCompleted,
+    setSpoons,
     deleteTask,
     restoreTask,
     parkThought,

@@ -54,8 +54,7 @@ export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
         ) : !modal.result ? (
           <div>
             <p className="text-sm text-neutral-400">
-              Deciding costs energy you may not have. Say how your brain feels and this picks the
-              lowest-effort way in.
+              Picking a step is hard. Say how your brain feels and this picks the lightest way in.
             </p>
 
             <fieldset className="mt-4">

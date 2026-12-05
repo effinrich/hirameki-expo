@@ -1,8 +1,10 @@
 import React from "react"
 
+import { SpoonCount } from "../../../../shared/utils/spoons"
 import { MicroTask } from "../../../../types"
-import { energyColors, priorityStyles } from "../consts"
+import { priorityStyles } from "../consts"
 import { TaskCardCategoryMenu } from "./task-card-category-menu"
+import { TaskCardSpoons } from "./task-card-spoons"
 
 interface TaskCardMetaProps {
   task: MicroTask
@@ -10,6 +12,7 @@ interface TaskCardMetaProps {
   onToggleCategoryMenu: () => void
   onSelectCategory: (categoryName: string) => void
   onTogglePriority: () => void
+  onSetSpoons: (spoons: SpoonCount) => void
 }
 
 export const TaskCardMeta: React.FC<TaskCardMetaProps> = ({
@@ -18,6 +21,7 @@ export const TaskCardMeta: React.FC<TaskCardMetaProps> = ({
   onToggleCategoryMenu,
   onSelectCategory,
   onTogglePriority,
+  onSetSpoons,
 }) => {
   const currentPriority = task.priority || "medium"
   const dot = (
@@ -49,9 +53,7 @@ export const TaskCardMeta: React.FC<TaskCardMetaProps> = ({
       )}
 
       {dot}
-      <span className={`capitalize ${energyColors[task.energyLevel]}`}>
-        {task.energyLevel} energy
-      </span>
+      <TaskCardSpoons value={task.spoons} energyLevel={task.energyLevel} onChange={onSetSpoons} />
     </div>
   )
 }

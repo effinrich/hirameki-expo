@@ -183,6 +183,7 @@ describe("buildManualTask", () => {
       id: `manual_${now.getTime()}`,
       title: "Call the pharmacy",
       firstPhysicalStep: "Call the pharmacy",
+      spoons: 1,
       energyLevel: "low",
       category: "Personal",
       priority: "medium",

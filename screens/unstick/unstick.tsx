@@ -77,8 +77,8 @@ export default function UnstickScreen() {
                 Let Hira decide
               </Text>
               <Text className="text-body text-text-secondary">
-                Deciding burns energy you don’t have right now. Tell us how your brain feels and
-                we’ll pick the lowest-effort way in.
+                Picking a step is hard. Tell us how your brain feels and we’ll pick the lightest
+                way in.
               </Text>
             </View>
 

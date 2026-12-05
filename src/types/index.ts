@@ -1,4 +1,6 @@
-export type EnergyLevel = "low" | "medium" | "high"
+import type { EnergyLevel, SpoonCount } from "../shared/utils/spoons"
+
+export type { EnergyLevel, SpoonCount }
 export type PriorityLevel = "high" | "medium" | "low"
 
 export interface MicroTask {
@@ -6,6 +8,7 @@ export interface MicroTask {
   userId?: string
   title: string
   firstPhysicalStep: string
+  spoons: SpoonCount
   energyLevel: EnergyLevel
   category: string
   priority?: PriorityLevel

@@ -10,8 +10,8 @@ export const PAGES = [
   {
     id: 'energy',
     icon: BatteryMedium,
-    title: 'Match your energy',
-    body: 'Running on empty? Put the easiest steps first. Charged up? Go after the big ones.'
+    title: 'Match your spoons',
+    body: 'Start with 1-spoon steps, or put 3-spoon steps first.'
   },
   {
     id: 'focus',

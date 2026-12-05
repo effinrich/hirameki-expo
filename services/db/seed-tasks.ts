@@ -5,6 +5,7 @@ function seedFingerprint(task: MicroTask): string {
   return JSON.stringify([
     task.title,
     task.firstPhysicalStep,
+    task.spoons,
     task.energyLevel,
     task.category,
     task.completed,

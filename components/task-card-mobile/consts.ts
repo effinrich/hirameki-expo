@@ -1,6 +1,4 @@
-export const ENERGY_LABEL = { low: "Low energy", medium: "Medium energy", high: "High energy" }
-export const ENERGY_SHORT = { low: "Low", medium: "Medium", high: "High" }
-export const ENERGY_DOT = { low: "bg-success", medium: "bg-accent", high: "bg-danger" }
+export const SPOON_SHORT = { 1: "1 spoon", 2: "2 spoons", 3: "3 spoons" } as const
 
 // Revealed by swiping the card left; the gap keeps it visually separate from the card.
 export const DELETE_ACTION_WIDTH = 88

@@ -1,14 +1,15 @@
 import type { MicroTask } from "../../services/api"
+import { parseSpoons, spoonsLabel } from "../../src/shared/utils/spoons"
 import { distinctFirstStep } from "../../utils/first-step"
-import { ENERGY_LABEL, ENERGY_SHORT } from "./consts"
+import { SPOON_SHORT } from "./consts"
 
 export function taskMeta(task: MicroTask): string {
-  return `${task.category} · ${ENERGY_LABEL[task.energyLevel]}`
+  return `${task.category} · ${spoonsLabel(parseSpoons(task))}`
 }
 
 // For accessibility text sizes, where the area would wrap the meta line onto several lines.
 export function compactTaskMeta(task: MicroTask): string {
-  return ENERGY_SHORT[task.energyLevel]
+  return SPOON_SHORT[parseSpoons(task)]
 }
 
 export function cardAccessibilityLabel(task: MicroTask): string {
