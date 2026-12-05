@@ -1,10 +1,9 @@
 import * as Notifications from "expo-notifications"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Platform } from "react-native"
 
+import { clampFocusSeconds } from "../../src/shared/utils/focus-minutes"
 import * as Haptics from "../../utils/haptics"
-import { UNDO_WINDOW_MS } from "./consts"
-import { ClaimCommitReason } from "./types"
 import { parseFocusSeconds } from "./utils"
 
 // Module-load handler must not run during Expo web SSR (Platform.OS is "web" there).
@@ -129,7 +128,7 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
   }
 
   const addMinutes = (mins: number) => {
-    setSecondsRemaining((prev) => prev + mins * 60)
+    setSecondsRemaining((prev) => clampFocusSeconds(prev + mins * 60))
     setAddedMinutes((prev) => prev + mins)
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
   }
@@ -143,68 +142,4 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
     toggleRunning,
     addMinutes,
   }
-}
-
-// Soft undo: reward now; write once after the window. Leave/unmount cancels (never surprise-saves).
-export function useClaimUndo(onCommit: (reason: ClaimCommitReason) => void) {
-  const [isPending, setIsPending] = useState(false)
-  const [secondsLeft, setSecondsLeft] = useState(0)
-  const pendingRef = useRef(false)
-  const committedRef = useRef(false)
-  const onCommitRef = useRef(onCommit)
-  const deadlineRef = useRef(0)
-
-  useEffect(() => {
-    onCommitRef.current = onCommit
-  })
-
-  const commit = useCallback((reason: ClaimCommitReason) => {
-    if (!pendingRef.current || committedRef.current) return
-    committedRef.current = true
-    pendingRef.current = false
-    setIsPending(false)
-    setSecondsLeft(0)
-    onCommitRef.current(reason)
-  }, [])
-
-  useEffect(() => {
-    if (!isPending) return
-    deadlineRef.current = Date.now() + UNDO_WINDOW_MS
-    setSecondsLeft(Math.ceil(UNDO_WINDOW_MS / 1000))
-
-    const tick = setInterval(() => {
-      const left = Math.max(0, Math.ceil((deadlineRef.current - Date.now()) / 1000))
-      setSecondsLeft(left)
-    }, 250)
-
-    const timeout = setTimeout(() => commit("timeout"), UNDO_WINDOW_MS)
-    return () => {
-      clearInterval(tick)
-      clearTimeout(timeout)
-    }
-  }, [isPending, commit])
-
-  // Swipe-away while pending cancels the win — accidental exits must not save (ADHD forgiveness).
-  useEffect(
-    () => () => {
-      if (pendingRef.current && !committedRef.current) {
-        pendingRef.current = false
-      }
-    },
-    [],
-  )
-
-  const claim = () => {
-    if (committedRef.current || pendingRef.current) return
-    pendingRef.current = true
-    setIsPending(true)
-  }
-
-  const undo = () => {
-    pendingRef.current = false
-    setIsPending(false)
-    setSecondsLeft(0)
-  }
-
-  return { isPending, secondsLeft, claim, undo, commit }
 }

@@ -18,6 +18,11 @@ describe("taskMeta", () => {
     expect(taskMeta(task)).toBe("Health · Low energy")
     expect(taskMeta(Object.assign({}, task, { estimatedMinutes: 15 }))).toBe("Health · Low energy")
   })
+
+  test("drops an empty area so a stray dash is not left behind", () => {
+    expect(taskMeta(Object.assign({}, task, { category: "" }))).toBe("Low energy")
+    expect(taskMeta(Object.assign({}, task, { category: "  " }))).toBe("Low energy")
+  })
 })
 
 describe("compactTaskMeta", () => {

@@ -1,9 +1,10 @@
 import type { MicroTask } from "../../services/api"
+import { joinMeta } from "../../src/shared/utils/meta"
 import { distinctFirstStep } from "../../utils/first-step"
 import { ENERGY_LABEL, ENERGY_SHORT } from "./consts"
 
 export function taskMeta(task: MicroTask): string {
-  return `${task.category} · ${ENERGY_LABEL[task.energyLevel]}`
+  return joinMeta([task.category, ENERGY_LABEL[task.energyLevel]])
 }
 
 // For accessibility text sizes, where the area would wrap the meta line onto several lines.

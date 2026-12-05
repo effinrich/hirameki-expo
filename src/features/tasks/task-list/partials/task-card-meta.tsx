@@ -20,38 +20,41 @@ export const TaskCardMeta: React.FC<TaskCardMetaProps> = ({
   onTogglePriority,
 }) => {
   const currentPriority = task.priority || "medium"
-  const dot = (
-    <span aria-hidden="true" className="text-neutral-700">
-      {" · "}
-    </span>
-  )
+  const parts = [
+    <TaskCardCategoryMenu
+      key="category"
+      task={task}
+      isOpen={isCategoryMenuOpen}
+      onToggle={onToggleCategoryMenu}
+      onSelectCategory={onSelectCategory}
+    />,
+    !task.completed ? (
+      <button
+        key="priority"
+        type="button"
+        onClick={onTogglePriority}
+        className={`hover:underline transition-colors ${priorityStyles[currentPriority].text}`}
+      >
+        {priorityStyles[currentPriority].label}
+      </button>
+    ) : null,
+    <span key="energy" className={`capitalize ${energyColors[task.energyLevel]}`}>
+      {task.energyLevel} energy
+    </span>,
+  ].filter((part) => part != null)
 
   return (
     <div className="flex flex-wrap items-center gap-x-2 text-sm text-neutral-500">
-      <TaskCardCategoryMenu
-        task={task}
-        isOpen={isCategoryMenuOpen}
-        onToggle={onToggleCategoryMenu}
-        onSelectCategory={onSelectCategory}
-      />
-
-      {!task.completed && (
-        <>
-          {dot}
-          <button
-            type="button"
-            onClick={onTogglePriority}
-            className={`hover:underline transition-colors ${priorityStyles[currentPriority].text}`}
-          >
-            {priorityStyles[currentPriority].label}
-          </button>
-        </>
-      )}
-
-      {dot}
-      <span className={`capitalize ${energyColors[task.energyLevel]}`}>
-        {task.energyLevel} energy
-      </span>
+      {parts.map((part, index) => (
+        <React.Fragment key={index}>
+          {index > 0 ? (
+            <span aria-hidden="true" className="text-neutral-700">
+              {" · "}
+            </span>
+          ) : null}
+          {part}
+        </React.Fragment>
+      ))}
     </div>
   )
 }

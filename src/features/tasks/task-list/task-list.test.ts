@@ -1,7 +1,13 @@
 import { describe, expect, mock, test } from "bun:test"
 
 import { MicroTask } from "../../../types"
-import { filterTasks, resolveSortOption, runCompleteTaskRow, sortTasks } from "./utils"
+import {
+  categoryMenuLabel,
+  filterTasks,
+  resolveSortOption,
+  runCompleteTaskRow,
+  sortTasks,
+} from "./utils"
 
 function task(overrides: Partial<MicroTask> & { id: string }): MicroTask {
   return {
@@ -115,6 +121,18 @@ describe("resolveSortOption", () => {
   test("maps leftover time-asc state to the default energy sort", () => {
     expect(resolveSortOption("time-asc")).toBe("energy-asc")
     expect(resolveSortOption("energy-desc")).toBe("energy-desc")
+  })
+})
+
+describe("categoryMenuLabel", () => {
+  test("keeps a real area name", () => {
+    expect(categoryMenuLabel("Health")).toBe("Health")
+  })
+
+  test("uses a nonempty placeholder when the area is missing", () => {
+    expect(categoryMenuLabel("")).toBe("Area")
+    expect(categoryMenuLabel("  ")).toBe("Area")
+    expect(categoryMenuLabel(undefined)).toBe("Area")
   })
 })
 

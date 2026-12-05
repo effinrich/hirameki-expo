@@ -3,8 +3,9 @@ import React, { useEffect, useRef, useState } from "react"
 
 import { ambientEngine } from "../../../services/ambient"
 import { soundService } from "../../../services/sound"
+import { celebrateIfAllowed } from "../../../shared/utils/celebrate"
+import { clampFocusSeconds } from "../../../shared/utils/focus-minutes"
 import { AmbientSoundType, MicroTask } from "../../../types"
-import { useClaimUndo } from "../use-claim-undo"
 import { FOCUS_COMPLETE_CONFETTI } from "./consts"
 import { getTaskFocusSeconds } from "./utils"
 
@@ -62,7 +63,8 @@ function useFocusTimer(isOpen: boolean) {
     hasStarted,
     start,
     toggleRunning: () => setIsRunning((prev) => !prev),
-    addMinutes: (mins: number) => setSecondsRemaining((prev) => prev + mins * 60),
+    addMinutes: (mins: number) =>
+      setSecondsRemaining((prev) => clampFocusSeconds(prev + mins * 60)),
     resetTimer,
   }
 }
@@ -96,30 +98,17 @@ function useAmbientSound(isOpen: boolean) {
 export function useFocusSession({ task, isOpen, onCompleteTask, onClose }: FocusSessionOptions) {
   const timer = useFocusTimer(isOpen)
   const ambient = useAmbientSound(isOpen)
-  const resumeAfterUndoRef = useRef(false)
 
-  const claimUndo = useClaimUndo(() => {
+  const claim = () => {
+    timer.setIsRunning(false)
+    soundService.playCompletionChime()
+    void celebrateIfAllowed(() => confetti(FOCUS_COMPLETE_CONFETTI))
     ambientEngine.stop()
     onCompleteTask(task.id)
     onClose()
-  })
-
-  const claim = () => {
-    resumeAfterUndoRef.current = timer.isRunning
-    timer.setIsRunning(false)
-    soundService.playCompletionChime()
-    void confetti(FOCUS_COMPLETE_CONFETTI)
-    claimUndo.claim()
   }
 
-  const undoClaim = () => {
-    claimUndo.undo()
-    if (resumeAfterUndoRef.current) timer.setIsRunning(true)
-  }
-
-  // Leave never surprise-saves a pending win (same ADHD forgiveness rule as native).
   const leave = () => {
-    if (claimUndo.isPending) claimUndo.undo()
     ambientEngine.stop()
     onClose()
   }
@@ -127,9 +116,7 @@ export function useFocusSession({ task, isOpen, onCompleteTask, onClose }: Focus
   return {
     ...timer,
     ...ambient,
-    isClaimPending: claimUndo.isPending,
     claim,
-    undoClaim,
     leave,
   }
 }

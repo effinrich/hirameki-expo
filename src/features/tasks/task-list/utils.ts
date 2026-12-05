@@ -16,6 +16,11 @@ export function resolveSortOption(value: unknown): SortOption {
   return matchLiteral(value, SORT_OPTION_IDS) ?? "energy-asc"
 }
 
+export function categoryMenuLabel(category: string | undefined): string {
+  const trimmed = category?.trim() ?? ""
+  return trimmed || "Area"
+}
+
 function comparePriorityDesc(a: MicroTask, b: MicroTask): number {
   return priorityValues[b.priority || "medium"] - priorityValues[a.priority || "medium"]
 }

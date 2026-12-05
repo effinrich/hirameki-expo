@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react"
 
+import { hasEnoughDumpText } from "../../../shared/utils/dump-text"
 import { useBrainDump, useBrainDumpShortcuts } from "./hooks"
 import { BrainDumpAreaFilter } from "./partials/brain-dump-area-filter"
 import { BrainDumpAudioStatus } from "./partials/brain-dump-audio-status"
@@ -104,7 +105,7 @@ export const BrainDumpInput: React.FC<BrainDumpInputProps> = ({
           wordCount={countWords(dump.text)}
           isRecording={isRecording}
           isLoading={isLoading}
-          canSubmit={!!dump.text.trim() && !isLoading}
+          canSubmit={hasEnoughDumpText(dump.text) && !isLoading}
           canUseAi={canUseAi}
         />
       </form>
