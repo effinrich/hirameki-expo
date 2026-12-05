@@ -1,8 +1,8 @@
+import { useEffect, useState } from "react"
 import * as AppleAuthentication from "expo-apple-authentication"
 import * as Google from "expo-auth-session/providers/google"
 import * as WebBrowser from "expo-web-browser"
 import { User, onAuthStateChanged } from "firebase/auth"
-import { useEffect, useState } from "react"
 import { Platform } from "react-native"
 
 import {
@@ -17,6 +17,7 @@ import {
   signOutUser,
 } from "../services/firebase"
 import { logWarn } from "../src/shared/utils/logger"
+
 import {
   googleAndroidClientId,
   googleIosClientId,

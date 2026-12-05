@@ -1,5 +1,5 @@
-import { useRouter } from "expo-router"
 import React, { useRef } from "react"
+import { useRouter } from "expo-router"
 import { ScrollView, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
@@ -7,6 +7,7 @@ import { AppleSignInButton } from "../../components/apple-sign-in-button/apple-s
 import { Button } from "../../components/button/button"
 import { useAppState } from "../../hooks/app-context"
 import { ArrowRight } from "../../theme/icons"
+
 import { PAGES } from "./consts"
 import { useOnboardingPager } from "./hooks"
 import { OnboardingDots } from "./partials/onboarding-dots"

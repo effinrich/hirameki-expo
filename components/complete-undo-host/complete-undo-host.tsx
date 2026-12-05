@@ -1,8 +1,9 @@
 import React from "react"
 
-import { useAppState } from "../../hooks/app-context"
 import { ConfettiBurst } from "../confetti-burst/confetti-burst"
 import { UndoToast } from "../undo-toast/undo-toast"
+
+import { useAppState } from "../../hooks/app-context"
 
 export function CompleteUndoHost() {
   const { completePending, undoComplete, dismissComplete } = useAppState()

@@ -1,5 +1,7 @@
-import type { MicroTask } from "../../types"
 import { JSON_BODY_MAX_BYTES } from "../consts/ai"
+
+import type { MicroTask } from "../../types"
+
 import { parseSpoons } from "./spoons"
 
 type UnstickTask = Pick<MicroTask, "id" | "title" | "spoons">

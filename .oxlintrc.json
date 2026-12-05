@@ -29,7 +29,6 @@
     "react/jsx-key": "error",
     "react/no-array-index-key": "off",
     "react/react-in-jsx-scope": "off",
-    "sort-imports": ["error", { "allowSeparatedGroups": true }],
     "import/default": "off",
     "import/no-named-as-default-member": "off",
     "import/no-named-as-default": "off",

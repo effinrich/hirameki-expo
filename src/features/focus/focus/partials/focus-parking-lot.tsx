@@ -1,8 +1,9 @@
-import { Trash2 } from "lucide-react"
 import React from "react"
+import { Trash2 } from "lucide-react"
+
+import { FOCUS_RING, PARKING_LOT_LABEL } from "../consts"
 
 import { ParkingLotItem } from "../../../../types"
-import { FOCUS_RING, PARKING_LOT_LABEL } from "../consts"
 
 interface FocusParkingLotProps {
   id: string

@@ -1,5 +1,6 @@
-import { MicroTask } from "../../types"
 import { NewTaskInput } from "../types/task"
+
+import { MicroTask } from "../../types"
 
 export function toggleTaskCompleted(task: MicroTask): MicroTask {
   return {

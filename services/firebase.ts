@@ -16,6 +16,7 @@ import { Platform } from "react-native"
 
 import firebaseConfig from "../firebase-applet-config.json"
 import { logWarn } from "../src/shared/utils/logger"
+
 import { appleFirebaseCredential } from "./apple-oauth"
 
 const app = initializeApp(firebaseConfig)

@@ -1,7 +1,8 @@
 import { useCallback, useRef, useState } from "react"
 
-import { apiTranscribeAudio } from "../../services/api"
 import { logError } from "../utils/logger"
+
+import { apiTranscribeAudio } from "../../services/api"
 
 interface UseAudioRecorderOptions {
   onTranscription: (text: string) => void

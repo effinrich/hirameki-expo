@@ -29,17 +29,13 @@ function generateText(result: { text?: string }): string {
 
 function isTransient(err: unknown): boolean {
   const message =
-    err && typeof err === "object" && "message" in err
-      ? String((err).message)
-      : String(err)
+    err && typeof err === "object" && "message" in err ? String(err.message) : String(err)
   return /\b429\b|\b503\b|rate limit|high demand|UNAVAILABLE|timed? ?out|timeout/i.test(message)
 }
 
 function clientError(err: unknown): { status: number; details: string } {
   const message =
-    err && typeof err === "object" && "message" in err
-      ? String((err).message)
-      : String(err)
+    err && typeof err === "object" && "message" in err ? String(err.message) : String(err)
   if (/\b429\b|rate limit/i.test(message)) {
     return {
       status: 429,

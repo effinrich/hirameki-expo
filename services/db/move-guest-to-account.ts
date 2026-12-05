@@ -1,4 +1,5 @@
 import { db } from "../firebase"
+
 import { guestParkingLotCollection } from "./guest-parking-lot-collection"
 import { guestTasksCollection } from "./guest-tasks-collection"
 import { importLegacyGuestData } from "./legacy-guest-data"

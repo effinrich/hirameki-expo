@@ -1,6 +1,6 @@
+import React from "react"
 import { Stack } from "expo-router"
 import { User as FirebaseUser } from "firebase/auth"
-import React from "react"
 import { Alert, Pressable, Text, View } from "react-native"
 
 import { HeaderToolbarButton } from "../../../components/header-toolbar-button/header-toolbar-button"

@@ -1,4 +1,5 @@
 import type { MicroTask } from "../types"
+
 import type { ActiveView, WorkspacePanes } from "./types"
 
 export function countActive(tasks: MicroTask[]): number {

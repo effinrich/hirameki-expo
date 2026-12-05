@@ -1,6 +1,9 @@
 import React, { ComponentRef, RefObject } from "react"
 import { Text, TextInput, View } from "react-native"
 
+import { UntangleStatus } from "../types"
+import { composerBanner } from "../utils"
+
 import { AppleSignInButton } from "../../../components/apple-sign-in-button/apple-sign-in-button"
 import { Button } from "../../../components/button/button"
 import { StatusBanner } from "../../../components/status-banner/status-banner"
@@ -8,8 +11,6 @@ import { TextField } from "../../../components/text-field/text-field"
 import { useAccessibleAnnouncement } from "../../../hooks/use-accessible-announcement"
 import { useStackedLayout } from "../../../hooks/use-stacked-layout"
 import { Mic, Sparkles, Square } from "../../../theme/icons"
-import { UntangleStatus } from "../types"
-import { composerBanner } from "../utils"
 
 interface MainComposerProps {
   inputRef: RefObject<ComponentRef<typeof TextInput> | null>

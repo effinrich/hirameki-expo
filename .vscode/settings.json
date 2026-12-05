@@ -2,15 +2,15 @@
   "editor.codeActionsOnSave": {
     "source.addMissingImports": "explicit",
     "oxc.removeUnusedImports": "explicit",
-    "source.format.oxc": "always", // run formatter first
-    "source.fixAll.oxc": "always" // run lint fixes after
+    "source.format.oxc": "always",
+    "source.fixAll.oxc": "always"
   },
   "editor.defaultFormatter": "oxc.oxc-vscode",
   "oxc.enable.oxfmt": true,
   "oxc.enable.oxlint": true,
   "editor.lightbulb.enabled": "onCode",
   "editor.formatOnPaste": true,
-  "editor.formatOnSave": true,
+  "editor.formatOnSave": false,
   "editor.insertSpaces": true,
   "editor.tabSize": 2,
   "files.trimTrailingWhitespace": true,
@@ -28,10 +28,19 @@
   "[jsonc]": {
     "editor.defaultFormatter": "oxc.oxc-vscode"
   },
+  "[javascript]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[javascriptreact]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
   "[typescriptreact]": {
     "editor.defaultFormatter": "oxc.oxc-vscode"
   },
   "[json]": {
-    "editor.defaultFormatter": "estvosantana32.oxc-vscode"
+    "editor.defaultFormatter": "oxc.oxc-vscode"
   }
 }

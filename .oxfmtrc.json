@@ -10,7 +10,41 @@
   "bracketSpacing": true,
   "arrowParens": "always",
   "endOfLine": "lf",
-  "sortImports": false,
+  "sortImports": {
+    "newlinesBetween": false,
+    "sortSideEffects": true,
+    "customGroups": [
+      {
+        "groupName": "react",
+        "elementNamePattern": ["react", "react-dom", "react/**", "react-dom/**"]
+      },
+      {
+        "groupName": "css",
+        "elementNamePattern": ["**/*.css", "**/*.scss", "**/*.sass"]
+      },
+      {
+        "groupName": "parent-2",
+        "elementNamePattern": ["../../**"]
+      },
+      {
+        "groupName": "parent-1",
+        "elementNamePattern": ["../**"]
+      }
+    ],
+    "groups": [
+      "react",
+      ["builtin", "external"],
+      { "newlinesBetween": true },
+      "parent-1",
+      { "newlinesBetween": true },
+      "parent-2",
+      { "newlinesBetween": true },
+      ["internal", "subpath", "sibling", "index", "parent"],
+      { "newlinesBetween": true },
+      ["css", "side_effect_style", "style", "side_effect"],
+      "unknown"
+    ]
+  },
   "ignorePatterns": [
     "node_modules",
     "dist",

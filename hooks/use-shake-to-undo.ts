@@ -1,13 +1,9 @@
-import { Accelerometer } from "expo-sensors"
 import { useEffect, useRef } from "react"
+import { Accelerometer } from "expo-sensors"
 import { Platform } from "react-native"
 
 import { logWarn } from "../src/shared/utils/logger"
-import {
-  SHAKE_UPDATE_INTERVAL_MS,
-  isShakeSample,
-  shouldEmitShake,
-} from "../src/shared/utils/shake"
+import { SHAKE_UPDATE_INTERVAL_MS, isShakeSample, shouldEmitShake } from "../src/shared/utils/shake"
 
 // Native-only. Web is a no-op so the same hook can sit in the app shell.
 export function useShakeToUndo(onShake: () => void) {

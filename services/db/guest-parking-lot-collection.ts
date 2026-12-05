@@ -1,8 +1,9 @@
-import "./polyfills"
 import { createCollection, localStorageCollectionOptions } from "@tanstack/db"
 
 import { STORAGE_KEYS, deviceStorage, noStorageEvents } from "./storage"
 import type { ParkedThought } from "./types"
+
+import "./polyfills"
 
 export const guestParkingLotCollection = createCollection(
   localStorageCollectionOptions<ParkedThought, string>({

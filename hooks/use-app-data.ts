@@ -1,11 +1,10 @@
+import { useEffect, useState } from "react"
 import type { Collection } from "@tanstack/db"
 import type { OfflineExecutor } from "@tanstack/offline-transactions"
 import { randomUUID } from "expo-crypto"
 import type { User } from "firebase/auth"
-import { useEffect, useState } from "react"
 
 import type { MicroTask } from "../services/api"
-import { SpoonCount, spoonsFields } from "../src/shared/utils/spoons"
 import { guestParkingLotCollection } from "../services/db/guest-parking-lot-collection"
 import { ensureGuestSeeded, guestTasksCollection } from "../services/db/guest-tasks-collection"
 import { importLegacyGuestData } from "../services/db/legacy-guest-data"
@@ -16,6 +15,7 @@ import type { ParkedThought } from "../services/db/types"
 import { createUserParkingLotCollection } from "../services/db/user-parking-lot-collection"
 import { createUserTasksCollection } from "../services/db/user-tasks-collection"
 import { logWarn } from "../src/shared/utils/logger"
+import { SpoonCount, spoonsFields } from "../src/shared/utils/spoons"
 
 export interface DataCollections {
   tasks: Collection<MicroTask, string>

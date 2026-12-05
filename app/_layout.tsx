@@ -1,7 +1,7 @@
+import React from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import * as SplashScreen from "expo-splash-screen"
 import { StatusBar } from "expo-status-bar"
-import React from "react"
 import { LogBox } from "react-native"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 

@@ -1,5 +1,5 @@
-import type { LucideIcon } from "lucide-react-native"
 import React from "react"
+import type { LucideIcon } from "lucide-react-native"
 import { Pressable } from "react-native"
 
 import colors from "../../theme/colors"

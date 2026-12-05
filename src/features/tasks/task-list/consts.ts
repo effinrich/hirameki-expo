@@ -1,6 +1,7 @@
 import confetti from "canvas-confetti"
 
 import { PriorityLevel } from "../../../types"
+
 import { SortOptionConfig } from "./types"
 
 export const FILTER_TABS = ["all", "quick-wins", "low-energy", "high-focus", "completed"] as const

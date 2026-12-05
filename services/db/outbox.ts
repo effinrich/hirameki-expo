@@ -1,14 +1,16 @@
-import "./polyfills"
 import { type OfflineExecutor, startOfflineExecutor } from "@tanstack/offline-transactions"
 import { ReactNativeOnlineDetector } from "@tanstack/offline-transactions/dist/cjs/connectivity/ReactNativeOnlineDetector.cjs"
 
 import { db } from "../firebase"
+
 import { fromParkingDoc, fromTaskDoc, toParkingDoc, toTaskDoc } from "./doc-shapes"
 import { firestoreMutationFn } from "./firestore-writer"
 import { singleContextLeader } from "./single-context-leader"
 import { prefixedStorageAdapter, userKey } from "./storage"
 import type { UserParkingLotCollection } from "./user-parking-lot-collection"
 import type { UserTasksCollection } from "./user-tasks-collection"
+
+import "./polyfills"
 
 export const FIRESTORE_WRITE = "firestoreWrite"
 

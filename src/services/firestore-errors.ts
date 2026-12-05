@@ -1,4 +1,5 @@
 import { logError } from "../shared/utils/logger"
+
 import { auth } from "./firebase"
 
 // Error handling types and function required by Firebase Integration Skill

@@ -1,13 +1,14 @@
 import React, { useRef, useState } from "react"
 
 import { hasEnoughDumpText } from "../../../shared/utils/dump-text"
+
 import { useBrainDump, useBrainDumpShortcuts } from "./hooks"
 import { BrainDumpAreaFilter } from "./partials/brain-dump-area-filter"
 import { BrainDumpAudioStatus } from "./partials/brain-dump-audio-status"
-import { BrainDumpSpoonsControl } from "./partials/brain-dump-spoons-control"
 import { BrainDumpFooter } from "./partials/brain-dump-footer"
 import { BrainDumpHeader } from "./partials/brain-dump-header"
 import { BrainDumpSparks } from "./partials/brain-dump-sparks"
+import { BrainDumpSpoonsControl } from "./partials/brain-dump-spoons-control"
 import { BrainDumpVoiceButton } from "./partials/brain-dump-voice-button"
 import { BrainDumpInputProps } from "./types"
 import { countWords } from "./utils"

@@ -1,6 +1,6 @@
+import React from "react"
 import { Slot } from "expo-router"
 import Head from "expo-router/head"
-import React from "react"
 
 import "../global.css"
 

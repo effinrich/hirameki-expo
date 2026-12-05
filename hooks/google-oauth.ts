@@ -3,6 +3,7 @@ import { Platform } from "react-native"
 
 import firebaseConfig from "../firebase-applet-config.json"
 import { logWarn } from "../src/shared/utils/logger"
+
 import { googleSignInBlockerCopy, warnGoogleSignInSetupDetail } from "./google-sign-in-blocker"
 
 /** Web OAuth client from Firebase / Google Cloud (works with Firebase Auth id tokens). */
