@@ -2,8 +2,6 @@ import React from "react"
 import { Text, View } from "react-native"
 
 import { Button } from "../../../components/button/button"
-import colors from "../../../theme/colors"
-import { ListTodo } from "../../../theme/icons"
 
 interface MainEmptyStateProps {
   onTryExample: () => void
@@ -11,14 +9,12 @@ interface MainEmptyStateProps {
 
 export function MainEmptyState({ onTryExample }: MainEmptyStateProps) {
   return (
-    <View className="items-center gap-3 px-4 py-8 rounded-2xl border border-dashed border-border-control">
-      <ListTodo size={40} color={colors["accent-text"]} accessible={false} />
+    <View className="items-center gap-3 px-4 py-8">
       <Text className="text-body font-semibold text-text-primary text-center">
         Nothing on your plate yet
       </Text>
       <Text className="text-subhead text-text-secondary text-center">
-        Write or say what’s swirling around. Hira breaks it into steps you can start in under 2
-        minutes.
+        Write or say what’s swirling around. Hira breaks it into steps you can start.
       </Text>
       <Button
         label="Try an example"

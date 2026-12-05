@@ -14,3 +14,19 @@ describe("Unstick Apple sign-in", () => {
     expect(source).not.toContain("Google account")
   })
 })
+
+describe("Unstick copy", () => {
+  test("does not label the spark with a duration", () => {
+    expect(source).not.toContain("2-minute")
+    expect(source).not.toContain("2 minutes")
+  })
+})
+
+describe("Unstick close control", () => {
+  test("uses a system toolbar close item instead of a ghost text button", () => {
+    expect(source).toContain("HeaderToolbarButton")
+    expect(source).toContain('iosIcon="xmark"')
+    expect(source).toContain('accessibilityLabel="Close"')
+    expect(source).not.toContain('label="Close"')
+  })
+})

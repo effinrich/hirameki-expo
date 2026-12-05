@@ -25,7 +25,7 @@ const sampleTask: MicroTask = {
   id: "task_rules_1",
   title: "Reply to Jordan",
   firstPhysicalStep: "Open the email",
-  estimatedMinutes: 10,
+  spoons: 1,
   energyLevel: "low",
   category: "Work",
   priority: "high",
@@ -42,7 +42,7 @@ function webTaskDoc(task: MicroTask, userId: string): DocumentData {
     userId,
     title: task.title.slice(0, 300),
     firstPhysicalStep: task.firstPhysicalStep.slice(0, 500),
-    estimatedMinutes: task.estimatedMinutes || 5,
+    spoons: task.spoons ?? 2,
     energyLevel: task.energyLevel || "medium",
     category: task.category || "Personal",
     priority: task.priority || "medium",
@@ -149,6 +149,7 @@ describe.skipIf(!EMULATOR)("tasks", () => {
     const ref = taskRef(alice, alice.uid, "limits")
     await expect(setDoc(ref, { ...base, title: "x".repeat(301) })).rejects.toThrow()
     await expect(setDoc(ref, { ...base, energyLevel: "nuclear" })).rejects.toThrow()
+    await expect(setDoc(ref, { ...base, spoons: 9 })).rejects.toThrow()
     const substeps = Array.from({ length: 51 }, (_, i) => ({
       id: `s${i}`,
       text: "t",

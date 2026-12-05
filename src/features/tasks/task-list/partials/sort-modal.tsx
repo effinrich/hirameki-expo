@@ -31,7 +31,7 @@ export const SortModal: React.FC<SortModalProps> = ({ sortBy, onSelectSort, onCl
               Sort
             </h2>
             <p className="mt-1 text-sm text-neutral-500">
-              Pick the order that matches the energy you have.
+              Pick the order that matches the spoons you have.
             </p>
           </div>
           <button

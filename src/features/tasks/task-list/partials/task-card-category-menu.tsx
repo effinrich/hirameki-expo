@@ -3,6 +3,7 @@ import React from "react"
 
 import { DEFAULT_CATEGORIES, getCategoryStyle } from "../../../../data/categories"
 import { MicroTask } from "../../../../types"
+import { categoryMenuLabel } from "../utils"
 
 interface TaskCardCategoryMenuProps {
   task: MicroTask
@@ -32,7 +33,7 @@ export const TaskCardCategoryMenu: React.FC<TaskCardCategoryMenuProps> = ({
           className="w-2 h-2 rounded-full shrink-0"
           style={{ backgroundColor: categoryStyle.color }}
         />
-        <span>{task.category}</span>
+        <span>{categoryMenuLabel(task.category)}</span>
         <ChevronDown className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
       </button>
 

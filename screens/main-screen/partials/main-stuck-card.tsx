@@ -14,14 +14,14 @@ export function MainStuckCard({ onPress }: MainStuckCardProps) {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel="Stuck? Let Hira pick your easiest step"
-      className="min-h-cta flex-row items-center gap-3 p-4 rounded-2xl bg-accent-muted border border-accent active:opacity-80"
+      className="min-h-cta flex-row items-center gap-3 p-4 rounded-2xl bg-surface active:opacity-80"
     >
       <Zap size={22} color={colors["accent-text"]} accessible={false} />
       <View className="flex-1">
-        <Text className="text-callout font-semibold text-text-primary">Stuck?</Text>
-        <Text className="text-subhead text-accent-text">Let Hira pick your easiest step</Text>
+        <Text className="text-body font-semibold text-text-primary">Stuck?</Text>
+        <Text className="text-subhead text-text-secondary">Let Hira pick your easiest step</Text>
       </View>
-      <ChevronRight size={20} color={colors["accent-text"]} accessible={false} />
+      <ChevronRight size={20} color={colors["text-secondary"]} accessible={false} />
     </Pressable>
   )
 }

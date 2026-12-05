@@ -45,7 +45,7 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, `ap
   - `src/web-app/app.tsx`: Central coordinator for the view, Google Auth state, and modal triggers. Task and parking-lot sync (Firestore with guest local storage fallback) lives in `src/shared/hooks/use-tasks.ts` and `src/shared/hooks/use-parking-lot.ts`.
   - `src/features/braindump/brain-dump-input/brain-dump-input.tsx`: Input pad with voice dictation via `src/shared/hooks/use-audio-recorder.ts` and template sparks.
   - `src/features/tasks/task-list/task-list.tsx`: Micro-task list featuring:
-    - **Mental State & Energy Sort Bar**: Sort options (`energy-asc`, `energy-desc`, `time-asc`, `priority-desc`, `newest`).
+    - **Mental State & Energy Sort Bar**: Sort options (`energy-asc`, `energy-desc`, `priority-desc`, `newest`).
     - **Priority Area Filter Strip**: Work, Personal, Health, Finance, Errands, Creative.
     - **Quick Add Form & Markdown Exporter**.
   - `src/features/tasks/task-list/partials/task-card.tsx`: Task component rendering physical first step banner, priority badges, category dropdown, and one-click focus launcher.

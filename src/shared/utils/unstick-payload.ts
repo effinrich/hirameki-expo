@@ -1,7 +1,8 @@
 import type { MicroTask } from "../../types"
 import { JSON_BODY_MAX_BYTES } from "../consts/ai"
+import { parseSpoons } from "./spoons"
 
-type UnstickTask = Pick<MicroTask, "id" | "title" | "estimatedMinutes" | "energyLevel">
+type UnstickTask = Pick<MicroTask, "id" | "title" | "spoons">
 
 function utf8ByteLength(value: string): number {
   let byteLength = 0
@@ -23,7 +24,7 @@ function utf8ByteLength(value: string): number {
 }
 
 export function createUnstickPayload(
-  tasks: Array<Pick<MicroTask, "id" | "title" | "estimatedMinutes" | "energyLevel">>,
+  tasks: Array<Pick<MicroTask, "id" | "title"> & { spoons?: unknown; energyLevel?: unknown }>,
   currentMood: string,
 ) {
   const candidates: UnstickTask[] = []
@@ -31,8 +32,7 @@ export function createUnstickPayload(
     const candidate = {
       id: task.id,
       title: task.title,
-      estimatedMinutes: task.estimatedMinutes,
-      energyLevel: task.energyLevel,
+      spoons: parseSpoons(task),
     }
     const body = JSON.stringify({ tasks: [...candidates, candidate], currentMood })
     if (utf8ByteLength(body) <= JSON_BODY_MAX_BYTES) {

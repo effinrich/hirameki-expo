@@ -3,18 +3,21 @@ import { Pressable, Text, View } from "react-native"
 
 import { useStackedLayout } from "../../hooks/use-stacked-layout"
 import { MicroTask } from "../../services/api"
+import { SpoonCount } from "../../src/shared/utils/spoons"
 import colors from "../../theme/colors"
 import { ChevronRight } from "../../theme/icons"
 import { distinctFirstStep } from "../../utils/first-step"
 import * as Haptics from "../../utils/haptics"
-import { ENERGY_DOT, STACKED_TITLE_LINES } from "./consts"
+import { STACKED_TITLE_LINES } from "./consts"
 import { SwipeToDelete } from "./partials/swipe-to-delete"
 import { TaskCheckbox } from "./partials/task-checkbox"
-import { cardAccessibilityLabel, compactTaskMeta, taskMeta } from "./utils"
+import { TaskSpoons } from "./partials/task-spoons"
+import { cardAccessibilityLabel } from "./utils"
 
 interface TaskCardMobileProps {
   task: MicroTask
   onSetCompleted: (id: string, completed: boolean) => void
+  onSetSpoons: (id: string, spoons: SpoonCount) => void
   onStartFocus: (task: MicroTask) => void
   onDelete: (task: MicroTask) => void
 }
@@ -24,6 +27,7 @@ const DELETE_ACTION = [{ name: "delete", label: "Delete" }]
 export function TaskCardMobile({
   task,
   onSetCompleted,
+  onSetSpoons,
   onStartFocus,
   onDelete,
 }: TaskCardMobileProps) {
@@ -47,19 +51,24 @@ export function TaskCardMobile({
     onStartFocus(task)
   }
 
+  const setSpoons = (spoons: SpoonCount) => {
+    void Haptics.selectionAsync()
+    onSetSpoons(task.id, spoons)
+  }
+
+  const spoons = !task.completed ? (
+    <TaskSpoons value={task.spoons} energyLevel={task.energyLevel} onChange={setSpoons} />
+  ) : null
+
   const meta = (
-    <View className="flex-row items-center gap-2">
-      <View className={`w-2 h-2 rounded-full ${ENERGY_DOT[task.energyLevel]}`} />
-      <Text
-        numberOfLines={stacked ? 1 : undefined}
-        adjustsFontSizeToFit={stacked}
-        minimumFontScale={0.7}
-        className="text-footnote text-text-secondary shrink"
-        style={{ fontVariant: ["tabular-nums"] }}
-      >
-        {stacked ? compactTaskMeta(task) : taskMeta(task)}
-      </Text>
-    </View>
+    <Text
+      numberOfLines={stacked ? 1 : undefined}
+      adjustsFontSizeToFit={stacked}
+      minimumFontScale={0.7}
+      className="text-footnote text-text-secondary shrink"
+    >
+      {task.category}
+    </Text>
   )
 
   const checkbox = <TaskCheckbox title={task.title} checked={task.completed} onToggle={toggle} />
@@ -79,7 +88,7 @@ export function TaskCardMobile({
           {stacked ? null : meta}
           {firstStep ? (
             <Text className="text-subhead text-text-secondary" numberOfLines={2}>
-              <Text className="font-semibold text-accent-text">First step: </Text>
+              <Text className="font-semibold text-text-primary">First step: </Text>
               {firstStep}
             </Text>
           ) : null}
@@ -107,6 +116,7 @@ export function TaskCardMobile({
             >
               {meta}
             </View>
+            {spoons}
           </View>
         ) : (
           checkbox
@@ -123,18 +133,21 @@ export function TaskCardMobile({
             {details}
           </View>
         ) : (
-          <Pressable
-            onPress={startFocus}
-            accessibilityRole="button"
-            accessibilityLabel={cardAccessibilityLabel(task)}
-            accessibilityHint="Starts focus on this step"
-            accessibilityActions={DELETE_ACTION}
-            onAccessibilityAction={deleteNow}
-            className="flex-1 flex-row items-center gap-2 py-2.5 pr-1 active:opacity-70"
-          >
-            {details}
-            <ChevronRight size={20} color={colors["text-tertiary"]} accessible={false} />
-          </Pressable>
+          <View className="flex-1">
+            <Pressable
+              onPress={startFocus}
+              accessibilityRole="button"
+              accessibilityLabel={cardAccessibilityLabel(task)}
+              accessibilityHint="Starts focus on this step"
+              accessibilityActions={DELETE_ACTION}
+              onAccessibilityAction={deleteNow}
+              className="flex-row items-center gap-2 py-2.5 pr-1 active:opacity-70"
+            >
+              {details}
+              <ChevronRight size={20} color={colors["text-tertiary"]} accessible={false} />
+            </Pressable>
+            {stacked ? null : spoons}
+          </View>
         )}
       </View>
     </SwipeToDelete>

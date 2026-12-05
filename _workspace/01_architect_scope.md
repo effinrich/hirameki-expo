@@ -1,49 +1,25 @@
-﻿# Scope
-
-## Intent
-
-Redesign the Focus surface ("One Thing" modal on web, `/focus` screen on native) as a hybrid.
-
-- **Cocoon** before the session starts: the task title and first physical action (the spark) are the hero, with one obvious Start.
-- **Cockpit** once started: the timer, controls and ambient sound appear.
-
-Order of work: A (hierarchy), then B (quieter/distill), then C (harden/a11y). Fixes every priority issue from the Impeccable critique. design-taste-frontend is used only for its "Operate" guidance: subject-first hierarchy, one visual system, restrained motion, and the first physical action as the real subject. No marketing-page pipeline.
-
-### Locked constraints (implementer must cite the research in notes)
-
-1. **Hybrid phases.** Focus opens in cocoon. Nothing auto-runs: no timer tick, no focus-start sound, and on native no notification permission prompt. An explicit Start moves to cockpit. Once started, the screen stays in cockpit even when paused; `hasStarted` decides this, not `isRunning`. Reset stays in cockpit, paused at full duration. (CHI 2026 neurodivergent distraction blockers; FOQUS flexible Pomodoro: the timer is a start cue, not performance pressure.)
-2. **Spark elevated.** In cocoon the spark is the largest, highest-contrast element. The duration only appears inside the Start label (e.g. "Start 10-min sprint"). The big timer digits, +5 and reset do not render until started. In cockpit the spark stays first in reading order and the timer comes second. (AJST task-initiation assistive UI; Chalmers ADHD productivity thesis.)
-3. **Ambient after start.** Web only. Hidden in cocoon. In cockpit it sits behind a collapsed disclosure (closed by default, one toggle with `aria-expanded`). (FOQUS: split up controls; ASSETS 2025 contextual tasks.)
-4. **One parking lot name.** Every label, heading and toggle says **"Thought Parking Lot"** on both platforms; "Mental Parking Lot" and "Parking lot" are removed. On web the spark stays visible while the lot is open, including at a 375×667 viewport. (adhd.info Parking Lot; Mindboop.)
-5. **a11y.** Web: close button "Leave focus"; real modal dialog with focus trap/inert/Escape/restore. Native: same "Leave focus" wording.
-6. **Soft undo for Claim Dopamine.** `UNDO_WINDOW_MS = 5000`. Reward immediate; data write deferred. Undo cancels; leave during window commits once.
-7. **Restrained motion.** Confetti respects `prefers-reduced-motion`.
-
-### Decisions
-
-- Finish available in cocoon as quiet secondary under Start.
-- No backdrop-click close on web.
-- Timer zero: gentle status, no auto-close.
+﻿# Architect scope: instant finish, undo, shake, confetti, timer -5
 
 ## Surfaces
 
-- web: yes — src/features/focus/focus/**
-- native: yes — screens/focus/ (parity phases; no ambient)
-- api: no
-- data: no
+- **web**: task list complete, focus dialog complete, undo bar, brain-dump submit, focus timer, empty plan / task meta dashes
+- **native**: main list + focus complete, complete-undo toast, shake, confetti overlay, composer submit, focus timer, empty state / task meta dashes
+- **api**: none
+- **data**: complete still writes `completed` immediately; undo restores `completed: false`. No schema change.
 
-## Files
+## Shared vs parallel
 
-See architect response: web focus.tsx, hooks, types, utils, consts, partials + focus-start-cue, focus-finish; native hooks, focus.tsx, partials, consts.
+Web and native keep parallel trees. Shared pure logic lives in `src/shared/utils/` (`dump-text`, `complete-undo`, `shake`, `focus-minutes`, `meta`, web `celebrate`). Native shake/confetti host in `hooks/` + `components/`. JSON task contract unchanged.
 
 ## Acceptance
 
-lint 0 errors; tsc; feature validate; FocusProps unchanged; onCompleteTask once after undo window; browser cocoon→cockpit→undo flows; native Start defers notification prompt.
+1. Finish a step persists immediately. Undo toast/bar (few seconds, dismissible, no countdown text) restores it.
+2. Native shake undoes the latest mark-done via the same undo path. `expo-sensors` Accelerometer, subscribe/unsubscribe in an effect, no-op on web, threshold + debounce.
+3. Confetti on finish, restored from git history (`597e976` canvas-confetti options). Skip when reduce-motion is on.
+4. Focus timer has `-5 min`, clamped at 0, disabled when it would go below. No task time estimates.
+5. Break it down is disabled until `hasEnoughDumpText` (the same trim-not-empty rule as the old error). `accessibilityState.disabled` / `aria-disabled`.
+6. No stray ` · ` / dashed-frame fragments next to/under “Add a step yourself”.
 
-## Out of scope
+## Out
 
-PRODUCT.md init; marketing taste pipeline; native ambient; API/Firestore; app-level toast undo.
-
-## Open questions
-
-none
+Task duration fields, scheduling copy, delayed 5s commit, canvas-confetti on RN.

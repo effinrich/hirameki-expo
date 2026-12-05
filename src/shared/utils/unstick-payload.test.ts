@@ -9,7 +9,7 @@ describe("createUnstickPayload", () => {
       id: `task-${index}`,
       title: `🧠 Task ${index}`,
       estimatedMinutes: 5,
-      energyLevel: "low" as const,
+      spoons: 1 as const,
       firstPhysicalStep: "Open the relevant app",
       whyItMatters: "A long rationale ".repeat(100),
       substeps: [{ id: "substep", text: "Do a small step", completed: false }],
@@ -23,9 +23,9 @@ describe("createUnstickPayload", () => {
     expect(payload.tasks[0]).toEqual({
       id: "task-0",
       title: "🧠 Task 0",
-      estimatedMinutes: 5,
-      energyLevel: "low",
+      spoons: 1,
     })
+    expect(payload.tasks[0]).not.toHaveProperty("estimatedMinutes")
   })
 
   test("skips a candidate that cannot fit and still includes later small tasks", () => {
@@ -34,9 +34,9 @@ describe("createUnstickPayload", () => {
         id: "large",
         title: "x".repeat(JSON_BODY_MAX_BYTES),
         estimatedMinutes: 5,
-        energyLevel: "low" as const,
+        spoons: 1 as const,
       },
-      { id: "small", title: "Small task", estimatedMinutes: 5, energyLevel: "low" as const },
+      { id: "small", title: "Small task", estimatedMinutes: 5, spoons: 1 as const },
     ]
 
     expect(createUnstickPayload(tasks, "ready").tasks.map((task) => task.id)).toEqual(["small"])

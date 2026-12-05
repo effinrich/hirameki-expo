@@ -1,20 +1,28 @@
-# Implementer notes: api.test.ts auth stub
+# Implementer notes
 
-## Changed
+## Instant complete + undo
 
-- `src/services/api.test.ts`: `mock.module("./firebase", ...)` exports a fake `auth` whose `currentUser.getIdToken()` resolves `test-id-token` (plus empty `db` / `googleProvider`, same shape as `auth.test.ts`). The untangle test now also asserts `Authorization: Bearer test-id-token`.
-- Kept the `requestUrl` / `requestBody` / `stubFetch` helpers as they were.
+Removed `useClaimUndo` delayed commit. Finish now writes `setCompleted(id, true)` / `toggleComplete` immediately, then records an undo entry.
 
-## Not touched
+- Native: `useCompleteUndo` in AppProvider; toast + confetti hosted above the stack so a closed focus modal still undoes.
+- Web: `AppUndoBar` gained `kind: "complete" | "delete"`.
 
-- `src/services/api.ts`, `.oxlintrc.json`, and the product code.
+## Shake
 
-## Contracts
+`hooks/use-shake-to-undo.ts` uses `Accelerometer` from `expo-sensors` (`isAvailableAsync`, `setUpdateInterval`, `addListener`, `subscription.remove()`). No-op when `Platform.OS === "web"`. Threshold 2.2g, debounce 1.5s, 100ms samples.
 
-- None changed.
+## Confetti
 
-## Results seen locally
+Web keeps `canvas-confetti` options from `597e976` (task: 45/55/y 0.75; focus: 60/70/y 0.6), current palette, `disableForReducedMotion` plus `celebrateIfAllowed` (`matchMedia` / `AccessibilityInfo.isReduceMotionEnabled`). Native fires an overlay burst with the same 45-particle task options because canvas-confetti is DOM-only.
 
-- `bun test src/services/api.test.ts`: 7 pass, 0 fail.
-- `bun test src/services/auth.test.ts src/services/api.test.ts`: 11 pass, 0 fail.
-- `bunx oxlint src/services/api.test.ts` exit 0. `bunx tsc --noEmit` exit 0. `verify:gates` not run.
+## Timer -5
+
+`FOCUS_ADJUST_MINUTES` + `canAdjustFocusMinutes` / `clampFocusSeconds`. Buttons on web and native focus timers only.
+
+## Break it down
+
+`hasEnoughDumpText` is the single trim-not-empty check. Native composer button `disabled={!canSubmit}`; web footer already disabled, now uses the helper + `aria-disabled`.
+
+## Dash fragments
+
+Root causes: native empty-state `border-dashed` under “Add a step yourself”, web empty-plan dashed frame, and ` · ` separators around empty category strings. Empty state no longer uses a dashed frame or ListTodo badge. `joinMeta` drops blank parts; TaskCardMeta only emits dots between present parts.

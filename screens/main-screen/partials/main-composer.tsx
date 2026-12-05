@@ -16,7 +16,7 @@ interface MainComposerProps {
   text: string
   onChangeText: (text: string) => void
   status: UntangleStatus
-  emptyError: boolean
+  canSubmit: boolean
   isRecording: boolean
   isTranscribing: boolean
   onStartRecording: () => void
@@ -34,7 +34,7 @@ export function MainComposer({
   text,
   onChangeText,
   status,
-  emptyError,
+  canSubmit,
   isRecording,
   isTranscribing,
   onStartRecording,
@@ -53,12 +53,11 @@ export function MainComposer({
   useAccessibleAnnouncement(isRecording ? "Listening. Tap Stop when you're done." : "")
 
   return (
-    <View className="bg-surface rounded-2xl p-4 gap-4">
+    <View className="gap-3">
       <TextField
         ref={inputRef}
         label="What's on your mind?"
         helper="Dump everything, messy is fine. Hira turns it into small next steps."
-        error={emptyError ? "Type or speak a few thoughts first." : undefined}
         placeholder="Call dentist, renew insurance, finish slides…"
         value={text}
         onChangeText={onChangeText}
@@ -94,7 +93,7 @@ export function MainComposer({
           icon={Sparkles}
           size="lg"
           loading={untangling}
-          disabled={isRecording || isTranscribing}
+          disabled={!canSubmit || isRecording || isTranscribing}
           onPress={onSubmit}
           className={stacked ? "" : "flex-1"}
         />
@@ -107,6 +106,7 @@ export function MainComposer({
           ) : null}
           <StatusBanner
             tone={banner.tone}
+            compact={signInAction}
             title={banner.title}
             message={banner.message}
             actionLabel={

@@ -2,6 +2,10 @@ import React from "react"
 import { Text, View } from "react-native"
 
 import { Button } from "../../../components/button/button"
+import {
+  FOCUS_ADJUST_MINUTES,
+  canAdjustFocusMinutes,
+} from "../../../src/shared/utils/focus-minutes"
 import { Pause, Play } from "../../../theme/icons"
 import { formatTimer, spokenTime } from "../utils"
 
@@ -44,7 +48,7 @@ export function FocusTimer({
         >
           {formatTimer(Math.max(secondsRemaining, 0))}
         </Text>
-        <Text className="text-callout text-text-secondary" accessibilityLiveRegion="polite">
+        <Text className="text-subhead text-text-secondary" accessibilityLiveRegion="polite">
           {status}
         </Text>
         <View
@@ -62,23 +66,33 @@ export function FocusTimer({
       </View>
 
       {!timeUp ? (
-        <View className="flex-row gap-3">
+        <View className="gap-3">
           <Button
             label={isRunning ? "Pause" : "Resume"}
             icon={isRunning ? Pause : Play}
             variant="secondary"
             size="lg"
             onPress={onToggleRunning}
-            className="flex-1"
           />
-          <Button
-            label="+5 min"
-            variant="ghost"
-            size="lg"
-            onPress={() => onAddMinutes(5)}
-            accessibilityHint="Extends the sprint without pressure"
-            className="min-w-[96px]"
-          />
+          <View className="flex-row gap-3">
+            <Button
+              label={`-${FOCUS_ADJUST_MINUTES} min`}
+              variant="ghost"
+              size="lg"
+              disabled={!canAdjustFocusMinutes(secondsRemaining, -FOCUS_ADJUST_MINUTES)}
+              onPress={() => onAddMinutes(-FOCUS_ADJUST_MINUTES)}
+              accessibilityHint="Shortens the remaining sprint"
+              className="flex-1"
+            />
+            <Button
+              label={`+${FOCUS_ADJUST_MINUTES} min`}
+              variant="ghost"
+              size="lg"
+              onPress={() => onAddMinutes(FOCUS_ADJUST_MINUTES)}
+              accessibilityHint="Extends the remaining sprint"
+              className="flex-1"
+            />
+          </View>
         </View>
       ) : null}
     </View>

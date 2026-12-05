@@ -9,22 +9,19 @@ export const SORT_OPTIONS: Array<{
 }> = [
   {
     id: "energy-asc",
-    label: "Low energy first",
-    description: "Easiest steps on top when you're running low",
+    label: "Fewest spoons first",
+    description: "1-spoon steps on top",
   },
   {
     id: "energy-desc",
-    label: "High energy first",
-    description: "Big stuff on top while you're charged up",
-  },
-  {
-    id: "time-asc",
-    label: "Quickest first",
-    description: "Short wins to build momentum",
+    label: "Most spoons first",
+    description: "3-spoon steps on top",
   },
 ]
 
 export const ENERGY_ORDER = { low: 1, medium: 2, high: 3 }
+
+export const PRIORITY_ORDER = { high: 3, medium: 2, low: 1 }
 
 export const EXAMPLE_DUMP =
   "Need to call the dentist, the kitchen is a mess, reply to Jordan about the budget, and renew my car insurance before Friday."
@@ -38,7 +35,7 @@ export const UNDO_SCREEN_READER_MS = 10_000
 
 // Same defaults as the web quick-add: a short, low-energy personal step.
 export const MANUAL_STEP_DEFAULTS = {
-  estimatedMinutes: 5,
+  spoons: 1,
   energyLevel: "low",
   category: "Personal",
   priority: "medium",

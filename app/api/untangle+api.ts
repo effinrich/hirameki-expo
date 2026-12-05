@@ -5,13 +5,14 @@ import { JSON_BODY_MAX_BYTES } from "../../server/consts"
 import { getAi, getGeminiApiKey } from "../../server/gemini"
 import { responseForGeminiError } from "../../server/gemini-errors"
 import { logError } from "../../src/shared/utils/logger"
+import { spoonsFields } from "../../src/shared/utils/spoons"
 import { asRecord, optionalString } from "../../src/shared/utils/unknown"
 
 interface DeconstructedTask {
   id: string
   title: string
   firstPhysicalStep: string
-  estimatedMinutes: number
+  spoons: 1 | 2 | 3
   energyLevel: "low" | "medium" | "high"
   category: string
   whyItMatters: string
@@ -24,7 +25,8 @@ export async function POST(request: Request) {
   if (!guarded.ok) return guarded.response
   const body = asRecord(parseJsonBody(guarded.bodyText))
   const rawDump = optionalString(body.rawDump)
-  const userEnergyPreference = optionalString(body.userEnergyPreference)
+  const userSpoonsPreference =
+    optionalString(body.userSpoonsPreference) || optionalString(body.userEnergyPreference)
   try {
     if (!rawDump || typeof rawDump !== "string" || !rawDump.trim()) {
       return Response.json({ error: "Please provide a brain dump text." }, { status: 400 })
@@ -42,16 +44,16 @@ export async function POST(request: Request) {
     const prompt = `You are an expert ADHD Executive Function coach and productivity architect.
 The user just provided a chaotic, overwhelming "brain dump" of thoughts, tasks, worries, or to-dos.
 ADHD brains get paralyzed by ambiguous, large tasks. Your job is to:
-1. Untangle this into concrete, bite-sized steps (ideally 3 to 20 minutes each).
+1. Untangle this into concrete, bite-sized steps.
 2. For each task, extract the EXACT "First Physical Step" (the frictionless spark action, e.g. "Pick up your phone and open the banking app", "Open Chrome and search for John's email", "Stand up and grab a trash bag").
-3. Assign realistic estimatedMinutes (e.g., 3, 5, 10, 15, 20, 25).
-4. Assign energyLevel: "low" (brain fried/lazy), "medium" (standard), or "high" (requires hyperfocus/deep creativity).
-5. Assign a concise priority category (e.g. Work, Personal, Health, Finance / Admin, Errands, Creative).
-6. Assign priority: "high", "medium", or "low".
-7. Give a 1-sentence "whyItMatters" that gives a quick dopamine reason or removes anxiety.
-8. Break down any medium/larger task into 2-3 tiny sequential steps.
+3. Assign spoons: 1 (lightest, almost no willpower), 2 (ordinary), or 3 (needs a lot of focus).
+4. Assign a concise priority category (e.g. Work, Personal, Health, Finance / Admin, Errands, Creative).
+5. Assign priority: "high", "medium", or "low".
+6. Give a 1-sentence "whyItMatters" that gives a quick dopamine reason or removes anxiety.
+7. Break down any medium/larger task into 2-3 tiny sequential steps.
+8. Do not estimate how long anything takes. Do not mention minutes, seconds, hours, or timers.
 
-User's current state/energy preference: ${userEnergyPreference || "all"}
+User's current spoons preference: ${userSpoonsPreference || "any"}
 User's raw brain dump:
 """
 ${rawDump}
@@ -86,13 +88,9 @@ ${rawDump}
                     type: Type.STRING,
                     description: "The immediate physical movement to start",
                   },
-                  estimatedMinutes: {
+                  spoons: {
                     type: Type.INTEGER,
-                    description: "Estimated time in minutes (3 to 30)",
-                  },
-                  energyLevel: {
-                    type: Type.STRING,
-                    description: "'low', 'medium', or 'high'",
+                    description: "Integer 1, 2, or 3",
                   },
                   category: {
                     type: Type.STRING,
@@ -116,8 +114,7 @@ ${rawDump}
                 required: [
                   "title",
                   "firstPhysicalStep",
-                  "estimatedMinutes",
-                  "energyLevel",
+                  "spoons",
                   "category",
                   "whyItMatters",
                 ],
@@ -141,9 +138,10 @@ ${rawDump}
         const task = structuredClone(asRecord(raw))
         const id = task.id
         task.id = (typeof id === "string" && id) || `task_${Date.now()}_${idx}`
-        const energy = task.energyLevel
-        task.energyLevel = ["low", "medium", "high"].includes(String(energy)) ? energy : "medium"
-        task.estimatedMinutes = Math.max(1, Number(task.estimatedMinutes) || 10)
+        const { spoons, energyLevel } = spoonsFields(task)
+        task.spoons = spoons
+        task.energyLevel = energyLevel
+        delete task.estimatedMinutes
         return task
       })
     }
@@ -175,7 +173,7 @@ function generateFallbackUntangle(raw: string): DeconstructedTask[] {
         id: `task_${Date.now()}_1`,
         title: "Clear desk of empty cups",
         firstPhysicalStep: "Grab the nearest mug and carry it to the sink",
-        estimatedMinutes: 3,
+        spoons: 1,
         energyLevel: "low",
         category: "Home",
         whyItMatters: "Clears visual noise so your brain feels lighter",
@@ -185,7 +183,7 @@ function generateFallbackUntangle(raw: string): DeconstructedTask[] {
         id: `task_${Date.now()}_2`,
         title: "Review unread message from team",
         firstPhysicalStep: "Unlock phone and tap the chat icon",
-        estimatedMinutes: 5,
+        spoons: 1,
         energyLevel: "low",
         category: "Work",
         whyItMatters: "Removes the background dread of people waiting",
@@ -198,10 +196,9 @@ function generateFallbackUntangle(raw: string): DeconstructedTask[] {
     id: `task_${Date.now()}_${idx}`,
     title: line.charAt(0).toUpperCase() + line.slice(1),
     firstPhysicalStep: `Open or step toward the first item needed for "${line.slice(0, 20)}..."`,
-    estimatedMinutes: idx % 2 === 0 ? 5 : 15,
-    energyLevel: idx === 0 ? "low" : idx % 2 === 0 ? "medium" : "high",
+    ...spoonsFields({ spoons: idx === 0 ? 1 : idx % 2 === 0 ? 2 : 3 }),
     category: idx % 2 === 0 ? "Quick Win" : "Focus Project",
     whyItMatters: "Completing this frees up mental RAM in your working memory",
-    substeps: [`Step 1: Start 2-min timer`, `Step 2: Do the first tiny piece`],
+    substeps: [`Step 1: Open the first tool`, `Step 2: Do the first tiny piece`],
   }))
 }

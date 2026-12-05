@@ -1,3 +1,5 @@
+import type { EnergyLevel, SpoonCount } from "../src/shared/utils/spoons"
+import { spoonsFields } from "../src/shared/utils/spoons"
 import { asArray, asRecord, pickLiteral, stringOr } from "../src/shared/utils/unknown"
 import { createUnstickPayload } from "../src/shared/utils/unstick-payload"
 import { postJson } from "./api-client"
@@ -7,8 +9,8 @@ export interface MicroTask {
   userId?: string
   title: string
   firstPhysicalStep: string
-  estimatedMinutes: number
-  energyLevel: "low" | "medium" | "high"
+  spoons: SpoonCount
+  energyLevel: EnergyLevel
   category: string
   priority?: "high" | "medium" | "low"
   whyItMatters: string
@@ -35,9 +37,9 @@ function substepText(sub: unknown): string {
 
 export async function untangleBrainDump(
   rawDump: string,
-  userEnergyPreference: string = "all",
+  userSpoonsPreference: string = "all",
 ): Promise<{ summary: string; tasks: MicroTask[] }> {
-  const data = asRecord(await postJson("/api/untangle", { rawDump, userEnergyPreference }))
+  const data = asRecord(await postJson("/api/untangle", { rawDump, userSpoonsPreference }))
   return {
     summary: stringOr(data.summary, ""),
     tasks: asArray(data.tasks).map((raw, index) => {
@@ -46,8 +48,7 @@ export async function untangleBrainDump(
         id: stringOr(t.id, `task_${Date.now()}_${index}`),
         title: stringOr(t.title, "Untitled Action"),
         firstPhysicalStep: stringOr(t.firstPhysicalStep, "Open relevant tool or app"),
-        estimatedMinutes: Number(t.estimatedMinutes) || 10,
-        energyLevel: pickLiteral(t.energyLevel, ["low", "medium", "high"], "medium"),
+        ...spoonsFields(t),
         category: stringOr(t.category, "Personal"),
         priority: pickLiteral(t.priority, ["high", "medium", "low"], "medium"),
         whyItMatters: stringOr(t.whyItMatters, "Frees up mental RAM"),

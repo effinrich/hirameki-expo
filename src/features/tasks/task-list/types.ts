@@ -16,9 +16,8 @@ export interface TaskListProps {
 export type FilterTab = "all" | "quick-wins" | "low-energy" | "high-focus" | "completed"
 
 export type SortOption =
-  | "energy-asc" // Low → High Energy (Gentle low friction)
-  | "energy-desc" // High → Low Energy (Hyperfocus surge)
-  | "time-asc" // Shortest First (Quick dopamine)
+  | "energy-asc" // Fewest spoons first
+  | "energy-desc" // Most spoons first
   | "priority-desc" // Highest Priority
   | "newest" // Recently Added
 

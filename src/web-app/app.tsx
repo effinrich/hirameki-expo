@@ -24,7 +24,7 @@ import { AppWriteErrorBanner } from "./partials/app-write-error-banner"
 import { EmptyPlan } from "./partials/empty-plan"
 import { FirstRunEntry } from "./partials/first-run-entry"
 import { WorkspaceLayout } from "./partials/workspace-layout"
-import { ActiveView } from "./types"
+import { ActiveView, UndoNotice } from "./types"
 import { workspacePanes } from "./utils"
 
 export default function App() {
@@ -59,7 +59,7 @@ export default function App() {
   const [focusTask, setFocusTask] = useState<MicroTask | null>(null)
   const [isUnstickOpen, setIsUnstickOpen] = useState(false)
   const [activeView, setActiveView] = useState<ActiveView>("all")
-  const [undo, setUndo] = useState<{ task: MicroTask; message: string } | null>(null)
+  const [undo, setUndo] = useState<UndoNotice | null>(null)
 
   // A single delete is recoverable, so it gets undo rather than a confirm, and
   // the bar clears itself if the user moves on. Bulk delete keeps a confirm.
@@ -73,7 +73,18 @@ export default function App() {
     const task = tasks.find((t) => t.id === id)
     if (!task) return
     deleteTask(id)
-    setUndo({ task, message: `Removed "${task.title}".` })
+    setUndo({ task, message: `Removed "${task.title}".`, kind: "delete" })
+  }
+
+  const handleToggleComplete = (id: string) => {
+    const task = tasks.find((item) => item.id === id)
+    const markingDone = Boolean(task && !task.completed)
+    toggleComplete(id)
+    if (markingDone && task) {
+      setUndo({ task, message: `Marked "${task.title}" done.`, kind: "complete" })
+      return
+    }
+    if (undo?.kind === "complete" && undo.task.id === id) setUndo(null)
   }
 
   const handleClearCompleted = () => {
@@ -168,7 +179,7 @@ export default function App() {
             panes.showTasks ? (
               <AppPlanSection
                 tasks={tasks}
-                onToggleComplete={toggleComplete}
+                onToggleComplete={handleToggleComplete}
                 onToggleSubstep={toggleSubstep}
                 onDelete={handleDeleteTask}
                 onStartFocus={(task) => setFocusTask(task)}
@@ -200,8 +211,12 @@ export default function App() {
               isOpen={!!focusTask}
               onClose={() => setFocusTask(null)}
               onCompleteTask={(taskId) => {
+                const task = tasks.find((item) => item.id === taskId) ?? focusTask
                 toggleComplete(taskId)
                 setFocusTask(null)
+                if (task) {
+                  setUndo({ task, message: `Marked "${task.title}" done.`, kind: "complete" })
+                }
               }}
               parkingLot={parkingLot}
               parkingLotError={parkingLotError}
@@ -229,7 +244,20 @@ export default function App() {
           <AppUndoBar
             message={undo.message}
             onUndo={() => {
-              restoreTask(undo.task)
+              switch (undo.kind) {
+                case "complete": {
+                  const current = tasks.find((item) => item.id === undo.task.id)
+                  if (current?.completed) toggleComplete(undo.task.id)
+                  break
+                }
+                case "delete":
+                  restoreTask(undo.task)
+                  break
+                default: {
+                  const unhandled: never = undo.kind
+                  throw new Error(unhandled)
+                }
+              }
               setUndo(null)
             }}
             onDismiss={() => setUndo(null)}

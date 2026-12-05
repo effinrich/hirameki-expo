@@ -5,19 +5,20 @@ import { apiBreakdownTask } from "../../../services/api"
 import { soundService } from "../../../services/sound"
 import { SIGN_IN_TO_USE_AI } from "../../../shared/consts/ai"
 import { NewTaskInput } from "../../../shared/types/task"
+import { celebrateIfAllowed } from "../../../shared/utils/celebrate"
 import { logError } from "../../../shared/utils/logger"
 import { errorStatus } from "../../../shared/utils/unknown"
-import { EnergyLevel, PriorityLevel } from "../../../types"
+import { SpoonCount, spoonsFields } from "../../../shared/utils/spoons"
+import { PriorityLevel } from "../../../types"
 import { completionConfetti, priorityCycle } from "./consts"
 import { TaskCardProps } from "./types"
 import { buildQuickAddTask, runCompleteTaskRow } from "./utils"
 
-// Lives in the list (not the form) so minutes/energy/category/priority persist between openings.
+// Lives in the list (not the form) so spoons/category/priority persist between openings.
 export function useQuickAddForm(onAddTask: (task: NewTaskInput) => void, onSaved: () => void) {
   const [newTitle, setNewTitle] = useState("")
   const [newFirstStep, setNewFirstStep] = useState("")
-  const [newMinutes, setNewMinutes] = useState(5)
-  const [newEnergy, setNewEnergy] = useState<EnergyLevel>("low")
+  const [newSpoons, setNewSpoons] = useState<SpoonCount>(1)
   const [newCategory, setNewCategory] = useState("Personal")
   const [newPriority, setNewPriority] = useState<PriorityLevel>("medium")
 
@@ -29,8 +30,7 @@ export function useQuickAddForm(onAddTask: (task: NewTaskInput) => void, onSaved
       buildQuickAddTask({
         title: newTitle,
         firstStep: newFirstStep,
-        minutes: newMinutes,
-        energy: newEnergy,
+        spoons: newSpoons,
         category: newCategory,
         priority: newPriority,
       }),
@@ -46,10 +46,8 @@ export function useQuickAddForm(onAddTask: (task: NewTaskInput) => void, onSaved
     setNewTitle,
     newFirstStep,
     setNewFirstStep,
-    newMinutes,
-    setNewMinutes,
-    newEnergy,
-    setNewEnergy,
+    newSpoons,
+    setNewSpoons,
     newCategory,
     setNewCategory,
     newPriority,
@@ -76,7 +74,7 @@ export function useTaskCardActions({
       completed: task.completed,
       celebrate: () => {
         soundService.playCompletionChime()
-        return confetti(completionConfetti)
+        return celebrateIfAllowed(() => confetti(completionConfetti))
       },
       toggle: () => onToggleComplete(task.id),
     })
@@ -140,6 +138,13 @@ export function useTaskCardActions({
     })
   }
 
+  const handleSetSpoons = (spoons: SpoonCount) => {
+    onUpdateTask({
+      ...task,
+      ...spoonsFields({ spoons }),
+    })
+  }
+
   return {
     isExpanded,
     setIsExpanded,
@@ -152,5 +157,6 @@ export function useTaskCardActions({
     handleBreakdownFurther,
     handleSelectCategory,
     handleTogglePriority,
+    handleSetSpoons,
   }
 }

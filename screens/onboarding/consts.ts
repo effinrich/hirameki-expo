@@ -5,13 +5,13 @@ export const PAGES = [
     id: "dump",
     icon: Brain,
     title: "Dump it all out",
-    body: "Type or say everything swirling in your head. Hira turns the mess into tiny steps you can start in under 2 minutes.",
+    body: "Type or say everything swirling in your head. Hira turns the mess into tiny steps you can start.",
   },
   {
     id: "energy",
     icon: BatteryMedium,
-    title: "Match your energy",
-    body: "Running on empty? Put the easiest steps first. Charged up? Go after the big ones.",
+    title: "Match your spoons",
+    body: "Start with 1-spoon steps, or put 3-spoon steps first.",
   },
   {
     id: "focus",

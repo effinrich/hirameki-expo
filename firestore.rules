@@ -40,7 +40,7 @@ service cloud.firestore {
 
     function isValidMicroTask(data) {
       return data.keys().hasAll(['id', 'userId', 'title', 'firstPhysicalStep', 'category', 'completed', 'createdAt'])
-        && data.keys().hasOnly(['id', 'userId', 'title', 'firstPhysicalStep', 'estimatedMinutes', 'energyLevel', 'category', 'priority', 'whyItMatters', 'substeps', 'completed', 'completedAt', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'title', 'firstPhysicalStep', 'estimatedMinutes', 'energyLevel', 'spoons', 'category', 'priority', 'whyItMatters', 'substeps', 'completed', 'completedAt', 'createdAt'])
         && data.id is string
         && data.id.size() <= 128
         && data.userId is string
@@ -59,6 +59,7 @@ service cloud.firestore {
         && data.createdAt.size() <= 64
         && (!('estimatedMinutes' in data) || (data.estimatedMinutes is number && data.estimatedMinutes >= 0 && data.estimatedMinutes <= 1440))
         && (!('energyLevel' in data) || (data.energyLevel in ['low', 'medium', 'high']))
+        && (!('spoons' in data) || (data.spoons is number && data.spoons in [1, 2, 3]))
         && (!('priority' in data) || (data.priority in ['high', 'medium', 'low']))
         && (!('whyItMatters' in data) || (data.whyItMatters is string && data.whyItMatters.size() <= 500))
         && (!('completedAt' in data) || data.completedAt == null || (data.completedAt is string && data.completedAt.size() <= 64))

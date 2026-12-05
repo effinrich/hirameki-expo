@@ -11,6 +11,7 @@ import { MicroTask } from "../../types"
 import { TASKS_STORAGE_KEY } from "../consts/storage-keys"
 import { NewTaskInput } from "../types/task"
 import { logError } from "../utils/logger"
+import { spoonsFields } from "../utils/spoons"
 import { readStoredList, writeStoredList } from "../utils/storage"
 import { createTask, toggleTaskCompleted, toggleTaskSubstep } from "../utils/task"
 
@@ -19,7 +20,10 @@ const WRITE_ERROR_MESSAGE = "It may have been undone, so check your tasks and tr
 // Single owner of task state: the list, stats, focus, and unstick features all read it from here.
 export function useTasks(currentUser: User | null) {
   const [tasks, setTasks] = useState<MicroTask[]>(() =>
-    readStoredList(TASKS_STORAGE_KEY, INITIAL_SEED_TASKS, "tasks"),
+    readStoredList(TASKS_STORAGE_KEY, INITIAL_SEED_TASKS, "tasks").map((task) => ({
+      ...task,
+      ...spoonsFields(task),
+    })),
   )
   const [writeError, setWriteError] = useState<string | null>(null)
 
@@ -35,6 +39,7 @@ export function useTasks(currentUser: User | null) {
           localTasks.map((t) =>
             saveTaskToFirestore(currentUser.uid, {
               ...t,
+              ...spoonsFields(t),
               userId: currentUser.uid,
             }),
           ),
@@ -152,6 +157,7 @@ export function useTasks(currentUser: User | null) {
   const addUntangledTasks = (untangled: MicroTask[]) => {
     const newTasks = untangled.map((t) => ({
       ...t,
+      ...spoonsFields(t),
       userId: currentUser?.uid,
     }))
     setTasks((prev) => [...newTasks, ...prev])

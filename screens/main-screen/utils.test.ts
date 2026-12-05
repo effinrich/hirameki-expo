@@ -10,6 +10,7 @@ import {
   countOpen,
   deletedAnnouncement,
   doneTasksIn,
+  resolveSortType,
   snapshotTask,
   undoDurationMs,
 } from "./utils"
@@ -167,6 +168,13 @@ describe("deletedAnnouncement", () => {
   })
 })
 
+describe("resolveSortType", () => {
+  test("maps leftover time-asc state to the default energy sort", () => {
+    expect(resolveSortType("time-asc")).toBe("energy-asc")
+    expect(resolveSortType("energy-desc")).toBe("energy-desc")
+  })
+})
+
 describe("buildManualTask", () => {
   const now = new Date("2026-10-14T11:00:00.000Z")
 
@@ -175,7 +183,7 @@ describe("buildManualTask", () => {
       id: `manual_${now.getTime()}`,
       title: "Call the pharmacy",
       firstPhysicalStep: "Call the pharmacy",
-      estimatedMinutes: 5,
+      spoons: 1,
       energyLevel: "low",
       category: "Personal",
       priority: "medium",

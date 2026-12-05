@@ -65,7 +65,7 @@ describe("apiUntangleBrainDump", () => {
       expect(init?.method).toBe("POST")
       expect(new Headers(init?.headers).get("Authorization")).toBe(`Bearer ${FAKE_ID_TOKEN}`)
       const body = JSON.parse(requestBody(init?.body))
-      expect(body).toEqual({ rawDump: "buy milk", userEnergyPreference: "low" })
+      expect(body).toEqual({ rawDump: "buy milk", userSpoonsPreference: "1" })
       return new Response(
         JSON.stringify({
           summary: "ok",
@@ -75,12 +75,31 @@ describe("apiUntangleBrainDump", () => {
       )
     })
 
-    const result = await apiUntangleBrainDump("buy milk", "low")
+    const result = await apiUntangleBrainDump("buy milk", "1")
     expect(result.summary).toBe("ok")
     expect(result.tasks).toHaveLength(1)
     expect(result.tasks[0]?.title).toBe("Buy milk")
+    expect(result.tasks[0]?.spoons).toBe(2)
     expect(result.tasks[0]?.energyLevel).toBe("medium")
+    expect(result.tasks[0]).not.toHaveProperty("estimatedMinutes")
     expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  test("accepts tasks that omit estimatedMinutes", async () => {
+    stubFetch(
+      async () =>
+        new Response(
+          JSON.stringify({
+            summary: "ok",
+            tasks: [{ title: "Buy milk", firstPhysicalStep: "Open notes" }],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+    )
+
+    const result = await apiUntangleBrainDump("buy milk")
+    expect(result.tasks[0]?.title).toBe("Buy milk")
+    expect(result.tasks[0]).not.toHaveProperty("estimatedMinutes")
   })
 
   test("throws the API error body when the response is not ok", async () => {

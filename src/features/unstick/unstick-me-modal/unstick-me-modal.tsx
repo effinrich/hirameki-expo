@@ -54,8 +54,7 @@ export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
         ) : !modal.result ? (
           <div>
             <p className="text-sm text-neutral-400">
-              Deciding costs energy you may not have. Say how your brain feels and this picks the
-              lowest-effort way in.
+              Picking a step is hard. Say how your brain feels and this picks the lightest way in.
             </p>
 
             <fieldset className="mt-4">
@@ -137,7 +136,7 @@ export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
             </div>
 
             <div className="rounded-md border border-neutral-800 p-4">
-              <p className="text-sm text-neutral-500">Two minutes, then you are free</p>
+              <p className="text-sm text-neutral-500">A spark, then you are free</p>
               <p className="mt-1 text-base text-neutral-200">{modal.result.sparkChallenge}</p>
             </div>
 
@@ -154,7 +153,7 @@ export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
                 onClick={modal.acceptSpark}
                 className="flex-1 min-h-11 rounded-md bg-amber-400 text-neutral-950 font-semibold text-base hover:bg-amber-300 transition-colors flex items-center justify-center gap-2"
               >
-                <span>Start the two minutes</span>
+                <span>Start this step</span>
                 <ArrowRight className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>

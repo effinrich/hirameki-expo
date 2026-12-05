@@ -1,8 +1,10 @@
 import React from "react"
 
+import { SpoonCount } from "../../../../shared/utils/spoons"
 import { MicroTask } from "../../../../types"
-import { energyColors, priorityStyles } from "../consts"
+import { priorityStyles } from "../consts"
 import { TaskCardCategoryMenu } from "./task-card-category-menu"
+import { TaskCardSpoons } from "./task-card-spoons"
 
 interface TaskCardMetaProps {
   task: MicroTask
@@ -10,6 +12,7 @@ interface TaskCardMetaProps {
   onToggleCategoryMenu: () => void
   onSelectCategory: (categoryName: string) => void
   onTogglePriority: () => void
+  onSetSpoons: (spoons: SpoonCount) => void
 }
 
 export const TaskCardMeta: React.FC<TaskCardMetaProps> = ({
@@ -18,43 +21,47 @@ export const TaskCardMeta: React.FC<TaskCardMetaProps> = ({
   onToggleCategoryMenu,
   onSelectCategory,
   onTogglePriority,
+  onSetSpoons,
 }) => {
   const currentPriority = task.priority || "medium"
-  const dot = (
-    <span aria-hidden="true" className="text-neutral-700">
-      {" · "}
-    </span>
-  )
+  const parts = [
+    <TaskCardCategoryMenu
+      key="category"
+      task={task}
+      isOpen={isCategoryMenuOpen}
+      onToggle={onToggleCategoryMenu}
+      onSelectCategory={onSelectCategory}
+    />,
+    !task.completed ? (
+      <button
+        key="priority"
+        type="button"
+        onClick={onTogglePriority}
+        className={`hover:underline transition-colors ${priorityStyles[currentPriority].text}`}
+      >
+        {priorityStyles[currentPriority].label}
+      </button>
+    ) : null,
+    <TaskCardSpoons
+      key="spoons"
+      value={task.spoons}
+      energyLevel={task.energyLevel}
+      onChange={onSetSpoons}
+    />,
+  ].filter((part) => part != null)
 
   return (
     <div className="flex flex-wrap items-center gap-x-2 text-sm text-neutral-500">
-      <TaskCardCategoryMenu
-        task={task}
-        isOpen={isCategoryMenuOpen}
-        onToggle={onToggleCategoryMenu}
-        onSelectCategory={onSelectCategory}
-      />
-
-      {!task.completed && (
-        <>
-          {dot}
-          <button
-            type="button"
-            onClick={onTogglePriority}
-            className={`hover:underline transition-colors ${priorityStyles[currentPriority].text}`}
-          >
-            {priorityStyles[currentPriority].label}
-          </button>
-        </>
-      )}
-
-      {dot}
-      <span className="tabular-nums">{task.estimatedMinutes} min</span>
-
-      {dot}
-      <span className={`capitalize ${energyColors[task.energyLevel]}`}>
-        {task.energyLevel} energy
-      </span>
+      {parts.map((part, index) => (
+        <React.Fragment key={index}>
+          {index > 0 ? (
+            <span aria-hidden="true" className="text-neutral-700">
+              {" · "}
+            </span>
+          ) : null}
+          {part}
+        </React.Fragment>
+      ))}
     </div>
   )
 }

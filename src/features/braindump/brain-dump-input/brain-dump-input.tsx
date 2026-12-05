@@ -1,9 +1,10 @@
 import React, { useRef, useState } from "react"
 
+import { hasEnoughDumpText } from "../../../shared/utils/dump-text"
 import { useBrainDump, useBrainDumpShortcuts } from "./hooks"
 import { BrainDumpAreaFilter } from "./partials/brain-dump-area-filter"
 import { BrainDumpAudioStatus } from "./partials/brain-dump-audio-status"
-import { BrainDumpEnergyControl } from "./partials/brain-dump-energy-control"
+import { BrainDumpSpoonsControl } from "./partials/brain-dump-spoons-control"
 import { BrainDumpFooter } from "./partials/brain-dump-footer"
 import { BrainDumpHeader } from "./partials/brain-dump-header"
 import { BrainDumpSparks } from "./partials/brain-dump-sparks"
@@ -70,9 +71,9 @@ export const BrainDumpInput: React.FC<BrainDumpInputProps> = ({
 
         {expanded && (
           <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <BrainDumpEnergyControl
-              energyPreference={dump.energyPreference}
-              onChange={dump.setEnergyPreference}
+            <BrainDumpSpoonsControl
+              spoonsPreference={dump.spoonsPreference}
+              onChange={dump.setSpoonsPreference}
             />
             <BrainDumpAreaFilter
               selectedFocusCategory={dump.selectedFocusCategory}
@@ -99,7 +100,7 @@ export const BrainDumpInput: React.FC<BrainDumpInputProps> = ({
           wordCount={countWords(dump.text)}
           isRecording={isRecording}
           isLoading={isLoading}
-          canSubmit={!!dump.text.trim() && !isLoading}
+          canSubmit={hasEnoughDumpText(dump.text) && !isLoading}
           canUseAi={canUseAi}
         />
       </form>

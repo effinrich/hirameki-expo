@@ -4,7 +4,7 @@ import { ButtonSize, ButtonVariant } from "./types"
 export const CONTAINER_CLASSES: Record<ButtonVariant, string> = {
   primary: "bg-accent",
   success: "bg-success",
-  secondary: "bg-raised border border-border-control",
+  secondary: "bg-raised",
   ghost: "bg-transparent",
 }
 
@@ -12,14 +12,14 @@ export const LABEL_CLASSES: Record<ButtonVariant, string> = {
   primary: "text-on-accent",
   success: "text-on-success",
   secondary: "text-text-primary",
-  ghost: "text-accent-text",
+  ghost: "text-text-secondary",
 }
 
 export const ICON_COLORS: Record<ButtonVariant, string> = {
   primary: colors["on-accent"],
   success: colors["on-success"],
   secondary: colors["text-primary"],
-  ghost: colors["accent-text"],
+  ghost: colors["text-secondary"],
 }
 
 export const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -28,9 +28,9 @@ export const SIZE_CLASSES: Record<ButtonSize, string> = {
 }
 
 export const LABEL_SIZE_CLASSES: Record<ButtonSize, string> = {
-  md: "text-callout",
+  md: "text-subhead",
   lg: "text-body",
 }
 
-export const DISABLED_CONTAINER = "bg-raised border border-divider"
+export const DISABLED_CONTAINER = "bg-raised"
 export const DISABLED_LABEL = "text-text-tertiary"

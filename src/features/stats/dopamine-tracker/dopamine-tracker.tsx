@@ -11,8 +11,6 @@ interface DopamineTrackerProps {
 // category, which gave every row the same weight and told the eye nothing.
 export const DopamineTracker: React.FC<DopamineTrackerProps> = ({ tasks }) => {
   const completedTasks = tasks.filter((t) => t.completed)
-  const totalMinutes = completedTasks.reduce((acc, t) => acc + (t.estimatedMinutes || 5), 0)
-  const quickWins = completedTasks.filter((t) => t.estimatedMinutes <= 5).length
 
   const categoryStats = React.useMemo(() => {
     const stats: Record<string, { total: number; completed: number }> = {}
@@ -31,22 +29,12 @@ export const DopamineTracker: React.FC<DopamineTrackerProps> = ({ tasks }) => {
     return Object.entries(stats).toSorted((a, b) => b[1].total - a[1].total)
   }, [tasks])
 
-  const dot = (
-    <span aria-hidden="true" className="text-neutral-700">
-      {" · "}
-    </span>
-  )
-
   return (
     <section className="space-y-4 pt-6 border-t border-neutral-800">
       <h2 className="text-xl text-neutral-100">Momentum</h2>
 
       <p className="text-sm text-neutral-500">
         <span className="text-neutral-100 tabular-nums">{completedTasks.length}</span> done
-        {dot}
-        <span className="tabular-nums">{totalMinutes}m</span> in flow
-        {dot}
-        <span className="tabular-nums">{quickWins}</span> quick wins
       </p>
 
       {categoryStats.length > 0 && (

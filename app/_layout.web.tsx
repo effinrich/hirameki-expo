@@ -6,7 +6,7 @@ import "../global.css"
 
 const TITLE = "Hira"
 const DESCRIPTION =
-  "Turn chaotic thoughts and ADHD brain dumps into short, bite-sized steps with energy levels, dopamine rewards, and one-thing-at-a-time focus."
+  "Turn chaotic thoughts and ADHD brain dumps into short, bite-sized steps with spoons, dopamine rewards, and one-thing-at-a-time focus."
 
 export default function RootLayout() {
   return (

@@ -13,13 +13,13 @@ export function MainGreeting({ greeting, openCount }: MainGreetingProps) {
   switch (greeting) {
     case "samples":
       return (
-        <Text className="text-callout text-text-secondary -mt-2">
+        <Text className="text-subhead text-text-secondary">
           Here are a few examples to try. Start one, or delete them and dump your own.
         </Text>
       )
     case "returning":
       return (
-        <Text className="text-callout text-text-secondary -mt-2">
+        <Text className="text-subhead text-text-secondary">
           Welcome back. {openCount} {openCount === 1 ? "step is" : "steps are"} waiting when you’re
           ready.
         </Text>

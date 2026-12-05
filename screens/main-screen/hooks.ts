@@ -7,6 +7,8 @@ import { useAppState } from "../../hooks/app-context"
 import { useVoiceRecorder } from "../../hooks/use-voice-recorder"
 import { MicroTask, untangleBrainDump } from "../../services/api"
 import { ApiError, SIGN_IN_TO_USE_AI, friendlyErrorMessage } from "../../services/api-client"
+import { hasEnoughDumpText } from "../../src/shared/utils/dump-text"
+import { exclusiveUndo } from "../../src/shared/utils/undo-notice"
 import * as Haptics from "../../utils/haptics"
 import { ALL_AREAS } from "./consts"
 import { SortType, UntangleStatus } from "./types"
@@ -15,6 +17,8 @@ import {
   deletedAnnouncement,
   doneTasksIn,
   energyRank,
+  priorityRank,
+  resolveSortType,
   snapshotTask,
   undoDurationMs,
 } from "./utils"
@@ -23,25 +27,23 @@ export function useBrainDump(onUntangled: (tasks: MicroTask[]) => void) {
   const { user } = useAppState()
   const [text, setText] = useState("")
   const [status, setStatus] = useState<UntangleStatus>({ state: "idle" })
-  const [emptyError, setEmptyError] = useState(false)
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null)
   const voice = useVoiceRecorder((spoken) => {
     setText((prev) => (prev ? `${prev} ${spoken}` : spoken))
-    setEmptyError(false)
   })
 
   const changeText = (next: string) => {
     setText(next)
-    if (next.trim()) setEmptyError(false)
+  }
+
+  const promptSignIn = () => {
+    setStatus({ state: "error", kind: "sign-in", message: SIGN_IN_TO_USE_AI })
+    inputRef.current?.focus()
   }
 
   const submit = async () => {
     if (status.state === "untangling") return
-    if (!text.trim()) {
-      setEmptyError(true)
-      inputRef.current?.focus()
-      return
-    }
+    if (!hasEnoughDumpText(text)) return
     inputRef.current?.blur()
     if (!user) {
       setStatus({ state: "error", kind: "sign-in", message: SIGN_IN_TO_USE_AI })
@@ -73,9 +75,10 @@ export function useBrainDump(onUntangled: (tasks: MicroTask[]) => void) {
     text,
     changeText,
     status,
-    emptyError,
+    canSubmit: hasEnoughDumpText(text),
     inputRef,
     submit,
+    promptSignIn,
     fillExample: (example: string) => changeText(example),
     ...voice,
   }
@@ -83,7 +86,7 @@ export function useBrainDump(onUntangled: (tasks: MicroTask[]) => void) {
 
 export function useTaskView(tasks: MicroTask[]) {
   const { collections } = useAppState()
-  const [sortBy, setSortBy] = useState<SortType>("energy-asc")
+  const [sortBy, setSortBy] = useState<SortType>(() => resolveSortType("energy-asc"))
   const [area, setArea] = useState(ALL_AREAS)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [showDone, setShowDone] = useState(false)
@@ -101,15 +104,18 @@ export function useTaskView(tasks: MicroTask[]) {
             : and(eq(task.completed, false), eq(lower(task.category), activeArea.toLowerCase())),
         )
       const sorted = (() => {
-        switch (sortBy) {
+        const sort = resolveSortType(sortBy)
+        switch (sort) {
           case "energy-asc":
-            return open.orderBy(({ task }) => energyRank(task.energyLevel), "asc")
+            return open
+              .orderBy(({ task }) => energyRank(task.energyLevel), "asc")
+              .orderBy(({ task }) => priorityRank(task.priority), "desc")
           case "energy-desc":
-            return open.orderBy(({ task }) => energyRank(task.energyLevel), "desc")
-          case "time-asc":
-            return open.orderBy(({ task }) => task.estimatedMinutes, "asc")
+            return open
+              .orderBy(({ task }) => energyRank(task.energyLevel), "desc")
+              .orderBy(({ task }) => priorityRank(task.priority), "desc")
           default: {
-            const unhandled: never = sortBy
+            const unhandled: never = sort
             return unhandled
           }
         }
@@ -122,7 +128,7 @@ export function useTaskView(tasks: MicroTask[]) {
   return {
     sortBy,
     selectSort: (next: SortType) => {
-      setSortBy(next)
+      setSortBy(resolveSortType(next))
       void Haptics.selectionAsync()
     },
     area: activeArea,
@@ -146,13 +152,24 @@ export function useDeleteWithUndo(
   onDelete: (id: string) => void,
   onRestore: (task: MicroTask) => void,
 ) {
+  const { completePending, dismissComplete } = useAppState()
   const [deleted, setDeleted] = useState<MicroTask | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const generation = useRef(0)
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
+  // CompleteUndoHost sits above the stack; latest action owns the visible Undo.
+  useEffect(() => {
+    if (!completePending) return
+    if (exclusiveUndo("complete").keepDelete) return
+    generation.current++
+    clearTimeout(timer.current)
+    setDeleted(null)
+  }, [completePending])
+
   const remove = (task: MicroTask) => {
+    if (!exclusiveUndo("delete").keepComplete) dismissComplete()
     const current = ++generation.current
     const snapshot = snapshotTask(task)
     clearTimeout(timer.current)

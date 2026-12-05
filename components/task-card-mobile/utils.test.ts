@@ -8,37 +8,45 @@ const task: MicroTask = {
   ...INITIAL_SEED_TASKS[0],
   title: "Call the dentist",
   category: "Health",
+  spoons: 1,
   energyLevel: "low",
-  estimatedMinutes: 3,
   firstPhysicalStep: "Unlock your phone",
   completed: false,
 }
 
 describe("taskMeta", () => {
-  test("joins area, energy and minutes", () => {
-    expect(taskMeta(task)).toBe("Health · Low energy · 3 min")
+  test("joins area and energy without a duration", () => {
+    expect(taskMeta(task)).toBe("Health · 1 of 3 spoons")
+    expect(taskMeta(Object.assign({}, task, { estimatedMinutes: 15 }))).toBe(
+      "Health · 1 of 3 spoons",
+    )
+  })
+
+  test("drops an empty area so a stray dash is not left behind", () => {
+    expect(taskMeta(Object.assign({}, task, { category: "" }))).toBe("1 of 3 spoons")
+    expect(taskMeta(Object.assign({}, task, { category: "  " }))).toBe("1 of 3 spoons")
   })
 })
 
 describe("compactTaskMeta", () => {
-  test("keeps minutes and energy and drops the area", () => {
-    expect(compactTaskMeta(task)).toBe("3 min · Low")
-    expect(compactTaskMeta({ ...task, energyLevel: "medium", estimatedMinutes: 15 })).toBe(
-      "15 min · Medium",
-    )
+  test("keeps energy and drops the area and duration", () => {
+    expect(compactTaskMeta(task)).toBe("1 spoon")
+    expect(
+      compactTaskMeta(Object.assign({}, task, { spoons: 2, energyLevel: "medium", estimatedMinutes: 15 })),
+    ).toBe("2 spoons")
   })
 })
 
 describe("cardAccessibilityLabel", () => {
   test("an open step reads its title, meta and first step", () => {
     expect(cardAccessibilityLabel(task)).toBe(
-      "Call the dentist. Health · Low energy · 3 min. First step: Unlock your phone",
+      "Call the dentist. Health · 1 of 3 spoons. First step: Unlock your phone",
     )
   })
 
   test("an open step whose first step repeats the title reads it once", () => {
     expect(cardAccessibilityLabel({ ...task, firstPhysicalStep: "call the dentist " })).toBe(
-      "Call the dentist. Health · Low energy · 3 min",
+      "Call the dentist. Health · 1 of 3 spoons",
     )
   })
 

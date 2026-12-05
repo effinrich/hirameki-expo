@@ -14,7 +14,7 @@ export function FocusSpark({ title, firstPhysicalStep, compact }: FocusSparkProp
       className={`rounded-2xl border border-accent/25 bg-raised gap-2 ${compact ? "p-4" : "p-5"}`}
     >
       <Text
-        className={`font-semibold text-text-secondary ${compact ? "text-footnote" : "text-callout"}`}
+        className={`font-semibold text-text-secondary ${compact ? "text-footnote" : "text-subhead"}`}
         accessibilityRole="header"
       >
         {title}

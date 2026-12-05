@@ -32,6 +32,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
     handleBreakdownFurther,
     handleSelectCategory,
     handleTogglePriority,
+    handleSetSpoons,
   } = useTaskCardActions({ task, onToggleComplete, onToggleSubstep, onUpdateTask })
 
   const completedSubstepsCount = task.substeps.filter((s) => s.completed).length
@@ -76,6 +77,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
             onToggleCategoryMenu={() => setIsCategoryMenuOpen(!isCategoryMenuOpen)}
             onSelectCategory={handleSelectCategory}
             onTogglePriority={handleTogglePriority}
+            onSetSpoons={handleSetSpoons}
           />
         </div>
 

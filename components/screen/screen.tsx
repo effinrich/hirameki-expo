@@ -25,7 +25,7 @@ export function Screen({ children, footer, topInset = false }: ScreenProps) {
         paddingHorizontal: 16,
         paddingTop: topInset ? insets.top + 16 : 16,
         paddingBottom: footer ? 24 : insets.bottom + 32,
-        gap: 24,
+        gap: 32,
       }}
     >
       {children}

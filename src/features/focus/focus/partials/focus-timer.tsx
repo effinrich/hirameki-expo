@@ -1,6 +1,10 @@
 import { Pause, Play, RotateCcw } from "lucide-react"
 import React from "react"
 
+import {
+  FOCUS_ADJUST_MINUTES,
+  canAdjustFocusMinutes,
+} from "../../../../shared/utils/focus-minutes"
 import { FOCUS_RING, FOCUS_SECONDARY_BUTTON as SECONDARY_BUTTON } from "../consts"
 import { formatTimer, getTimerStatus } from "../utils"
 
@@ -34,7 +38,7 @@ export const FocusTimer: React.FC<FocusTimerProps> = ({
         </div>
       </div>
 
-      <div className="flex items-center gap-3 mt-5">
+      <div className="flex flex-wrap items-center gap-3 mt-5">
         <button
           type="button"
           data-focus-initial
@@ -51,11 +55,22 @@ export const FocusTimer: React.FC<FocusTimerProps> = ({
 
         <button
           type="button"
-          onClick={() => onAddMinutes(5)}
-          aria-label="Add 5 minutes"
+          onClick={() => onAddMinutes(-FOCUS_ADJUST_MINUTES)}
+          disabled={!canAdjustFocusMinutes(secondsRemaining, -FOCUS_ADJUST_MINUTES)}
+          aria-label={`Subtract ${FOCUS_ADJUST_MINUTES} minutes`}
+          aria-disabled={!canAdjustFocusMinutes(secondsRemaining, -FOCUS_ADJUST_MINUTES)}
+          className={`px-3.5 text-xs font-medium disabled:opacity-50 disabled:cursor-not-allowed ${SECONDARY_BUTTON}`}
+        >
+          -{FOCUS_ADJUST_MINUTES} min
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onAddMinutes(FOCUS_ADJUST_MINUTES)}
+          aria-label={`Add ${FOCUS_ADJUST_MINUTES} minutes`}
           className={`px-3.5 text-xs font-medium ${SECONDARY_BUTTON}`}
         >
-          +5 min
+          +{FOCUS_ADJUST_MINUTES} min
         </button>
 
         <button

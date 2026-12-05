@@ -1,30 +1,23 @@
 import confetti from "canvas-confetti"
 
-import { EnergyLevel, PriorityLevel } from "../../../types"
+import { PriorityLevel } from "../../../types"
 import { SortOptionConfig } from "./types"
 
 export const FILTER_TABS = ["all", "quick-wins", "low-energy", "high-focus", "completed"] as const
-export const ENERGY_LEVELS = ["low", "medium", "high"] as const
 export const PRIORITY_LEVELS = ["high", "medium", "low"] as const
 
 export const SORT_OPTIONS: SortOptionConfig[] = [
   {
     id: "energy-asc",
-    label: "Low to high energy",
-    description: "Start with the lowest-friction steps, requiring almost no willpower.",
+    label: "Fewest spoons first",
+    description: "Start with 1-spoon steps.",
     mentalState: "Brain is tired, foggy, or facing strong initiation resistance.",
   },
   {
     id: "energy-desc",
-    label: "High to low energy",
-    description: "Tackle the heavy cognitive work while it is available.",
+    label: "Most spoons first",
+    description: "Start with 3-spoon steps.",
     mentalState: "Riding a hyperfocus wave or high morning motivation.",
-  },
-  {
-    id: "time-asc",
-    label: "Shortest first",
-    description: "Knock out the 2 to 5 minute steps to build momentum.",
-    mentalState: "Need rapid positive reinforcement to unblock inertia.",
   },
   {
     id: "priority-desc",
@@ -40,22 +33,10 @@ export const SORT_OPTIONS: SortOptionConfig[] = [
   },
 ]
 
-export const energyValues: Record<EnergyLevel, number> = {
-  low: 1,
-  medium: 2,
-  high: 3,
-}
-
 export const priorityValues: Record<PriorityLevel, number> = {
   high: 3,
   medium: 2,
   low: 1,
-}
-
-export const energyColors: Record<EnergyLevel, string> = {
-  low: "text-emerald-400",
-  medium: "text-amber-400",
-  high: "text-rose-400",
 }
 
 export const priorityStyles: Record<PriorityLevel, { text: string; label: string }> = {
