@@ -12,6 +12,7 @@ const composerSource = readFileSync(
   "utf8",
 )
 const hooksSource = readFileSync(join(process.cwd(), "screens/main-screen/hooks.ts"), "utf8")
+const screenSource = readFileSync(join(process.cwd(), "components/screen/screen.tsx"), "utf8")
 const filterSource = readFileSync(
   join(process.cwd(), "screens/main-screen/partials/main-filter-sheet.tsx"),
   "utf8",
@@ -35,6 +36,7 @@ describe("MainScreen sign-in banner", () => {
     expect(accountSource).toContain('accessibilityLabel="Sign in"')
     expect(accountSource).toContain("HeaderToolbarButton")
     expect(accountSource).toContain("hidesSharedBackground")
+    expect(accountSource).toContain("Keyboard.dismiss()")
     expect(composerSource).toContain("AppleSignInButton")
     expect(composerSource.indexOf("AppleSignInButton")).toBeLessThan(
       composerSource.indexOf("Sign in with Google"),
@@ -46,7 +48,18 @@ describe("MainScreen sign-in banner", () => {
   test("does not keep an emptyError path on brain dump submit", () => {
     expect(hooksSource).not.toContain("emptyError")
     expect(hooksSource).toContain("if (!hasEnoughDumpText(text)) return")
+    expect(hooksSource).toContain("canSubmit: hasEnoughDumpText(text)")
     expect(hooksSource).toContain("promptSignIn")
+  })
+
+  test("header Sign in works with the keyboard up and does not focus the dump input", () => {
+    const promptStart = hooksSource.indexOf("const promptSignIn")
+    const promptEnd = hooksSource.indexOf("const submit")
+    const promptSignIn = hooksSource.slice(promptStart, promptEnd)
+    expect(promptSignIn).toContain("Keyboard.dismiss()")
+    expect(promptSignIn).toContain("inputRef.current?.blur()")
+    expect(promptSignIn).not.toContain("focus()")
+    expect(screenSource).toContain('keyboardShouldPersistTaps="handled"')
   })
 })
 

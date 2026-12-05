@@ -1,7 +1,7 @@
 import { Stack } from "expo-router"
 import { User as FirebaseUser } from "firebase/auth"
 import React from "react"
-import { Alert, Pressable, Text, View } from "react-native"
+import { Alert, Keyboard, Pressable, Text, View } from "react-native"
 
 import { HeaderToolbarButton } from "../../../components/header-toolbar-button/header-toolbar-button"
 import { User } from "../../../theme/icons"
@@ -26,7 +26,10 @@ export function MainAccountButton({
         icon={User}
         accessibilityLabel="Sign in"
         accessibilityHint="Shows Apple and Google sign-in in the composer"
-        onPress={onPromptSignIn}
+        onPress={() => {
+          Keyboard.dismiss()
+          onPromptSignIn()
+        }}
       />
     )
   }
