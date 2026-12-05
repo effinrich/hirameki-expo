@@ -1,7 +1,7 @@
 import { type ComponentRef, useEffect, useMemo, useRef, useState } from "react"
 import { and, eq, lower } from "@tanstack/db"
 import { useLiveQuery } from "@tanstack/react-db"
-import { AccessibilityInfo, TextInput } from "react-native"
+import { AccessibilityInfo, Keyboard, TextInput } from "react-native"
 
 import { useAppState } from "../../hooks/app-context"
 import { useVoiceRecorder } from "../../hooks/use-voice-recorder"
@@ -91,6 +91,7 @@ export function useTaskView(tasks: MicroTask[]) {
   const [sortBy, setSortBy] = useState<SortType>(() => resolveSortType("energy-asc"))
   const [area, setArea] = useState(ALL_AREAS)
   const [sheetOpen, setSheetOpen] = useState(false)
+  const [sheetEpoch, setSheetEpoch] = useState(0)
   const [showDone, setShowDone] = useState(false)
 
   const areas = useMemo(() => areasFor(tasks), [tasks])
@@ -140,7 +141,11 @@ export function useTaskView(tasks: MicroTask[]) {
       void Haptics.selectionAsync()
     },
     sheetOpen,
-    openSheet: () => setSheetOpen(true),
+    sheetEpoch,
+    openSheet: () => {
+      setSheetEpoch((n) => n + 1)
+      setSheetOpen(true)
+    },
     closeSheet: () => setSheetOpen(false),
     showDone,
     toggleDone: () => setShowDone((v) => !v),
@@ -161,13 +166,19 @@ export function useDeleteWithUndo(
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
-  // CompleteUndoHost sits above the stack; latest action owns the visible Undo.
+  const [pendingComplete, setPendingComplete] = useState(completePending)
+  if (pendingComplete !== completePending) {
+    setPendingComplete(completePending)
+    if (completePending && !exclusiveUndo("complete").keepDelete) {
+      setDeleted(null)
+    }
+  }
+
   useEffect(() => {
     if (!completePending) return
     if (exclusiveUndo("complete").keepDelete) return
     generation.current++
     clearTimeout(timer.current)
-    setDeleted(null)
   }, [completePending])
 
   const remove = (task: MicroTask) => {
@@ -197,4 +208,10 @@ export function useDeleteWithUndo(
   }
 
   return { deleted, remove, undo }
+}
+
+export function useFilterSheetDraft(sortBy: SortType, area: string) {
+  const [draftSort, setDraftSort] = useState(sortBy)
+  const [draftArea, setDraftArea] = useState(area)
+  return { draftSort, setDraftSort, draftArea, setDraftArea }
 }

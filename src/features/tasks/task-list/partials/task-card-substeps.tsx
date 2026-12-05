@@ -22,7 +22,7 @@ export const TaskCardSubsteps: React.FC<TaskCardSubstepsProps> = ({ substeps, on
           />
           <span
             aria-hidden="true"
-            className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 peer-focus-visible:ring-2 peer-focus-visible:ring-amber-400 ${
+            className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 peer-focus-visible:ring-2 peer-focus-visible:ring-focus-ring ${
               sub.completed
                 ? "bg-emerald-500/20 border-emerald-500 text-emerald-400"
                 : "border-neutral-700 text-transparent"

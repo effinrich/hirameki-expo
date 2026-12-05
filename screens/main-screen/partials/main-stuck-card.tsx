@@ -16,7 +16,7 @@ export function MainStuckCard({ onPress }: MainStuckCardProps) {
       accessibilityLabel="Stuck? Let Hira pick your easiest step"
       className="min-h-cta flex-row items-center gap-3 p-4 rounded-2xl bg-surface active:opacity-80"
     >
-      <Zap size={22} color={colors["accent-text"]} accessible={false} />
+      <Zap size={22} color={colors["emphasis-text"]} accessible={false} />
       <View className="flex-1">
         <Text className="text-body font-semibold text-text-primary">Stuck?</Text>
         <Text className="text-subhead text-text-secondary">Let Hira pick your easiest step</Text>

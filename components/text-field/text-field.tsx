@@ -19,7 +19,7 @@ export const TextField = forwardRef<React.ComponentRef<typeof TextInput>, TextFi
     const borderClass = error
       ? "border border-danger"
       : focused
-        ? "border-accent border-2"
+        ? "border-focus-ring border-2"
         : "border-border-field border"
     useAccessibleAnnouncement(error ?? "")
 
@@ -35,8 +35,8 @@ export const TextField = forwardRef<React.ComponentRef<typeof TextInput>, TextFi
           accessibilityLabel={label}
           accessibilityHint={error ?? helper}
           placeholderTextColor={colors["text-tertiary"]}
-          selectionColor={colors.accent}
-          cursorColor={colors.accent}
+          selectionColor={colors["focus-ring"]}
+          cursorColor={colors["focus-ring"]}
           textAlignVertical={multiline ? "top" : "center"}
           onFocus={(event) => {
             setFocused(true)
