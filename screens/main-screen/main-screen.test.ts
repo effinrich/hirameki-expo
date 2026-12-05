@@ -93,6 +93,13 @@ describe("MainScreen density and filter", () => {
     expect(filterSource).not.toContain("OptionRow")
   })
 
+  test("seeds filter draft only when the sheet opens, not while it stays open", () => {
+    expect(hooksSource).toContain("const opened = visible && !wasOpen.current")
+    expect(hooksSource).toContain("wasOpen.current = visible")
+    expect(hooksSource).toContain("if (!opened) return")
+    expect(hooksSource).not.toContain("if (!visible) return")
+  })
+
   test("renders the stuck card after the first three open steps", () => {
     expect(listSource).toContain("stuckCard")
     expect(listSource).toContain("index === 2 ? stuckCard")

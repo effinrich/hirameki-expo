@@ -201,9 +201,12 @@ export function useDeleteWithUndo(
 export function useFilterSheetDraft(visible: boolean, sortBy: SortType, area: string) {
   const [draftSort, setDraftSort] = useState(sortBy)
   const [draftArea, setDraftArea] = useState(area)
+  const wasOpen = useRef(visible)
 
   useEffect(() => {
-    if (!visible) return
+    const opened = visible && !wasOpen.current
+    wasOpen.current = visible
+    if (!opened) return
     setDraftSort(sortBy)
     setDraftArea(area)
   }, [visible, sortBy, area])

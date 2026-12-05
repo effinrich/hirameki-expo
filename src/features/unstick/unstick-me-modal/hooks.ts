@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { apiUnstickMe } from "../../../services/api"
 import { SIGN_IN_TO_USE_AI } from "../../../shared/consts/ai"
@@ -19,10 +19,17 @@ export function useUnstickMeModal({
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<UnstickResult | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const requestId = useRef(0)
 
-  // A failed attempt must not follow the user into the next open.
+  // X / Escape cancel: drop the draft so the next open starts clean, and
+  // ignore a pick that lands after close.
   useEffect(() => {
-    if (!isOpen) setError(null)
+    if (isOpen) return
+    requestId.current += 1
+    setMood(MOOD_OPTIONS[0])
+    setResult(null)
+    setError(null)
+    setLoading(false)
   }, [isOpen])
 
   const incompleteTasks = tasks.filter((t) => !t.completed)
@@ -35,12 +42,15 @@ export function useUnstickMeModal({
       setError(SIGN_IN_TO_USE_AI)
       return
     }
+    const current = ++requestId.current
     setError(null)
     setLoading(true)
     try {
       const res = await apiUnstickMe(incompleteTasks, mood)
+      if (current !== requestId.current) return
       setResult(res)
     } catch (err) {
+      if (current !== requestId.current) return
       logError(err)
       const status = errorStatus(err)
       const message = err instanceof Error ? err.message : ""
@@ -54,7 +64,7 @@ export function useUnstickMeModal({
               : "Couldn't reach Hira right now. Try again in a moment.",
       )
     } finally {
-      setLoading(false)
+      if (current === requestId.current) setLoading(false)
     }
   }
 

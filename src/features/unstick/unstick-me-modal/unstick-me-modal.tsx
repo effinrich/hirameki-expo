@@ -23,6 +23,7 @@ export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
 
   const empty = modal.incompleteTasks.length === 0
   const picking = !empty && !modal.result
+  const showingResult = !empty && Boolean(modal.result)
 
   return (
     <dialog
@@ -85,7 +86,7 @@ export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
               )}
             </div>
           ) : null}
-          {modal.result ? (
+          {showingResult && modal.result ? (
             <UnstickPickResult
               taskTitle={modal.chosenTask?.title ?? "Pick any small step"}
               result={modal.result}
@@ -115,7 +116,7 @@ export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
           </div>
         ) : null}
 
-        {modal.result ? (
+        {showingResult ? (
           <div className={`${SHEET_FOOTER} flex gap-2`}>
             <button
               type="button"
