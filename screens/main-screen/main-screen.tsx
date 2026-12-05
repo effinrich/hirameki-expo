@@ -1,4 +1,4 @@
-import { Redirect, useRouter } from "expo-router"
+import { Redirect, Stack, useRouter } from "expo-router"
 import React, { useEffect, useRef, useState } from "react"
 import { View } from "react-native"
 
@@ -64,11 +64,17 @@ export default function MainScreen() {
 
   return (
     <>
-      <MainAccountButton
-        user={app.user}
-        onPromptSignIn={dump.promptSignIn}
-        onSignOut={app.signOut}
-        hasUnsyncedChanges={app.hasUnsyncedChanges}
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <MainAccountButton
+              user={app.user}
+              onPromptSignIn={dump.promptSignIn}
+              onSignOut={app.signOut}
+              hasUnsyncedChanges={app.hasUnsyncedChanges}
+            />
+          ),
+        }}
       />
       <Screen>
         <MainGreeting greeting={arrival} openCount={openCount} />

@@ -1,16 +1,25 @@
-import { Stack } from "expo-router"
 import { User as FirebaseUser } from "firebase/auth"
 import React from "react"
 import { Alert, Keyboard, Pressable, Text, View } from "react-native"
 
-import { HeaderToolbarButton } from "../../../components/header-toolbar-button/header-toolbar-button"
+import colors from "../../../theme/colors"
 import { User } from "../../../theme/icons"
+import { ACCOUNT_BUTTON_HIT_TARGET_PT } from "../consts"
 
 interface MainAccountButtonProps {
   user: FirebaseUser | null
   onPromptSignIn: () => void
   onSignOut: () => Promise<void>
   hasUnsyncedChanges: () => boolean
+}
+
+const hitTargetStyle = {
+  minWidth: ACCOUNT_BUTTON_HIT_TARGET_PT,
+  minHeight: ACCOUNT_BUTTON_HIT_TARGET_PT,
+  width: ACCOUNT_BUTTON_HIT_TARGET_PT,
+  height: ACCOUNT_BUTTON_HIT_TARGET_PT,
+  alignItems: "center" as const,
+  justifyContent: "center" as const,
 }
 
 export function MainAccountButton({
@@ -21,16 +30,18 @@ export function MainAccountButton({
 }: MainAccountButtonProps) {
   if (!user) {
     return (
-      <HeaderToolbarButton
-        iosIcon="person.crop.circle"
-        icon={User}
-        accessibilityLabel="Sign in"
-        accessibilityHint="Shows Apple and Google sign-in in the composer"
+      <Pressable
         onPress={() => {
           Keyboard.dismiss()
           onPromptSignIn()
         }}
-      />
+        accessibilityRole="button"
+        accessibilityLabel="Sign in"
+        accessibilityHint="Shows Apple and Google sign-in in the composer"
+        style={hitTargetStyle}
+      >
+        <User size={22} color={colors["text-primary"]} accessible={false} />
+      </Pressable>
     )
   }
 
@@ -48,22 +59,17 @@ export function MainAccountButton({
     )
 
   return (
-    <Stack.Toolbar placement="right">
-      <Stack.Toolbar.View hidesSharedBackground>
-        <Pressable
-          onPress={confirmSignOut}
-          accessibilityRole="button"
-          accessibilityLabel={`Account, signed in as ${name}`}
-          hitSlop={8}
-          className="min-h-touch min-w-touch items-center justify-center active:opacity-70"
-        >
-          <View className="w-9 h-9 rounded-full bg-accent items-center justify-center">
-            <Text className="text-body font-semibold text-on-accent">
-              {name.charAt(0).toUpperCase()}
-            </Text>
-          </View>
-        </Pressable>
-      </Stack.Toolbar.View>
-    </Stack.Toolbar>
+    <Pressable
+      onPress={confirmSignOut}
+      accessibilityRole="button"
+      accessibilityLabel={`Account, signed in as ${name}`}
+      style={hitTargetStyle}
+    >
+      <View className="w-9 h-9 rounded-full bg-accent items-center justify-center">
+        <Text className="text-body font-semibold text-on-accent">
+          {name.charAt(0).toUpperCase()}
+        </Text>
+      </View>
+    </Pressable>
   )
 }
