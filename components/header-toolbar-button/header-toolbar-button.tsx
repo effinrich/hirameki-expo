@@ -5,7 +5,7 @@ import { Platform, Pressable } from "react-native"
 
 import colors from "../../theme/colors"
 import { IconButton } from "../icon-button/icon-button"
-import { TOOLBAR_BUTTON_HIT_SLOP, TOOLBAR_BUTTON_VISUAL_PT } from "./consts"
+import { TOOLBAR_BUTTON_HIT_TARGET_PT } from "./consts"
 
 interface HeaderToolbarButtonProps {
   iosIcon: "xmark" | "person.crop.circle"
@@ -15,7 +15,8 @@ interface HeaderToolbarButtonProps {
   onPress: () => void
 }
 
-// iOS keeps the 36pt glass-capsule glyph and expands the hit target with hitSlop.
+// iOS uses a 44pt Pressable with the glyph centered. hitSlop cannot grow past
+// Stack.Toolbar.View, so the touchable box itself must be 44pt.
 // Android and web get a 44pt icon on a custom view that opts out of the shared glass.
 export function HeaderToolbarButton({
   iosIcon,
@@ -34,10 +35,11 @@ export function HeaderToolbarButton({
             accessibilityRole="button"
             accessibilityLabel={accessibilityLabel}
             accessibilityHint={accessibilityHint}
-            hitSlop={TOOLBAR_BUTTON_HIT_SLOP}
             style={{
-              width: TOOLBAR_BUTTON_VISUAL_PT,
-              height: TOOLBAR_BUTTON_VISUAL_PT,
+              minWidth: TOOLBAR_BUTTON_HIT_TARGET_PT,
+              minHeight: TOOLBAR_BUTTON_HIT_TARGET_PT,
+              width: TOOLBAR_BUTTON_HIT_TARGET_PT,
+              height: TOOLBAR_BUTTON_HIT_TARGET_PT,
               alignItems: "center",
               justifyContent: "center",
             }}

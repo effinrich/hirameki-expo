@@ -2,7 +2,7 @@
 
 ## Close
 
-`HeaderToolbarButton` on iOS was a native `Stack.Toolbar.Button` (36pt). It now uses a 36pt `Pressable` plus 4pt `hitSlop` so the visible glyph stays 36pt and the hit target is 44pt on both axes.
+`HeaderToolbarButton` on iOS was a native `Stack.Toolbar.Button` (36pt). RN `hitSlop` does not extend past the parent, and `Stack.Toolbar.View` is the parent, so slop cannot make a 36pt box 44pt. The iOS control is now a 44×44 `Pressable` (`minWidth`/`minHeight` 44) with the 22pt glyph centered. This environment has no iOS simulator, so toolbar clipping of a 44pt custom view was not observed on device.
 
 ## Sign in
 
