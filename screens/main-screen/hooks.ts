@@ -1,6 +1,6 @@
 import { and, eq, lower } from "@tanstack/db"
 import { useLiveQuery } from "@tanstack/react-db"
-import { useEffect, useMemo, useRef, useState, type ComponentRef } from "react"
+import { type ComponentRef, useEffect, useMemo, useRef, useState } from "react"
 import { AccessibilityInfo, TextInput } from "react-native"
 
 import { useAppState } from "../../hooks/app-context"

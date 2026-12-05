@@ -1,12 +1,12 @@
 import {
+  type DocumentData,
+  type Firestore,
   collection,
   doc,
   getDocs,
   limit,
   query,
   runTransaction,
-  type DocumentData,
-  type Firestore,
 } from "firebase/firestore"
 
 import type { MicroTask } from "../api"

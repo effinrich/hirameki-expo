@@ -1,6 +1,6 @@
 import { requireOptionalNativeModule } from "expo"
 
-import { canUseOnDevice, type SpeechCapability } from "./speech-capability"
+import { type SpeechCapability, canUseOnDevice } from "./speech-capability"
 
 // Expo Go has no ExpoSpeechRecognition binary. requireOptionalNativeModule
 // returns null there; never import expo-speech-recognition (it throws on load).
@@ -8,10 +8,7 @@ type SpeechRecognitionNative = {
   requestMicrophonePermissionsAsync: () => Promise<{ granted: boolean }>
   addListener: (
     event: "result" | "end",
-    callback: (event: {
-      results: Array<{ transcript?: string }>
-      isFinal?: boolean
-    }) => void,
+    callback: (event: { results: Array<{ transcript?: string }>; isFinal?: boolean }) => void,
   ) => { remove: () => void }
   start: (options: Record<string, unknown>) => void
   stop: () => void
@@ -22,8 +19,7 @@ type SpeechRecognitionNative = {
 
 type Subscription = { remove: () => void }
 
-const module =
-  requireOptionalNativeModule<SpeechRecognitionNative>("ExpoSpeechRecognition")
+const module = requireOptionalNativeModule<SpeechRecognitionNative>("ExpoSpeechRecognition")
 
 const unavailable = {
   canUse: canUseOnDevice,

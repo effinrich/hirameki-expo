@@ -18,13 +18,8 @@ export const BrainDumpInput: React.FC<BrainDumpInputProps> = ({
   composerVisible = true,
 }) => {
   const dump = useBrainDump({ onUntangle, isLoading, canUseAi, composerVisible })
-  const {
-    isRecording,
-    isTranscribing,
-    recordingSeconds,
-    startRecording,
-    stopRecording,
-  } = dump.recorder
+  const { isRecording, isTranscribing, recordingSeconds, startRecording, stopRecording } =
+    dump.recorder
   const [isFocused, setIsFocused] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   useBrainDumpShortcuts({

@@ -51,7 +51,15 @@ export default function MainScreen() {
         hasUnsyncedChanges={app.hasUnsyncedChanges}
       />
     ),
-    [app.user, app.canSignIn, app.signIn, app.appleSignInAvailable, app.signInWithApple, app.signOut, app.hasUnsyncedChanges],
+    [
+      app.user,
+      app.canSignIn,
+      app.signIn,
+      app.appleSignInAvailable,
+      app.signInWithApple,
+      app.signOut,
+      app.hasUnsyncedChanges,
+    ],
   )
 
   if (app.onboardingComplete === null) return <LoadingScreen />

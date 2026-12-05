@@ -1,5 +1,5 @@
 import type { CollectionConfig, StorageApi } from "@tanstack/db"
-import { collection, onSnapshot, type Firestore } from "firebase/firestore"
+import { type Firestore, collection, onSnapshot } from "firebase/firestore"
 
 export interface FirestoreCollectionConfig<T extends object> {
   id: string

@@ -1,6 +1,6 @@
 ---
 inclusion: fileMatch
-fileMatchPattern: ['**/*.ts', '**/*.tsx']
+fileMatchPattern: ["**/*.ts", "**/*.tsx"]
 ---
 
 # Frontend (React / TSX)

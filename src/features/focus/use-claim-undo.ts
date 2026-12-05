@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
+
 import { UNDO_WINDOW_MS } from "./consts"
 
 // Soft undo: the claim is shown at once, `onCommit` runs once after the window,

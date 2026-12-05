@@ -10,7 +10,9 @@ interface FocusSparkProps {
 // First physical step stays the hero — even after Start — so the timer never outranks the body move.
 export function FocusSpark({ title, firstPhysicalStep, compact }: FocusSparkProps) {
   return (
-    <View className={`rounded-2xl border border-accent/25 bg-raised gap-2 ${compact ? "p-4" : "p-5"}`}>
+    <View
+      className={`rounded-2xl border border-accent/25 bg-raised gap-2 ${compact ? "p-4" : "p-5"}`}
+    >
       <Text
         className={`font-semibold text-text-secondary ${compact ? "text-footnote" : "text-callout"}`}
         accessibilityRole="header"

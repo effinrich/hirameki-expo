@@ -1,5 +1,6 @@
-import { Platform } from "react-native"
 import Constants from "expo-constants"
+import { Platform } from "react-native"
+
 import firebaseConfig from "../firebase-applet-config.json"
 import { logWarn } from "../src/shared/utils/logger"
 import { googleSignInBlockerCopy, warnGoogleSignInSetupDetail } from "./google-sign-in-blocker"
@@ -30,8 +31,7 @@ export function googleNativeRedirectUri(): string | undefined {
     return `${googleReversedIosScheme(googleIosClientId)}:/oauthredirect`
   }
   if (Platform.OS === "android") {
-    const packageName =
-      Constants.expoConfig?.android?.package ?? "app.gethira.android"
+    const packageName = Constants.expoConfig?.android?.package ?? "app.gethira.android"
     return `${packageName}:/oauthredirect`
   }
   return undefined

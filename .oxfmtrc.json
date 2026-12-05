@@ -10,7 +10,7 @@
   "bracketSpacing": true,
   "arrowParens": "always",
   "endOfLine": "lf",
-  "sortImports": true,
+  "sortImports": false,
   "ignorePatterns": [
     "node_modules",
     "dist",

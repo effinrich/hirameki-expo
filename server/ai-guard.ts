@@ -6,7 +6,7 @@ import {
   SIGN_IN_TO_USE_AI,
 } from "./consts"
 import { FirebaseSigningKeyUnavailableError, verifyFirebaseIdToken } from "./firebase-id-token"
-import { createRateLimiter, type RateLimiter } from "./rate-limit"
+import { type RateLimiter, createRateLimiter } from "./rate-limit"
 
 export type GuardedAiRequest = { ok: true; uid: string; bodyText: string }
 

@@ -1,5 +1,6 @@
-import React from "react"
 import { CheckCircle2, Undo2 } from "lucide-react"
+import React from "react"
+
 import { FOCUS_RING } from "../consts"
 
 interface FocusFinishProps {

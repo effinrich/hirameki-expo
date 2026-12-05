@@ -37,9 +37,12 @@
   "startedAt": "2026-12-02T22:39:27.536Z",
   "finishedAt": "2026-12-02T22:39:31.749Z",
   "commands": [
-    { "command": "bun run lint",    "exitCode": 1 },
+    { "command": "bun run lint", "exitCode": 1 },
     { "command": "bunx tsc --noEmit", "exitCode": 0 },
-    { "command": "node .agents/skills/feature-based-architecture/scripts/validate.mjs", "exitCode": 0 }
+    {
+      "command": "node .agents/skills/feature-based-architecture/scripts/validate.mjs",
+      "exitCode": 0
+    }
   ]
 }
 ```
@@ -48,11 +51,11 @@
 
 ## Commands
 
-| Command | Exit code | What failed |
-| --- | --- | --- |
-| `bun run lint` | 1 | 28 errors (see lint section below) |
-| `bunx tsc --noEmit` | 0 | passes — test files are excluded from tsconfig on branch |
-| Feature layout validate | 0 | passes |
+| Command                 | Exit code | What failed                                              |
+| ----------------------- | --------- | -------------------------------------------------------- |
+| `bun run lint`          | 1         | 28 errors (see lint section below)                       |
+| `bunx tsc --noEmit`     | 0         | passes — test files are excluded from tsconfig on branch |
+| Feature layout validate | 0         | passes                                                   |
 
 ### Lint errors (28 total)
 
@@ -77,10 +80,10 @@ not run — no UI changes in this investigation
 
 ### YES, rules were stripped — then restored
 
-| Commit | Date | What changed | Verdict |
-| --- | --- | --- | --- |
-| `72ebcf4` | Dec 1 1:32 AM | Added `"**/*.{test,spec}.{ts,tsx}"`, `"scripts/gate-loosening/**"`, `"scripts/verify-gates.mjs"` to `ignorePatterns` | **STRIPPED** test files and gate scripts from lint |
-| `dc41ff5` | Dec 1 12:34 PM | Removed all three patterns (`coverage/**` kept) | **RESTORED** — `.oxlintrc.json` now matches main exactly |
+| Commit    | Date           | What changed                                                                                                         | Verdict                                                  |
+| --------- | -------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `72ebcf4` | Dec 1 1:32 AM  | Added `"**/*.{test,spec}.{ts,tsx}"`, `"scripts/gate-loosening/**"`, `"scripts/verify-gates.mjs"` to `ignorePatterns` | **STRIPPED** test files and gate scripts from lint       |
+| `dc41ff5` | Dec 1 12:34 PM | Removed all three patterns (`coverage/**` kept)                                                                      | **RESTORED** — `.oxlintrc.json` now matches main exactly |
 
 **Author of `72ebcf4`**: Rich Tillman + Cursor agent (`chore: add test file patterns to OXLint configuration for improved linting`).  
 **Author of `dc41ff5`**: `copilot-swe-agent[bot]` + `effinrich` (`Restore lint coverage for tests and gate scripts`).
@@ -120,7 +123,7 @@ Commit path that lost them: `a657b6c` ("Merge origin/main into eas-configuration
 Temporarily applied `origin/main`'s tsconfig and re-ran `bun run lint`:
 
 - Errors: **11** (vs 29 with branch tsconfig)
-- Main's tsconfig *hides* the `no-floating-promises` errors in `.mjs` test files (no Bun types resolved), but *reveals* 4 additional `await-thenable` errors in `api.test.ts`
+- Main's tsconfig _hides_ the `no-floating-promises` errors in `.mjs` test files (no Bun types resolved), but _reveals_ 4 additional `await-thenable` errors in `api.test.ts`
 - Branch's `"types": ["bun"]` actually surfaces MORE errors, not fewer
 - Files restored to HEAD afterward — no commit, no push ✓
 

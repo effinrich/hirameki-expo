@@ -1,5 +1,5 @@
 import "./polyfills"
-import { startOfflineExecutor, type OfflineExecutor } from "@tanstack/offline-transactions"
+import { type OfflineExecutor, startOfflineExecutor } from "@tanstack/offline-transactions"
 import { ReactNativeOnlineDetector } from "@tanstack/offline-transactions/dist/cjs/connectivity/ReactNativeOnlineDetector.cjs"
 
 import { db } from "../firebase"

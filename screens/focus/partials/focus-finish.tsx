@@ -1,7 +1,8 @@
 import React from "react"
 import { Text, View } from "react-native"
-import { Check } from "../../../theme/icons"
+
 import { Button } from "../../../components/button/button"
+import { Check } from "../../../theme/icons"
 
 interface FocusFinishProps {
   quiet: boolean
@@ -12,13 +13,7 @@ interface FocusFinishProps {
 }
 
 // Mark done. Reward is immediate; save waits for the undo window (visible countdown).
-export function FocusFinish({
-  quiet,
-  isPending,
-  secondsLeft,
-  onClaim,
-  onUndo,
-}: FocusFinishProps) {
+export function FocusFinish({ quiet, isPending, secondsLeft, onClaim, onUndo }: FocusFinishProps) {
   if (isPending) {
     return (
       <View className="flex-row items-center gap-3 p-4 rounded-2xl bg-raised border border-accent/20">

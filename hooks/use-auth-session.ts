@@ -1,7 +1,7 @@
 import * as AppleAuthentication from "expo-apple-authentication"
 import * as Google from "expo-auth-session/providers/google"
 import * as WebBrowser from "expo-web-browser"
-import { onAuthStateChanged, User } from "firebase/auth"
+import { User, onAuthStateChanged } from "firebase/auth"
 import { useEffect, useState } from "react"
 import { Platform } from "react-native"
 
@@ -10,7 +10,12 @@ import {
   isAppleSignInCanceled,
   requestAppleIdToken,
 } from "../services/apple-oauth"
-import { auth, signInWithAppleCredential, signInWithGoogleCredential, signOutUser } from "../services/firebase"
+import {
+  auth,
+  signInWithAppleCredential,
+  signInWithGoogleCredential,
+  signOutUser,
+} from "../services/firebase"
 import { logWarn } from "../src/shared/utils/logger"
 import {
   googleAndroidClientId,

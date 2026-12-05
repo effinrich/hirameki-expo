@@ -35,7 +35,7 @@ Unit of focus = **first physical action**, not timebox. Neighboring timers/to-do
 
 ## Brand Commitments
 
-- Product name: **Hira** (store title: **Hira: ADHD Brain Dump**). Origin word *hirameki* only in origin-story copy, never as product name.
+- Product name: **Hira** (store title: **Hira: ADHD Brain Dump**). Origin word _hirameki_ only in origin-story copy, never as product name.
 - User-facing copy must not say Untangle.
 - Voice: direct, non-shaming, dopamine-aware ("claim the win"), initiation-first. Nudges over alarms. Forgiveness over punishment.
 - Confirmed Focus design direction: hybrid cocoon → cockpit; research-backed ADHD decisions when available; Operate mode (scanability + task completion over marketing expression).

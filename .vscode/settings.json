@@ -1,26 +1,31 @@
 {
-  "editor.formatOnSave": true,
-  "editor.formatOnSaveMode": "file",
   "editor.codeActionsOnSave": {
-    "source.format.oxc": "explicit",
-    "source.fixAll.oxc": "explicit"
+    "source.addMissingImports": "explicit",
+    "oxc.removeUnusedImports": "explicit",
+    "source.format.oxc": "always", // run formatter first
+    "source.fixAll.oxc": "always" // run lint fixes after
   },
-  "oxc.enable": true,
-  "oxc.enable.oxlint": true,
+  "editor.defaultFormatter": "oxc.oxc-vscode",
   "oxc.enable.oxfmt": true,
-  "oxc.lint.run": "onType",
-  "oxc.configPath": ".oxlintrc.json",
-  "oxc.fmt.configPath": ".oxfmtrc.json",
-  "oxc.path.oxlint": "node_modules/oxlint/bin/oxlint",
-  "oxc.path.oxfmt": "node_modules/oxfmt/bin/oxfmt",
-  "oxc.useExecPath": true,
-  "[javascript]": {
-    "editor.defaultFormatter": "oxc.oxc-vscode"
+  "oxc.enable.oxlint": true,
+  "editor.lightbulb.enabled": "onCode",
+  "editor.formatOnPaste": true,
+  "editor.formatOnSave": true,
+  "editor.insertSpaces": true,
+  "editor.tabSize": 2,
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+  "oxc.fixKind": "safe_fix_or_suggestion",
+  "oxc.unusedDisableDirectives": "warn",
+  "search.exclude": {
+    "**/.git": true,
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/bun.lock": true
   },
-  "[javascriptreact]": {
-    "editor.defaultFormatter": "oxc.oxc-vscode"
-  },
-  "[typescript]": {
+  "oxc.typeAware": true,
+  "json.schemaDownload.enable": true,
+  "[jsonc]": {
     "editor.defaultFormatter": "oxc.oxc-vscode"
   },
   "[typescriptreact]": {

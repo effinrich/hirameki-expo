@@ -10,7 +10,7 @@
 
 - **Symbolism**: The logo consists of a continuous, fluid ribbon line that begins as a tangled, dense cognitive loop on the left (the overwhelmed mind) and seamlessly resolves and straightens out into a luminous, linear golden trajectory on the right, punctuated by an action spark (`✦`).
 - **Assets**: `assets/icon.png`, `assets/adaptive-icon.png`, `assets/splash-icon.png`, `assets/favicon.png`, plus web `apple-touch-icon.png` / `icon-*.png` / `og-image.png`. The header (`src/web-app/partials/app-header.tsx`) still renders the text wordmark.
-- **Wordmark**: `Hira` in `font-bold tracking-tight`, accompanied by the neutral subheading `ADHD Brain Dump & Priority Areas`. Origin note only: Hira comes from *hirameki* (ひらめき, flash of insight).
+- **Wordmark**: `Hira` in `font-bold tracking-tight`, accompanied by the neutral subheading `ADHD Brain Dump & Priority Areas`. Origin note only: Hira comes from _hirameki_ (ひらめき, flash of insight).
 
 ---
 

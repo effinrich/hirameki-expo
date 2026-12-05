@@ -15,7 +15,8 @@ import { OnboardingPage } from "./partials/onboarding-page"
 export default function OnboardingScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
-  const { completeOnboarding, signIn, canSignIn, appleSignInAvailable, signInWithApple } = useAppState()
+  const { completeOnboarding, signIn, canSignIn, appleSignInAvailable, signInWithApple } =
+    useAppState()
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null)
   const pager = useOnboardingPager(scrollRef)
 
