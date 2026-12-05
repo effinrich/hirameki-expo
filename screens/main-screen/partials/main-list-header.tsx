@@ -1,30 +1,49 @@
 import React from "react"
 import { Pressable, Text, View } from "react-native"
 
+import { IconButton } from "../../../components/icon-button/icon-button"
 import colors from "../../../theme/colors"
-import { SlidersHorizontal } from "../../../theme/icons"
+import { Plus, SlidersHorizontal } from "../../../theme/icons"
 
 interface MainListHeaderProps {
   count: number
   summary: string
+  showChip: boolean
   onOpenSheet: () => void
+  onAddStep: () => void
 }
 
-export function MainListHeader({ count, summary, onOpenSheet }: MainListHeaderProps) {
+export function MainListHeader({
+  count,
+  summary,
+  showChip,
+  onOpenSheet,
+  onAddStep,
+}: MainListHeaderProps) {
   return (
-    <View className="gap-2">
-      <Text className="text-title3 font-bold text-text-primary" accessibilityRole="header">
-        Next steps{count > 0 ? ` (${count})` : ""}
-      </Text>
-      <Pressable
-        onPress={onOpenSheet}
-        accessibilityRole="button"
-        accessibilityLabel={`Sort and filter. Currently ${summary}`}
-        className="min-h-control flex-row items-center gap-2 self-start px-4 rounded-full bg-raised border border-border-control active:opacity-80"
-      >
-        <SlidersHorizontal size={18} color={colors["text-primary"]} accessible={false} />
-        <Text className="text-subhead font-medium text-text-primary shrink">{summary}</Text>
-      </Pressable>
+    <View className="gap-3">
+      <View className="flex-row items-center justify-between gap-2">
+        <Text className="text-title2 font-semibold text-text-primary" accessibilityRole="header">
+          Next steps{count > 0 ? ` (${count})` : ""}
+        </Text>
+        <IconButton
+          icon={Plus}
+          accessibilityLabel="Add a step yourself"
+          accessibilityHint="Type one step without using AI"
+          onPress={onAddStep}
+        />
+      </View>
+      {showChip ? (
+        <Pressable
+          onPress={onOpenSheet}
+          accessibilityRole="button"
+          accessibilityLabel={`Sort and filter. Currently ${summary}`}
+          className="min-h-11 flex-row items-center gap-2 self-start px-4 rounded-full bg-raised active:opacity-80"
+        >
+          <SlidersHorizontal size={18} color={colors["text-primary"]} accessible={false} />
+          <Text className="text-subhead text-text-primary shrink">{summary}</Text>
+        </Pressable>
+      ) : null}
     </View>
   )
 }

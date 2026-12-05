@@ -25,7 +25,7 @@ export const TextField = forwardRef<React.ComponentRef<typeof TextInput>, TextFi
 
     return (
       <View className="gap-2">
-        <Text className="text-subhead font-semibold text-text-primary" accessible={false}>
+        <Text className="text-body font-semibold text-text-primary" accessible={false}>
           {label}
         </Text>
         <TextInput
@@ -47,7 +47,7 @@ export const TextField = forwardRef<React.ComponentRef<typeof TextInput>, TextFi
             onBlur?.(event)
           }}
           className={`bg-field rounded-xl px-4 text-body text-text-primary ${
-            multiline ? "min-h-[120px] max-h-[200px] py-3" : "min-h-control py-2"
+            multiline ? "min-h-[88px] max-h-[200px] py-3" : "min-h-control py-2"
           } ${borderClass} ${className}`}
         />
         {error ? (

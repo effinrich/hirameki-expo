@@ -30,7 +30,7 @@ export function MainUndoToast({ task, onUndo }: MainUndoToastProps) {
         className={`${stacked ? "flex-col items-start" : "flex-row items-center"} gap-2 py-1 pl-4 pr-2 rounded-2xl border border-border-control bg-raised`}
       >
         <Text
-          className={`${stacked ? "" : "flex-1 "}py-2 text-callout text-text-primary`}
+          className={`${stacked ? "" : "flex-1 "}py-2 text-subhead text-text-primary`}
           numberOfLines={2}
         >
           Deleted “{task.title}”
@@ -42,7 +42,7 @@ export function MainUndoToast({ task, onUndo }: MainUndoToastProps) {
           accessibilityHint={`Puts ${task.title} back in your list`}
           className="min-h-touch min-w-touch items-center justify-center px-3 rounded-xl active:opacity-70"
         >
-          <Text className="text-callout font-semibold text-accent-text">Undo</Text>
+          <Text className="text-subhead font-semibold text-text-primary">Undo</Text>
         </Pressable>
       </View>
     </Animated.View>

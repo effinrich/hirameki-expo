@@ -1,4 +1,4 @@
-import React, { ComponentRef, useRef, useState } from "react"
+import React, { ComponentRef, useEffect, useRef, useState } from "react"
 import { AccessibilityInfo, TextInput, View } from "react-native"
 
 import { Button } from "../../../components/button/button"
@@ -9,23 +9,28 @@ import * as Haptics from "../../../utils/haptics"
 import { MANUAL_TITLE_MAX } from "../consts"
 
 interface MainAddStepProps {
+  open: boolean
+  onClose: () => void
   onAdd: (text: string) => void
 }
 
 // Works without AI or an account, so guests always have a way to add a step.
-export function MainAddStep({ onAdd }: MainAddStepProps) {
+export function MainAddStep({ open, onClose, onAdd }: MainAddStepProps) {
   const stacked = useStackedLayout()
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null)
-  const [open, setOpen] = useState(false)
   const [text, setText] = useState("")
   const [emptyError, setEmptyError] = useState(false)
-  const focusOnMount = useRef(false)
 
-  const close = () => {
-    setOpen(false)
-    setText("")
-    setEmptyError(false)
-  }
+  useEffect(() => {
+    if (!open) {
+      setText("")
+      setEmptyError(false)
+      return
+    }
+    inputRef.current?.focus()
+  }, [open])
+
+  if (!open) return null
 
   const submit = () => {
     const title = text.trim()
@@ -35,29 +40,13 @@ export function MainAddStep({ onAdd }: MainAddStepProps) {
       return
     }
     onAdd(title)
-    close()
+    onClose()
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
     AccessibilityInfo.announceForAccessibility(`Added ${title}`)
   }
 
-  if (!open) {
-    return (
-      <Button
-        label="Add a step yourself"
-        icon={Plus}
-        variant="ghost"
-        accessibilityHint="Type one step without using AI"
-        onPress={() => {
-          focusOnMount.current = true
-          setOpen(true)
-        }}
-        className="self-start"
-      />
-    )
-  }
-
   return (
-    <View className="bg-surface rounded-2xl p-4 gap-4">
+    <View className="gap-3">
       <TextField
         ref={inputRef}
         label="Add a step"
@@ -71,16 +60,10 @@ export function MainAddStep({ onAdd }: MainAddStepProps) {
         }}
         maxLength={MANUAL_TITLE_MAX}
         returnKeyType="done"
-        // The field only appears because the user asked for it, so it takes focus once it exists.
-        onLayout={() => {
-          if (!focusOnMount.current) return
-          focusOnMount.current = false
-          inputRef.current?.focus()
-        }}
         onSubmitEditing={submit}
       />
       <View className={stacked ? "gap-3" : "flex-row gap-3"}>
-        <Button label="Cancel" variant="ghost" onPress={close} />
+        <Button label="Cancel" variant="ghost" onPress={onClose} />
         <Button
           label="Add step"
           icon={Plus}

@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams, useRouter } from "expo-router"
+import { useLocalSearchParams, useRouter } from "expo-router"
 import React, { useState } from "react"
 import { Alert } from "react-native"
 
@@ -64,14 +64,12 @@ export default function Focus() {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
   }
 
-  const finish = (
-    <FocusFinish quiet={!timer.hasStarted} onClaim={claim} />
-  )
+  const finish = <FocusFinish quiet={!timer.hasStarted} onClaim={claim} />
 
   if (!ready) {
     return (
       <>
-        <Stack.Screen options={{ headerRight: () => <LeaveFocusButton onPress={leave} /> }} />
+        <LeaveFocusButton onPress={leave} />
         <LoadingScreen />
       </>
     )
@@ -80,7 +78,7 @@ export default function Focus() {
   if (!task) {
     return (
       <>
-        <Stack.Screen options={{ headerRight: () => <LeaveFocusButton onPress={close} /> }} />
+        <LeaveFocusButton onPress={close} />
         <Screen>
           <FocusMissingTask onGoHome={close} />
         </Screen>
@@ -90,11 +88,7 @@ export default function Focus() {
 
   return (
     <>
-      <Stack.Screen
-        options={{
-          headerRight: () => <LeaveFocusButton onPress={leave} />,
-        }}
-      />
+      <LeaveFocusButton onPress={leave} />
       <Screen footer={finish}>
         <FocusSpark
           title={task?.title ?? "Your next step"}

@@ -31,7 +31,7 @@ export const TONE_STYLES: Record<
     container: "bg-raised border-border-control",
     message: "text-text-secondary",
     icon: Info,
-    iconColor: colors["accent-text"],
+    iconColor: colors["text-secondary"],
     urgent: false,
   },
 }

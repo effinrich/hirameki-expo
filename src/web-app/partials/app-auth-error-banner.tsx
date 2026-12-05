@@ -9,13 +9,13 @@ export const AppAuthErrorBanner: React.FC<AppAuthErrorBannerProps> = ({ message,
   return (
     <div
       role="alert"
-      className="bg-rose-500/15 border-b border-rose-500/30 px-4 py-2 text-xs text-rose-300 flex items-center justify-between"
+      className="bg-neutral-900 border-b border-neutral-700 px-4 py-2 text-xs text-neutral-300 flex items-center justify-between"
     >
       <span>{message}</span>
       <button
         type="button"
         onClick={onDismiss}
-        className="text-rose-400 hover:text-rose-200 underline"
+        className="min-h-11 px-2 text-neutral-200 underline"
       >
         Dismiss
       </button>

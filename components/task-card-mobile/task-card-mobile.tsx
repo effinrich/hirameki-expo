@@ -88,7 +88,7 @@ export function TaskCardMobile({
           {stacked ? null : meta}
           {firstStep ? (
             <Text className="text-subhead text-text-secondary" numberOfLines={2}>
-              <Text className="font-semibold text-accent-text">First step: </Text>
+              <Text className="font-semibold text-text-primary">First step: </Text>
               {firstStep}
             </Text>
           ) : null}

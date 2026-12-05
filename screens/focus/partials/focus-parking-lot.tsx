@@ -40,7 +40,7 @@ export function FocusParkingLot({
         }
         className="min-h-touch flex-row items-center justify-between gap-3 px-4 py-3 active:opacity-80"
       >
-        <Text className="flex-1 text-callout font-semibold text-text-primary">
+        <Text className="flex-1 text-body font-semibold text-text-primary">
           {PARKING_LOT_LABEL}
           {thoughts.length > 0 ? ` (${thoughts.length})` : ""}
         </Text>
@@ -77,7 +77,7 @@ export function FocusParkingLot({
                 key={thought.id}
                 className="flex-row items-center gap-2 pl-4 rounded-xl bg-raised"
               >
-                <Text className="flex-1 py-3 text-callout text-text-primary">{thought.text}</Text>
+                <Text className="flex-1 py-3 text-body text-text-primary">{thought.text}</Text>
                 <Pressable
                   onPress={() => onRemove(thought.id)}
                   accessibilityRole="button"

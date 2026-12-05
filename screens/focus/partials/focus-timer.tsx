@@ -2,7 +2,10 @@ import React from "react"
 import { Text, View } from "react-native"
 
 import { Button } from "../../../components/button/button"
-import { FOCUS_ADJUST_MINUTES, canAdjustFocusMinutes } from "../../../src/shared/utils/focus-minutes"
+import {
+  FOCUS_ADJUST_MINUTES,
+  canAdjustFocusMinutes,
+} from "../../../src/shared/utils/focus-minutes"
 import { Pause, Play } from "../../../theme/icons"
 import { formatTimer, spokenTime } from "../utils"
 
@@ -45,7 +48,7 @@ export function FocusTimer({
         >
           {formatTimer(Math.max(secondsRemaining, 0))}
         </Text>
-        <Text className="text-callout text-text-secondary" accessibilityLiveRegion="polite">
+        <Text className="text-subhead text-text-secondary" accessibilityLiveRegion="polite">
           {status}
         </Text>
         <View

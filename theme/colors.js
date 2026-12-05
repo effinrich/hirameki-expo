@@ -7,7 +7,7 @@ module.exports = {
   raised: "#262626",
   divider: "#2e2e2e", // decorative separators only, never the sole boundary of a control
 
-  "text-primary": "#f5f5f5", // 15.1:1 on field
+  "text-primary": "#e5e5e5", // 12.6:1 on field
   "text-secondary": "#c4c4c4", // 8.7:1 on raised
   "text-tertiary": "#a3a3a3", // 6.0:1 on raised; placeholders
 

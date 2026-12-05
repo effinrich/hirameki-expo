@@ -1,16 +1,17 @@
-import { Stack, useRouter } from "expo-router"
+import { useRouter } from "expo-router"
 import React from "react"
 import { Text, View } from "react-native"
 
 import { AppleSignInButton } from "../../components/apple-sign-in-button/apple-sign-in-button"
 import { Button } from "../../components/button/button"
+import { HeaderToolbarButton } from "../../components/header-toolbar-button/header-toolbar-button"
 import { OptionRow } from "../../components/option-row/option-row"
 import { Screen } from "../../components/screen/screen"
 import { StatusBanner } from "../../components/status-banner/status-banner"
 import { useAppState } from "../../hooks/app-context"
 import { useOpenTasks } from "../../hooks/use-live-data"
 import { SIGN_IN_TO_USE_AI } from "../../services/api-client"
-import { Play, RotateCcw, Sparkles } from "../../theme/icons"
+import { Play, RotateCcw, Sparkles, X } from "../../theme/icons"
 import { focusHref } from "../../utils/focus-href"
 import { MOODS, SPARK_MINUTES } from "./consts"
 import { useUnstick } from "./hooks"
@@ -22,14 +23,23 @@ export default function UnstickScreen() {
   const openTasks = useOpenTasks()
   const unstick = useUnstick(openTasks)
 
-  const closeButton = () => <Button label="Close" variant="ghost" onPress={() => router.back()} />
+  const closeToolbar = (
+    <HeaderToolbarButton
+      iosIcon="xmark"
+      icon={X}
+      accessibilityLabel="Close"
+      onPress={() => router.back()}
+    />
+  )
 
   if (openTasks.length === 0) {
     return (
       <>
-        <Stack.Screen options={{ headerRight: closeButton }} />
+        {closeToolbar}
         <Screen>
-          <Text className="text-title2 font-bold text-text-primary">Nothing to pick from yet</Text>
+          <Text className="text-title2 font-semibold text-text-primary">
+            Nothing to pick from yet
+          </Text>
           <Text className="text-body text-text-secondary">
             Do a quick brain dump first. Then Hira can pick the easiest step for you.
           </Text>
@@ -66,19 +76,22 @@ export default function UnstickScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ headerRight: closeButton }} />
+      {closeToolbar}
       <Screen footer={footer}>
         {unstick.result ? (
           <UnstickResultCard result={unstick.result} task={unstick.chosenTask} />
         ) : (
           <>
-            <View className="gap-2">
-              <Text className="text-title2 font-bold text-text-primary" accessibilityRole="header">
+            <View className="gap-3">
+              <Text
+                className="text-title2 font-semibold text-text-primary"
+                accessibilityRole="header"
+              >
                 Let Hira decide
               </Text>
               <Text className="text-body text-text-secondary">
-                Picking a step is hard. Tell us how your brain feels and we’ll pick the lightest
-                way in.
+                Picking a step is hard. Tell us how your brain feels and we’ll pick the lightest way
+                in.
               </Text>
             </View>
 
@@ -87,7 +100,7 @@ export default function UnstickScreen() {
               accessibilityRole="radiogroup"
               accessibilityLabel="How does your brain feel right now?"
             >
-              <Text className="text-callout font-semibold text-text-primary">
+              <Text className="text-body font-semibold text-text-primary">
                 How does your brain feel right now?
               </Text>
               {MOODS.map((mood) => (

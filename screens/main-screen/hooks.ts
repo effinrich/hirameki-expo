@@ -27,25 +27,23 @@ export function useBrainDump(onUntangled: (tasks: MicroTask[]) => void) {
   const { user } = useAppState()
   const [text, setText] = useState("")
   const [status, setStatus] = useState<UntangleStatus>({ state: "idle" })
-  const [emptyError, setEmptyError] = useState(false)
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null)
   const voice = useVoiceRecorder((spoken) => {
     setText((prev) => (prev ? `${prev} ${spoken}` : spoken))
-    setEmptyError(false)
   })
 
   const changeText = (next: string) => {
     setText(next)
-    if (hasEnoughDumpText(next)) setEmptyError(false)
+  }
+
+  const promptSignIn = () => {
+    setStatus({ state: "error", kind: "sign-in", message: SIGN_IN_TO_USE_AI })
+    inputRef.current?.focus()
   }
 
   const submit = async () => {
     if (status.state === "untangling") return
-    if (!hasEnoughDumpText(text)) {
-      setEmptyError(true)
-      inputRef.current?.focus()
-      return
-    }
+    if (!hasEnoughDumpText(text)) return
     inputRef.current?.blur()
     if (!user) {
       setStatus({ state: "error", kind: "sign-in", message: SIGN_IN_TO_USE_AI })
@@ -77,10 +75,10 @@ export function useBrainDump(onUntangled: (tasks: MicroTask[]) => void) {
     text,
     changeText,
     status,
-    emptyError,
     canSubmit: hasEnoughDumpText(text),
     inputRef,
     submit,
+    promptSignIn,
     fillExample: (example: string) => changeText(example),
     ...voice,
   }
