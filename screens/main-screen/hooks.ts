@@ -1,7 +1,7 @@
 import { and, eq, lower } from "@tanstack/db"
 import { useLiveQuery } from "@tanstack/react-db"
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from "react"
-import { AccessibilityInfo, TextInput } from "react-native"
+import { AccessibilityInfo, Keyboard, TextInput } from "react-native"
 
 import { useAppState } from "../../hooks/app-context"
 import { useVoiceRecorder } from "../../hooks/use-voice-recorder"
@@ -37,8 +37,9 @@ export function useBrainDump(onUntangled: (tasks: MicroTask[]) => void) {
   }
 
   const promptSignIn = () => {
+    Keyboard.dismiss()
+    inputRef.current?.blur()
     setStatus({ state: "error", kind: "sign-in", message: SIGN_IN_TO_USE_AI })
-    inputRef.current?.focus()
   }
 
   const submit = async () => {
