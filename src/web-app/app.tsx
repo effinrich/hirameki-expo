@@ -229,16 +229,18 @@ export default function App() {
 
         {/* Unstick Me Decision Assistant Modal */}
         <ErrorBoundary fallback={renderUnstickErrorFallback} resetKeys={[isUnstickOpen]}>
-          <UnstickMeModal
-            isOpen={isUnstickOpen}
-            onClose={() => setIsUnstickOpen(false)}
-            tasks={tasks}
-            canUseAi={!!currentUser}
-            onStartFocus={(task) => {
-              setFocusTask(task)
-              setIsUnstickOpen(false)
-            }}
-          />
+          {isUnstickOpen ? (
+            <UnstickMeModal
+              isOpen={isUnstickOpen}
+              onClose={() => setIsUnstickOpen(false)}
+              tasks={tasks}
+              canUseAi={!!currentUser}
+              onStartFocus={(task) => {
+                setFocusTask(task)
+                setIsUnstickOpen(false)
+              }}
+            />
+          ) : null}
         </ErrorBoundary>
 
         {undo && (

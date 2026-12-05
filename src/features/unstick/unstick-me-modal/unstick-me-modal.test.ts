@@ -10,6 +10,7 @@ const hooksSource = readFileSync(
   join(process.cwd(), "src/features/unstick/unstick-me-modal/hooks.ts"),
   "utf8",
 )
+const appSource = readFileSync(join(process.cwd(), "src/web-app/app.tsx"), "utf8")
 
 describe("UnstickMeModal close flow", () => {
   test("hides a leftover pick when there are no open steps", () => {
@@ -21,16 +22,13 @@ describe("UnstickMeModal close flow", () => {
 })
 
 describe("useUnstickMeModal cancel", () => {
-  test("resets mood, result, and loading on close and ignores a late pick", () => {
+  test("unmounts on close so the next open starts clean, and ignores a late pick", () => {
+    expect(appSource).toContain("{isUnstickOpen ? (")
     expect(hooksSource).toContain("const requestId = useRef(0)")
-    expect(hooksSource).toContain("if (isOpen) return")
     expect(hooksSource).toContain("requestId.current += 1")
-    expect(hooksSource).toContain("setMood(MOOD_OPTIONS[0])")
-    expect(hooksSource).toContain("setResult(null)")
-    expect(hooksSource).toContain("setError(null)")
-    expect(hooksSource).toContain("setLoading(false)")
     expect(hooksSource).toContain("const current = ++requestId.current")
     expect(hooksSource).toContain("if (current !== requestId.current) return")
     expect(hooksSource).toContain("if (current === requestId.current) setLoading(false)")
+    expect(hooksSource).not.toContain("if (isOpen) return")
   })
 })

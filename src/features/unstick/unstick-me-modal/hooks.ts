@@ -9,29 +9,21 @@ import { UnstickResult } from "../../../types"
 import { MOOD_OPTIONS } from "./consts"
 import { UnstickMeModalProps } from "./types"
 
-export function useUnstickMeModal({
-  isOpen,
-  onClose,
-  tasks,
-  onStartFocus,
-  canUseAi,
-}: UnstickMeModalProps) {
+export function useUnstickMeModal({ onClose, tasks, onStartFocus, canUseAi }: UnstickMeModalProps) {
   const [mood, setMood] = useState<string>(MOOD_OPTIONS[0])
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<UnstickResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const requestId = useRef(0)
 
-  // X / Escape cancel: drop the draft so the next open starts clean, and
-  // ignore a pick that lands after close.
-  useEffect(() => {
-    if (isOpen) return
-    requestId.current += 1
-    setMood(MOOD_OPTIONS[0])
-    setResult(null)
-    setError(null)
-    setLoading(false)
-  }, [isOpen])
+  // Parent unmounts this hook when the sheet closes. Invalidate in-flight picks
+  // so a late response cannot write into a new session.
+  useEffect(
+    () => () => {
+      requestId.current += 1
+    },
+    [],
+  )
 
   const incompleteTasks = tasks.filter((t) => !t.completed)
   const chosenTask =

@@ -23,13 +23,8 @@ export function MainAddStep({ open, onClose, onAdd }: MainAddStepProps) {
   const [emptyError, setEmptyError] = useState(false)
 
   useEffect(() => {
-    if (!open) {
-      setText("")
-      setEmptyError(false)
-      return
-    }
     inputRef.current?.focus()
-  }, [open])
+  }, [])
 
   if (!open) return null
 

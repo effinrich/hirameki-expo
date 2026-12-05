@@ -94,9 +94,10 @@ describe("MainScreen density and filter", () => {
   })
 
   test("seeds filter draft only when the sheet opens, not while it stays open", () => {
-    expect(hooksSource).toContain("const opened = visible && !wasOpen.current")
-    expect(hooksSource).toContain("wasOpen.current = visible")
-    expect(hooksSource).toContain("if (!opened) return")
+    expect(hooksSource).toContain("sheetEpoch")
+    expect(hooksSource).toContain("setSheetEpoch((n) => n + 1)")
+    expect(source).toContain("key={view.sheetEpoch}")
+    expect(hooksSource).not.toContain("wasOpen")
     expect(hooksSource).not.toContain("if (!visible) return")
   })
 
