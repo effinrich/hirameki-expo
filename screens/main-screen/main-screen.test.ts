@@ -48,6 +48,7 @@ describe("MainScreen sign-in banner", () => {
   test("does not keep an emptyError path on brain dump submit", () => {
     expect(hooksSource).not.toContain("emptyError")
     expect(hooksSource).toContain("if (!hasEnoughDumpText(text)) return")
+    expect(hooksSource).toContain("canSubmit: hasEnoughDumpText(text)")
     expect(hooksSource).toContain("promptSignIn")
   })
 

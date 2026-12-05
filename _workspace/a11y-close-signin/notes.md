@@ -7,3 +7,7 @@
 ## Sign in
 
 `promptSignIn` was focusing the brain-dump field, which kept or raised the keyboard and hid the composer sign-in panel. It now dismisses the keyboard, blurs the dump input, then shows the panel. `Screen` already uses `keyboardShouldPersistTaps="handled"`.
+
+## Dump length
+
+`hasEnoughDumpText` enables Break it down at `MIN_DUMP_TEXT_LENGTH` (5) trimmed characters. Native `canSubmit` / submit and web footer `canSubmit` / `submitDump` all use that helper.
