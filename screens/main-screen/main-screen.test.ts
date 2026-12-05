@@ -11,26 +11,57 @@ const composerSource = readFileSync(
   join(process.cwd(), "screens/main-screen/partials/main-composer.tsx"),
   "utf8",
 )
+const hooksSource = readFileSync(join(process.cwd(), "screens/main-screen/hooks.ts"), "utf8")
+const filterSource = readFileSync(
+  join(process.cwd(), "screens/main-screen/partials/main-filter-sheet.tsx"),
+  "utf8",
+)
+const listSource = readFileSync(
+  join(process.cwd(), "screens/main-screen/partials/main-task-list.tsx"),
+  "utf8",
+)
 
 describe("MainScreen sign-in banner", () => {
   test("shows the session sign-in error with a dismiss control", () => {
     expect(source).toContain("app.signInError")
     expect(source).toContain('actionLabel="Dismiss"')
     expect(source).toContain("onAction={app.clearSignInError}")
+    expect(source).toContain('tone="info"')
     expect(source).not.toContain("EXPO_PUBLIC_GOOGLE")
   })
 
-  test("wires Apple sign-in into the header and composer next to Google", () => {
-    expect(source).toContain("appleSignInAvailable={app.appleSignInAvailable}")
-    expect(source).toContain("onSignInWithApple={app.signInWithApple}")
-    expect(accountSource).toContain("AppleSignInButton")
-    expect(accountSource).toContain("compact")
-    expect(accountSource.indexOf("AppleSignInButton")).toBeLessThan(
-      accountSource.indexOf("Sign in with Google"),
-    )
+  test("keeps Apple and Google sign-in in the composer, not the header", () => {
+    expect(accountSource).not.toContain("AppleSignInButton")
+    expect(accountSource).toContain('accessibilityLabel="Sign in"')
+    expect(accountSource).toContain("HeaderToolbarButton")
+    expect(accountSource).toContain("hidesSharedBackground")
     expect(composerSource).toContain("AppleSignInButton")
     expect(composerSource.indexOf("AppleSignInButton")).toBeLessThan(
       composerSource.indexOf("Sign in with Google"),
     )
+    expect(composerSource).toContain("disabled={!canSubmit || isRecording || isTranscribing}")
+    expect(composerSource).not.toContain("emptyError")
+  })
+
+  test("does not keep an emptyError path on brain dump submit", () => {
+    expect(hooksSource).not.toContain("emptyError")
+    expect(hooksSource).toContain("if (!hasEnoughDumpText(text)) return")
+    expect(hooksSource).toContain("promptSignIn")
+  })
+})
+
+describe("MainScreen density and filter", () => {
+  test("sorts with a segmented control and life areas as chips", () => {
+    expect(filterSource).toContain("SegmentedControl")
+    expect(filterSource).toContain("FilterChip")
+    expect(filterSource).toContain("flex-row flex-wrap gap-2")
+    expect(filterSource).toContain('accessibilityLabel="Done"')
+    expect(filterSource).not.toContain("OptionRow")
+  })
+
+  test("renders the stuck card after the first three open steps", () => {
+    expect(listSource).toContain("stuckCard")
+    expect(listSource).toContain("index === 2 ? stuckCard")
+    expect(source).toContain("openCount > 1")
   })
 })

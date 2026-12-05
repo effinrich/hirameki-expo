@@ -1,4 +1,4 @@
-import React from "react"
+import React, { ReactNode } from "react"
 import { Pressable, Text, View } from "react-native"
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from "react-native-reanimated"
 
@@ -12,6 +12,7 @@ interface MainTaskListProps {
   openTasks: MicroTask[]
   doneTasks: MicroTask[]
   showDone: boolean
+  stuckCard?: ReactNode
   onToggleDone: () => void
   onSetCompleted: (id: string, completed: boolean) => void
   onSetSpoons: (id: string, spoons: SpoonCount) => void
@@ -23,6 +24,7 @@ export function MainTaskList({
   openTasks,
   doneTasks,
   showDone,
+  stuckCard,
   onToggleDone,
   onSetCompleted,
   onSetSpoons,
@@ -34,29 +36,35 @@ export function MainTaskList({
   return (
     <View className="gap-3">
       {openTasks.length === 0 ? (
-        <Text className="px-4 py-6 text-center text-callout text-text-secondary">
-          {doneTasks.length > 0
-            ? "Everything in this view is done. Nice."
-            : "No steps match this view. Try a different sort or area."}
-        </Text>
+        <>
+          <Text className="px-4 py-6 text-center text-subhead text-text-secondary">
+            {doneTasks.length > 0
+              ? "Everything in this view is done. Nice."
+              : "No steps match this view. Try a different sort or area."}
+          </Text>
+          {stuckCard}
+        </>
       ) : (
         openTasks.map((task, index) => (
-          <Animated.View
-            key={task.id}
-            entering={FadeInDown.delay(Math.min(index, 5) * 40)}
-            exiting={FadeOut}
-            layout={LinearTransition}
-          >
-            <TaskCardMobile
-              task={task}
-              onSetCompleted={onSetCompleted}
-              onSetSpoons={onSetSpoons}
-              onStartFocus={onStartFocus}
-              onDelete={onDelete}
-            />
-          </Animated.View>
+          <React.Fragment key={task.id}>
+            <Animated.View
+              entering={FadeInDown.delay(Math.min(index, 5) * 40)}
+              exiting={FadeOut}
+              layout={LinearTransition}
+            >
+              <TaskCardMobile
+                task={task}
+                onSetCompleted={onSetCompleted}
+                onSetSpoons={onSetSpoons}
+                onStartFocus={onStartFocus}
+                onDelete={onDelete}
+              />
+            </Animated.View>
+            {index === 2 ? stuckCard : null}
+          </React.Fragment>
         ))
       )}
+      {openTasks.length > 0 && openTasks.length < 3 ? stuckCard : null}
 
       {doneTasks.length > 0 ? (
         <Pressable
@@ -66,7 +74,7 @@ export function MainTaskList({
           accessibilityState={{ expanded: showDone }}
           className="min-h-control flex-row items-center justify-between px-1 active:opacity-70"
         >
-          <Text className="text-callout font-semibold text-text-secondary">
+          <Text className="text-subhead font-semibold text-text-secondary">
             Done ({doneTasks.length})
           </Text>
           <DoneChevron size={20} color={colors["text-secondary"]} accessible={false} />

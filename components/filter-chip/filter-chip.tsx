@@ -1,0 +1,24 @@
+import React from "react"
+import { Pressable, Text } from "react-native"
+
+interface FilterChipProps {
+  label: string
+  selected: boolean
+  onSelect: () => void
+}
+
+export function FilterChip({ label, selected, onSelect }: FilterChipProps) {
+  return (
+    <Pressable
+      onPress={onSelect}
+      accessibilityRole="radio"
+      accessibilityLabel={label}
+      accessibilityState={{ selected, checked: selected }}
+      className={`min-h-11 px-4 rounded-full items-center justify-center ${
+        selected ? "bg-raised border-2 border-text-primary" : "bg-raised"
+      }`}
+    >
+      <Text className="text-subhead font-semibold text-text-primary">{label}</Text>
+    </Pressable>
+  )
+}

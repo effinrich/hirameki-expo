@@ -21,3 +21,12 @@ describe("Unstick copy", () => {
     expect(source).not.toContain("2 minutes")
   })
 })
+
+describe("Unstick close control", () => {
+  test("uses a system toolbar close item instead of a ghost text button", () => {
+    expect(source).toContain("HeaderToolbarButton")
+    expect(source).toContain('iosIcon="xmark"')
+    expect(source).toContain('accessibilityLabel="Close"')
+    expect(source).not.toContain('label="Close"')
+  })
+})

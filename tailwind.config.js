@@ -38,7 +38,6 @@ module.exports = {
         micro: ["10px", "14px"],
         footnote: ["13px", "18px"],
         subhead: ["15px", "20px"],
-        callout: ["16px", "22px"],
         body: ["17px", "24px"],
         title3: ["20px", "26px"],
         title2: ["22px", "28px"],

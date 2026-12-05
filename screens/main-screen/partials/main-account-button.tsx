@@ -1,41 +1,33 @@
+import { Stack } from "expo-router"
+import { User as FirebaseUser } from "firebase/auth"
 import React from "react"
 import { Alert, Pressable, Text, View } from "react-native"
-import { User } from "firebase/auth"
-import { AppleSignInButton } from "../../../components/apple-sign-in-button/apple-sign-in-button"
-import { Button } from "../../../components/button/button"
+
+import { HeaderToolbarButton } from "../../../components/header-toolbar-button/header-toolbar-button"
+import { User } from "../../../theme/icons"
 
 interface MainAccountButtonProps {
-  user: User | null
-  canSignIn: boolean
-  onSignIn: () => void
-  appleSignInAvailable: boolean
-  onSignInWithApple: () => void
+  user: FirebaseUser | null
+  onPromptSignIn: () => void
   onSignOut: () => Promise<void>
   hasUnsyncedChanges: () => boolean
 }
 
 export function MainAccountButton({
   user,
-  canSignIn,
-  onSignIn,
-  appleSignInAvailable,
-  onSignInWithApple,
+  onPromptSignIn,
   onSignOut,
   hasUnsyncedChanges,
 }: MainAccountButtonProps) {
   if (!user) {
-    // Filled accent pill; parent uses Stack.Toolbar.View hidesSharedBackground so iOS 26 glass stays off.
     return (
-      <View className="flex-row items-center gap-2">
-        {appleSignInAvailable ? <AppleSignInButton compact onPress={onSignInWithApple} /> : null}
-        <Button
-          label={appleSignInAvailable ? "Google" : "Sign in"}
-          onPress={onSignIn}
-          disabled={!canSignIn}
-          accessibilityLabel="Sign in with Google"
-          accessibilityHint="Syncs your steps across devices"
-        />
-      </View>
+      <HeaderToolbarButton
+        iosIcon="person.crop.circle"
+        icon={User}
+        accessibilityLabel="Sign in"
+        accessibilityHint="Shows Apple and Google sign-in in the composer"
+        onPress={onPromptSignIn}
+      />
     )
   }
 
@@ -53,16 +45,22 @@ export function MainAccountButton({
     )
 
   return (
-    <Pressable
-      onPress={confirmSignOut}
-      accessibilityRole="button"
-      accessibilityLabel={`Account, signed in as ${name}`}
-      hitSlop={8}
-      className="min-h-touch min-w-touch items-center justify-center active:opacity-70"
-    >
-      <View className="w-9 h-9 rounded-full bg-accent items-center justify-center">
-        <Text className="text-callout font-bold text-on-accent">{name.charAt(0).toUpperCase()}</Text>
-      </View>
-    </Pressable>
+    <Stack.Toolbar placement="right">
+      <Stack.Toolbar.View hidesSharedBackground>
+        <Pressable
+          onPress={confirmSignOut}
+          accessibilityRole="button"
+          accessibilityLabel={`Account, signed in as ${name}`}
+          hitSlop={8}
+          className="min-h-touch min-w-touch items-center justify-center active:opacity-70"
+        >
+          <View className="w-9 h-9 rounded-full bg-accent items-center justify-center">
+            <Text className="text-body font-semibold text-on-accent">
+              {name.charAt(0).toUpperCase()}
+            </Text>
+          </View>
+        </Pressable>
+      </Stack.Toolbar.View>
+    </Stack.Toolbar>
   )
 }
