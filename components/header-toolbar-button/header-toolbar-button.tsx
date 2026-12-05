@@ -8,7 +8,7 @@ import { IconButton } from "../icon-button/icon-button"
 import { TOOLBAR_BUTTON_HIT_TARGET_PT } from "./consts"
 
 interface HeaderToolbarButtonProps {
-  iosIcon: "xmark" | "person.crop.circle"
+  iosIcon: "xmark"
   icon: LucideIcon
   accessibilityLabel: string
   accessibilityHint?: string
