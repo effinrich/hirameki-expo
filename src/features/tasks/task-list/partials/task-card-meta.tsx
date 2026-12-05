@@ -1,8 +1,10 @@
 import React from "react"
 
+import { priorityStyles } from "../consts"
+
 import { SpoonCount } from "../../../../shared/utils/spoons"
 import { MicroTask } from "../../../../types"
-import { priorityStyles } from "../consts"
+
 import { TaskCardCategoryMenu } from "./task-card-category-menu"
 import { TaskCardSpoons } from "./task-card-spoons"
 

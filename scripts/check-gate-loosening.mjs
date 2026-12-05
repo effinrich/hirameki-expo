@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process"
-import { fileURLToPath } from "node:url"
 import { resolve } from "node:path"
+import { fileURLToPath } from "node:url"
 
 import { detect, formatViolations } from "./gate-loosening/detect.mjs"
 import { hasApprovalLabel, readEvent } from "./gate-loosening/label.mjs"

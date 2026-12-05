@@ -12,14 +12,14 @@ An H whose crossbar is an amber ignition spark. Canvas `#0A0A0A`, spark and stem
 
 ## Files
 
-| Use | Path |
-|---|---|
-| Symbol | `kit/symbol.svg` |
-| Horizontal / stacked | `kit/lockup-horizontal.svg`, `kit/lockup-stacked.svg` |
-| One-colour | `kit/export/hira-black.svg`, `hira-white.svg`, `hira-mono-fbbf24.svg` |
-| App tile | `kit/export/hira-app-icon.svg`, `ios-app-icon-1024.png` |
-| Web | `kit/export/favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `maskable-512.png` |
-| Share | `kit/export/og.png` (1200×630) |
+| Use                  | Path                                                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Symbol               | `kit/symbol.svg`                                                                                                    |
+| Horizontal / stacked | `kit/lockup-horizontal.svg`, `kit/lockup-stacked.svg`                                                               |
+| One-colour           | `kit/export/hira-black.svg`, `hira-white.svg`, `hira-mono-fbbf24.svg`                                               |
+| App tile             | `kit/export/hira-app-icon.svg`, `ios-app-icon-1024.png`                                                             |
+| Web                  | `kit/export/favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `maskable-512.png` |
+| Share                | `kit/export/og.png` (1200×630)                                                                                      |
 
 ## Use
 

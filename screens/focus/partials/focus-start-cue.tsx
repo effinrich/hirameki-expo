@@ -1,7 +1,8 @@
 import React from "react"
 import { Text, View } from "react-native"
-import { Play } from "../../../theme/icons"
+
 import { Button } from "../../../components/button/button"
+import { Play } from "../../../theme/icons"
 
 interface FocusStartCueProps {
   sprintMinutes: number

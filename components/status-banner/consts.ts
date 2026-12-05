@@ -1,5 +1,6 @@
 import colors from "../../theme/colors"
 import { CircleAlert, Info, WifiOff } from "../../theme/icons"
+
 import { StatusBannerTone } from "./types"
 
 // Info is for gating states (sign in to continue), not failures, so it stays neutral and polite.

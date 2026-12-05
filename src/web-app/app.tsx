@@ -10,6 +10,7 @@ import { useTasks } from "../shared/hooks/use-tasks"
 import { ErrorBoundary } from "../shared/ui/error-boundary/error-boundary"
 import { OverlayErrorFallback } from "../shared/ui/error-boundary/partials/overlay-error-fallback"
 import { MicroTask } from "../types"
+
 import { RESET_TO_SEED_PROMPT } from "./consts"
 import { useAuth, useFirestoreConnectionTest } from "./hooks"
 import { AppAuthErrorBanner } from "./partials/app-auth-error-banner"

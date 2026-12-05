@@ -1,5 +1,5 @@
-import confetti from "canvas-confetti"
 import React, { useState } from "react"
+import confetti from "canvas-confetti"
 
 import { apiBreakdownTask } from "../../../services/api"
 import { soundService } from "../../../services/sound"
@@ -7,9 +7,10 @@ import { SIGN_IN_TO_USE_AI } from "../../../shared/consts/ai"
 import { NewTaskInput } from "../../../shared/types/task"
 import { celebrateIfAllowed } from "../../../shared/utils/celebrate"
 import { logError } from "../../../shared/utils/logger"
-import { errorStatus } from "../../../shared/utils/unknown"
 import { SpoonCount, spoonsFields } from "../../../shared/utils/spoons"
+import { errorStatus } from "../../../shared/utils/unknown"
 import { PriorityLevel } from "../../../types"
+
 import { completionConfetti, priorityCycle } from "./consts"
 import { TaskCardProps } from "./types"
 import { buildQuickAddTask, runCompleteTaskRow } from "./utils"

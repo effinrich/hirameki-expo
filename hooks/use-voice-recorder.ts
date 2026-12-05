@@ -1,10 +1,10 @@
+import { useRef, useState } from "react"
 import {
   RecordingPresets,
   requestRecordingPermissionsAsync,
   setAudioModeAsync,
   useAudioRecorder,
 } from "expo-audio"
-import { useRef, useState } from "react"
 import { Alert } from "react-native"
 
 import { transcribeAudio } from "../services/api"

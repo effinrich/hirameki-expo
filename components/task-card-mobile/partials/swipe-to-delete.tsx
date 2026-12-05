@@ -1,9 +1,10 @@
 import React, { ReactNode, useState } from "react"
 import { Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native"
 
+import { DELETE_ACTION_GAP, DELETE_ACTION_WIDTH } from "../consts"
+
 import colors from "../../../theme/colors"
 import { Trash2 } from "../../../theme/icons"
-import { DELETE_ACTION_GAP, DELETE_ACTION_WIDTH } from "../consts"
 
 interface SwipeToDeleteProps {
   children: ReactNode

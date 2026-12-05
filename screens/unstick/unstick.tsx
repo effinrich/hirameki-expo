@@ -1,5 +1,5 @@
-import { useRouter } from "expo-router"
 import React from "react"
+import { useRouter } from "expo-router"
 import { Text, View } from "react-native"
 
 import { AppleSignInButton } from "../../components/apple-sign-in-button/apple-sign-in-button"
@@ -13,6 +13,7 @@ import { useOpenTasks } from "../../hooks/use-live-data"
 import { SIGN_IN_TO_USE_AI } from "../../services/api-client"
 import { Play, RotateCcw, Sparkles, X } from "../../theme/icons"
 import { focusHref } from "../../utils/focus-href"
+
 import { MOODS, SPARK_MINUTES } from "./consts"
 import { useUnstick } from "./hooks"
 import { UnstickResultCard } from "./partials/unstick-result-card"

@@ -1,4 +1,11 @@
-import { isGeneratedIgnore, lineOf, parseJsonc, severityLabel, severityRank, violation } from "./utils.mjs"
+import {
+  isGeneratedIgnore,
+  lineOf,
+  parseJsonc,
+  severityLabel,
+  severityRank,
+  violation,
+} from "./utils.mjs"
 
 export function isOxlintConfig(path) {
   const base = String(path).split("/").pop() ?? ""

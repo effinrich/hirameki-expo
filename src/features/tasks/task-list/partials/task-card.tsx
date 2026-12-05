@@ -1,9 +1,11 @@
-import { Check } from "lucide-react"
 import React from "react"
+import { Check } from "lucide-react"
 
-import { distinctFirstStep } from "../../../../../utils/first-step"
 import { useTaskCardActions } from "../hooks"
 import { TaskCardProps } from "../types"
+
+import { distinctFirstStep } from "../../../../../utils/first-step"
+
 import { TaskCardActions } from "./task-card-actions"
 import { TaskCardFirstStep } from "./task-card-first-step"
 import { TaskCardMeta } from "./task-card-meta"

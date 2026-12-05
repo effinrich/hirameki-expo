@@ -1,5 +1,5 @@
-import * as AppleAuthentication from "expo-apple-authentication"
 import React from "react"
+import * as AppleAuthentication from "expo-apple-authentication"
 import { StyleSheet } from "react-native"
 
 interface AppleSignInButtonProps {

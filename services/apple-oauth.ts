@@ -1,6 +1,6 @@
 import * as AppleAuthentication from "expo-apple-authentication"
 import * as Crypto from "expo-crypto"
-import { OAuthProvider, type OAuthCredential } from "firebase/auth"
+import { type OAuthCredential, OAuthProvider } from "firebase/auth"
 
 import { isRecord } from "../src/shared/utils/unknown"
 

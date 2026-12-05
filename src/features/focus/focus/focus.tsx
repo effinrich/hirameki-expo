@@ -1,6 +1,7 @@
 import React, { useId } from "react"
 
 import { useFocusDialog } from "../use-focus-dialog"
+
 import { useFocusSession, useParkingThought } from "./hooks"
 import { FocusAmbientBar } from "./partials/focus-ambient-bar"
 import { FocusFinish } from "./partials/focus-finish"

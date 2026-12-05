@@ -1,13 +1,14 @@
 import React from "react"
 import { Text, View } from "react-native"
 
+import { formatTimer, spokenTime } from "../utils"
+
 import { Button } from "../../../components/button/button"
 import {
   FOCUS_ADJUST_MINUTES,
   canAdjustFocusMinutes,
 } from "../../../src/shared/utils/focus-minutes"
 import { Pause, Play } from "../../../theme/icons"
-import { formatTimer, spokenTime } from "../utils"
 
 interface FocusTimerProps {
   secondsRemaining: number

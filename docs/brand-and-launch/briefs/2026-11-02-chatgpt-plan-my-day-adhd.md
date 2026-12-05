@@ -9,13 +9,13 @@
 
 ## 1. Target
 
-| | |
-|---|---|
-| **Page** | A fair, practical guide: how to get ChatGPT to plan an ADHD day (copyable prompts), what it honestly can't do, and when a dedicated brain-dump app is the better tool. Hira is one option, disclosed as ours. |
-| **Primary term** | can chatgpt plan my day (+ "with ADHD" in H1/title). Volume unknown. Autocomplete for "chatgpt plan my day" returns: chatgpt plan my day · can chatgpt plan my day · using chatgpt to plan my day. |
+|                                                                 |                                                                                                                                                                                                                                                                                                                                                                                                       |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Page**                                                        | A fair, practical guide: how to get ChatGPT to plan an ADHD day (copyable prompts), what it honestly can't do, and when a dedicated brain-dump app is the better tool. Hira is one option, disclosed as ours.                                                                                                                                                                                         |
+| **Primary term**                                                | can chatgpt plan my day (+ "with ADHD" in H1/title). Volume unknown. Autocomplete for "chatgpt plan my day" returns: chatgpt plan my day · can chatgpt plan my day · using chatgpt to plan my day.                                                                                                                                                                                                    |
 | **Supporting terms** (autocomplete, Nov 2 2026, volume unknown) | chatgpt adhd prompts · chatgpt prompts for adhd · best chatgpt prompts for adhd · chatgpt prompts for adults with adhd · chatgpt adhd coach prompt · chatgpt adhd hacks · chatgpt adhd reddit · can chatgpt help with adhd · ai for adhd · ai for adhd adults · ai planner for adhd · best ai planner for adhd · ai planner app adhd · ai adhd planner · free ai adhd planner · ai scheduler for adhd |
-| **Exclude** | "chatgpt adhd diagnosis / test / prompt for adhd diagnosis" (medical; mention once that ChatGPT can't diagnose, link nowhere). "ai for adhd lindsay scola / book" (a book title). "chatgpt adhd mode / skill" (unclear meaning; don't target). "neurolist ai planner" (competitor brand). |
-| **Reader** | An adult with ADHD who already uses, or is curious about, ChatGPT and wants to know whether it can replace a planner app. |
+| **Exclude**                                                     | "chatgpt adhd diagnosis / test / prompt for adhd diagnosis" (medical; mention once that ChatGPT can't diagnose, link nowhere). "ai for adhd lindsay scola / book" (a book title). "chatgpt adhd mode / skill" (unclear meaning; don't target). "neurolist ai planner" (competitor brand).                                                                                                             |
+| **Reader**                                                      | An adult with ADHD who already uses, or is curious about, ChatGPT and wants to know whether it can replace a planner app.                                                                                                                                                                                                                                                                             |
 
 **Cannibalization rule:** `/blog/adhd-planner-app` owns "adhd planner app" and the choosing checklist; this page links to it for the full comparison and only covers "AI planner" as the alternative to ChatGPT. `/blog/how-to-brain-dump` owns the dump method. `/blog/voice-brain-dump` owns voice. C18 `/blog/adhd-overwhelm` (not yet briefed) owns "can't start"; link to it when live.
 
@@ -35,7 +35,7 @@ Morning, or the night before, with too much in their head. They've seen Reddit p
 - **Also ranking/answering:** builtforadhd.com "Can ChatGPT help with ADHD?" (honest, paper-first vendor) and "8 copy-paste prompts" (the "give it your constraints" context block); sproutapp.tech (a ChatGPT vs ADHD-needs table: no reminders, no persistent list, no follow-up); techdailyai.com (40 prompts, incl. "turn this plan into phone reminders"); adhdaiplaybook.com (morning + evening check-in prompts); adhdproductivity.org (ChatGPT voice, cites Pinto et al. 2025, OzCHI, adults with ADHD calling it "a life raft").
 - **Reddit:** r/adhdwomen "Using ChatGPT to schedule my day… changed my life" (Oct 2024: one long chat, hashtag lists, time estimate + first step per task); r/ADHD "I used ChatGPT to build me a schedule" (May 2025: then planned to put reminders in a separate app; a commenter says the free version "overpromises and underdelivers"); r/ADHD_Programmers "chatgpt projects as task secretary" (Project instructions + a daily chat; "opening that chat in the morning is the hardest thing").
 - **What everyone covers:** prompts for sorting, prioritizing and breaking down tasks; "not a treatment".
-- **What nobody does well:** (a) a fair, dated account of what ChatGPT *now* has (Memory, Projects, Scheduled Tasks) instead of "it can't remind you" or "it does everything"; (b) a side-by-side of the same dump in ChatGPT vs a brain-dump app; (c) a "use both" workflow; (d) privacy as a checklist for both sides, not just ChatGPT; (e) a web + phone option (most AI planners are phone-only).
+- **What nobody does well:** (a) a fair, dated account of what ChatGPT _now_ has (Memory, Projects, Scheduled Tasks) instead of "it can't remind you" or "it does everything"; (b) a side-by-side of the same dump in ChatGPT vs a brain-dump app; (c) a "use both" workflow; (d) privacy as a checklist for both sides, not just ChatGPT; (e) a web + phone option (most AI planners are phone-only).
 
 ## 5. Questions the page must answer outright
 
@@ -53,13 +53,14 @@ Morning, or the night before, with too much in their head. They've seen Reddit p
 **H1: Can ChatGPT Plan Your Day With ADHD? Prompts That Work (and Where It Falls Short)**
 
 **H2: The short answer**
-*Answer-ready box: yes for sorting and deciding; it won't hold the list or chase you; prompts below; when an app is less work.*
+_Answer-ready box: yes for sorting and deciding; it won't hold the list or chase you; prompts below; when an app is less work._
 
 **H2: What ChatGPT is genuinely good at for ADHD planning**
-*Sorting a messy dump, picking 3, sizing first steps, re-planning when the day slips, drafting the avoided message. Paraphrase and link the Reddit threads. Cite Pinto et al. 2025 (writer to check the primary source).*
+_Sorting a messy dump, picking 3, sizing first steps, re-planning when the day slips, drafting the avoided message. Paraphrase and link the Reddit threads. Cite Pinto et al. 2025 (writer to check the primary source)._
 
 **H2: 8 ChatGPT prompts for planning an ADHD day (copy and paste)**
-*Each prompt in a copy block with one line on when to use it. Writer to test every prompt in ChatGPT on publish day and note the date and plan tested (free vs Plus). Starting set, written fresh for us:*
+_Each prompt in a copy block with one line on when to use it. Writer to test every prompt in ChatGPT on publish day and note the date and plan tested (free vs Plus). Starting set, written fresh for us:_
+
 - **H3: 1. The set-up block (paste once, or put it in custom instructions).** "I have ADHD. Keep answers short, max 3 actions. Every first step must take under 2 minutes. Make decisions for me instead of giving options. Don't lecture me about discipline. Tell me if a plan is too full."
 - **H3: 2. The brain dump sorter.** "Here's everything in my head, in no order: [dump]. Pull out the actual tasks. Sort them into today, this week, later, and let go. Ask me at most 2 questions."
 - **H3: 3. The realistic day.** "Fixed things today: [times]. I have about [X] hours of usable focus and my energy is [low/medium/high]. Pick at most 3 tasks from 'today', put them in order with rough times, and leave a third of the day empty."
@@ -67,49 +68,51 @@ Morning, or the night before, with too much in their head. They've seen Reddit p
 - **H3: 5. The stuck button.** "I can't start [task]. Give me the smallest version that still counts, and the first step."
 - **H3: 6. The midday re-plan.** "It's [time]. Done: [x]. Not done: [y]. Something came up: [z]. Re-plan the rest of today with no guilt; move what won't fit."
 - **H3: 7. The evening carry-over.** "Here's what got done: [x]. Write tomorrow's top 3 in one line and list what I can drop."
-- **H3: 8. Turn the plan into reminders.** "From this plan, list exactly what to put in my phone's reminders or calendar, with times." *(Bridges to the next section.)*
+- **H3: 8. Turn the plan into reminders.** "From this plan, list exactly what to put in my phone's reminders or calendar, with times." _(Bridges to the next section.)_
 
 **H2: Make it stick: memory, Projects and one ongoing chat**
-*How to stop re-explaining: custom instructions, Memory, a "Daily plan" Project, one thread per day. Note that long chats lose detail and saved lists must be re-named to recall. Verify feature names and plan availability on publish day.*
+_How to stop re-explaining: custom instructions, Memory, a "Daily plan" Project, one thread per day. Note that long chats lose detail and saved lists must be re-named to recall. Verify feature names and plan availability on publish day._
 
 **H2: Where ChatGPT falls short (honestly)**
-- **H3: No list you can check off.** *The plan lives in a chat transcript. Nothing to tick, nothing that carries over unless you paste it back.*
-- **H3: You have to start every session.** *Quote the r/ADHD_Programmers line about opening the chat being the hardest part. Scheduled Tasks can ping you, but [writer: verify current limits/plans]; it isn't a reminder app.*
-- **H3: Re-prompting, every time.** *Each re-plan means retyping context; detail drifts in long threads.*
-- **H3: Plans that look great and don't fit.** *Over-full days, generic steps, agrees with your worst idea unless told to push back.*
-- **H3: Privacy.** *By default chats may be used to improve models unless you change Data controls (verify current wording); think before pasting health details or other people's info. Same questions apply to any AI planner, including ours.*
-*Tone: fair. End with "for plenty of people, that's fine".*
+
+- **H3: No list you can check off.** _The plan lives in a chat transcript. Nothing to tick, nothing that carries over unless you paste it back._
+- **H3: You have to start every session.** _Quote the r/ADHD_Programmers line about opening the chat being the hardest part. Scheduled Tasks can ping you, but [writer: verify current limits/plans]; it isn't a reminder app._
+- **H3: Re-prompting, every time.** _Each re-plan means retyping context; detail drifts in long threads._
+- **H3: Plans that look great and don't fit.** _Over-full days, generic steps, agrees with your worst idea unless told to push back._
+- **H3: Privacy.** _By default chats may be used to improve models unless you change Data controls (verify current wording); think before pasting health details or other people's info. Same questions apply to any AI planner, including ours._
+  _Tone: fair. End with "for plenty of people, that's fine"._
 
 **H2: When a brain-dump app does it better**
-*Decision table: your bottleneck → ChatGPT / AI planner app / both. E.g. "I enjoy talking things through" → ChatGPT; "I lose the plan by lunch" → an app that keeps the list; "time blindness" → visual planner (Tiimo); "I need check-ins" → coach apps (Flourish). Name competitors fairly with publish-day facts.*
-- **H3: Same dump, two tools.** *Side-by-side: one anonymised dump → ChatGPT output vs Hira's task list ([TO SUPPLY] real example + screenshot). This is the page's centerpiece.*
+_Decision table: your bottleneck → ChatGPT / AI planner app / both. E.g. "I enjoy talking things through" → ChatGPT; "I lose the plan by lunch" → an app that keeps the list; "time blindness" → visual planner (Tiimo); "I need check-ins" → coach apps (Flourish). Name competitors fairly with publish-day facts._
+
+- **H3: Same dump, two tools.** _Side-by-side: one anonymised dump → ChatGPT output vs Hira's task list ([TO SUPPLY] real example + screenshot). This is the page's centerpiece._
 
 **H2: Hira: dump it, get the list, keep the list**
-*Disclose it's our app. Type or talk ([link `/blog/voice-brain-dump`]), AI turns the dump into a task list in an app that keeps the list (available on web, iOS and Android). [TO SUPPLY: what the list contains (priorities? first steps? due dates?), reminders yes/no, sync/account, model/provider, privacy, pricing.] Don't claim check-ins, reminders, scheduling or cross-device sync unless Rich confirms.*
+_Disclose it's our app. Type or talk ([link `/blog/voice-brain-dump`]), AI turns the dump into a task list in an app that keeps the list (available on web, iOS and Android). [TO SUPPLY: what the list contains (priorities? first steps? due dates?), reminders yes/no, sync/account, model/provider, privacy, pricing.] Don't claim check-ins, reminders, scheduling or cross-device sync unless Rich confirms._
 
 **H2: Use both: a simple workflow**
-*Dump into Hira; use ChatGPT for a tough task breakdown or the dreaded email; keep the list in one place.*
+_Dump into Hira; use ChatGPT for a tough task breakdown or the dreaded email; keep the list in one place._
 
 **H2: FAQ**
-*The 8 questions, FAQPage schema.*
+_The 8 questions, FAQPage schema._
 
 **CTA:** "Dump it. Get the list. Keep it.": [TO SUPPLY: web app URL] + store badges.
 
 ## 7. Proof slots
 
-| Slot | Owner |
-|---|---|
-| [TO SUPPLY: which model/provider runs Hira's AI (or a public-safe description)] | Rich |
-| [TO SUPPLY: privacy/data handling for dumps: where stored, encrypted, sent to a third-party model, retained by the provider, used for training, deletion] | Rich |
-| [TO SUPPLY: one real example: an anonymised dump (typed or spoken) → the task list Hira produced, plus screenshots on web and phone] | Rich |
-| [TO SUPPLY: what the generated list contains (grouping, priority, first steps, today vs later) and whether you can edit/re-run it] | Rich |
-| [TO SUPPLY: reminders/notifications yes or no; sync across web/iOS/Android; account required] | Rich |
-| [TO SUPPLY: pricing/free tier; any AI usage limits] | Rich |
-| [TO SUPPLY: web app URL, App Store and Google Play URLs; author name/bio; optional beta-tester quote with permission] | Rich |
-| Prompt test run: each of the 8 prompts run in ChatGPT, with the date and plan (free/Plus) noted; one screenshot of output | Writer |
-| Current ChatGPT facts: Memory, Projects, Scheduled Tasks (limits, plans), Data controls/training opt-out, from OpenAI help pages | Writer, on publish day |
-| Pinto et al. 2025 (OzCHI) "life raft" study: check the primary source | Writer |
-| Competitor facts (Tiimo Co-Planner platforms/price, Flourish, PlanBot), dated | Writer, on publish day |
+| Slot                                                                                                                                                      | Owner                  |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| [TO SUPPLY: which model/provider runs Hira's AI (or a public-safe description)]                                                                           | Rich                   |
+| [TO SUPPLY: privacy/data handling for dumps: where stored, encrypted, sent to a third-party model, retained by the provider, used for training, deletion] | Rich                   |
+| [TO SUPPLY: one real example: an anonymised dump (typed or spoken) → the task list Hira produced, plus screenshots on web and phone]                      | Rich                   |
+| [TO SUPPLY: what the generated list contains (grouping, priority, first steps, today vs later) and whether you can edit/re-run it]                        | Rich                   |
+| [TO SUPPLY: reminders/notifications yes or no; sync across web/iOS/Android; account required]                                                             | Rich                   |
+| [TO SUPPLY: pricing/free tier; any AI usage limits]                                                                                                       | Rich                   |
+| [TO SUPPLY: web app URL, App Store and Google Play URLs; author name/bio; optional beta-tester quote with permission]                                     | Rich                   |
+| Prompt test run: each of the 8 prompts run in ChatGPT, with the date and plan (free/Plus) noted; one screenshot of output                                 | Writer                 |
+| Current ChatGPT facts: Memory, Projects, Scheduled Tasks (limits, plans), Data controls/training opt-out, from OpenAI help pages                          | Writer, on publish day |
+| Pinto et al. 2025 (OzCHI) "life raft" study: check the primary source                                                                                     | Writer                 |
+| Competitor facts (Tiimo Co-Planner platforms/price, Flourish, PlanBot), dated                                                                             | Writer, on publish day |
 
 No ratings, user stats, pricing or testimonials exist yet. Don't imply any. Don't repeat PlanBot's "+1400%" figure or invent volumes.
 
@@ -145,4 +148,5 @@ Try: "Here's everything in my head, in no order: [dump]. Pull out the tasks, sor
 When the problem is keeping the plan, not making it. If you lose ChatGPT's plan by lunch, or retyping context every morning is the step you skip, an app that turns a dump into a saved task list removes that work. Hira, a brain-dump ADHD app on web, iOS and Android, uses AI to turn a typed or spoken dump into a task list that stays put. [TO SUPPLY: confirm wording; add reminders only if they exist.]
 
 ---
+
 **Gaps:** no search volumes, KD or CPC for any term (the Oct 17 DataForSEO CSV has no ChatGPT/AI terms; no paid lookup run; $0 spent). People Also Ask wasn't directly available; questions come from autocomplete, web search, competitor FAQs and Reddit. No live top-10 SERP pulled. ChatGPT feature facts change often and must be verified on publish day.

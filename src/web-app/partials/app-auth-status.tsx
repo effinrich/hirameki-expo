@@ -1,6 +1,6 @@
+import React from "react"
 import { User } from "firebase/auth"
 import { LogIn, LogOut } from "lucide-react"
-import React from "react"
 
 interface AppAuthStatusProps {
   currentUser: User | null

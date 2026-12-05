@@ -1,5 +1,5 @@
-import { RotateCcw } from "lucide-react"
 import React from "react"
+import { RotateCcw } from "lucide-react"
 
 import { ALL_AREAS, TARGET_AREA_CATEGORIES } from "../consts"
 

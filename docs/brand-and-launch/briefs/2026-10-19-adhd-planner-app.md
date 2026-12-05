@@ -9,13 +9,13 @@
 
 ## 1. Target
 
-| | |
-|---|---|
-| **Page** | A buyer's guide: what an ADHD planner app should do, an 8-point checklist, and a dated comparison of 5–6 apps, with Hira as one entry. |
-| **Primary term** | adhd planner app (320/mo, KD 10, CPC $2.72, competition MEDIUM, intent informational) |
-| **Supporting terms** | best adhd planner app (90, KD 0, $1.81) · best digital planner for adhd adults (90, KD 0, $2.10) · adhd planner digital (30, KD 0, $1.69) · adhd planner app for adults (30, KD 4, $3.61) · adhd planner for adults app (10, KD blank, $1.55) · adhd planner app reddit (10, KD blank) · best planner app for adhd reddit (10, KD 0) |
-| **Mention naturally** | adhd planner (8,100, KD 9) and adhd planner for adults (1,900, KD 7). Their main page is `/blog/best-adhd-planner` (cluster C04, launch #7), which links here. |
-| **Reader** | An adult with ADHD (diagnosed or not) who has tried paper planners or generic to-do apps and wants a digital planner that does more of the planning work. |
+|                       |                                                                                                                                                                                                                                                                                                                                      |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Page**              | A buyer's guide: what an ADHD planner app should do, an 8-point checklist, and a dated comparison of 5–6 apps, with Hira as one entry.                                                                                                                                                                                               |
+| **Primary term**      | adhd planner app (320/mo, KD 10, CPC $2.72, competition MEDIUM, intent informational)                                                                                                                                                                                                                                                |
+| **Supporting terms**  | best adhd planner app (90, KD 0, $1.81) · best digital planner for adhd adults (90, KD 0, $2.10) · adhd planner digital (30, KD 0, $1.69) · adhd planner app for adults (30, KD 4, $3.61) · adhd planner for adults app (10, KD blank, $1.55) · adhd planner app reddit (10, KD blank) · best planner app for adhd reddit (10, KD 0) |
+| **Mention naturally** | adhd planner (8,100, KD 9) and adhd planner for adults (1,900, KD 7). Their main page is `/blog/best-adhd-planner` (cluster C04, launch #7), which links here.                                                                                                                                                                       |
+| **Reader**            | An adult with ADHD (diagnosed or not) who has tried paper planners or generic to-do apps and wants a digital planner that does more of the planning work.                                                                                                                                                                            |
 
 **SERP today:** Saner.AI (Jul 2026 listicle and a calendars post), Morgen (Jan 2026), Reddit r/adhdwomen, Zapier (May 2025), a competitor's Google Play listing, YouTube, Workbrighter (2022). Most are vendor-written listicles that rank their own app first.
 
@@ -28,6 +28,7 @@ Most planners assume the hard part is organising, but for many people the hard p
 Sunday evening. There's a half-used paper planner in a drawer. They search "best adhd planner app" and get listicles from app makers. They want an honest way to decide, and a sense of how much setup each app needs.
 
 ## 4. Questions the page must answer outright
+
 1. What is an ADHD planner app?
 2. What should an ADHD planner app do that a normal planner doesn't?
 3. What's the best ADHD planner app for adults? (Answer by need, not with one absolute winner.)
@@ -39,16 +40,17 @@ Sunday evening. There's a half-used paper planner in a drawer. They search "best
 ## 5. Outline
 
 **H1: How to choose an ADHD planner app (8-point checklist + comparison)**
-*Last-updated date; disclosure that Hira is our app.*
+_Last-updated date; disclosure that Hira is our app._
 
 **H2: The short answer**
-*Pick by need: brain-dump-first → Hira; visual timeline → e.g. Tiimo or Structured; calendar-first → e.g. Morgen; simple lists → e.g. Todoist. Answer-ready.*
+_Pick by need: brain-dump-first → Hira; visual timeline → e.g. Tiimo or Structured; calendar-first → e.g. Morgen; simple lists → e.g. Todoist. Answer-ready._
 
 **H2: What is an ADHD planner app?**
-*A 50-word definition. No medical claims: "designed around common planning struggles", not "treats".*
+_A 50-word definition. No medical claims: "designed around common planning struggles", not "treats"._
 
 **H2: The 8-point checklist**
-*Each item is an H3 with a one-line test the reader can run:*
+_Each item is an H3 with a one-line test the reader can run:_
+
 - **H3: Capture without sorting first**
 - **H3: Little or no setup**
 - **H3: Helps decide what comes first**
@@ -59,33 +61,34 @@ Sunday evening. There's a half-used paper planner in a drawer. They search "best
 - **H3: Works where you plan (phone, web) with clear pricing and privacy**
 
 **H2: ADHD planner apps compared**
-*A table of 5–6 apps × the 8 checklist points, plus platforms, free option, price (dated). Competitor cells verified from vendor pages on publish day. Hira cells: "brain-dump-first, turns it into a plan" and "web, iOS, Android", then [TO SUPPLY] for every other cell.*
-- **H3: Hira.** *Allowed claim + [TO SUPPLY: screenshot of a dump becoming a plan; the launch features that map to checklist points].*
-- **H3–H3: one short entry per competitor** (*candidate pool from the SERPs: Tiimo, Structured, Morgen, Todoist, Saner.AI, a Notion ADHD template — prune to 4–5 competitors so the table stays 5–6 apps including Hira*). *Link to `/blog/tiimo-alternatives` from the Tiimo entry.*
+_A table of 5–6 apps × the 8 checklist points, plus platforms, free option, price (dated). Competitor cells verified from vendor pages on publish day. Hira cells: "brain-dump-first, turns it into a plan" and "web, iOS, Android", then [TO SUPPLY] for every other cell._
+
+- **H3: Hira.** _Allowed claim + [TO SUPPLY: screenshot of a dump becoming a plan; the launch features that map to checklist points]._
+- **H3–H3: one short entry per competitor** (_candidate pool from the SERPs: Tiimo, Structured, Morgen, Todoist, Saner.AI, a Notion ADHD template — prune to 4–5 competitors so the table stays 5–6 apps including Hira_). _Link to `/blog/tiimo-alternatives` from the Tiimo entry._
 
 **H2: Digital vs. paper ADHD planners**
-*Fair, 150–250 words. Link `/blog/best-adhd-planner` and the planned printable at `/free-adhd-planner-printable`.*
+_Fair, 150–250 words. Link `/blog/best-adhd-planner` and the planned printable at `/free-adhd-planner-printable`._
 
 **H2: Try a brain-dump-first planner**
-*Short walkthrough slot: [TO SUPPLY: 3 screenshots showing dump → plan → first action]. CTA to the web app and the stores.*
+_Short walkthrough slot: [TO SUPPLY: 3 screenshots showing dump → plan → first action]. CTA to the web app and the stores._
 
 **H2: What Reddit says**
-*Recurring themes from the ranking threads (r/adhdwomen, r/ADHD), linked. Quote only with a link.*
+_Recurring themes from the ranking threads (r/adhdwomen, r/ADHD), linked. Quote only with a link._
 
 **H2: FAQ**
-*The 7 questions, FAQPage schema.*
+_The 7 questions, FAQPage schema._
 
 ## 6. Proof slots
 
-| Slot | Owner |
-|---|---|
-| [TO SUPPLY: 3 screenshots, web and mobile: dump → plan → next action] | Rich |
-| [TO SUPPLY: which checklist points Hira meets at launch, factually] | Rich |
-| [TO SUPPLY: setup steps/time for a new user] | Rich |
-| [TO SUPPLY: price, free option, trial] | Rich |
-| [TO SUPPLY: privacy line] | Rich |
-| [TO SUPPLY, optional: an ADHD coach or clinician who reviews the page for accuracy and tone, named with credentials] | Rich |
-| Verified competitor facts with check date | Writer |
+| Slot                                                                                                                 | Owner  |
+| -------------------------------------------------------------------------------------------------------------------- | ------ |
+| [TO SUPPLY: 3 screenshots, web and mobile: dump → plan → next action]                                                | Rich   |
+| [TO SUPPLY: which checklist points Hira meets at launch, factually]                                                  | Rich   |
+| [TO SUPPLY: setup steps/time for a new user]                                                                         | Rich   |
+| [TO SUPPLY: price, free option, trial]                                                                               | Rich   |
+| [TO SUPPLY: privacy line]                                                                                            | Rich   |
+| [TO SUPPLY, optional: an ADHD coach or clinician who reviews the page for accuracy and tone, named with credentials] | Rich   |
+| Verified competitor facts with check date                                                                            | Writer |
 
 ## 7. Internal links (planned site map)
 
@@ -119,4 +122,5 @@ Look for capture without sorting, little or no setup, help deciding what comes f
 Neither is better for everyone. Paper planners are screen-free and good for reflection, but they can't remind you or re-plan for you. Digital ADHD planner apps can turn a messy list into a plan and follow you across devices. Hira, for example, is a brain-dump-first ADHD app on web, iOS and Android.
 
 ---
+
 **Gaps:** People Also Ask data wasn't available from the SERP endpoint used. Reddit terms in this cluster total 20/mo (DataForSEO, Oct 17 2026), so the Reddit section is for trust, not traffic.

@@ -8,8 +8,9 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated"
 
-import { useAccessibleAnnouncement } from "../../../hooks/use-accessible-announcement"
 import { SKELETON_ROWS } from "../consts"
+
+import { useAccessibleAnnouncement } from "../../../hooks/use-accessible-announcement"
 
 export function MainTaskSkeleton() {
   const reduceMotion = useReducedMotion()

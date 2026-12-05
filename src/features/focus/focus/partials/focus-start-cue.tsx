@@ -1,5 +1,6 @@
 import React from "react"
 import { Play } from "lucide-react"
+
 import { FOCUS_RING } from "../consts"
 
 interface FocusStartCueProps {

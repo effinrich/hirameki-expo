@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test"
 
 import type { MicroTask } from "../../services/api"
 import { INITIAL_SEED_TASKS } from "../../src/data/seed-data"
+
 import { ALL_AREAS } from "./consts"
 import {
   arrivalGreetingFor,

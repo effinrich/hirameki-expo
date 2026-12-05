@@ -1,12 +1,13 @@
 import React from "react"
 import { Modal, ScrollView, Text, View } from "react-native"
 
+import { SORT_OPTIONS } from "../consts"
+import { SortType } from "../types"
+
 import { FilterChip } from "../../../components/filter-chip/filter-chip"
 import { IconButton } from "../../../components/icon-button/icon-button"
 import { SegmentedControl } from "../../../components/segmented-control/segmented-control"
 import { X } from "../../../theme/icons"
-import { SORT_OPTIONS } from "../consts"
-import { SortType } from "../types"
 
 interface MainFilterSheetProps {
   visible: boolean

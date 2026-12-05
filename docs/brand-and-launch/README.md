@@ -11,9 +11,9 @@ Planning docs for the brand rename and the launch/SEO content plan. Docs only: n
 
 ## Files
 
-| File | What it is |
-|---|---|
-| `hira-branding-migration-2026-11-02.md` | Spec for renaming Untangle/Hirameki to Hira across the codebase: name rules, search terms, IDs, open decisions. |
-| `hira-launch-content-plan-2026-10-19.md` | Hira launch content plan: publishing order, planned site map, and what Rich needs to supply. Written while the name was Hirameki. |
-| `ideas-board.csv` | SEO ideas board: keyword clusters, volumes, who ranks now, status, launch order and planned URLs. |
-| `briefs/` | One content brief per planned page (homepage, ADHD planner app, Tiimo alternatives, brain dump apps, voice brain dump, ChatGPT plan-my-day). |
+| File                                     | What it is                                                                                                                                   |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hira-branding-migration-2026-11-02.md`  | Spec for renaming Untangle/Hirameki to Hira across the codebase: name rules, search terms, IDs, open decisions.                              |
+| `hira-launch-content-plan-2026-10-19.md` | Hira launch content plan: publishing order, planned site map, and what Rich needs to supply. Written while the name was Hirameki.            |
+| `ideas-board.csv`                        | SEO ideas board: keyword clusters, volumes, who ranks now, status, launch order and planned URLs.                                            |
+| `briefs/`                                | One content brief per planned page (homepage, ADHD planner app, Tiimo alternatives, brain dump apps, voice brain dump, ChatGPT plan-my-day). |

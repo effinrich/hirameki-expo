@@ -1,5 +1,5 @@
-import { Redirect, Stack, useRouter } from "expo-router"
 import React, { useEffect, useRef, useState } from "react"
+import { Redirect, useRouter } from "expo-router"
 import { View } from "react-native"
 
 import { LoadingScreen } from "../../components/loading-screen/loading-screen"
@@ -9,6 +9,7 @@ import { useAppState } from "../../hooks/app-context"
 import { useTasks } from "../../hooks/use-live-data"
 import { celebrateIfAllowed } from "../../utils/celebrate"
 import { focusHref } from "../../utils/focus-href"
+
 import { EXAMPLE_DUMP } from "./consts"
 import { useBrainDump, useDeleteWithUndo, useTaskView } from "./hooks"
 import { MainAccountButton } from "./partials/main-account-button"

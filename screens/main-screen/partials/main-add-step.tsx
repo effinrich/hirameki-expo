@@ -1,12 +1,13 @@
 import React, { ComponentRef, useEffect, useRef, useState } from "react"
 import { AccessibilityInfo, TextInput, View } from "react-native"
 
+import { MANUAL_TITLE_MAX } from "../consts"
+
 import { Button } from "../../../components/button/button"
 import { TextField } from "../../../components/text-field/text-field"
 import { useStackedLayout } from "../../../hooks/use-stacked-layout"
 import { Plus } from "../../../theme/icons"
 import * as Haptics from "../../../utils/haptics"
-import { MANUAL_TITLE_MAX } from "../consts"
 
 interface MainAddStepProps {
   open: boolean

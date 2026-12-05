@@ -1,6 +1,6 @@
-import { SortType } from './types'
+import { SortType } from "./types"
 
-export const ALL_AREAS = 'All areas'
+export const ALL_AREAS = "All areas"
 
 export const SORT_OPTIONS: Array<{
   id: SortType
@@ -8,15 +8,15 @@ export const SORT_OPTIONS: Array<{
   description: string
 }> = [
   {
-    id: 'energy-asc',
-    label: 'Fewest spoons first',
-    description: '1-spoon steps on top'
+    id: "energy-asc",
+    label: "Fewest spoons first",
+    description: "1-spoon steps on top",
   },
   {
-    id: 'energy-desc',
-    label: 'Most spoons first',
-    description: '3-spoon steps on top'
-  }
+    id: "energy-desc",
+    label: "Most spoons first",
+    description: "3-spoon steps on top",
+  },
 ]
 
 export const ENERGY_ORDER = { low: 1, medium: 2, high: 3 }
@@ -24,7 +24,7 @@ export const ENERGY_ORDER = { low: 1, medium: 2, high: 3 }
 export const PRIORITY_ORDER = { high: 3, medium: 2, low: 1 }
 
 export const EXAMPLE_DUMP =
-  'Need to call the dentist, the kitchen is a mess, reply to Jordan about the budget, and renew my car insurance before Friday.'
+  "Need to call the dentist, the kitchen is a mess, reply to Jordan about the budget, and renew my car insurance before Friday."
 
 export const SKELETON_ROWS = [0, 1, 2]
 

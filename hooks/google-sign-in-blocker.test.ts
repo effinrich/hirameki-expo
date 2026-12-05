@@ -6,8 +6,8 @@ import {
   ANDROID_CLIENT_SETUP_DETAIL,
   EXPO_GO_SIGN_IN_BLOCKER,
   GOOGLE_SIGN_IN_UNAVAILABLE,
-  googleSignInBlockerCopy,
   IOS_CLIENT_SETUP_DETAIL,
+  googleSignInBlockerCopy,
   warnGoogleSignInSetupDetail,
 } from "./google-sign-in-blocker"
 

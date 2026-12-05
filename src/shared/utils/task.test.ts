@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
 
 import { INITIAL_SEED_TASKS } from "../../data/seed-data"
+
 import { toggleTaskCompleted } from "./task"
 
 describe("toggleTaskCompleted", () => {

@@ -1,6 +1,7 @@
 import React from "react"
 import { Slot } from "expo-router"
 import Head from "expo-router/head"
+
 import "../global.css"
 
 const TITLE = "Hira"

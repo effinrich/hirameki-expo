@@ -1,7 +1,7 @@
+import { type ComponentRef, useEffect, useMemo, useRef, useState } from "react"
 import { and, eq, lower } from "@tanstack/db"
 import { useLiveQuery } from "@tanstack/react-db"
-import { useEffect, useMemo, useRef, useState, type ComponentRef } from "react"
-import { AccessibilityInfo, Keyboard, TextInput } from "react-native"
+import { AccessibilityInfo, TextInput } from "react-native"
 
 import { useAppState } from "../../hooks/app-context"
 import { useVoiceRecorder } from "../../hooks/use-voice-recorder"
@@ -10,6 +10,7 @@ import { ApiError, SIGN_IN_TO_USE_AI, friendlyErrorMessage } from "../../service
 import { hasEnoughDumpText } from "../../src/shared/utils/dump-text"
 import { exclusiveUndo } from "../../src/shared/utils/undo-notice"
 import * as Haptics from "../../utils/haptics"
+
 import { ALL_AREAS } from "./consts"
 import { SortType, UntangleStatus } from "./types"
 import {

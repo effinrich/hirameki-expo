@@ -24,8 +24,7 @@ const legacyAlias = "untangle"
 // Android OAuth redirect is `${android.package}:/oauthredirect` (hooks/google-oauth.ts).
 // Must stay registered as a scheme; use the same fallback the redirect helper uses.
 const DEFAULT_ANDROID_PACKAGE = "app.gethira.android"
-const androidPackage =
-  appJson.expo?.android?.package || DEFAULT_ANDROID_PACKAGE
+const androidPackage = appJson.expo?.android?.package || DEFAULT_ANDROID_PACKAGE
 
 const primary = asSchemeList(baseScheme)
 const schemes = [

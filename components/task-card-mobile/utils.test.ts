@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test"
 
 import type { MicroTask } from "../../services/api"
 import { INITIAL_SEED_TASKS } from "../../src/data/seed-data"
+
 import { cardAccessibilityLabel, compactTaskMeta, taskMeta } from "./utils"
 
 const task: MicroTask = {
@@ -32,7 +33,9 @@ describe("compactTaskMeta", () => {
   test("keeps energy and drops the area and duration", () => {
     expect(compactTaskMeta(task)).toBe("1 spoon")
     expect(
-      compactTaskMeta(Object.assign({}, task, { spoons: 2, energyLevel: "medium", estimatedMinutes: 15 })),
+      compactTaskMeta(
+        Object.assign({}, task, { spoons: 2, energyLevel: "medium", estimatedMinutes: 15 }),
+      ),
     ).toBe("2 spoons")
   })
 })

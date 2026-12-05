@@ -20,4 +20,3 @@ describe("Onboarding copy", () => {
     expect(consts).not.toMatch(/minute|second|hour|\bmin\b/i)
   })
 })
-

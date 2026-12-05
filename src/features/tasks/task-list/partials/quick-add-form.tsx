@@ -1,8 +1,10 @@
 import React from "react"
 
-import { matchLiteral } from "../../../../shared/utils/unknown"
 import { PRIORITY_LEVELS } from "../consts"
 import { QuickAddFormState } from "../hooks"
+
+import { matchLiteral } from "../../../../shared/utils/unknown"
+
 import { TaskCardSpoons } from "./task-card-spoons"
 
 interface QuickAddFormProps {

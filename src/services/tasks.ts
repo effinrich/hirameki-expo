@@ -1,8 +1,10 @@
 import { collection, deleteDoc, doc, onSnapshot, setDoc } from "firebase/firestore"
 
-import { fromTaskDoc } from "../../services/db/doc-shapes"
 import { spoonsFields } from "../shared/utils/spoons"
 import { MicroTask } from "../types"
+
+import { fromTaskDoc } from "../../services/db/doc-shapes"
+
 import { db } from "./firebase"
 import { OperationType, handleFirestoreError } from "./firestore-errors"
 
