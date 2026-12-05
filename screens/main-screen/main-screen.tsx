@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react"
-import { Redirect, useRouter } from "expo-router"
+import { Redirect, Stack, useRouter } from "expo-router"
 import { View } from "react-native"
 
 import { LoadingScreen } from "../../components/loading-screen/loading-screen"
@@ -130,11 +130,13 @@ export default function MainScreen() {
             onOpenSheet={view.openSheet}
             onAddStep={() => setAddOpen(true)}
           />
-          <MainAddStep
-            open={addOpen}
-            onClose={() => setAddOpen(false)}
-            onAdd={(text) => app.addTasks([buildManualTask(text)])}
-          />
+          {addOpen ? (
+            <MainAddStep
+              open={addOpen}
+              onClose={() => setAddOpen(false)}
+              onAdd={(text) => app.addTasks([buildManualTask(text)])}
+            />
+          ) : null}
 
           {untangling ? <MainTaskSkeleton /> : null}
 
@@ -161,6 +163,7 @@ export default function MainScreen() {
       <MainUndoToast task={undoable.deleted} onUndo={undoable.undo} />
 
       <MainFilterSheet
+        key={view.sheetEpoch}
         visible={view.sheetOpen}
         onClose={view.closeSheet}
         sortBy={view.sortBy}

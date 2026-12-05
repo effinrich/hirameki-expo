@@ -41,12 +41,12 @@ export const FocusTimer: React.FC<FocusTimerProps> = ({
           type="button"
           data-focus-initial
           onClick={onToggleRunning}
-          className={`min-h-11 px-5 rounded-xl bg-amber-400 text-neutral-950 font-semibold text-sm hover:bg-amber-300 transition-colors flex items-center gap-2 motion-safe:active:scale-95 ${FOCUS_RING}`}
+          className={`min-h-11 px-5 rounded-xl bg-accent text-on-accent font-semibold text-sm hover:bg-accent-hover transition-colors flex items-center gap-2 motion-safe:active:scale-95 ${FOCUS_RING}`}
         >
           {isRunning ? (
-            <Pause className="w-4 h-4 fill-neutral-950" aria-hidden="true" />
+            <Pause className="w-4 h-4 fill-on-accent" aria-hidden="true" />
           ) : (
-            <Play className="w-4 h-4 fill-neutral-950" aria-hidden="true" />
+            <Play className="w-4 h-4 fill-on-accent" aria-hidden="true" />
           )}
           <span>{isRunning ? "Pause" : "Resume"}</span>
         </button>

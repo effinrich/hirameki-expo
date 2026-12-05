@@ -25,7 +25,7 @@ export function SegmentedControl<T extends string>({
             accessibilityLabel={option.label}
             accessibilityState={{ selected, checked: selected }}
             className={`flex-1 min-h-11 items-center justify-center rounded-lg px-2 ${
-              selected ? "bg-canvas" : "bg-transparent"
+              selected ? "bg-selected" : "bg-transparent"
             }`}
           >
             <Text

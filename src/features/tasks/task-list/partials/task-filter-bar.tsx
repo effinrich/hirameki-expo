@@ -1,10 +1,10 @@
-import React from "react"
 import { Plus, Search, SlidersHorizontal } from "lucide-react"
+import React from "react"
 
+import { CONTROL } from "../../../../shared/consts/chrome"
+import { matchLiteral } from "../../../../shared/utils/unknown"
 import { FILTER_TABS } from "../consts"
 import { FilterTab, SortOptionConfig } from "../types"
-
-import { matchLiteral } from "../../../../shared/utils/unknown"
 
 interface TaskFilterBarProps {
   filterTab: FilterTab
@@ -24,8 +24,7 @@ interface TaskFilterBarProps {
   onToggleAddForm: () => void
 }
 
-const CONTROL =
-  "min-h-11 rounded-md border border-neutral-800 bg-neutral-950 px-3 text-base text-neutral-200 focus-visible:ring-2 focus-visible:ring-amber-400"
+const FILTER_CONTROL = CONTROL
 const GHOST =
   "min-h-11 rounded-md border border-neutral-800 px-3 text-sm text-neutral-300 hover:text-neutral-100 hover:border-neutral-700 transition-colors flex items-center gap-2"
 
@@ -61,7 +60,7 @@ export const TaskFilterBar: React.FC<TaskFilterBarProps> = ({
           const next = matchLiteral(e.target.value, FILTER_TABS)
           if (next) onFilterTabChange(next)
         }}
-        className={CONTROL}
+        className={FILTER_CONTROL}
       >
         <option value="all">Active steps ({activeCount})</option>
         <option value="quick-wins">Quick wins</option>
@@ -77,7 +76,7 @@ export const TaskFilterBar: React.FC<TaskFilterBarProps> = ({
         id="filter-category"
         value={selectedCategory}
         onChange={(e) => onCategoryChange(e.target.value)}
-        className={CONTROL}
+        className={FILTER_CONTROL}
       >
         <option value="all">All categories</option>
         {categoryNames.map((name) => (
@@ -94,7 +93,7 @@ export const TaskFilterBar: React.FC<TaskFilterBarProps> = ({
         id="filter-priority"
         value={selectedPriority}
         onChange={(e) => onPriorityChange(e.target.value)}
-        className={CONTROL}
+        className={FILTER_CONTROL}
       >
         <option value="all">Any priority</option>
         <option value="high">High priority</option>
@@ -116,7 +115,7 @@ export const TaskFilterBar: React.FC<TaskFilterBarProps> = ({
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Search"
-          className={`w-full pl-9 ${CONTROL}`}
+          className={`w-full pl-9 ${FILTER_CONTROL}`}
         />
       </div>
 

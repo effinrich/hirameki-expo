@@ -1,11 +1,12 @@
+import { ArrowRight, Loader2, X } from "lucide-react"
 import React from "react"
-import { ArrowRight, Check, Loader2, X } from "lucide-react"
 
 import { SIGN_IN_TO_USE_AI } from "../../../shared/consts/ai"
+import { DIALOG_CLOSE, PRIMARY_BUTTON, SHEET_FOOTER } from "../../../shared/consts/chrome"
 import { useModalDialog } from "../../../shared/hooks/use-modal-dialog"
-
-import { MOOD_OPTIONS } from "./consts"
 import { useUnstickMeModal } from "./hooks"
+import { UnstickMoodList } from "./partials/unstick-mood-list"
+import { UnstickPickResult } from "./partials/unstick-pick-result"
 import { UnstickMeModalProps } from "./types"
 
 export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
@@ -20,6 +21,10 @@ export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
 
   if (!isOpen) return null
 
+  const empty = modal.incompleteTasks.length === 0
+  const picking = !empty && !modal.result
+  const showingResult = !empty && Boolean(modal.result)
+
   return (
     <dialog
       ref={dialogRef}
@@ -30,8 +35,8 @@ export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
       }}
       className="fixed inset-0 z-50 m-0 h-full max-h-none w-full max-w-none items-center justify-center border-0 bg-neutral-950/95 p-4 text-neutral-100 open:flex"
     >
-      <div className="relative w-full max-w-lg rounded-lg border border-neutral-800 bg-neutral-900 p-6">
-        <div className="flex items-start justify-between gap-4 mb-4">
+      <div className="relative w-full max-w-lg max-h-[85vh] flex flex-col rounded-lg border border-neutral-800 bg-neutral-900">
+        <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-4">
           <h2 id="unstick-dialog-title" className="text-lg text-neutral-100">
             Let Hira pick
           </h2>
@@ -39,127 +44,97 @@ export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close unstick assistant"
-            className="shrink-0 w-11 h-11 -mt-2 -mr-2 flex items-center justify-center rounded-md text-neutral-400 hover:text-neutral-100 transition-colors"
+            className={`${DIALOG_CLOSE} -mt-2 -mr-2`}
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
-        {modal.incompleteTasks.length === 0 ? (
-          <div className="py-8 text-center">
-            <p className="text-base text-neutral-200">Nothing left to pick from</p>
-            <p className="mt-2 text-sm text-neutral-500">
-              Every step is done. Add a brain dump, or take the rest.
-            </p>
-          </div>
-        ) : !modal.result ? (
-          <div>
-            <p className="text-sm text-neutral-400">
-              Picking a step is hard. Say how your brain feels and this picks the lightest way in.
-            </p>
-
-            <fieldset className="mt-4">
-              <legend className="text-sm text-neutral-500 mb-2">
-                How does your brain feel right now?
-              </legend>
-              <div className="space-y-1">
-                {MOOD_OPTIONS.map((opt) => {
-                  const isSelected = modal.mood === opt
-                  return (
-                    <label
-                      key={opt}
-                      className={`flex items-center gap-3 min-h-11 px-3 rounded-md cursor-pointer transition-colors ${
-                        isSelected ? "bg-neutral-800 text-neutral-100" : "text-neutral-300"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="mood"
-                        value={opt}
-                        checked={isSelected}
-                        onChange={() => modal.setMood(opt)}
-                        className="peer sr-only"
-                      />
-                      <span
-                        aria-hidden="true"
-                        className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 peer-focus-visible:ring-2 peer-focus-visible:ring-amber-400 ${
-                          isSelected
-                            ? "border-neutral-100 bg-neutral-100 text-neutral-900"
-                            : "border-neutral-600 text-transparent"
-                        }`}
-                      >
-                        <Check className="w-3 h-3 stroke-[3]" />
-                      </span>
-                      <span className="text-sm">{opt}</span>
-                    </label>
-                  )
-                })}
-              </div>
-            </fieldset>
-
-            {!canUseAi && (
-              <output className="mt-4 block text-sm text-neutral-300">{SIGN_IN_TO_USE_AI}</output>
-            )}
-
-            {modal.error && (
-              <div
-                role="alert"
-                className="mt-4 rounded-md border border-rose-500/40 bg-rose-950/40 p-3"
-              >
-                <p className="text-sm text-rose-300">{modal.error}</p>
-                <button
-                  type="button"
-                  onClick={() => void modal.diagnose()}
-                  disabled={modal.loading}
-                  className="mt-2 text-sm text-rose-300 underline underline-offset-2 hover:text-rose-200"
+        <div className="flex-1 min-h-0 overflow-y-auto px-6 pb-4">
+          {empty ? (
+            <div className="py-8 text-center">
+              <p className="text-base text-neutral-200">Nothing left to pick from</p>
+              <p className="mt-2 text-sm text-neutral-500">
+                Every step is done. Add a brain dump, or take the rest.
+              </p>
+            </div>
+          ) : null}
+          {picking ? (
+            <div className="space-y-4">
+              <p className="text-sm text-neutral-400">
+                Picking a step is hard. Say how your brain feels and this picks the lightest way in.
+              </p>
+              <UnstickMoodList mood={modal.mood} onSelect={modal.setMood} />
+              {!canUseAi && (
+                <output className="block text-sm text-neutral-300">{SIGN_IN_TO_USE_AI}</output>
+              )}
+              {modal.error && (
+                <div
+                  role="alert"
+                  className="rounded-md border border-rose-500/40 bg-rose-950/40 p-3"
                 >
-                  Try again
-                </button>
-              </div>
-            )}
+                  <p className="text-sm text-rose-300">{modal.error}</p>
+                  <button
+                    type="button"
+                    onClick={() => void modal.diagnose()}
+                    disabled={modal.loading}
+                    className="mt-2 min-h-11 text-sm text-rose-300 underline underline-offset-2 hover:text-rose-200"
+                  >
+                    Try again
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : null}
+          {showingResult && modal.result ? (
+            <UnstickPickResult
+              taskTitle={modal.chosenTask?.title ?? "Pick any small step"}
+              result={modal.result}
+            />
+          ) : null}
+        </div>
 
+        {empty ? (
+          <div className={SHEET_FOOTER}>
+            <button type="button" onClick={onClose} className={`w-full ${PRIMARY_BUTTON}`}>
+              Close
+            </button>
+          </div>
+        ) : null}
+
+        {picking ? (
+          <div className={SHEET_FOOTER}>
             <button
               type="button"
               onClick={() => void modal.diagnose()}
               disabled={modal.loading || !canUseAi}
-              className="w-full min-h-11 mt-4 rounded-md bg-amber-400 text-neutral-950 font-semibold text-base hover:bg-amber-300 disabled:opacity-60 transition-colors flex items-center justify-center gap-2"
+              className={`w-full ${PRIMARY_BUTTON}`}
             >
               {modal.loading && <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />}
               <span>Pick one for me</span>
             </button>
           </div>
-        ) : (
-          <div className="space-y-4">
-            <div className="rounded-md border border-neutral-800 p-4">
-              <p className="text-sm text-neutral-500">Picked for you</p>
-              <h3 className="mt-1 text-lg text-neutral-100">{modal.chosenTask.title}</h3>
-              <p className="mt-1 text-sm text-neutral-400">{modal.result.reasoning}</p>
-            </div>
+        ) : null}
 
-            <div className="rounded-md border border-neutral-800 p-4">
-              <p className="text-sm text-neutral-500">A spark, then you are free</p>
-              <p className="mt-1 text-base text-neutral-200">{modal.result.sparkChallenge}</p>
-            </div>
-
-            <div className="flex gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => modal.setResult(null)}
-                className="min-h-11 px-4 rounded-md border border-neutral-800 text-sm text-neutral-300 hover:text-neutral-100 transition-colors"
-              >
-                Pick again
-              </button>
-              <button
-                type="button"
-                onClick={modal.acceptSpark}
-                className="flex-1 min-h-11 rounded-md bg-amber-400 text-neutral-950 font-semibold text-base hover:bg-amber-300 transition-colors flex items-center justify-center gap-2"
-              >
-                <span>Start this step</span>
-                <ArrowRight className="w-5 h-5" aria-hidden="true" />
-              </button>
-            </div>
+        {showingResult ? (
+          <div className={`${SHEET_FOOTER} flex gap-2`}>
+            <button
+              type="button"
+              onClick={() => modal.setResult(null)}
+              className="min-h-11 px-4 rounded-md border border-neutral-800 text-sm text-neutral-300 hover:text-neutral-100 transition-colors"
+            >
+              Pick again
+            </button>
+            <button
+              type="button"
+              onClick={modal.acceptSpark}
+              className={`flex-1 ${PRIMARY_BUTTON}`}
+            >
+              <span>Start this step</span>
+              <ArrowRight className="w-5 h-5" aria-hidden="true" />
+            </button>
           </div>
-        )}
+        ) : null}
       </div>
     </dialog>
   )

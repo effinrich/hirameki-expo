@@ -86,8 +86,19 @@ describe("MainScreen density and filter", () => {
     expect(filterSource).toContain("SegmentedControl")
     expect(filterSource).toContain("FilterChip")
     expect(filterSource).toContain("flex-row flex-wrap gap-2")
-    expect(filterSource).toContain('accessibilityLabel="Done"')
+    expect(filterSource).toContain('accessibilityLabel="Close"')
+    expect(filterSource).toContain('label="Done"')
+    expect(filterSource).toContain("SheetFooter")
+    expect(filterSource).toContain("useFilterSheetDraft")
     expect(filterSource).not.toContain("OptionRow")
+  })
+
+  test("seeds filter draft only when the sheet opens, not while it stays open", () => {
+    expect(hooksSource).toContain("sheetEpoch")
+    expect(hooksSource).toContain("setSheetEpoch((n) => n + 1)")
+    expect(source).toContain("key={view.sheetEpoch}")
+    expect(hooksSource).not.toContain("wasOpen")
+    expect(hooksSource).not.toContain("if (!visible) return")
   })
 
   test("renders the stuck card after the first three open steps", () => {

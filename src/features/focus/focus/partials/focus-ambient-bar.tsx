@@ -53,7 +53,7 @@ export const FocusAmbientBar: React.FC<FocusAmbientBarProps> = ({
                 onClick={() => onChangeSound(type)}
                 className={`min-h-8 px-2.5 rounded-md transition-colors ${FOCUS_RING} ${
                   ambientSound === type
-                    ? "bg-neutral-800 text-amber-200 font-semibold border border-neutral-700"
+                    ? "bg-selected text-neutral-100 font-semibold border border-selected-border"
                     : "text-neutral-400 hover:text-neutral-100"
                 }`}
               >
@@ -71,7 +71,7 @@ export const FocusAmbientBar: React.FC<FocusAmbientBarProps> = ({
               value={volume}
               onChange={onChangeVolume}
               aria-label="Background sound volume"
-              className="w-24 accent-amber-400"
+              className="w-24 accent-emphasis"
             />
           )}
         </div>

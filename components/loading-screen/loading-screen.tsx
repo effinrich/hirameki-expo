@@ -8,7 +8,7 @@ import colors from "../../theme/colors"
 export function LoadingScreen() {
   return (
     <View className="flex-1 items-center justify-center bg-canvas">
-      <ActivityIndicator size="large" color={colors.accent} />
+      <ActivityIndicator size="large" color={colors["text-secondary"]} />
     </View>
   )
 }
