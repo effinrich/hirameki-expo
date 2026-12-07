@@ -65,20 +65,69 @@ jobs:
       # Gradual-deployment version of this SHA. Does not change production
       # traffic. Promote Worker deploys tag git-<sha> at 100%. Skip a second
       # upload for the same SHA so reruns do not create duplicate tags.
+      # Query the deployable-versions API (same set --version-tag resolves
+      # against). The CLI list command only prints the last ten.
       - name: Existing version tag
         id: existing
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TAG: git-${{ github.sha }}
+          WORKER_NAME: untangle
         run: |
-          list="$(bunx wrangler versions list)"
-          if printf '%s\n' "$list" | grep -F -q "$TAG"; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-            echo "Tag $TAG already exists; reusing that version."
-          else
-            echo "present=false" >> "$GITHUB_OUTPUT"
-          fi
+          python3 <<'PY'
+          import json, os, sys, urllib.request
+
+          tag = os.environ["TAG"]
+          account = os.environ["CLOUDFLARE_ACCOUNT_ID"]
+          token = os.environ["CLOUDFLARE_API_TOKEN"]
+          worker = os.environ["WORKER_NAME"]
+          present = False
+          page = 1
+          while page <= 50:
+              url = (
+                  f"https://api.cloudflare.com/client/v4/accounts/{account}"
+                  f"/workers/scripts/{worker}/versions?deployable=true"
+                  f"&page={page}&per_page=100"
+              )
+              req = urllib.request.Request(
+                  url, headers={"Authorization": f"Bearer {token}"}
+              )
+              with urllib.request.urlopen(req) as resp:
+                  payload = json.load(resp)
+              if not payload.get("success", True):
+                  print(payload, file=sys.stderr)
+                  sys.exit(1)
+              result = payload.get("result", {})
+              if isinstance(result, dict):
+                  items = result.get("items") or []
+              elif isinstance(result, list):
+                  items = result
+              else:
+                  items = []
+              for version in items:
+                  annotations = version.get("annotations") or {}
+                  if annotations.get("workers/tag") == tag:
+                      present = True
+                      break
+              if present:
+                  break
+              info = payload.get("result_info") or {}
+              total_pages = info.get("total_pages")
+              if total_pages is not None:
+                  if page >= total_pages:
+                      break
+              elif len(items) < 100:
+                  break
+              page += 1
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"present={'true' if present else 'false'}\n")
+          if present:
+              print(f"Tag {tag} already exists; reusing that version.")
+          else:
+              print(f"Tag {tag} not in deployable versions; will upload.")
+          PY
 
       - name: Upload Worker version
         id: version

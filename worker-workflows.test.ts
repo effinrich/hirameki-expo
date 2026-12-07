@@ -37,6 +37,8 @@ describe("Cloudflare Worker workflows", () => {
     expect(yml).toContain("- main")
     expect(yml).toContain("versions upload")
     expect(yml).toContain("Existing version tag")
+    expect(yml).toContain("versions?deployable=true")
+    expect(yml).not.toContain("bunx wrangler versions list")
     expect(yml).toContain("preview --name staging")
     expect(yml).not.toContain("command: deploy")
     expect(yml).not.toContain("triggers deploy")
