@@ -63,9 +63,26 @@ jobs:
           fi
 
       # Gradual-deployment version of this SHA. Does not change production
-      # traffic. Promote Worker deploys tag git-<sha> at 100%.
+      # traffic. Promote Worker deploys tag git-<sha> at 100%. Skip a second
+      # upload for the same SHA so reruns do not create duplicate tags.
+      - name: Existing version tag
+        id: existing
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TAG: git-${{ github.sha }}
+        run: |
+          list="$(bunx wrangler versions list)"
+          if printf '%s\n' "$list" | grep -F -q "$TAG"; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+            echo "Tag $TAG already exists; reusing that version."
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Upload Worker version
         id: version
+        if: steps.existing.outputs.present != 'true'
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -114,6 +131,9 @@ jobs:
             echo "- URL: ${STAGING_URL}"
             echo "- Promote tag: \`git-${{ github.sha }}\`"
             echo "- SHA: \`${{ github.sha }}\`"
+            if [ "${{ steps.existing.outputs.present }}" = "true" ]; then
+              echo "- Version upload skipped (tag already exists)."
+            fi
             echo
             echo "Production is unchanged. Promote with workflow **Promote Worker**."
             if [ -n "$VERSION_OUT" ]; then
