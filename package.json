@@ -8,12 +8,17 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
+    "build": "expo export -p web",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
     "fmt:fix": "oxfmt --fix",
     "verify:gates": "node scripts/verify-gates.mjs",
-    "test:firestore": "npx -y firebase-tools@13 emulators:exec --only firestore,auth --project demo-untangle \"bun test --timeout 30000 firestore-tests\""
+    "test:firestore": "npx -y firebase-tools@13 emulators:exec --only firestore,auth --project demo-untangle \"bun test --timeout 30000 firestore-tests\"",
+    "worker:assets": "bun run build && bun ./scripts/prepare-worker-assets.mjs",
+    "worker:dev": "wrangler dev",
+    "worker:dry-run": "bun run worker:assets && wrangler deploy --dry-run --outdir=.wrangler/dry-run",
+    "worker:deploy": "bun run worker:assets && wrangler deploy"
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.17",

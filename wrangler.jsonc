@@ -16,8 +16,10 @@
   },
   "assets": {
     "directory": "./dist/client",
-    // Prerendered HTML (/, /focus, /onboarding, /unstick) is copied into
-    // dist/client. Unknown paths serve 404.html with HTTP 404.
+    // Expo Router `web.output: "static"` prerenders HTML (/, /focus,
+    // /onboarding, /unstick) into dist/server; worker:assets copies those
+    // plus 404.html into dist/client. Unknown paths serve 404.html with
+    // HTTP 404 — not SPA fallback — so unmatched URLs stay 404.
     // https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/#custom-404-pages
     "not_found_handling": "404-page",
     "binding": "ASSETS",
@@ -37,4 +39,19 @@
       "new_sqlite_classes": ["RateLimitDurableObject"],
     },
   ],
+  // Required for `wrangler preview` (PR previews). Assets, compatibility,
+  // and DO classes/migrations stay at the top level. Each Preview gets its
+  // own RATE_LIMIT namespace; bind it here because worker/index.ts reads
+  // env.RATE_LIMIT.
+  // https://developers.cloudflare.com/workers/previews/configuration/
+  "previews": {
+    "durable_objects": {
+      "bindings": [
+        {
+          "name": "RATE_LIMIT",
+          "class_name": "RateLimitDurableObject",
+        },
+      ],
+    },
+  },
 }
