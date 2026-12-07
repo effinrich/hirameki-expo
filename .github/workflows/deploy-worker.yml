@@ -30,6 +30,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -47,8 +49,12 @@ jobs:
             echo "::error::git_sha must be a git SHA, got: $sha"
             exit 1
           fi
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          echo "tag=git-$sha" >> "$GITHUB_OUTPUT"
+          if ! full="$(git rev-parse --verify "${sha}^{commit}")"; then
+            echo "::error::git_sha $sha is not in this repository"
+            exit 1
+          fi
+          echo "sha=$full" >> "$GITHUB_OUTPUT"
+          echo "tag=git-$full" >> "$GITHUB_OUTPUT"
 
       # wrangler-action installs wrangler. No Expo export — this deploys the
       # already-uploaded version from Staging Worker, not a new build.

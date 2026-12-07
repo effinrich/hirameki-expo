@@ -55,6 +55,8 @@ describe("Cloudflare Worker workflows", () => {
     expect(yml).toContain("versions deploy")
     expect(yml).toContain("triggers deploy")
     expect(yml).toContain("--version-tag")
+    expect(yml).toContain("git rev-parse")
+    expect(yml).toContain("fetch-depth: 0")
     expect(yml).not.toContain("command: deploy")
   })
 
