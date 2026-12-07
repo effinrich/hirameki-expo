@@ -39,11 +39,16 @@
       "new_sqlite_classes": ["RateLimitDurableObject"],
     },
   ],
-  // Required for `wrangler preview` (PR previews). Assets, compatibility,
-  // and DO classes/migrations stay at the top level. Each Preview gets its
-  // own RATE_LIMIT namespace; bind it here because worker/index.ts reads
-  // env.RATE_LIMIT.
+  // Required for `wrangler preview` (PR previews and the staging alias).
+  // Assets, compatibility, and DO classes/migrations stay at the top level.
+  // Each Preview gets its own RATE_LIMIT namespace; bind it here because
+  // worker/index.ts reads env.RATE_LIMIT.
+  // Do not use `preview_urls` / `wrangler versions upload --preview-alias`
+  // for staging: Version URLs are not generated for Workers with Durable
+  // Objects. Worker Previews (`wrangler preview --name staging`) are the
+  // stable URL Cloudflare documents for that case.
   // https://developers.cloudflare.com/workers/previews/configuration/
+  // https://developers.cloudflare.com/workers/configuration/versions-and-deployments/gradual-deployments/#version-urls-and-aliases
   "previews": {
     "durable_objects": {
       "bindings": [

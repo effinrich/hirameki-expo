@@ -27,7 +27,7 @@ One Expo SDK 52 app (Expo Router + NativeWind) on one root `package.json` serves
 - `bun run start`: `expo start` (iOS/Android). `bun run web`: `expo start --web` (web app + API routes).
 - `bun run ios` / `bun run android`: `expo run:ios` / `expo run:android` (native builds).
 - `bun run build`: `expo export -p web` into `dist/`.
-- `bun run worker:assets` / `worker:dev` / `worker:dry-run` / `worker:deploy`: export the web app for the Worker, run it locally with `wrangler dev`, compile without uploading, or deploy it.
+- `bun run worker:assets` / `worker:dev` / `worker:dry-run` / `worker:staging` / `worker:deploy`: export the web app for the Worker, run it locally with `wrangler dev`, compile without uploading, publish the staging Preview, or deploy production locally. Push to main updates staging; production is the Promote Worker workflow.
 - `bun run lint` / `bun run lint:fix`: oxlint. `bun run fmt` / `bun run fmt:fix`: oxfmt.
 - `bun run test`: `bun test` without `firestore-tests/`. `bun run test:firestore`: rules and sync tests against the emulators.
 

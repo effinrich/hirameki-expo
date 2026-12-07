@@ -48,7 +48,7 @@ Web and native are parallel implementations of the same product, not copies. Kee
 
 - `bun run web`: web UI + API (Expo; commonly port 8081).
 - `bun run start` / `android` / `ios`: native.
-- `bun run build`: `expo export -p web` into `dist/`. `bun run worker:assets` copies prerendered HTML into `dist/client` for the Worker. `worker:dev` / `worker:dry-run` / `worker:deploy` wrap wrangler.
+- `bun run build`: `expo export -p web` into `dist/`. `bun run worker:assets` copies prerendered HTML into `dist/client` for the Worker. `worker:dev` / `worker:dry-run` / `worker:staging` / `worker:deploy` wrap wrangler. Push to main updates staging (`wrangler preview --name staging`); production is the Promote Worker workflow.
 - `bun run lint` / `lint:fix`: oxlint. `bun run fmt` / `fmt:fix`: oxfmt.
 - `bunx tsc --noEmit`: one app, root tsconfig. Do not point tsc at `mobile/`.
 - `bun run verify:gates`: lint, tsc, and feature layout. Writes `_workspace/gates.json`. Those three are pass only when that file says pass.
@@ -77,13 +77,14 @@ Web and native are parallel implementations of the same product, not copies. Kee
 
 **Changelog:**
 
-| Date       | Change                                                        | Target  | Why                                                                               |
-| ---------- | ------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------- |
-| 2026-10-24 | Harness v2 first build                                        | all     | No agents or orchestrator existed; `jev-explain` stayed in place                  |
-| 2026-10-24 | AGENTS.md is the single source of truth                       | docs    | CLAUDE.md imports only this file; rules and harness follow the live Expo tree     |
-| 2026-11-05 | `bun run verify:gates` owns the lint, tsc, and layout verdict | gates   | Agents were able to report pass without a command result                          |
-| 2026-11-05 | Ponytail stays on full                                        | voice   | Optional voice let agents drift back to long replies                              |
-| 2026-11-06 | Loop lives in `HARNESS.md`                                    | harness | Feature, surfaces, verify, TypeSafe, and jev-explain skills were a second harness |
+| Date       | Change                                                        | Target  | Why                                                                                     |
+| ---------- | ------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------- |
+| 2026-10-24 | Harness v2 first build                                        | all     | No agents or orchestrator existed; `jev-explain` stayed in place                        |
+| 2026-10-24 | AGENTS.md is the single source of truth                       | docs    | CLAUDE.md imports only this file; rules and harness follow the live Expo tree           |
+| 2026-11-05 | `bun run verify:gates` owns the lint, tsc, and layout verdict | gates   | Agents were able to report pass without a command result                                |
+| 2026-11-05 | Ponytail stays on full                                        | voice   | Optional voice let agents drift back to long replies                                    |
+| 2026-11-06 | Loop lives in `HARNESS.md`                                    | harness | Feature, surfaces, verify, TypeSafe, and jev-explain skills were a second harness       |
+| 2026-12-07 | Staging Preview on main; production is a manual promote       | web     | Durable Objects block Version URLs; `wrangler preview --name staging` is the stable URL |
 
 ## Learned Workspace Facts
 
