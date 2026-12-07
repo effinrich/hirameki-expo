@@ -1,3 +1,5 @@
+# Production only (push to main / manual dispatch). PR previews live in
+# preview-worker.yml and must not run wrangler deploy.
 name: Deploy Worker
 
 on:
@@ -49,5 +51,5 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           packageManager: bun
-          wranglerVersion: "4.162.0"
+          wranglerVersion: "4.169.1"
           command: deploy
