@@ -36,7 +36,7 @@ jobs:
         run: bun run worker:assets
         env:
           EXPO_PUBLIC_APP_NAME: ${{ vars.EXPO_PUBLIC_APP_NAME || 'Hira' }}
-          EXPO_PUBLIC_APP_DOMAIN: ${{ vars.EXPO_PUBLIC_APP_DOMAIN }}
+          EXPO_PUBLIC_APP_DOMAIN: ${{ vars.EXPO_PUBLIC_APP_DOMAIN || 'gethira.app' }}
           EXPO_PUBLIC_SUPPORT_EMAIL: ${{ vars.EXPO_PUBLIC_SUPPORT_EMAIL }}
           EXPO_PUBLIC_APP_URL: ${{ vars.EXPO_PUBLIC_APP_URL }}
 

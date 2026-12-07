@@ -19,7 +19,7 @@ Web and native are parallel implementations. Keep JSON contracts aligned; do not
 
 - `bun run web`: web UI + API (Expo; commonly port 8081).
 - `bun run start` / `android` / `ios`: native.
-- `bun run build`: `expo export -p web` into `dist/`. `bun run worker:assets` copies prerendered HTML into `dist/client` for the Worker. `worker:dev` / `worker:dry-run` / `worker:staging` / `worker:deploy` wrap wrangler. Push to main updates staging; production is the Promote Worker workflow.
+- `bun run build`: `expo export -p web` into `dist/`. `bun run worker:assets` copies prerendered HTML into `dist/client` for the Worker. `worker:dev` / `worker:dry-run` / `worker:staging` / `worker:deploy` wrap wrangler. Push to main updates staging; production is the Promote Worker workflow (Custom Domain: `wrangler.jsonc` `routes[0].pattern`).
 - `bun run lint` / `lint:fix`: oxlint. `bun run fmt` / `fmt:fix`: oxfmt.
 - `bunx tsc --noEmit`: one app, root tsconfig. Do not point tsc at `mobile/`.
 - Firestore rules: `bun run test:firestore` (needs Java).

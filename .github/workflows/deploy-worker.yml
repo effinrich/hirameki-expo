@@ -23,6 +23,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: production
+    env:
+      # Must match wrangler.jsonc routes[0].pattern. Override with repo var
+      # WORKER_PRODUCTION_HOSTNAME only after that route is updated too.
+      WORKER_PRODUCTION_HOSTNAME: ${{ vars.WORKER_PRODUCTION_HOSTNAME || 'app.gethira.app' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -51,6 +55,17 @@ jobs:
           wranglerVersion: "4.169.1"
           command: versions deploy --version-tag ${{ steps.tag.outputs.tag }} --percentage 100 --yes
 
+      # Custom Domain is a Worker trigger, not a version. Staging/preview never
+      # run this. previews_enabled is false on the route so this does not
+      # create staging.app.gethira.app / pr-N.app.gethira.app.
+      - name: Attach production Custom Domain
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4.169.1"
+          command: triggers deploy --show-diff
+
       - name: Promote summary
         run: |
           {
@@ -58,5 +73,6 @@ jobs:
             echo
             echo "- Promoted tag: \`${{ steps.tag.outputs.tag }}\`"
             echo "- SHA: \`${{ steps.tag.outputs.sha }}\`"
-            echo "- URL: https://untangle.effinrich-e13.workers.dev"
+            echo "- Custom domain: https://${WORKER_PRODUCTION_HOSTNAME}"
+            echo "- workers.dev: https://untangle.effinrich-e13.workers.dev"
           } >> "$GITHUB_STEP_SUMMARY"
