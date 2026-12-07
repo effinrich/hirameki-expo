@@ -3,6 +3,24 @@
   "name": "untangle",
   "main": "worker/index.ts",
   "compatibility_date": "2026-10-08",
+  // Keep workers.dev up so https://untangle.effinrich-e13.workers.dev still
+  // serves production after the Custom Domain is attached.
+  "workers_dev": true,
+  // Production Custom Domain. Swap `pattern` (and the matching
+  // WORKER_PRODUCTION_HOSTNAME default in .github/workflows/deploy-worker.yml)
+  // when Rich picks app vs my vs another subdomain. Do not claim the apex.
+  // `previews_enabled: false` so PR previews and staging stay on workers.dev.
+  // Promote Worker runs `wrangler triggers deploy` to attach this; staging
+  // and preview workflows must not.
+  // https://developers.cloudflare.com/workers/configuration/routing/custom-domains/
+  // https://developers.cloudflare.com/workers/previews/custom-domains/
+  "routes": [
+    {
+      "pattern": "app.gethira.app",
+      "custom_domain": true,
+      "previews_enabled": false,
+    },
+  ],
   // nodejs_compat + this date populate process.env from vars/secrets
   // (https://developers.cloudflare.com/workers/runtime-apis/nodejs/process/).
   "compatibility_flags": ["nodejs_compat"],
@@ -39,11 +57,16 @@
       "new_sqlite_classes": ["RateLimitDurableObject"],
     },
   ],
-  // Required for `wrangler preview` (PR previews). Assets, compatibility,
-  // and DO classes/migrations stay at the top level. Each Preview gets its
-  // own RATE_LIMIT namespace; bind it here because worker/index.ts reads
-  // env.RATE_LIMIT.
+  // Required for `wrangler preview` (PR previews and the staging alias).
+  // Assets, compatibility, and DO classes/migrations stay at the top level.
+  // Each Preview gets its own RATE_LIMIT namespace; bind it here because
+  // worker/index.ts reads env.RATE_LIMIT.
+  // Do not use `preview_urls` / `wrangler versions upload --preview-alias`
+  // for staging: Version URLs are not generated for Workers with Durable
+  // Objects. Worker Previews (`wrangler preview --name staging`) are the
+  // stable URL Cloudflare documents for that case.
   // https://developers.cloudflare.com/workers/previews/configuration/
+  // https://developers.cloudflare.com/workers/configuration/versions-and-deployments/gradual-deployments/#version-urls-and-aliases
   "previews": {
     "durable_objects": {
       "bindings": [

@@ -1,55 +1,91 @@
-# Production only (push to main / manual dispatch). PR previews live in
-# preview-worker.yml and must not run wrangler deploy.
-name: Deploy Worker
+# Production only. Manual promote of a version uploaded by Staging Worker.
+# Never run on push — that would ship main to production without approval.
+name: Promote Worker
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
+    inputs:
+      git_sha:
+        description: "Main commit SHA whose uploaded Worker version (tag git-<sha>) to put in production. Empty = SHA of the selected Git ref."
+        required: false
+        type: string
 
 concurrency:
-  group: deploy-worker
+  group: promote-worker
   cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
-  deploy:
-    name: Deploy web and API
+  promote:
+    name: Promote to production
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 15
+    environment: production
+    env:
+      # Must match wrangler.jsonc routes[0].pattern. Override with repo var
+      # WORKER_PRODUCTION_HOSTNAME only after that route is updated too.
+      WORKER_PRODUCTION_HOSTNAME: ${{ vars.WORKER_PRODUCTION_HOSTNAME || 'app.gethira.app' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.4.2"
 
-      - name: Install
-        run: bun install --frozen-lockfile
-
-      # worker:assets runs `expo export -p web` then copies prerendered HTML
-      # into dist/client, which wrangler.jsonc binds as ASSETS.
-      - name: Build web assets
-        run: bun run worker:assets
+      - name: Resolve version tag
+        id: tag
         env:
-          EXPO_PUBLIC_APP_NAME: ${{ vars.EXPO_PUBLIC_APP_NAME || 'Hira' }}
-          EXPO_PUBLIC_APP_DOMAIN: ${{ vars.EXPO_PUBLIC_APP_DOMAIN }}
-          EXPO_PUBLIC_SUPPORT_EMAIL: ${{ vars.EXPO_PUBLIC_SUPPORT_EMAIL }}
-          EXPO_PUBLIC_APP_URL: ${{ vars.EXPO_PUBLIC_APP_URL }}
+          INPUT_SHA: ${{ inputs.git_sha }}
+          REF_SHA: ${{ github.sha }}
+        run: |
+          sha="${INPUT_SHA:-$REF_SHA}"
+          if ! printf '%s' "$sha" | grep -Eq '^[0-9a-f]{7,40}$'; then
+            echo "::error::git_sha must be a git SHA, got: $sha"
+            exit 1
+          fi
+          if ! full="$(git rev-parse --verify "${sha}^{commit}")"; then
+            echo "::error::git_sha $sha is not in this repository"
+            exit 1
+          fi
+          echo "sha=$full" >> "$GITHUB_OUTPUT"
+          echo "tag=git-$full" >> "$GITHUB_OUTPUT"
 
-      # wrangler-action@v4 (docs, latest 4.1.3). wranglerVersion matches bun.lock
-      # (package.json ^4.59.1). Do not pass `secrets:` — GEMINI_API_KEY is already
-      # a Worker secret on Cloudflare and must not be re-uploaded.
-      - name: Deploy Worker
+      # wrangler-action installs wrangler. No Expo export — this deploys the
+      # already-uploaded version from Staging Worker, not a new build.
+      - name: Promote Worker version
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           packageManager: bun
           wranglerVersion: "4.169.1"
-          command: deploy
+          command: versions deploy --version-tag ${{ steps.tag.outputs.tag }} --percentage 100 --yes
+
+      # Custom Domain is a Worker trigger, not a version. Staging/preview never
+      # run this. previews_enabled is false on the route so this does not
+      # create staging.app.gethira.app / pr-N.app.gethira.app.
+      - name: Attach production Custom Domain
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          packageManager: bun
+          wranglerVersion: "4.169.1"
+          command: triggers deploy --show-diff
+
+      - name: Promote summary
+        run: |
+          {
+            echo "## Production"
+            echo
+            echo "- Promoted tag: \`${{ steps.tag.outputs.tag }}\`"
+            echo "- SHA: \`${{ steps.tag.outputs.sha }}\`"
+            echo "- Custom domain: https://${WORKER_PRODUCTION_HOSTNAME}"
+            echo "- workers.dev: https://untangle.effinrich-e13.workers.dev"
+          } >> "$GITHUB_STEP_SUMMARY"

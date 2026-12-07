@@ -14,6 +14,9 @@ describe("package.json web deploy scripts", () => {
     )
     expect(pkg.scripts["worker:dev"]).toBe("wrangler dev")
     expect(pkg.scripts["worker:dry-run"]).toContain("wrangler deploy --dry-run")
+    expect(pkg.scripts["worker:staging"]).toBe(
+      "bun run worker:assets && wrangler preview --name staging",
+    )
     expect(pkg.scripts["worker:deploy"]).toBe("bun run worker:assets && wrangler deploy")
   })
 })
