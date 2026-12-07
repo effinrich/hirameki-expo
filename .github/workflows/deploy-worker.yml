@@ -70,6 +70,11 @@ jobs:
       # Custom Domain is a Worker trigger, not a version. Staging/preview never
       # run this. previews_enabled is false on the route so this does not
       # create staging.app.gethira.app / pr-N.app.gethira.app.
+      # wrangler triggers deploy validates assets.directory exists even though
+      # it does not upload assets or change the promoted version. mkdir only.
+      - name: Placeholder assets directory
+        run: mkdir -p dist/client
+
       - name: Attach production Custom Domain
         uses: cloudflare/wrangler-action@v4
         with:

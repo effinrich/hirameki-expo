@@ -58,6 +58,11 @@ describe("Cloudflare Worker workflows", () => {
     expect(yml).toContain("git rev-parse")
     expect(yml).toContain("fetch-depth: 0")
     expect(yml).not.toContain("command: deploy")
+    expect(yml).not.toContain("worker:assets")
+    const placeholder = yml.indexOf("mkdir -p dist/client")
+    const attach = yml.indexOf("command: triggers deploy")
+    expect(placeholder).toBeGreaterThan(-1)
+    expect(placeholder).toBeLessThan(attach)
   })
 
   test("PR previews stay on wrangler preview and never promote", () => {
