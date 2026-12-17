@@ -1,4 +1,4 @@
-export type UndoNoticeKind = "complete" | "delete"
+export type UndoNoticeKind = "complete" | "delete" | "parking-delete"
 
 export function exclusiveUndo(next: UndoNoticeKind): {
   keepComplete: boolean
@@ -9,6 +9,8 @@ export function exclusiveUndo(next: UndoNoticeKind): {
       return { keepComplete: true, keepDelete: false }
     case "delete":
       return { keepComplete: false, keepDelete: true }
+    case "parking-delete":
+      return { keepComplete: false, keepDelete: false }
     default: {
       const unhandled: never = next
       throw new Error(unhandled)

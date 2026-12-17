@@ -22,6 +22,7 @@ export const Focus: React.FC<FocusProps> = ({
   parkingLotError,
   onAddParkingLotItem,
   onDeleteParkingLotItem,
+  notice,
 }) => {
   const session = useFocusSession({ task, isOpen, onCompleteTask, onClose })
   const lot = useParkingThought(onAddParkingLotItem)
@@ -39,6 +40,7 @@ export const Focus: React.FC<FocusProps> = ({
   return (
     <dialog
       ref={dialogRef}
+      aria-modal="true"
       aria-labelledby={titleId}
       aria-describedby={sparkId}
       className="m-auto w-[calc(100%-2rem)] max-w-2xl max-h-[calc(100dvh-2rem)] p-0 overflow-hidden bg-neutral-900 text-neutral-100 border border-neutral-800 rounded-2xl shadow-2xl backdrop:bg-neutral-950/95 backdrop:backdrop-blur-md"
@@ -101,6 +103,7 @@ export const Focus: React.FC<FocusProps> = ({
             <FocusStartCue sprintMinutes={session.sprintMinutes} onStart={session.start} />
           </div>
         ) : null}
+        {notice}
       </div>
     </dialog>
   )

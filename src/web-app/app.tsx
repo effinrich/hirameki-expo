@@ -52,8 +52,13 @@ export default function App() {
     clearCompleted,
     resetToSeed,
   } = useTasks(currentUser)
-  const { parkingLot, parkingLotError, addParkingLotItem, deleteParkingLotItem } =
-    useParkingLot(currentUser)
+  const {
+    parkingLot,
+    parkingLotError,
+    addParkingLotItem,
+    deleteParkingLotItem,
+    restoreParkingLotItem,
+  } = useParkingLot(currentUser)
   const { aiSummary, untangleError, clearAiSummary, handleUntangle, isUntangling } =
     useUntangle(addUntangledTasks)
 
@@ -93,6 +98,13 @@ export default function App() {
     clearCompleted()
   }
 
+  const handleDeleteParkingLotItem = (id: string) => {
+    const item = parkingLot.find((p) => p.id === id)
+    if (!item) return
+    deleteParkingLotItem(id)
+    setUndo({ item, message: `Removed "${item.text}".`, kind: "parking-delete" })
+  }
+
   const untangleResultRef = useRef<HTMLDivElement>(null)
 
   // A result that renders off-screen reads as nothing happening at all. The
@@ -126,6 +138,33 @@ export default function App() {
     () => <OverlayErrorFallback onClose={closeUnstick} />,
     [closeUnstick],
   )
+
+  const undoBar = undo ? (
+    <AppUndoBar
+      message={undo.message}
+      onUndo={() => {
+        switch (undo.kind) {
+          case "complete": {
+            const current = tasks.find((item) => item.id === undo.task.id)
+            if (current?.completed) toggleComplete(undo.task.id)
+            break
+          }
+          case "delete":
+            restoreTask(undo.task)
+            break
+          case "parking-delete":
+            restoreParkingLotItem(undo.item)
+            break
+          default: {
+            const unhandled: never = undo
+            throw new Error(`unhandled undo: ${String(unhandled)}`)
+          }
+        }
+        setUndo(null)
+      }}
+      onDismiss={() => setUndo(null)}
+    />
+  ) : null
 
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-100 flex flex-col font-sans selection:bg-accent selection:text-on-accent">
@@ -222,7 +261,8 @@ export default function App() {
               parkingLot={parkingLot}
               parkingLotError={parkingLotError}
               onAddParkingLotItem={addParkingLotItem}
-              onDeleteParkingLotItem={deleteParkingLotItem}
+              onDeleteParkingLotItem={handleDeleteParkingLotItem}
+              notice={undo?.kind === "parking-delete" ? undoBar : null}
             />
           </ErrorBoundary>
         )}
@@ -243,29 +283,7 @@ export default function App() {
           ) : null}
         </ErrorBoundary>
 
-        {undo && (
-          <AppUndoBar
-            message={undo.message}
-            onUndo={() => {
-              switch (undo.kind) {
-                case "complete": {
-                  const current = tasks.find((item) => item.id === undo.task.id)
-                  if (current?.completed) toggleComplete(undo.task.id)
-                  break
-                }
-                case "delete":
-                  restoreTask(undo.task)
-                  break
-                default: {
-                  const unhandled: never = undo.kind
-                  throw new Error(unhandled)
-                }
-              }
-              setUndo(null)
-            }}
-            onDismiss={() => setUndo(null)}
-          />
-        )}
+        {undo && undo.kind !== "parking-delete" ? undoBar : null}
 
         <AppFooter onOpenUnstick={() => setIsUnstickOpen(true)} />
       </ErrorBoundary>

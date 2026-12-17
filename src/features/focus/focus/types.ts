@@ -1,3 +1,5 @@
+import type { ReactNode } from "react"
+
 import { MicroTask, ParkingLotItem } from "../../../types"
 
 export interface FocusProps {
@@ -9,4 +11,5 @@ export interface FocusProps {
   parkingLotError?: string | null
   onAddParkingLotItem: (text: string) => void
   onDeleteParkingLotItem: (id: string) => void
+  notice?: ReactNode
 }

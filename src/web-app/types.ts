@@ -1,12 +1,18 @@
-import type { MicroTask } from "../types"
+import type { MicroTask, ParkingLotItem } from "../types"
 
 export type ActiveView = "all" | "dump" | "tasks" | "momentum"
 
-export type UndoNotice = {
-  task: MicroTask
-  message: string
-  kind: "delete" | "complete"
-}
+export type UndoNotice =
+  | {
+      kind: "delete" | "complete"
+      task: MicroTask
+      message: string
+    }
+  | {
+      kind: "parking-delete"
+      item: ParkingLotItem
+      message: string
+    }
 
 export interface WorkspacePanes {
   twoPane: boolean

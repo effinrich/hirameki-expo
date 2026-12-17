@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { User } from "firebase/auth"
 
 import { PARKING_LOT_STORAGE_KEY } from "../consts/storage-keys"
-import { createParkingLotItem } from "../utils/parking-lot"
+import { createParkingLotItem, restoreParkingItem } from "../utils/parking-lot"
 import { readStoredList, writeStoredList } from "../utils/storage"
 
 import {
@@ -59,11 +59,22 @@ export function useParkingLot(currentUser: User | null) {
     })
   }
 
+  const restoreParkingLotItem = (item: ParkingLotItem) => {
+    setParkingLot((prev) => restoreParkingItem(prev, item))
+    if (!currentUser) return
+    setParkingLotError(null)
+    saveParkingItemToFirestore(currentUser.uid, { ...item, userId: currentUser.uid }).catch(() => {
+      setParkingLot((prev) => prev.filter((p) => p.id !== item.id))
+      setParkingLotError(SYNC_FAILED)
+    })
+  }
+
   return {
     parkingLot,
     parkingLotError,
     clearParkingLotError: () => setParkingLotError(null),
     addParkingLotItem,
     deleteParkingLotItem,
+    restoreParkingLotItem,
   }
 }

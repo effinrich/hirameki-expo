@@ -8,3 +8,10 @@ export function createParkingLotItem(text: string, userId: string | undefined): 
     createdAt: new Date().toISOString(),
   }
 }
+
+export function restoreParkingItem(
+  items: ParkingLotItem[],
+  item: ParkingLotItem,
+): ParkingLotItem[] {
+  return items.some((existing) => existing.id === item.id) ? items : [item, ...items]
+}
