@@ -106,3 +106,27 @@ describe("hasEnoughDumpText wiring", () => {
     expect(footer).toContain("disabled={!canSubmit}")
   })
 })
+
+// Regression: ISSUE-003 — dump field is named only by aria-label and a low-contrast placeholder
+// Found by /qa on 2026-12-17
+// Report: .gstack/qa-reports/run-20261217T231500Z/
+describe("brain dump field naming", () => {
+  test("the heading names the textarea and the placeholder uses 400", () => {
+    const input = readFileSync(
+      join(process.cwd(), "src/features/braindump/brain-dump-input/brain-dump-input.tsx"),
+      "utf8",
+    )
+    const header = readFileSync(
+      join(
+        process.cwd(),
+        "src/features/braindump/brain-dump-input/partials/brain-dump-header.tsx",
+      ),
+      "utf8",
+    )
+    expect(header).toContain('id="brain-dump-heading"')
+    expect(input).toContain('aria-labelledby="brain-dump-heading"')
+    expect(input).toContain("placeholder-neutral-400")
+    expect(input).not.toContain("placeholder-neutral-500")
+  })
+})
+

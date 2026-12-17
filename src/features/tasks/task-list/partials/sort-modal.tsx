@@ -23,6 +23,7 @@ export const SortModal: React.FC<SortModalProps> = ({ sortBy, onSelectSort, onCl
   return (
     <dialog
       ref={dialogRef}
+      aria-modal="true"
       aria-labelledby="sort-dialog-title"
       onCancel={(event) => {
         event.preventDefault()

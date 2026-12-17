@@ -53,11 +53,11 @@ export const BrainDumpInput: React.FC<BrainDumpInputProps> = ({
             id="brain-dump-input"
             value={dump.text}
             onChange={(e) => dump.editText(e.target.value)}
-            aria-label="Brain dump"
+            aria-labelledby="brain-dump-heading"
             aria-keyshortcuts="Control+K Meta+K Control+Enter Meta+Enter / Escape"
             placeholder="Whatever is in your head, in any order."
             rows={expanded ? 4 : 1}
-            className={`w-full bg-transparent p-4 pr-16 text-base text-neutral-200 placeholder-neutral-500 leading-relaxed ${
+            className={`w-full bg-transparent p-4 pr-16 text-base text-neutral-200 placeholder-neutral-400 leading-relaxed ${
               expanded ? "min-h-[110px] resize-y" : "min-h-11"
             }`}
           />

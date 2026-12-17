@@ -28,6 +28,7 @@ export const UnstickMeModal: React.FC<UnstickMeModalProps> = ({
   return (
     <dialog
       ref={dialogRef}
+      aria-modal="true"
       aria-labelledby="unstick-dialog-title"
       onCancel={(event) => {
         event.preventDefault()

@@ -60,6 +60,15 @@
   input[type="button"]:not(:disabled) {
     cursor: pointer;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-pulse,
+    .animate-ping,
+    .animate-spin,
+    .animate-bounce {
+      animation: none !important;
+    }
+  }
 }
 
 @layer utilities {
