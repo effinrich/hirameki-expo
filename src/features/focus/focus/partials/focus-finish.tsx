@@ -14,7 +14,7 @@ export const FocusFinish: React.FC<FocusFinishProps> = ({ quiet, onClaim }) => {
       <button
         type="button"
         onClick={onClaim}
-        className={`mt-3 min-h-9 px-3 rounded-lg text-sm text-neutral-400 hover:text-emerald-300 underline-offset-4 hover:underline transition-colors ${FOCUS_RING}`}
+        className={`mt-3 min-h-11 px-3 rounded-lg text-sm text-neutral-400 hover:text-emerald-300 underline-offset-4 hover:underline transition-colors ${FOCUS_RING}`}
       >
         Already done? Mark it finished
       </button>

@@ -31,7 +31,7 @@ export const FocusTopBar: React.FC<FocusTopBarProps> = ({
           onClick={onToggleParkingLot}
           aria-expanded={showParkingLot}
           aria-controls={parkingLotId}
-          className={`min-h-9 px-3 text-xs rounded-lg border transition-colors flex items-center gap-1.5 ${FOCUS_RING} ${
+          className={`min-h-11 px-3 text-xs rounded-lg border transition-colors flex items-center gap-1.5 ${FOCUS_RING} ${
             showParkingLot
               ? "bg-selected border-selected-border text-neutral-100"
               : "bg-neutral-800/80 border-neutral-700 text-neutral-300 hover:text-neutral-50"

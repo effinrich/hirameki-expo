@@ -17,7 +17,7 @@ interface TaskCardActionsProps {
 }
 
 const ACTION =
-  "min-h-9 px-2 -ml-2 rounded-md text-sm text-neutral-400 hover:text-neutral-100 transition-colors flex items-center gap-2"
+  "min-h-11 px-2 -ml-2 rounded-md text-sm text-neutral-400 hover:text-neutral-100 transition-colors flex items-center gap-2"
 
 export const TaskCardActions: React.FC<TaskCardActionsProps> = ({
   task,

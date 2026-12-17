@@ -28,7 +28,7 @@ export const BrainDumpVoiceButton: React.FC<BrainDumpVoiceButtonProps> = ({
         type="button"
         onClick={isRecording ? onStop : onStart}
         disabled={isTranscribing}
-        className={`p-2.5 rounded-lg border transition-all ${
+        className={`min-h-11 min-w-11 p-2.5 rounded-lg border transition-all ${
           isRecording
             ? "bg-rose-500 text-white border-rose-400 animate-pulse motion-reduce:animate-none ring-2 ring-rose-400/40"
             : isTranscribing
@@ -49,7 +49,7 @@ export const BrainDumpVoiceButton: React.FC<BrainDumpVoiceButtonProps> = ({
         }
       >
         {isTranscribing ? (
-          <Loader2 className="w-4 h-4 animate-spin text-emphasis-text" />
+          <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none text-emphasis-text" />
         ) : isRecording ? (
           <MicOff className="w-4 h-4" />
         ) : (

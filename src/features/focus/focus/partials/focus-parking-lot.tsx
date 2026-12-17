@@ -58,7 +58,7 @@ export const FocusParkingLot: React.FC<FocusParkingLotProps> = ({
           onChange={(e) => onChangeThought(e.target.value)}
           aria-label="Park a thought"
           placeholder="e.g. Buy milk, reply to mom..."
-          className="flex-1 min-w-0 min-h-11 bg-neutral-950 border border-neutral-700 rounded-lg px-3 text-sm text-neutral-100 placeholder-neutral-500 focus:outline-none focus:border-focus-ring focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="flex-1 min-w-0 min-h-11 bg-neutral-950 border border-neutral-700 rounded-lg px-3 text-base text-neutral-100 placeholder-neutral-400 focus:outline-none focus:border-focus-ring focus-visible:ring-2 focus-visible:ring-focus-ring"
         />
         <button
           type="submit"
@@ -85,7 +85,7 @@ export const FocusParkingLot: React.FC<FocusParkingLotProps> = ({
                 type="button"
                 onClick={() => onDeleteItem(item.id)}
                 aria-label={`Remove "${item.text}"`}
-                className={`shrink-0 w-9 h-9 flex items-center justify-center rounded-md text-neutral-400 hover:text-rose-300 ${FOCUS_RING}`}
+                className={`shrink-0 w-11 h-11 flex items-center justify-center rounded-md text-neutral-400 hover:text-rose-300 ${FOCUS_RING}`}
               >
                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
               </button>

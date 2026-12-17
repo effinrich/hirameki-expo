@@ -52,7 +52,7 @@ export const AppAuthStatus: React.FC<AppAuthStatusProps> = ({
         type="button"
         onClick={onSignOut}
         aria-label="Sign out"
-        className="text-neutral-500 hover:text-rose-400 transition-colors ml-1 p-0.5"
+        className="min-h-11 min-w-11 text-neutral-500 hover:text-rose-400 transition-colors ml-1 rounded-md flex items-center justify-center"
         title="Sign Out"
       >
         <LogOut className="w-3.5 h-3.5" aria-hidden="true" />

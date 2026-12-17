@@ -25,7 +25,7 @@ export const AppNav: React.FC<AppNavProps> = ({ activeView, onChangeView }) => {
             onClick={() => onChangeView(view)}
             aria-label={label}
             aria-current={isActive ? "page" : undefined}
-            className={`whitespace-nowrap transition-colors hover:text-neutral-100 ${
+            className={`min-h-11 whitespace-nowrap transition-colors hover:text-neutral-100 ${
               isActive
                 ? "text-neutral-100 font-medium underline underline-offset-4 decoration-neutral-600"
                 : ""

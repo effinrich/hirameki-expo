@@ -29,7 +29,7 @@ export const FocusAmbientBar: React.FC<FocusAmbientBarProps> = ({
         onClick={() => setIsExpanded(!isExpanded)}
         aria-expanded={isExpanded}
         aria-controls={panelId}
-        className={`mx-auto min-h-9 px-3 rounded-lg flex items-center gap-1.5 text-neutral-400 hover:text-neutral-100 transition-colors ${FOCUS_RING}`}
+        className={`mx-auto min-h-11 px-3 rounded-lg flex items-center gap-1.5 text-neutral-400 hover:text-neutral-100 transition-colors ${FOCUS_RING}`}
       >
         <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
         <span>{`Background sound: ${AMBIENT_SOUND_LABELS[ambientSound]}`}</span>
@@ -51,7 +51,7 @@ export const FocusAmbientBar: React.FC<FocusAmbientBarProps> = ({
                 type="button"
                 aria-pressed={ambientSound === type}
                 onClick={() => onChangeSound(type)}
-                className={`min-h-8 px-2.5 rounded-md transition-colors ${FOCUS_RING} ${
+                className={`min-h-11 px-2.5 rounded-md transition-colors ${FOCUS_RING} ${
                   ambientSound === type
                     ? "bg-selected text-neutral-100 font-semibold border border-selected-border"
                     : "text-neutral-400 hover:text-neutral-100"
