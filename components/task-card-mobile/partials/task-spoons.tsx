@@ -32,7 +32,6 @@ export function TaskSpoons({ value, energyLevel, onChange }: TaskSpoonsProps) {
             accessibilityRole="radio"
             accessibilityLabel={spoonsLabel(count)}
             accessibilityState={{ selected: count === spoons }}
-            hitSlop={4}
             className="min-h-touch min-w-touch items-center justify-center active:opacity-70"
           >
             <View className="items-center">

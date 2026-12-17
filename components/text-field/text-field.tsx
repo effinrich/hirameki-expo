@@ -2,7 +2,8 @@ import React, { forwardRef, useState } from "react"
 import { Text, TextInput, TextInputProps, View } from "react-native"
 
 import { useAccessibleAnnouncement } from "../../hooks/use-accessible-announcement"
-import colors from "../../theme/colors"
+import { useThemeColors } from "../../hooks/use-theme-colors"
+import { continuousCorner } from "../../theme/styles"
 
 interface TextFieldProps extends Omit<TextInputProps, "placeholderTextColor"> {
   label: string
@@ -15,6 +16,7 @@ export const TextField = forwardRef<React.ComponentRef<typeof TextInput>, TextFi
     { label, helper, error, multiline, onFocus, onBlur, className = "", ...inputProps },
     ref,
   ) {
+    const colors = useThemeColors()
     const [focused, setFocused] = useState(false)
     const borderClass = error
       ? "border border-danger"
@@ -46,6 +48,7 @@ export const TextField = forwardRef<React.ComponentRef<typeof TextInput>, TextFi
             setFocused(false)
             onBlur?.(event)
           }}
+          style={continuousCorner}
           className={`bg-field rounded-xl px-4 text-body text-text-primary ${
             multiline ? "min-h-[88px] max-h-[200px] py-3" : "min-h-control py-2"
           } ${borderClass} ${className}`}

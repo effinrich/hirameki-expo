@@ -1,10 +1,11 @@
-import { User as FirebaseUser } from "firebase/auth"
 import React from "react"
+import { User as FirebaseUser } from "firebase/auth"
 import { Alert, Keyboard, Pressable, Text, View } from "react-native"
 
-import colors from "../../../theme/colors"
-import { User } from "../../../theme/icons"
 import { ACCOUNT_BUTTON_HIT_TARGET_PT } from "../consts"
+
+import { useThemeColors } from "../../../hooks/use-theme-colors"
+import { User } from "../../../theme/icons"
 
 interface MainAccountButtonProps {
   user: FirebaseUser | null
@@ -28,6 +29,8 @@ export function MainAccountButton({
   onSignOut,
   hasUnsyncedChanges,
 }: MainAccountButtonProps) {
+  const colors = useThemeColors()
+
   if (!user) {
     return (
       <Pressable

@@ -2,10 +2,11 @@ import React from "react"
 import { Pressable, Text, View } from "react-native"
 
 import { useStackedLayout } from "../../hooks/use-stacked-layout"
+import { useThemeColors } from "../../hooks/use-theme-colors"
 import { MicroTask } from "../../services/api"
 import { SpoonCount } from "../../src/shared/utils/spoons"
-import colors from "../../theme/colors"
 import { ChevronRight } from "../../theme/icons"
+import { continuousCorner } from "../../theme/styles"
 import { distinctFirstStep } from "../../utils/first-step"
 import * as Haptics from "../../utils/haptics"
 
@@ -32,6 +33,7 @@ export function TaskCardMobile({
   onStartFocus,
   onDelete,
 }: TaskCardMobileProps) {
+  const colors = useThemeColors()
   const stacked = useStackedLayout()
   const firstStep = distinctFirstStep(task)
 
@@ -77,6 +79,7 @@ export function TaskCardMobile({
   const details = (
     <View className="flex-1 gap-1">
       <Text
+        selectable
         numberOfLines={stacked ? STACKED_TITLE_LINES : undefined}
         className={`text-body font-semibold ${
           task.completed ? "text-text-tertiary line-through" : "text-text-primary"
@@ -101,6 +104,7 @@ export function TaskCardMobile({
   return (
     <SwipeToDelete onDelete={deleteNow}>
       <View
+        style={continuousCorner}
         className={`${stacked ? "flex-col" : "flex-row items-start"} gap-1 p-2 rounded-2xl ${
           task.completed ? "bg-canvas border border-divider" : "bg-surface"
         }`}

@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { useStackedLayout } from "../../../hooks/use-stacked-layout"
 import { MicroTask } from "../../../services/api"
+import { continuousCorner } from "../../../theme/styles"
 
 interface MainUndoToastProps {
   task: MicroTask | null
@@ -27,6 +28,7 @@ export function MainUndoToast({ task, onUndo }: MainUndoToastProps) {
       style={{ position: "absolute", left: 16, right: 16, bottom: insets.bottom + 8 }}
     >
       <View
+        style={continuousCorner}
         className={`${stacked ? "flex-col items-start" : "flex-row items-center"} gap-2 py-1 pl-4 pr-2 rounded-2xl border border-border-control bg-raised`}
       >
         <Text

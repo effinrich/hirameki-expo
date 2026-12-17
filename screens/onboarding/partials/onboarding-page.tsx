@@ -2,7 +2,7 @@ import React from "react"
 import type { LucideIcon } from "lucide-react-native"
 import { ScrollView, Text, View } from "react-native"
 
-import colors from "../../../theme/colors"
+import { useThemeColors } from "../../../hooks/use-theme-colors"
 
 interface OnboardingPageProps {
   icon: LucideIcon
@@ -13,6 +13,8 @@ interface OnboardingPageProps {
 }
 
 export function OnboardingPage({ icon: Icon, title, body, width, active }: OnboardingPageProps) {
+  const colors = useThemeColors()
+
   return (
     <ScrollView
       style={{ width }}

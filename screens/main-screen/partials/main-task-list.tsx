@@ -1,18 +1,26 @@
 import React, { ReactNode } from "react"
-import { Pressable, Text, View } from "react-native"
-import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from "react-native-reanimated"
+import { FlatList, Pressable, Text } from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+
+import { TaskListRow } from "../types"
+import { buildTaskListRows } from "../utils"
 
 import { TaskCardMobile } from "../../../components/task-card-mobile/task-card-mobile"
+import { useThemeColors } from "../../../hooks/use-theme-colors"
 import { MicroTask } from "../../../services/api"
 import { SpoonCount } from "../../../src/shared/utils/spoons"
-import colors from "../../../theme/colors"
 import { ChevronDown, ChevronUp } from "../../../theme/icons"
 
+import { ListRowGap } from "./list-row-gap"
+import { MainTaskListHeader } from "./main-task-list-header"
+
 interface MainTaskListProps {
+  header: ReactNode
   openTasks: MicroTask[]
   doneTasks: MicroTask[]
   showDone: boolean
-  stuckCard?: ReactNode
+  showStuck: boolean
+  stuckCard: ReactNode
   onToggleDone: () => void
   onSetCompleted: (id: string, completed: boolean) => void
   onSetSpoons: (id: string, spoons: SpoonCount) => void
@@ -20,10 +28,16 @@ interface MainTaskListProps {
   onDelete: (task: MicroTask) => void
 }
 
+function rowKey(row: TaskListRow): string {
+  return row.id
+}
+
 export function MainTaskList({
+  header,
   openTasks,
   doneTasks,
   showDone,
+  showStuck,
   stuckCard,
   onToggleDone,
   onSetCompleted,
@@ -31,69 +45,76 @@ export function MainTaskList({
   onStartFocus,
   onDelete,
 }: MainTaskListProps) {
+  const colors = useThemeColors()
+  const insets = useSafeAreaInsets()
+  const includeEmptyOpen = openTasks.length > 0 || doneTasks.length > 0 || showStuck
+  const rows = buildTaskListRows(openTasks, doneTasks, showDone, showStuck, includeEmptyOpen)
   const DoneChevron = showDone ? ChevronUp : ChevronDown
 
-  return (
-    <View className="gap-3">
-      {openTasks.length === 0 ? (
-        <>
+  const card = (task: MicroTask) => (
+    <TaskCardMobile
+      task={task}
+      onSetCompleted={onSetCompleted}
+      onSetSpoons={onSetSpoons}
+      onStartFocus={onStartFocus}
+      onDelete={onDelete}
+    />
+  )
+
+  const renderRow = (row: TaskListRow) => {
+    switch (row.kind) {
+      case "empty-open":
+        return (
           <Text className="px-4 py-6 text-center text-subhead text-text-secondary">
-            {doneTasks.length > 0
+            {row.doneCount > 0
               ? "Everything in this view is done. Nice."
               : "No steps match this view. Try a different sort or area."}
           </Text>
-          {stuckCard}
-        </>
-      ) : (
-        openTasks.map((task, index) => (
-          <React.Fragment key={task.id}>
-            <Animated.View
-              entering={FadeInDown.delay(Math.min(index, 5) * 40)}
-              exiting={FadeOut}
-              layout={LinearTransition}
-            >
-              <TaskCardMobile
-                task={task}
-                onSetCompleted={onSetCompleted}
-                onSetSpoons={onSetSpoons}
-                onStartFocus={onStartFocus}
-                onDelete={onDelete}
-              />
-            </Animated.View>
-            {index === 2 ? stuckCard : null}
-          </React.Fragment>
-        ))
-      )}
-      {openTasks.length > 0 && openTasks.length < 3 ? stuckCard : null}
+        )
+      case "task":
+      case "done-task":
+        return card(row.task)
+      case "stuck":
+        return stuckCard
+      case "done-toggle":
+        return (
+          <Pressable
+            onPress={onToggleDone}
+            accessibilityRole="button"
+            accessibilityLabel={`Done, ${row.count} ${row.count === 1 ? "step" : "steps"}`}
+            accessibilityState={{ expanded: row.expanded }}
+            className="min-h-control flex-row items-center justify-between px-1 active:opacity-70"
+          >
+            <Text className="text-subhead font-semibold text-text-secondary">
+              Done ({row.count})
+            </Text>
+            <DoneChevron size={20} color={colors["text-secondary"]} accessible={false} />
+          </Pressable>
+        )
+      default: {
+        const unhandled: never = row
+        return unhandled
+      }
+    }
+  }
 
-      {doneTasks.length > 0 ? (
-        <Pressable
-          onPress={onToggleDone}
-          accessibilityRole="button"
-          accessibilityLabel={`Done, ${doneTasks.length} ${doneTasks.length === 1 ? "step" : "steps"}`}
-          accessibilityState={{ expanded: showDone }}
-          className="min-h-control flex-row items-center justify-between px-1 active:opacity-70"
-        >
-          <Text className="text-subhead font-semibold text-text-secondary">
-            Done ({doneTasks.length})
-          </Text>
-          <DoneChevron size={20} color={colors["text-secondary"]} accessible={false} />
-        </Pressable>
-      ) : null}
-
-      {showDone
-        ? doneTasks.map((task) => (
-            <Animated.View key={task.id} entering={FadeIn} layout={LinearTransition}>
-              <TaskCardMobile
-                task={task}
-                onSetCompleted={onSetCompleted}
-                onSetSpoons={onSetSpoons}
-                onStartFocus={onStartFocus}
-                onDelete={onDelete}
-              />
-            </Animated.View>
-          ))
-        : null}
-    </View>
+  return (
+    <FlatList
+      className="flex-1 bg-canvas"
+      data={rows}
+      keyExtractor={rowKey}
+      renderItem={({ item }) => renderRow(item)}
+      ListHeaderComponent={<MainTaskListHeader>{header}</MainTaskListHeader>}
+      ItemSeparatorComponent={ListRowGap}
+      contentInsetAdjustmentBehavior="automatic"
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="interactive"
+      automaticallyAdjustKeyboardInsets
+      contentContainerStyle={{
+        paddingHorizontal: 16,
+        paddingTop: 16,
+        paddingBottom: insets.bottom + 32,
+      }}
+    />
   )
 }

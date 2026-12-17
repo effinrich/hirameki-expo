@@ -1,5 +1,7 @@
 /** @type {import('tailwindcss').Config} */
-const tokens = require("./theme/colors")
+const { dark } = require("./theme/palettes")
+
+const token = (name) => `var(--color-${name}, ${dark[name]})`
 
 module.exports = {
   content: [
@@ -13,35 +15,47 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        ...tokens,
+        canvas: token("canvas"),
+        surface: token("surface"),
+        field: token("field"),
+        raised: token("raised"),
+        divider: token("divider"),
+        "text-primary": token("text-primary"),
+        "text-secondary": token("text-secondary"),
+        "text-tertiary": token("text-tertiary"),
+        "border-field": token("border-field"),
+        "border-control": token("border-control"),
+        "on-accent": token("on-accent"),
+        "on-selected": token("on-selected"),
+        "on-success": token("on-success"),
         // Nested groups so `bg-danger-muted` / `text-emphasis-text` resolve.
         // Flat `danger` / `accent` strings otherwise steal the name and the
         // `-muted` / `-text` suffixes are parsed as invalid opacity modifiers.
         danger: {
-          DEFAULT: tokens.danger,
-          text: tokens["danger-text"],
-          muted: tokens["danger-muted"],
+          DEFAULT: token("danger"),
+          text: token("danger-text"),
+          muted: token("danger-muted"),
         },
         accent: {
-          DEFAULT: tokens.accent,
-          hover: tokens["accent-hover"],
+          DEFAULT: token("accent"),
+          hover: token("accent-hover"),
         },
         selected: {
-          DEFAULT: tokens.selected,
-          border: tokens["selected-border"],
+          DEFAULT: token("selected"),
+          border: token("selected-border"),
         },
         link: {
-          DEFAULT: tokens.link,
-          hover: tokens["link-hover"],
+          DEFAULT: token("link"),
+          hover: token("link-hover"),
         },
         emphasis: {
-          DEFAULT: tokens.emphasis,
-          text: tokens["emphasis-text"],
-          muted: tokens["emphasis-muted"],
-          border: tokens["emphasis-border"],
+          DEFAULT: token("emphasis"),
+          text: token("emphasis-text"),
+          muted: token("emphasis-muted"),
+          border: token("emphasis-border"),
         },
         focus: {
-          ring: tokens["focus-ring"],
+          ring: token("focus-ring"),
         },
         amber: {
           300: "#fcd34d",

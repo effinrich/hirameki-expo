@@ -1,3 +1,69 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Semantic tokens. Keep hex values in sync with theme/palettes.js.
+   ThemeRoot also sets these as NativeWind `vars()` so RN follows the live scheme. */
+:root {
+  --color-canvas: #f4f4f5;
+  --color-surface: #ffffff;
+  --color-field: #ffffff;
+  --color-raised: #e4e4e7;
+  --color-divider: #d4d4d8;
+  --color-text-primary: #18181b;
+  --color-text-secondary: #3f3f46;
+  --color-text-tertiary: #52525b;
+  --color-border-field: #71717a;
+  --color-border-control: #a1a1aa;
+  --color-accent: #fbbf24;
+  --color-accent-hover: #d97706;
+  --color-on-accent: #0a0a0a;
+  --color-selected: #e4e4e7;
+  --color-selected-border: #52525b;
+  --color-on-selected: #fafafa;
+  --color-link: #854d0e;
+  --color-link-hover: #713f12;
+  --color-emphasis: #b45309;
+  --color-emphasis-text: #7c4a03;
+  --color-emphasis-muted: #fef3c7;
+  --color-emphasis-border: #d97706;
+  --color-focus-ring: #b45309;
+  --color-success: #059669;
+  --color-on-success: #fafafa;
+  --color-danger: #e11d48;
+  --color-danger-text: #9f1239;
+  --color-danger-muted: #ffe4e6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-canvas: #0a0a0a;
+    --color-surface: #171717;
+    --color-field: #1f1f1f;
+    --color-raised: #262626;
+    --color-divider: #2e2e2e;
+    --color-text-primary: #e5e5e5;
+    --color-text-secondary: #c4c4c4;
+    --color-text-tertiary: #a3a3a3;
+    --color-border-field: #8a8a8a;
+    --color-border-control: #737373;
+    --color-accent: #fbbf24;
+    --color-accent-hover: #fcd34d;
+    --color-on-accent: #0a0a0a;
+    --color-selected: #333338;
+    --color-selected-border: #9c9ca6;
+    --color-on-selected: #0a0a0a;
+    --color-link: #e8d5a3;
+    --color-link-hover: #f3e6c0;
+    --color-emphasis: #c4a35a;
+    --color-emphasis-text: #e4d09a;
+    --color-emphasis-muted: #241f12;
+    --color-emphasis-border: #5c4d28;
+    --color-focus-ring: #c4a35a;
+    --color-success: #34d399;
+    --color-on-success: #0a0a0a;
+    --color-danger: #fb7185;
+    --color-danger-text: #fda4af;
+    --color-danger-muted: #3b0d14;
+  }
+}

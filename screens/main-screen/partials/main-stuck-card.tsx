@@ -1,19 +1,23 @@
 import React from "react"
 import { Pressable, Text, View } from "react-native"
 
-import colors from "../../../theme/colors"
+import { useThemeColors } from "../../../hooks/use-theme-colors"
 import { ChevronRight, Zap } from "../../../theme/icons"
+import { continuousCorner } from "../../../theme/styles"
 
 interface MainStuckCardProps {
   onPress: () => void
 }
 
 export function MainStuckCard({ onPress }: MainStuckCardProps) {
+  const colors = useThemeColors()
+
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel="Stuck? Let Hira pick your easiest step"
+      style={continuousCorner}
       className="min-h-cta flex-row items-center gap-3 p-4 rounded-2xl bg-surface active:opacity-80"
     >
       <Zap size={22} color={colors["emphasis-text"]} accessible={false} />

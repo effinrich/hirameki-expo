@@ -87,7 +87,7 @@ Every category has a dedicated hue with subtle 10% opacity backdrops and crisp b
 
 ## 5. Native Tokens (iOS/Android)
 
-The native app uses semantic tokens from `theme/colors.js` through NativeWind (`bg-surface`, `text-text-secondary`, `border-border-field`, and so on). The web UI keeps the palette above. Ratios are WCAG 2.2 contrast against the surface each token sits on.
+The native app uses semantic tokens from `theme/palettes.js` (light and dark) through NativeWind CSS variables (`bg-surface`, `text-text-secondary`, `border-border-field`, and so on). `theme/colors.js` re-exports the dark palette. The web UI keeps the palette above. Ratios are WCAG 2.2 contrast against the surface each token sits on.
 
 | Token                                     | Hex                                           | Role                                        | Contrast                          |
 | :---------------------------------------- | :-------------------------------------------- | :------------------------------------------ | :-------------------------------- |
