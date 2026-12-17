@@ -4,6 +4,8 @@ Canonical instructions for any agent. `CLAUDE.md` is only `@AGENTS.md`. `.cursor
 
 > **Architecture skill, required:** follow the feature-based-architecture skill for new projects and for structural refactors (creating, moving, or splitting a component or feature file, or extracting types/consts/hooks/helpers). Use `.agents/skills/feature-based-architecture/SKILL.md` in this repo; outside it, the same skill is installed at `~/.agents/skills/feature-based-architecture/SKILL.md`.
 
+> **Native UI skills:** when designing or polishing native screens, follow `.agents/skills/appllama-app-design-skill/SKILL.md` (Apple HIG, semantic light/dark color, native controls, 44pt targets, motion, simulator loop) and `.agents/skills/react-native-best-practices/SKILL.md` (lists, TextInput, barrels, Reanimated — measure before memoizing). Cursor and Claude Code also load copies from `.cursor/skills/` and `.claude/skills/`. Rule mirror: `.cursor/rules/40-native-app-design.mdc`.
+
 > **TypeSafe, a direction (not yet a hard rule):** we want to lean on the TypeSafe skill (`.agents/skills/typesafe-ai`) for typed judgments — routing, ranking, extraction, verification, anything that reaches a conclusion — rather than ad-hoc LLM prompt-and-parse. Prefer it where it clearly fits and raise it when unsure. This is a direction we're growing into; it is not a mandate to force into every decision.
 
 ## Apps
@@ -77,14 +79,15 @@ Web and native are parallel implementations of the same product, not copies. Kee
 
 **Changelog:**
 
-| Date       | Change                                                        | Target  | Why                                                                                     |
-| ---------- | ------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------- |
-| 2026-10-24 | Harness v2 first build                                        | all     | No agents or orchestrator existed; `jev-explain` stayed in place                        |
-| 2026-10-24 | AGENTS.md is the single source of truth                       | docs    | CLAUDE.md imports only this file; rules and harness follow the live Expo tree           |
-| 2026-11-05 | `bun run verify:gates` owns the lint, tsc, and layout verdict | gates   | Agents were able to report pass without a command result                                |
-| 2026-11-05 | Ponytail stays on full                                        | voice   | Optional voice let agents drift back to long replies                                    |
-| 2026-11-06 | Loop lives in `HARNESS.md`                                    | harness | Feature, surfaces, verify, TypeSafe, and jev-explain skills were a second harness       |
-| 2026-12-07 | Staging Preview on main; production is a manual promote       | web     | Durable Objects block Version URLs; `wrangler preview --name staging` is the stable URL |
+| Date       | Change                                                           | Target  | Why                                                                                     |
+| ---------- | ---------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------- |
+| 2026-10-24 | Harness v2 first build                                           | all     | No agents or orchestrator existed; `jev-explain` stayed in place                        |
+| 2026-10-24 | AGENTS.md is the single source of truth                          | docs    | CLAUDE.md imports only this file; rules and harness follow the live Expo tree           |
+| 2026-11-05 | `bun run verify:gates` owns the lint, tsc, and layout verdict    | gates   | Agents were able to report pass without a command result                                |
+| 2026-11-05 | Ponytail stays on full                                           | voice   | Optional voice let agents drift back to long replies                                    |
+| 2026-11-06 | Loop lives in `HARNESS.md`                                       | harness | Feature, surfaces, verify, TypeSafe, and jev-explain skills were a second harness       |
+| 2026-12-07 | Staging Preview on main; production is a manual promote          | web     | Durable Objects block Version URLs; `wrangler preview --name staging` is the stable URL |
+| 2026-12-17 | Vendored appllama-app-design-skill + Callstack RN best practices | native  | Agents were designing native UI without a HIG/performance skill in-repo                 |
 
 ## Learned Workspace Facts
 

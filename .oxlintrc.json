@@ -47,7 +47,10 @@
           "^LICENSE$",
           "^__root\\.tsx$",
           "^routeTree\\.gen\\.ts$",
-          "^\\d{14}_[a-f0-9-]+\\.sql$"
+          "^\\d{14}_[a-f0-9-]+\\.sql$",
+          "^SKILL\\.md$",
+          "^POWER\\.md$",
+          "^SOURCE\\.md$"
         ]
       }
     ]
@@ -63,6 +66,7 @@
     ".agents/**",
     ".github/skills/**",
     ".claude/**",
+    ".cursor/skills/**",
     "tools/**"
   ]
 }
