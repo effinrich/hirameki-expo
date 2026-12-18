@@ -4,6 +4,8 @@ Canonical instructions for any agent. `CLAUDE.md` is only `@AGENTS.md`. `.cursor
 
 > **Architecture skill, required:** follow the feature-based-architecture skill for new projects and for structural refactors (creating, moving, or splitting a component or feature file, or extracting types/consts/hooks/helpers). Use `.agents/skills/feature-based-architecture/SKILL.md` in this repo; outside it, the same skill is installed at `~/.agents/skills/feature-based-architecture/SKILL.md`.
 
+> **NativeWind / React Native skills:** when styling or building native screens, follow `.agents/skills/vercel-react-native-skills/SKILL.md` (NativeWind, lists, animations, UI patterns). Cursor and Claude Code also load copies from `.cursor/skills/` and `.claude/skills/`.
+
 > **TypeSafe, a direction (not yet a hard rule):** we want to lean on the TypeSafe skill (`.agents/skills/typesafe-ai`) for typed judgments — routing, ranking, extraction, verification, anything that reaches a conclusion — rather than ad-hoc LLM prompt-and-parse. Prefer it where it clearly fits and raise it when unsure. This is a direction we're growing into; it is not a mandate to force into every decision.
 
 ## Apps
@@ -85,6 +87,7 @@ Web and native are parallel implementations of the same product, not copies. Kee
 | 2026-11-05 | Ponytail stays on full                                        | voice   | Optional voice let agents drift back to long replies                                    |
 | 2026-11-06 | Loop lives in `HARNESS.md`                                    | harness | Feature, surfaces, verify, TypeSafe, and jev-explain skills were a second harness       |
 | 2026-12-07 | Staging Preview on main; production is a manual promote       | web     | Durable Objects block Version URLs; `wrangler preview --name staging` is the stable URL |
+| 2026-12-18 | Vendored Vercel Labs vercel-react-native-skills               | native  | Agents styling native UI had no in-repo NativeWind skill                                |
 
 ## Learned Workspace Facts
 

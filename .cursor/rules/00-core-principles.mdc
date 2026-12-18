@@ -9,6 +9,8 @@ We build modular, not monolithic. Keep every file small, readable, and digestibl
 
 Follow the feature-based-architecture skill for new projects and structural refactors: `.agents/skills/feature-based-architecture/SKILL.md` (user install: `~/.agents/skills/feature-based-architecture/SKILL.md`). Read it before creating, moving, or splitting a component or feature file.
 
+NativeWind/styling: `.agents/skills/vercel-react-native-skills/SKILL.md`.
+
 ## Layout
 
 - Every file and folder name is kebab-case: `task-card.tsx`, `use-tasks.ts`, never `TaskCard.tsx`.

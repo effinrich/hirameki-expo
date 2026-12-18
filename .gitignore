@@ -26,7 +26,9 @@ web-build/
 # Per-machine agent/session state: churns every run, meaningless on another machine
 .cursor/hooks/state/
 .omc/
-.claude/
+.claude/*
+!.claude/skills/
+!.claude/skills/**
 .qodo/
 .cursor/mcp.json.tokenade-original
 
