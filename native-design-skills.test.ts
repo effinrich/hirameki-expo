@@ -33,6 +33,16 @@ describe("native design skills", () => {
     expect(existsSync(join(root, ".cursor/skills/react-native-best-practices/SKILL.md"))).toBe(true)
   })
 
+  test("native iOS verify docs use Expo Simulators start, not the removed CLI", () => {
+    const docs = read("docs/eas-simulator.md")
+    expect(docs).toContain("eas simulator:start")
+    expect(docs).toContain("/v2/device-run-sessions")
+    expect(docs).toContain("EXPO_TOKEN")
+    expect(docs).toMatch(/removed `eas simulator --platform ios`/)
+    expect(read("AGENTS.md")).toContain("simulator:start")
+    expect(read(".env.example")).toContain("EXPO_TOKEN")
+  })
+
   test("AGENTS.md and the native-design rule point at the vendored skills", () => {
     const agents = read("AGENTS.md")
     expect(agents).toContain(".agents/skills/appllama-app-design-skill/SKILL.md")

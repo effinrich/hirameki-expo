@@ -13,6 +13,8 @@ When designing, implementing, or polishing native screens, read and follow:
 
 Same skill copies live in `.cursor/skills/` and `.claude/skills/` so Cursor and Claude Code discover them.
 
+Linux / Cursor Cloud: verify native iOS through Expo Simulators (`docs/eas-simulator.md`), not local `xcrun simctl`. Needs `EXPO_TOKEN`.
+
 ## Non-negotiables on native UI
 
 - Tap targets ≥ 44pt on the control itself; do not rely on `hitSlop` inside `Stack.Toolbar`.

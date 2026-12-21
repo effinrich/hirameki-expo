@@ -56,6 +56,7 @@ Web and native are parallel implementations of the same product, not copies. Kee
 - `bun run verify:gates`: lint, tsc, and feature layout. Writes `_workspace/gates.json`. Those three are pass only when that file says pass.
 - Firestore rules: `bun run test:firestore` (needs Java).
 - Web UI changes: exercise the changed flow in the browser against the running Expo web server. Reuse it; do not start a second one.
+- Native iOS on this Linux VM: Expo Simulators (`npx --yes eas-cli@latest simulator:start`, REST `POST /v2/device-run-sessions`). Needs `EXPO_TOKEN`. Follow `docs/eas-simulator.md`. The old `eas simulator --platform ios` command is gone.
 - Do not commit or push unless asked.
 
 ## Secrets
@@ -88,6 +89,7 @@ Web and native are parallel implementations of the same product, not copies. Kee
 | 2026-11-06 | Loop lives in `HARNESS.md`                                       | harness | Feature, surfaces, verify, TypeSafe, and jev-explain skills were a second harness       |
 | 2026-12-07 | Staging Preview on main; production is a manual promote          | web     | Durable Objects block Version URLs; `wrangler preview --name staging` is the stable URL |
 | 2026-12-17 | Vendored appllama-app-design-skill + Callstack RN best practices | native  | Agents were designing native UI without a HIG/performance skill in-repo                 |
+| 2026-12-21 | Native iOS verify uses Expo Simulators `simulator:start` / REST  | native  | Linux agents have no Xcode; the old `eas simulator` command is gone                     |
 
 ## Learned Workspace Facts
 

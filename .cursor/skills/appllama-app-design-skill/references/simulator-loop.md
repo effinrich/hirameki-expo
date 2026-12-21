@@ -4,6 +4,10 @@ A screen is finished when it survives this checklist on a real simulator, not
 when the code compiles. Budget as many loop iterations as it takes; the goal
 is "cannot find a flaw", not "looks fine".
 
+On this Linux / Cursor Cloud host there is no Xcode. Drive the loop with
+**Expo Simulators** (`eas simulator:start` or REST `POST /v2/device-run-sessions`),
+not `xcrun simctl`. Follow `docs/eas-simulator.md`. Needs `EXPO_TOKEN`.
+
 ## Loop mechanics
 
 1. Launch on the iOS Simulator (primary) — `npx expo start` + `i`, or your

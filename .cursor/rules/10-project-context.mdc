@@ -25,6 +25,7 @@ Web and native are parallel implementations. Keep JSON contracts aligned; do not
 - `bun run verify:gates`: lint, tsc, and feature layout. Writes `_workspace/gates.json`.
 - `bunx tsc --noEmit`: one app, root tsconfig. Do not point tsc at `mobile/`.
 - Firestore rules: `bun run test:firestore` (needs Java).
+- Native iOS on this Linux VM: Expo Simulators (`simulator:start` / REST `/v2/device-run-sessions`). Needs `EXPO_TOKEN`. See `docs/eas-simulator.md`.
 
 ## Secrets
 
