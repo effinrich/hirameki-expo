@@ -1,7 +1,19 @@
 import { describe, expect, test } from "bun:test"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 
 import colors from "./colors"
 import { palettes, type Palette } from "./palettes"
+
+const root = process.cwd()
+
+function cssVars(block: string): Record<string, string> {
+  const vars: Record<string, string> = {}
+  for (const match of block.matchAll(/--color-([\w-]+):\s*(#[0-9a-fA-F]{6})/g)) {
+    vars[match[1]] = match[2].toLowerCase()
+  }
+  return vars
+}
 
 function srgbChannel(value: number): number {
   const srgb = value / 255
@@ -65,5 +77,24 @@ describe("semantic color roles", () => {
     assertContrast(palettes.dark)
     assertContrast(palettes.light)
     expect(contrastRatio(palettes.dark.accent, palettes.dark.canvas)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  test("global.css light and dark copies match palettes.js", () => {
+    const css = readFileSync(join(root, "global.css"), "utf8")
+    const [lightBlock, darkBlock] = css.split("@media (prefers-color-scheme: dark)")
+    const lightVars = cssVars(lightBlock ?? "")
+    const darkVars = cssVars(darkBlock ?? "")
+    for (const [token, hex] of Object.entries(palettes.light)) {
+      expect(lightVars[token]).toBe(hex.toLowerCase())
+    }
+    for (const [token, hex] of Object.entries(palettes.dark)) {
+      expect(darkVars[token]).toBe(hex.toLowerCase())
+    }
+  })
+
+  test("Tailwind exposes success so bg-success resolves", () => {
+    const config = readFileSync(join(root, "tailwind.config.js"), "utf8")
+    expect(config).toContain('success: token("success")')
+    expect(config).toContain('"on-success": token("on-success")')
   })
 })

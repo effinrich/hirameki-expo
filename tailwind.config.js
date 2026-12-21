@@ -28,6 +28,7 @@ module.exports = {
         "on-accent": token("on-accent"),
         "on-selected": token("on-selected"),
         "on-success": token("on-success"),
+        success: token("success"),
         // Nested groups so `bg-danger-muted` / `text-emphasis-text` resolve.
         // Flat `danger` / `accent` strings otherwise steal the name and the
         // `-muted` / `-text` suffixes are parsed as invalid opacity modifiers.
