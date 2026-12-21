@@ -1,4 +1,5 @@
 // Per-icon imports: Metro doesn't tree-shake, so the package barrel bundles all ~1,600 icons.
+export { default as AlarmClock } from "lucide-react-native/dist/esm/icons/alarm-clock"
 export { default as ArrowRight } from "lucide-react-native/dist/esm/icons/arrow-right"
 export { default as BatteryMedium } from "lucide-react-native/dist/esm/icons/battery-medium"
 export { default as Brain } from "lucide-react-native/dist/esm/icons/brain"

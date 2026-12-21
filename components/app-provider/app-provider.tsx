@@ -6,6 +6,7 @@ import { useAppData } from "../../hooks/use-app-data"
 import { useAuthSession } from "../../hooks/use-auth-session"
 import { useCompleteUndo } from "../../hooks/use-complete-undo"
 import { useOnboardingFlag } from "../../hooks/use-onboarding-flag"
+import { useReminderResponse } from "../../services/reminders/hooks"
 
 import { SPLASH_MAX_MS } from "./consts"
 
@@ -17,6 +18,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const completeUndo = useCompleteUndo((task) => data.setCompleted(task.id, false))
 
   const ready = session.authReady && data.dataReady && onboarding.onboardingComplete !== null
+  useReminderResponse(ready)
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {})

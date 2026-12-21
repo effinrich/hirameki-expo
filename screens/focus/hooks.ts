@@ -2,23 +2,18 @@ import { useEffect, useRef, useState } from "react"
 import * as Notifications from "expo-notifications"
 import { Platform } from "react-native"
 
+import { ensureNotificationHandler } from "../../services/reminders/handler"
+import { clearReminder, scheduleReminder } from "../../services/reminders/scheduler"
+import { useReminder } from "../../services/reminders/use-reminder"
+import { reminderChipLabel } from "../../services/reminders/utils"
 import { clampFocusSeconds } from "../../src/shared/utils/focus-minutes"
 import * as Haptics from "../../utils/haptics"
 
-import { parseFocusSeconds } from "./utils"
+import { ReminderPreset } from "./types"
+import { matchingReminderPreset, parseFocusSeconds, reminderFireAt } from "./utils"
 
 // Module-load handler must not run during Expo web SSR (Platform.OS is "web" there).
-if (Platform.OS !== "web") {
-  Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowAlert: true,
-      shouldPlaySound: true,
-      shouldSetBadge: false,
-      shouldShowBanner: true,
-      shouldShowList: true,
-    }),
-  })
-}
+if (Platform.OS !== "web") ensureNotificationHandler()
 
 // Countdown plus a gentle end-of-sprint nudge. Nothing runs (and no permission ask) until start().
 export function useFocusTimer(title: string | undefined, minutes: string | undefined) {
@@ -145,5 +140,37 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
     start,
     toggleRunning,
     addMinutes,
+  }
+}
+
+export function useFocusReminder(taskId: string | undefined, title: string | undefined) {
+  const reminder = useReminder(taskId)
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const chipLabel = reminder ? reminderChipLabel(reminder.fireAt) : null
+
+  const selectPreset = (preset: ReminderPreset) => {
+    if (!taskId) return
+    const fireAt = reminderFireAt(preset).getTime()
+    void scheduleReminder(taskId, fireAt, title)
+    setSheetOpen(false)
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+  }
+
+  const clear = () => {
+    if (!taskId) return
+    void clearReminder(taskId)
+    setSheetOpen(false)
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+  }
+
+  return {
+    chipLabel,
+    selectedPreset: reminder ? matchingReminderPreset(reminder.fireAt) : null,
+    canClear: !!reminder,
+    sheetOpen,
+    openSheet: () => setSheetOpen(true),
+    closeSheet: () => setSheetOpen(false),
+    selectPreset,
+    clear,
   }
 }

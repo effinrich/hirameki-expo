@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test"
 import type { MicroTask } from "../../services/api"
 import { INITIAL_SEED_TASKS } from "../../src/data/seed-data"
 
-import { cardAccessibilityLabel, compactTaskMeta, taskMeta } from "./utils"
+import { cardAccessibilityLabel, compactTaskMeta, reminderChipLabel, taskMeta } from "./utils"
 
 const task: MicroTask = {
   ...INITIAL_SEED_TASKS[0],
@@ -55,5 +55,19 @@ describe("cardAccessibilityLabel", () => {
 
   test("a done step reads its title and that it's done", () => {
     expect(cardAccessibilityLabel({ ...task, completed: true })).toBe("Call the dentist, done")
+  })
+
+  test("an open step with a reminder includes the chip text", () => {
+    expect(cardAccessibilityLabel(task, "⏰ tomorrow 9:00")).toBe(
+      "Call the dentist. Health · 1 of 3 spoons. First step: Unlock your phone. Reminder tomorrow 9:00",
+    )
+  })
+})
+
+describe("reminderChipLabel", () => {
+  test("formats tomorrow morning the way the card chip shows it", () => {
+    const now = new Date(2026, 11, 21, 14, 0, 0)
+    const fireAt = new Date(2026, 11, 22, 9, 0, 0).getTime()
+    expect(reminderChipLabel(fireAt, now)).toBe("⏰ tomorrow 9:00")
   })
 })

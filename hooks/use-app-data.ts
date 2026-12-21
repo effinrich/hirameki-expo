@@ -14,6 +14,7 @@ import { STORAGE_KEYS, removeDeviceKeys } from "../services/db/storage"
 import type { ParkedThought } from "../services/db/types"
 import { createUserParkingLotCollection } from "../services/db/user-parking-lot-collection"
 import { createUserTasksCollection } from "../services/db/user-tasks-collection"
+import { pauseReminder, resumeReminderIfFuture } from "../services/reminders/scheduler"
 import { logWarn } from "../src/shared/utils/logger"
 import { SpoonCount, spoonsFields } from "../src/shared/utils/spoons"
 
@@ -145,6 +146,12 @@ export function useAppData(user: User | null, authReady: boolean) {
         else delete draft.completedAt
       }),
     )
+    if (completed) {
+      void pauseReminder(id)
+      return
+    }
+    const task = source.tasks.get(id)
+    void resumeReminderIfFuture(id, task?.title)
   }
 
   const setSpoons = (id: string, spoons: SpoonCount) =>
@@ -156,7 +163,10 @@ export function useAppData(user: User | null, authReady: boolean) {
       }),
     )
 
-  const deleteTask = (id: string) => write(({ tasks }) => tasks.delete(id))
+  const deleteTask = (id: string) => {
+    void pauseReminder(id)
+    write(({ tasks }) => tasks.delete(id))
+  }
 
   // Undo re-inserts the deleted task as it was (same id and createdAt, so the same place in the
   // list). The outbox runs transactions in order, so Firestore sees the delete, then the create.
@@ -166,6 +176,7 @@ export function useAppData(user: User | null, authReady: boolean) {
       return
     }
     write(({ tasks }) => tasks.insert(task))
+    void resumeReminderIfFuture(task.id, task.title)
   }
 
   const parkThought = (text: string) => {

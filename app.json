@@ -89,6 +89,14 @@
         }
       ],
       "expo-sqlite",
+      [
+        "expo-notifications",
+        {
+          "color": "#fbbf24",
+          "defaultChannel": "reminders",
+          "enableRemoteNotifications": false
+        }
+      ],
       "expo-status-bar",
       "expo-web-browser",
       "expo-asset"

@@ -110,6 +110,18 @@ describe("native app config", () => {
     expect(android.usesAppleSignIn).toBeUndefined()
   })
 
+  test("registers expo-notifications for local reminders without remote APNs", () => {
+    const plugin = asArray(expo.plugins).find((entry) => pluginName(entry) === "expo-notifications")
+    expect(Array.isArray(plugin)).toBe(true)
+    if (!Array.isArray(plugin)) throw new Error("expected plugin config array")
+    const config = plugin[1]
+    expect(isRecord(config)).toBe(true)
+    if (!isRecord(config)) throw new Error("expected plugin options")
+    expect(config.enableRemoteNotifications).toBe(false)
+    expect(config.defaultChannel).toBe("reminders")
+    expect(config.color).toBe("#fbbf24")
+  })
+
   test("registers expo-audio with mic usage strings", () => {
     const plugin = asArray(expo.plugins).find((entry) => pluginName(entry) === "expo-audio")
     expect(Array.isArray(plugin)).toBe(true)

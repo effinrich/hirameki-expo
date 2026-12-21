@@ -3,6 +3,7 @@ import { Pressable, Text, View } from "react-native"
 
 import { useStackedLayout } from "../../hooks/use-stacked-layout"
 import { MicroTask } from "../../services/api"
+import { useReminder } from "../../services/reminders/use-reminder"
 import { SpoonCount } from "../../src/shared/utils/spoons"
 import colors from "../../theme/colors"
 import { ChevronRight } from "../../theme/icons"
@@ -13,7 +14,7 @@ import { STACKED_TITLE_LINES } from "./consts"
 import { SwipeToDelete } from "./partials/swipe-to-delete"
 import { TaskCheckbox } from "./partials/task-checkbox"
 import { TaskSpoons } from "./partials/task-spoons"
-import { cardAccessibilityLabel } from "./utils"
+import { cardAccessibilityLabel, reminderChipLabel } from "./utils"
 
 interface TaskCardMobileProps {
   task: MicroTask
@@ -34,6 +35,8 @@ export function TaskCardMobile({
 }: TaskCardMobileProps) {
   const stacked = useStackedLayout()
   const firstStep = distinctFirstStep(task)
+  const reminder = useReminder(task.id)
+  const reminderLabel = !task.completed && reminder ? reminderChipLabel(reminder.fireAt) : null
 
   const toggle = () => {
     if (!task.completed) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
@@ -93,6 +96,9 @@ export function TaskCardMobile({
               {firstStep}
             </Text>
           ) : null}
+          {reminderLabel ? (
+            <Text className="text-footnote text-emphasis-text">{reminderLabel}</Text>
+          ) : null}
         </>
       )}
     </View>
@@ -126,7 +132,7 @@ export function TaskCardMobile({
         {task.completed ? (
           <View
             accessible
-            accessibilityLabel={cardAccessibilityLabel(task)}
+            accessibilityLabel={cardAccessibilityLabel(task, reminderLabel)}
             accessibilityActions={DELETE_ACTION}
             onAccessibilityAction={deleteNow}
             className="flex-1 py-2.5 pr-2"
@@ -138,7 +144,7 @@ export function TaskCardMobile({
             <Pressable
               onPress={startFocus}
               accessibilityRole="button"
-              accessibilityLabel={cardAccessibilityLabel(task)}
+              accessibilityLabel={cardAccessibilityLabel(task, reminderLabel)}
               accessibilityHint="Starts focus on this step"
               accessibilityActions={DELETE_ACTION}
               onAccessibilityAction={deleteNow}

@@ -9,10 +9,11 @@ import { useParkedThoughts, useTask } from "../../hooks/use-live-data"
 import { celebrateIfAllowed } from "../../utils/celebrate"
 import * as Haptics from "../../utils/haptics"
 
-import { useFocusTimer } from "./hooks"
+import { useFocusReminder, useFocusTimer } from "./hooks"
 import { FocusFinish } from "./partials/focus-finish"
 import { FocusMissingTask } from "./partials/focus-missing-task"
 import { FocusParkingLot } from "./partials/focus-parking-lot"
+import { FocusRemindMe } from "./partials/focus-remind-me"
 import { FocusSpark } from "./partials/focus-spark"
 import { FocusStartCue } from "./partials/focus-start-cue"
 import { FocusTimer } from "./partials/focus-timer"
@@ -28,6 +29,7 @@ export default function Focus() {
   const sprintMinutes = minutes ?? "10"
   const sprintSeconds = parseFocusSeconds(sprintMinutes)
   const timer = useFocusTimer(task?.title, sprintMinutes)
+  const reminder = useFocusReminder(task?.id, task?.title)
   const [draft, setDraft] = useState("")
   const [parkingOpen, setParkingOpen] = useState(false)
   const close = () => (router.canGoBack() ? router.back() : router.replace("/"))
@@ -113,6 +115,17 @@ export default function Focus() {
             onAddMinutes={timer.addMinutes}
           />
         ) : null}
+
+        <FocusRemindMe
+          chipLabel={reminder.chipLabel}
+          selectedPreset={reminder.selectedPreset}
+          canClear={reminder.canClear}
+          sheetOpen={reminder.sheetOpen}
+          onOpen={reminder.openSheet}
+          onClose={reminder.closeSheet}
+          onSelectPreset={reminder.selectPreset}
+          onClear={reminder.clear}
+        />
 
         <FocusParkingLot
           open={parkingOpen}

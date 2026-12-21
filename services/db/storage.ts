@@ -8,6 +8,7 @@ export const STORAGE_KEYS = {
   guestTasks: "untangle.guest.tasks.v1",
   guestParkingLot: "untangle.guest.parking-lot.v1",
   guestSeeded: "untangle.guest.seeded.v1",
+  reminders: "untangle.reminders.v1",
   userPrefix: "untangle.user.",
 } as const
 

@@ -1,4 +1,5 @@
-import { FocusStartMode, NotificationPermissionState } from "./types"
+import { REMINDER_PRESET_OPTIONS } from "./consts"
+import { FocusStartMode, NotificationPermissionState, ReminderPreset } from "./types"
 
 export function parseFocusSeconds(minutes: string | undefined): number {
   return (parseInt(minutes || "10", 10) || 10) * 60
@@ -53,4 +54,41 @@ export function focusStartMode(
 export function timerToggleLabel(hasStarted: boolean, isRunning: boolean): string {
   if (!hasStarted) return "Start"
   return isRunning ? "Pause" : "Resume"
+}
+
+function atLocalTime(now: Date, hours: number, minutes: number): Date {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, 0, 0)
+}
+
+export function reminderFireAt(preset: ReminderPreset, now: Date = new Date()): Date {
+  switch (preset) {
+    case "in-1-hour":
+      return new Date(now.getTime() + 60 * 60 * 1000)
+    case "this-evening": {
+      const evening = atLocalTime(now, 18, 0)
+      if (evening.getTime() <= now.getTime()) {
+        evening.setDate(evening.getDate() + 1)
+      }
+      return evening
+    }
+    case "tomorrow-morning": {
+      const morning = atLocalTime(now, 9, 0)
+      morning.setDate(morning.getDate() + 1)
+      return morning
+    }
+    default: {
+      const unhandled: never = preset
+      return unhandled
+    }
+  }
+}
+
+export function matchingReminderPreset(
+  fireAt: number,
+  now: Date = new Date(),
+): ReminderPreset | null {
+  for (const option of REMINDER_PRESET_OPTIONS) {
+    if (Math.abs(reminderFireAt(option.id, now).getTime() - fireAt) < 60_000) return option.id
+  }
+  return null
 }

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 
-import { focusStartMode, permissionStateFrom, timerToggleLabel } from "./utils"
+import { focusStartMode, permissionStateFrom, reminderFireAt, timerToggleLabel } from "./utils"
 
 describe("permissionStateFrom", () => {
   test("granted stays granted", () => {
@@ -42,5 +42,30 @@ describe("timerToggleLabel", () => {
     expect(timerToggleLabel(false, false)).toBe("Start")
     expect(timerToggleLabel(true, true)).toBe("Pause")
     expect(timerToggleLabel(true, false)).toBe("Resume")
+  })
+})
+
+describe("reminderFireAt", () => {
+  test("adds one hour", () => {
+    const now = new Date(2026, 11, 21, 14, 15, 0)
+    expect(reminderFireAt("in-1-hour", now)).toEqual(new Date(2026, 11, 21, 15, 15, 0))
+  })
+
+  test("uses 6 PM today when that is still ahead", () => {
+    const now = new Date(2026, 11, 21, 17, 0, 0)
+    expect(reminderFireAt("this-evening", now)).toEqual(new Date(2026, 11, 21, 18, 0, 0))
+  })
+
+  test("rolls 6 PM to the next day when that time has passed", () => {
+    const now = new Date(2026, 11, 21, 18, 0, 0)
+    expect(reminderFireAt("this-evening", now)).toEqual(new Date(2026, 11, 22, 18, 0, 0))
+    expect(reminderFireAt("this-evening", new Date(2026, 11, 21, 19, 0, 0))).toEqual(
+      new Date(2026, 11, 22, 18, 0, 0),
+    )
+  })
+
+  test("always uses 9 AM tomorrow, even if 9 AM today is still ahead", () => {
+    const now = new Date(2026, 11, 21, 8, 0, 0)
+    expect(reminderFireAt("tomorrow-morning", now)).toEqual(new Date(2026, 11, 22, 9, 0, 0))
   })
 })
