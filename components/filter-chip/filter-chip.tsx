@@ -21,7 +21,7 @@ export function FilterChip({ label, selected, onSelect }: FilterChipProps) {
       accessibilityLabel={label}
       accessibilityState={{ selected, checked: selected }}
       style={continuousCorner}
-      className={`min-h-11 min-w-11 px-4 rounded-full items-center justify-center ${
+      className={`min-h-touch min-w-touch px-4 rounded-full items-center justify-center ${
         selected ? "bg-selected border-2 border-selected-border" : "bg-raised"
       }`}
     >

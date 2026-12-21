@@ -42,7 +42,7 @@ export function MainListHeader({
           accessibilityRole="button"
           accessibilityLabel={`Sort and filter. Currently ${summary}`}
           style={continuousCorner}
-          className="min-h-11 min-w-11 flex-row items-center gap-2 self-start px-4 rounded-full bg-raised active:opacity-80"
+          className="min-h-touch min-w-touch flex-row items-center gap-2 self-start px-4 rounded-full bg-raised active:opacity-80"
         >
           <SlidersHorizontal size={18} color={colors["text-primary"]} accessible={false} />
           <Text className="text-subhead text-text-primary shrink">{summary}</Text>

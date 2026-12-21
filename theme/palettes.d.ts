@@ -25,6 +25,7 @@ export interface Palette {
   success: string
   "on-success": string
   danger: string
+  "on-danger": string
   "danger-text": string
   "danger-muted": string
 }

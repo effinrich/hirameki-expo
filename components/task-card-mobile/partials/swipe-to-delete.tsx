@@ -38,8 +38,8 @@ export function SwipeToDelete({ children, onDelete }: SwipeToDeleteProps) {
           style={[{ width: DELETE_ACTION_WIDTH, marginLeft: DELETE_ACTION_GAP }, continuousCorner]}
           className="items-center justify-center gap-1 rounded-2xl bg-danger active:opacity-80"
         >
-          <Trash2 size={20} color={colors.canvas} />
-          <Text className="text-footnote font-semibold text-canvas">Delete</Text>
+          <Trash2 size={20} color={colors["on-danger"]} />
+          <Text className="text-footnote font-semibold text-on-danger">Delete</Text>
         </Pressable>
       </ScrollView>
     </View>

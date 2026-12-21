@@ -31,6 +31,7 @@
   --color-success: #059669;
   --color-on-success: #0a0a0a;
   --color-danger: #e11d48;
+  --color-on-danger: #ffffff;
   --color-danger-text: #9f1239;
   --color-danger-muted: #ffe4e6;
 }
@@ -63,6 +64,7 @@
     --color-success: #34d399;
     --color-on-success: #0a0a0a;
     --color-danger: #fb7185;
+    --color-on-danger: #0a0a0a;
     --color-danger-text: #fda4af;
     --color-danger-muted: #3b0d14;
   }

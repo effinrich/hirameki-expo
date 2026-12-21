@@ -45,6 +45,7 @@ const dark = {
   success: "#34d399", // 7.9:1 on raised
   "on-success": "#0a0a0a", // 10.3:1 on success
   danger: "#fb7185", // 5.6:1 on raised
+  "on-danger": "#0a0a0a", // 7.3:1 on danger; swipe-to-delete label
   "danger-text": "#fda4af", // 8.9:1 on danger-muted
   "danger-muted": "#3b0d14",
 }
@@ -85,6 +86,7 @@ const light = {
   success: "#059669",
   "on-success": "#0a0a0a",
   danger: "#e11d48",
+  "on-danger": "#ffffff", // 4.7:1 on danger; swipe-to-delete label
   "danger-text": "#9f1239",
   "danger-muted": "#ffe4e6",
 }
