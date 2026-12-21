@@ -41,6 +41,7 @@ function assertRoles(palette: Palette) {
   expect(palette.accent).not.toBe(palette.link)
   expect(palette.accent).not.toBe(palette["emphasis-text"])
   expect(palette.selected).not.toBe(palette["text-primary"])
+  expect(palette.selected).not.toBe(palette.raised)
   expect(palette["selected-border"]).not.toBe(palette["text-primary"])
 }
 

@@ -5,7 +5,7 @@
 //
 // Roles (one job each):
 //   accent        — the single primary action fill on a screen
-//   selected      — chosen chips, radios, segmented options (quiet pewter, not gold)
+//   selected      — chosen chips, radios, segmented options (lifted fill, not gold)
 //   link          — inline/text links
 //   emphasis      — informational highlight (spark cards, first-step labels)
 //   focus-ring    — keyboard/caret focus, not a button fill
@@ -68,7 +68,7 @@ const light = {
   "accent-hover": "#d97706",
   "on-accent": "#0a0a0a",
 
-  selected: "#e4e4e7",
+  selected: "#ffffff",
   "selected-border": "#52525b",
   "on-selected": "#fafafa",
 
