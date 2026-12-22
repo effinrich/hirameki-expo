@@ -11,6 +11,8 @@ Follow the feature-based-architecture skill for new projects and structural refa
 
 Native screens: `.agents/skills/appllama-app-design-skill/SKILL.md` and `.agents/skills/react-native-best-practices/SKILL.md`. See `.cursor/rules/40-native-app-design.mdc`.
 
+NativeWind/styling: `.agents/skills/vercel-react-native-skills/SKILL.md`.
+
 ## Layout
 
 - Every file and folder name is kebab-case: `task-card.tsx`, `use-tasks.ts`, never `TaskCard.tsx`.

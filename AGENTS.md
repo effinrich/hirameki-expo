@@ -6,6 +6,8 @@ Canonical instructions for any agent. `CLAUDE.md` is only `@AGENTS.md`. `.cursor
 
 > **Native UI skills:** when designing or polishing native screens, follow `.agents/skills/appllama-app-design-skill/SKILL.md` (Apple HIG, semantic light/dark color, native controls, 44pt targets, motion, simulator loop) and `.agents/skills/react-native-best-practices/SKILL.md` (lists, TextInput, barrels, Reanimated — measure before memoizing). Cursor and Claude Code also load copies from `.cursor/skills/` and `.claude/skills/`. Rule mirror: `.cursor/rules/40-native-app-design.mdc`.
 
+> **NativeWind / React Native skills:** when styling or building native screens, follow `.agents/skills/vercel-react-native-skills/SKILL.md` (NativeWind, lists, animations, UI patterns). Cursor and Claude Code also load copies from `.cursor/skills/` and `.claude/skills/`. Do **not** treat `rules/ui-styling.md` as Hira’s visual spec — that stays Appllama + `theme/palettes.js`.
+
 > **TypeSafe, a direction (not yet a hard rule):** we want to lean on the TypeSafe skill (`.agents/skills/typesafe-ai`) for typed judgments — routing, ranking, extraction, verification, anything that reaches a conclusion — rather than ad-hoc LLM prompt-and-parse. Prefer it where it clearly fits and raise it when unsure. This is a direction we're growing into; it is not a mandate to force into every decision.
 
 ## Apps
@@ -89,6 +91,7 @@ Web and native are parallel implementations of the same product, not copies. Kee
 | 2026-11-06 | Loop lives in `HARNESS.md`                                       | harness | Feature, surfaces, verify, TypeSafe, and jev-explain skills were a second harness       |
 | 2026-12-07 | Staging Preview on main; production is a manual promote          | web     | Durable Objects block Version URLs; `wrangler preview --name staging` is the stable URL |
 | 2026-12-17 | Vendored appllama-app-design-skill + Callstack RN best practices | native  | Agents were designing native UI without a HIG/performance skill in-repo                 |
+| 2026-12-18 | Vendored Vercel Labs vercel-react-native-skills                  | native  | Agents styling native UI had no in-repo NativeWind skill                                |
 | 2026-12-21 | Native iOS verify uses Expo Simulators `simulator:start` / REST  | native  | Linux agents have no Xcode; the old `eas simulator` command is gone                     |
 
 ## Learned Workspace Facts
