@@ -3,7 +3,6 @@ import { Redirect, Stack, useRouter } from "expo-router"
 import { View } from "react-native"
 
 import { LoadingScreen } from "../../components/loading-screen/loading-screen"
-import { Screen } from "../../components/screen/screen"
 import { StatusBanner } from "../../components/status-banner/status-banner"
 import { useAppState } from "../../hooks/app-context"
 import { useTasks } from "../../hooks/use-live-data"
@@ -77,88 +76,88 @@ export default function MainScreen() {
           ),
         }}
       />
-      <Screen>
-        <MainGreeting greeting={arrival} openCount={openCount} />
+      <MainTaskList
+        header={
+          <>
+            <MainGreeting greeting={arrival} openCount={openCount} />
 
-        {app.signInError || app.syncError ? (
-          <View className="gap-3">
-            {app.signInError ? (
-              <StatusBanner
-                tone="info"
-                compact
-                title="Sign-in didn't work"
-                message={app.signInError}
-                actionLabel="Dismiss"
-                onAction={app.clearSignInError}
-              />
+            {app.signInError || app.syncError ? (
+              <View className="gap-3">
+                {app.signInError ? (
+                  <StatusBanner
+                    tone="info"
+                    compact
+                    title="Sign-in didn't work"
+                    message={app.signInError}
+                    actionLabel="Dismiss"
+                    onAction={app.clearSignInError}
+                  />
+                ) : null}
+                {app.syncError ? (
+                  <StatusBanner
+                    compact
+                    title="A change didn't save"
+                    message={`It may have been undone, so check your tasks and try again. (${app.syncError})`}
+                    actionLabel="Dismiss"
+                    onAction={app.clearSyncError}
+                  />
+                ) : null}
+              </View>
             ) : null}
-            {app.syncError ? (
-              <StatusBanner
-                compact
-                title="A change didn't save"
-                message={`It may have been undone, so check your tasks and try again. (${app.syncError})`}
-                actionLabel="Dismiss"
-                onAction={app.clearSyncError}
+
+            <MainComposer
+              inputRef={dump.inputRef}
+              text={dump.text}
+              onChangeText={dump.changeText}
+              status={dump.status}
+              canSubmit={dump.canSubmit}
+              isRecording={dump.isRecording}
+              isTranscribing={dump.isTranscribing}
+              onStartRecording={dump.startRecording}
+              onStopRecording={dump.stopRecording}
+              onSubmit={dump.submit}
+              signedIn={!!app.user}
+              canSignIn={app.canSignIn}
+              onSignIn={app.signIn}
+              appleSignInAvailable={app.appleSignInAvailable}
+              onSignInWithApple={app.signInWithApple}
+            />
+
+            <View className="gap-3">
+              <MainListHeader
+                count={view.openTasks.length}
+                summary={viewSummary(view.sortBy, view.area)}
+                showChip={hasTasks}
+                onOpenSheet={view.openSheet}
+                onAddStep={() => setAddOpen(true)}
               />
-            ) : null}
-          </View>
-        ) : null}
+              {addOpen ? (
+                <MainAddStep
+                  open={addOpen}
+                  onClose={() => setAddOpen(false)}
+                  onAdd={(text) => app.addTasks([buildManualTask(text)])}
+                />
+              ) : null}
 
-        <MainComposer
-          inputRef={dump.inputRef}
-          text={dump.text}
-          onChangeText={dump.changeText}
-          status={dump.status}
-          canSubmit={dump.canSubmit}
-          isRecording={dump.isRecording}
-          isTranscribing={dump.isTranscribing}
-          onStartRecording={dump.startRecording}
-          onStopRecording={dump.stopRecording}
-          onSubmit={dump.submit}
-          signedIn={!!app.user}
-          canSignIn={app.canSignIn}
-          onSignIn={app.signIn}
-          appleSignInAvailable={app.appleSignInAvailable}
-          onSignInWithApple={app.signInWithApple}
-        />
+              {untangling ? <MainTaskSkeleton /> : null}
 
-        <View className="gap-3">
-          <MainListHeader
-            count={view.openTasks.length}
-            summary={viewSummary(view.sortBy, view.area)}
-            showChip={hasTasks}
-            onOpenSheet={view.openSheet}
-            onAddStep={() => setAddOpen(true)}
-          />
-          {addOpen ? (
-            <MainAddStep
-              open={addOpen}
-              onClose={() => setAddOpen(false)}
-              onAdd={(text) => app.addTasks([buildManualTask(text)])}
-            />
-          ) : null}
-
-          {untangling ? <MainTaskSkeleton /> : null}
-
-          {!hasTasks && !untangling ? (
-            <MainEmptyState onTryExample={() => dump.fillExample(EXAMPLE_DUMP)} />
-          ) : null}
-
-          {hasTasks ? (
-            <MainTaskList
-              openTasks={view.openTasks}
-              doneTasks={view.doneTasks}
-              showDone={view.showDone}
-              stuckCard={stuckCard}
-              onToggleDone={view.toggleDone}
-              onSetCompleted={markDone}
-              onSetSpoons={app.setSpoons}
-              onStartFocus={(task) => router.push(focusHref(task.id))}
-              onDelete={undoable.remove}
-            />
-          ) : null}
-        </View>
-      </Screen>
+              {!hasTasks && !untangling ? (
+                <MainEmptyState onTryExample={() => dump.fillExample(EXAMPLE_DUMP)} />
+              ) : null}
+            </View>
+          </>
+        }
+        openTasks={hasTasks ? view.openTasks : []}
+        doneTasks={hasTasks ? view.doneTasks : []}
+        showDone={view.showDone}
+        showStuck={hasTasks && openCount > 1}
+        stuckCard={stuckCard}
+        onToggleDone={view.toggleDone}
+        onSetCompleted={markDone}
+        onSetSpoons={app.setSpoons}
+        onStartFocus={(task) => router.push(focusHref(task.id))}
+        onDelete={undoable.remove}
+      />
 
       <MainUndoToast task={undoable.deleted} onUndo={undoable.undo} />
 

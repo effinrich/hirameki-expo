@@ -5,9 +5,10 @@ import { PARKING_LOT_LABEL } from "../consts"
 
 import { Button } from "../../../components/button/button"
 import { TextField } from "../../../components/text-field/text-field"
+import { useThemeColors } from "../../../hooks/use-theme-colors"
 import type { ParkedThought } from "../../../services/db/types"
-import colors from "../../../theme/colors"
 import { ChevronDown, X } from "../../../theme/icons"
+import { continuousCorner } from "../../../theme/styles"
 
 interface FocusParkingLotProps {
   open: boolean
@@ -29,8 +30,10 @@ export function FocusParkingLot({
   onPark,
   onRemove,
 }: FocusParkingLotProps) {
+  const colors = useThemeColors()
+
   return (
-    <View className="rounded-2xl bg-surface overflow-hidden">
+    <View style={continuousCorner} className="rounded-2xl bg-surface overflow-hidden">
       <Pressable
         onPress={onToggle}
         accessibilityRole="button"
@@ -78,7 +81,9 @@ export function FocusParkingLot({
                 key={thought.id}
                 className="flex-row items-center gap-2 pl-4 rounded-xl bg-raised"
               >
-                <Text className="flex-1 py-3 text-body text-text-primary">{thought.text}</Text>
+                <Text selectable className="flex-1 py-3 text-body text-text-primary">
+                  {thought.text}
+                </Text>
                 <Pressable
                   onPress={() => onRemove(thought.id)}
                   accessibilityRole="button"

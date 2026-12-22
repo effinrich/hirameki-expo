@@ -1,10 +1,12 @@
+import React from "react"
 import { Stack } from "expo-router"
 import type { LucideIcon } from "lucide-react-native"
-import React from "react"
 import { Platform, Pressable } from "react-native"
 
-import colors from "../../theme/colors"
 import { IconButton } from "../icon-button/icon-button"
+
+import { useThemeColors } from "../../hooks/use-theme-colors"
+
 import { TOOLBAR_BUTTON_HIT_TARGET_PT } from "./consts"
 
 interface HeaderToolbarButtonProps {
@@ -25,7 +27,9 @@ export function HeaderToolbarButton({
   accessibilityHint,
   onPress,
 }: HeaderToolbarButtonProps) {
-  if (Platform.OS === "ios") {
+  const colors = useThemeColors()
+
+  if (process.env.EXPO_OS === "ios" || Platform.OS === "ios") {
     return (
       <Stack.Toolbar placement="right">
         <Stack.Toolbar.View>

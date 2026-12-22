@@ -1,0 +1,25 @@
+---
+description: Native iOS/Android UI — Appllama HIG bar plus Callstack RN performance.
+globs: screens/**/*.tsx,screens/**/*.ts,components/**/*.tsx,components/**/*.ts,theme/**/*.ts,theme/**/*.js,app/**/*.tsx,hooks/**/*.ts
+alwaysApply: false
+---
+
+# Native app design
+
+When designing, implementing, or polishing native screens, read and follow:
+
+1. `.agents/skills/appllama-app-design-skill/SKILL.md` (HIG, semantic colors, native controls, 44pt targets, motion, simulator loop). Load its `references/` when the task matches (native-controls, motion, performance, simulator-loop).
+2. `.agents/skills/react-native-best-practices/SKILL.md` for evidence-backed RN performance (lists, TextInput, bundle barrels, Reanimated). Do not add `useMemo`/`useCallback` without a measured cause.
+
+Same skill copies live in `.cursor/skills/` and `.claude/skills/` so Cursor and Claude Code discover them.
+
+Linux / Cursor Cloud: verify native iOS through Expo Simulators (`docs/eas-simulator.md`), not local `xcrun simctl`. Needs `EXPO_TOKEN`.
+
+## Non-negotiables on native UI
+
+- Tap targets ≥ 44pt on the control itself; do not rely on `hitSlop` inside `Stack.Toolbar`.
+- Light and dark both work. Tokens live in `theme/palettes.js`; JS reads `useThemeColors`; NativeWind classes use `--color-*` variables set by `ThemeRoot`.
+- Prefer native presentation (`formSheet` / `pageSheet` / stack titles / `Alert`) over web-style overlays.
+- Growing lists use `FlatList` (or FlashList), not `.map()` inside a `ScrollView`.
+- `borderCurve: "continuous"` on rounded rectangles (`theme/styles.ts` `continuousCorner`).
+- Pair `accessibilityLiveRegion` with `useAccessibleAnnouncement` — iOS ignores live regions.

@@ -4,6 +4,7 @@ import { Text, View } from "react-native"
 import { formatTimer, spokenTime } from "../utils"
 
 import { Button } from "../../../components/button/button"
+import { useAccessibleAnnouncement } from "../../../hooks/use-accessible-announcement"
 import {
   FOCUS_ADJUST_MINUTES,
   canAdjustFocusMinutes,
@@ -34,6 +35,7 @@ export function FocusTimer({
     : isRunning
       ? "Focusing on one thing"
       : "Paused — resume when ready"
+  useAccessibleAnnouncement(status)
 
   return (
     <View className="gap-4">

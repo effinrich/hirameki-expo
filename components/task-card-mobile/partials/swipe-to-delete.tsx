@@ -3,8 +3,9 @@ import { Pressable, ScrollView, Text, View, useWindowDimensions } from "react-na
 
 import { DELETE_ACTION_GAP, DELETE_ACTION_WIDTH } from "../consts"
 
-import colors from "../../../theme/colors"
+import { useThemeColors } from "../../../hooks/use-theme-colors"
 import { Trash2 } from "../../../theme/icons"
+import { continuousCorner } from "../../../theme/styles"
 
 interface SwipeToDeleteProps {
   children: ReactNode
@@ -15,6 +16,7 @@ interface SwipeToDeleteProps {
 // vertical list without a gesture library. The revealed button is hidden from VoiceOver;
 // the card exposes Delete as an accessibility action instead.
 export function SwipeToDelete({ children, onDelete }: SwipeToDeleteProps) {
+  const colors = useThemeColors()
   const window = useWindowDimensions()
   const [width, setWidth] = useState(window.width - 32)
 
@@ -33,7 +35,7 @@ export function SwipeToDelete({ children, onDelete }: SwipeToDeleteProps) {
           onPress={onDelete}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          style={{ width: DELETE_ACTION_WIDTH, marginLeft: DELETE_ACTION_GAP }}
+          style={[{ width: DELETE_ACTION_WIDTH, marginLeft: DELETE_ACTION_GAP }, continuousCorner]}
           className="items-center justify-center gap-1 rounded-2xl bg-danger active:opacity-80"
         >
           <Trash2 size={20} color={colors.canvas} />

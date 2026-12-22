@@ -13,4 +13,11 @@ describe("OptionRow selected treatment", () => {
     expect(source).not.toContain("border-text-primary")
     expect(source).not.toContain("bg-accent")
   })
+
+  test("draws a radio as a dot and keeps the check glyph for checkboxes", () => {
+    expect(source).toContain("isRadio")
+    expect(source).toContain("rounded-full")
+    expect(source).toContain("w-2.5 h-2.5 rounded-full bg-selected-border")
+    expect(source).toContain("selected && !isRadio")
+  })
 })

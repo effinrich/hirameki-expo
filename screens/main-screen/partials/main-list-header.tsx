@@ -2,8 +2,9 @@ import React from "react"
 import { Pressable, Text, View } from "react-native"
 
 import { IconButton } from "../../../components/icon-button/icon-button"
-import colors from "../../../theme/colors"
+import { useThemeColors } from "../../../hooks/use-theme-colors"
 import { Plus, SlidersHorizontal } from "../../../theme/icons"
+import { continuousCorner } from "../../../theme/styles"
 
 interface MainListHeaderProps {
   count: number
@@ -20,6 +21,8 @@ export function MainListHeader({
   onOpenSheet,
   onAddStep,
 }: MainListHeaderProps) {
+  const colors = useThemeColors()
+
   return (
     <View className="gap-3">
       <View className="flex-row items-center justify-between gap-2">
@@ -38,7 +41,8 @@ export function MainListHeader({
           onPress={onOpenSheet}
           accessibilityRole="button"
           accessibilityLabel={`Sort and filter. Currently ${summary}`}
-          className="min-h-11 flex-row items-center gap-2 self-start px-4 rounded-full bg-raised active:opacity-80"
+          style={continuousCorner}
+          className="min-h-11 min-w-11 flex-row items-center gap-2 self-start px-4 rounded-full bg-raised active:opacity-80"
         >
           <SlidersHorizontal size={18} color={colors["text-primary"]} accessible={false} />
           <Text className="text-subhead text-text-primary shrink">{summary}</Text>

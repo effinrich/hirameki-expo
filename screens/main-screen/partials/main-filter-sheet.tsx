@@ -1,5 +1,5 @@
 import React from "react"
-import { Modal, ScrollView, Text, View } from "react-native"
+import { Modal, Platform, ScrollView, Text, View } from "react-native"
 
 import { SORT_OPTIONS } from "../consts"
 import { useFilterSheetDraft } from "../hooks"
@@ -48,7 +48,7 @@ export function MainFilterSheet({
     <Modal
       visible={visible}
       animationType="slide"
-      presentationStyle="pageSheet"
+      presentationStyle={Platform.OS === "ios" ? "formSheet" : "pageSheet"}
       onRequestClose={onClose}
     >
       <View className="flex-1 bg-canvas">
@@ -60,6 +60,7 @@ export function MainFilterSheet({
         </View>
         <ScrollView
           className="flex-1"
+          contentInsetAdjustmentBehavior="automatic"
           contentContainerStyle={{ padding: 16, paddingBottom: 24, gap: 32 }}
         >
           <View className="gap-3" accessibilityLabel="Sort by spoons">

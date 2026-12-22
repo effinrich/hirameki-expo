@@ -103,7 +103,15 @@ describe("MainScreen density and filter", () => {
 
   test("renders the stuck card after the first three open steps", () => {
     expect(listSource).toContain("stuckCard")
-    expect(listSource).toContain("index === 2 ? stuckCard")
+    expect(listSource).toContain("buildTaskListRows")
+    expect(listSource).toContain("FlatList")
+    expect(listSource).not.toContain("FadeInDown")
     expect(source).toContain("openCount > 1")
+    expect(source).toContain("showStuck={hasTasks && openCount > 1}")
+  })
+
+  test("presents the filter sheet as an iOS form sheet", () => {
+    expect(filterSource).toContain('Platform.OS === "ios" ? "formSheet" : "pageSheet"')
+    expect(filterSource).toContain('contentInsetAdjustmentBehavior="automatic"')
   })
 })
