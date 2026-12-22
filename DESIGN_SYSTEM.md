@@ -103,6 +103,7 @@ The native app uses semantic tokens from `theme/palettes.js` (light and dark) th
 | `emphasis` / `emphasis-text` / muted      | `#c4a35a` / `#e4d09a` / `#241f12`             | Informational highlight (spark, first step) | 10.8:1 text on muted              |
 | `focus-ring`                              | `#c4a35a`                                     | Keyboard and caret focus, not a button      | 6.9:1 on field                    |
 | `success` + `on-success`                  | `#34d399` + `#0a0a0a`                         | Mark done                                   | 10.3:1                            |
+| `danger` + `on-danger`                    | `#fb7185` + `#0a0a0a`                         | Destructive fill (swipe delete)             | 7.3:1                             |
 | `danger-text` on `danger-muted`           | `#fda4af` on `#3b0d14`                        | Error banners                               | 8.9:1                             |
 
 - **Type ramp** (iOS text styles, scales with Dynamic Type): `text-footnote` 13, `text-subhead` 15, `text-body` 17, `text-title2` 22, `text-title1` 28. Weights 400 and 600; `font-bold` only for screen titles. `text-title3` remains for rare 20pt needs.

@@ -17,7 +17,7 @@ export function SegmentedControl<T extends string>({
       accessibilityRole="radiogroup"
       accessibilityLabel={accessibilityLabel}
       style={continuousCorner}
-      className="flex-row bg-raised rounded-xl p-1 min-h-11"
+      className="flex-row bg-raised rounded-xl p-1 min-h-touch"
     >
       {options.map((option) => {
         const selected = option.id === value
@@ -32,7 +32,7 @@ export function SegmentedControl<T extends string>({
             accessibilityLabel={option.label}
             accessibilityState={{ selected, checked: selected }}
             style={continuousCorner}
-            className={`flex-1 min-h-11 items-center justify-center rounded-lg px-2 border-2 ${
+            className={`flex-1 min-h-touch items-center justify-center rounded-lg px-2 border-2 ${
               selected ? "bg-selected border-selected-border" : "bg-transparent border-transparent"
             }`}
           >

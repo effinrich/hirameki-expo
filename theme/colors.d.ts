@@ -25,6 +25,7 @@ declare const colors: {
   success: string
   "on-success": string
   danger: string
+  "on-danger": string
   "danger-text": string
   "danger-muted": string
 }

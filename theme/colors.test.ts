@@ -7,6 +7,10 @@ import { palettes, type Palette } from "./palettes"
 
 const root = process.cwd()
 
+function read(path: string): string {
+  return readFileSync(join(root, path), "utf8")
+}
+
 function cssVars(block: string): Record<string, string> {
   const vars: Record<string, string> = {}
   for (const match of block.matchAll(/--color-([\w-]+):\s*(#[0-9a-fA-F]{6})/g)) {
@@ -60,6 +64,7 @@ function assertContrast(palette: Palette) {
   expect(contrastRatio(palette["selected-border"], palette.selected)).toBeGreaterThanOrEqual(3)
   expect(contrastRatio(palette["focus-ring"], palette.field)).toBeGreaterThanOrEqual(3)
   expect(contrastRatio(palette["on-success"], palette.success)).toBeGreaterThanOrEqual(4.5)
+  expect(contrastRatio(palette["on-danger"], palette.danger)).toBeGreaterThanOrEqual(4.5)
   expect(contrastRatio(palette["danger-text"], palette["danger-muted"])).toBeGreaterThanOrEqual(4.5)
 }
 
@@ -81,7 +86,7 @@ describe("semantic color roles", () => {
   })
 
   test("global.css light and dark copies match palettes.js", () => {
-    const css = readFileSync(join(root, "global.css"), "utf8")
+    const css = read("global.css")
     const [lightBlock, darkBlock] = css.split("@media (prefers-color-scheme: dark)")
     const lightVars = cssVars(lightBlock ?? "")
     const darkVars = cssVars(darkBlock ?? "")
@@ -93,9 +98,32 @@ describe("semantic color roles", () => {
     }
   })
 
-  test("Tailwind exposes success so bg-success resolves", () => {
-    const config = readFileSync(join(root, "tailwind.config.js"), "utf8")
+  test("Tailwind exposes success and on-danger fill tokens", () => {
+    const config = read("tailwind.config.js")
     expect(config).toContain('success: token("success")')
     expect(config).toContain('"on-success": token("on-success")')
+    expect(config).toContain('"on-danger": token("on-danger")')
+  })
+
+  test("swipe-to-delete labels sit on danger, not canvas", () => {
+    const source = read("components/task-card-mobile/partials/swipe-to-delete.tsx")
+    expect(source).toContain('colors["on-danger"]')
+    expect(source).toContain("text-on-danger")
+    expect(source).toContain("bg-danger")
+    expect(source).not.toContain("text-canvas")
+    expect(source).not.toContain("colors.canvas")
+  })
+
+  test("native chips and segmented options use the 44pt touch token", () => {
+    const files = [
+      "components/filter-chip/filter-chip.tsx",
+      "components/segmented-control/segmented-control.tsx",
+      "screens/main-screen/partials/main-list-header.tsx",
+    ]
+    for (const path of files) {
+      const source = read(path)
+      expect(source).toContain("min-h-touch")
+      expect(source).not.toContain("min-h-11")
+    }
   })
 })
