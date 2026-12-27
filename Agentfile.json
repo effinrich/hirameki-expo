@@ -1,0 +1,250 @@
+{
+  "agentfile": 1,
+  "installs": [
+    {
+      "slug": "design-ui-designer",
+      "tool": "qwen",
+      "projectPath": null
+    },
+    {
+      "slug": "design-ux-researcher",
+      "tool": "qwen",
+      "projectPath": null
+    },
+    {
+      "slug": "engineering-mobile-app-builder",
+      "tool": "qwen",
+      "projectPath": null
+    },
+    {
+      "slug": "engineering-rapid-prototyper",
+      "tool": "qwen",
+      "projectPath": null
+    },
+    {
+      "slug": "design-brand-guardian",
+      "tool": "deepseekHarness",
+      "projectPath": null
+    },
+    {
+      "slug": "marketing-app-store-optimizer",
+      "tool": "deepseekHarness",
+      "projectPath": null
+    },
+    {
+      "slug": "marketing-content-creator",
+      "tool": "deepseekHarness",
+      "projectPath": null
+    },
+    {
+      "slug": "marketing-growth-hacker",
+      "tool": "deepseekHarness",
+      "projectPath": null
+    },
+    {
+      "slug": "marketing-instagram-curator",
+      "tool": "deepseekHarness",
+      "projectPath": null
+    },
+    {
+      "slug": "marketing-reddit-community-builder",
+      "tool": "deepseekHarness",
+      "projectPath": null
+    },
+    {
+      "slug": "marketing-social-media-strategist",
+      "tool": "deepseekHarness",
+      "projectPath": null
+    },
+    {
+      "slug": "marketing-tiktok-strategist",
+      "tool": "deepseekHarness",
+      "projectPath": null
+    },
+    {
+      "slug": "marketing-twitter-engager",
+      "tool": "deepseekHarness",
+      "projectPath": null
+    },
+    {
+      "slug": "product-trend-researcher",
+      "tool": "deepseekHarness",
+      "projectPath": null
+    },
+    {
+      "slug": "project-management-experiment-tracker",
+      "tool": "deepseekHarness",
+      "projectPath": null
+    },
+    {
+      "slug": "support-analytics-reporter",
+      "tool": "deepseekHarness",
+      "projectPath": null
+    },
+    {
+      "slug": "support-executive-summary-generator",
+      "tool": "deepseekHarness",
+      "projectPath": null
+    },
+    {
+      "slug": "support-legal-compliance-checker",
+      "tool": "deepseekHarness",
+      "projectPath": null
+    },
+    {
+      "slug": "design-ui-designer",
+      "tool": "qwen",
+      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+    },
+    {
+      "slug": "design-ux-researcher",
+      "tool": "qwen",
+      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+    },
+    {
+      "slug": "engineering-mobile-app-builder",
+      "tool": "qwen",
+      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+    },
+    {
+      "slug": "engineering-rapid-prototyper",
+      "tool": "qwen",
+      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+    },
+    {
+      "slug": "marketing-app-store-optimizer",
+      "tool": "qwen",
+      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+    },
+    {
+      "slug": "academic-anthropologist",
+      "tool": "qwen",
+      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+    },
+    {
+      "slug": "academic-geographer",
+      "tool": "qwen",
+      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+    },
+    {
+      "slug": "academic-historian",
+      "tool": "qwen",
+      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+    },
+    {
+      "slug": "academic-narratologist",
+      "tool": "qwen",
+      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+    },
+    {
+      "slug": "academic-psychologist",
+      "tool": "qwen",
+      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+    },
+    {
+      "slug": "academic-statistician",
+      "tool": "qwen",
+      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+    },
+    {
+      "slug": "academic-anthropologist",
+      "tool": "qwen",
+      "projectPath": null
+    },
+    {
+      "slug": "academic-geographer",
+      "tool": "qwen",
+      "projectPath": null
+    },
+    {
+      "slug": "academic-historian",
+      "tool": "qwen",
+      "projectPath": null
+    },
+    {
+      "slug": "academic-narratologist",
+      "tool": "qwen",
+      "projectPath": null
+    },
+    {
+      "slug": "academic-psychologist",
+      "tool": "qwen",
+      "projectPath": null
+    },
+    {
+      "slug": "academic-statistician",
+      "tool": "qwen",
+      "projectPath": null
+    },
+    {
+      "slug": "design-brand-guardian",
+      "tool": "codex",
+      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+    },
+    {
+      "slug": "marketing-app-store-optimizer",
+      "tool": "codex",
+      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+    },
+    {
+      "slug": "marketing-content-creator",
+      "tool": "codex",
+      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+    },
+    {
+      "slug": "marketing-growth-hacker",
+      "tool": "codex",
+      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+    },
+    {
+      "slug": "marketing-instagram-curator",
+      "tool": "codex",
+      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+    },
+    {
+      "slug": "marketing-reddit-community-builder",
+      "tool": "codex",
+      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+    },
+    {
+      "slug": "marketing-social-media-strategist",
+      "tool": "codex",
+      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+    },
+    {
+      "slug": "marketing-tiktok-strategist",
+      "tool": "codex",
+      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+    },
+    {
+      "slug": "marketing-twitter-engager",
+      "tool": "codex",
+      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+    },
+    {
+      "slug": "product-trend-researcher",
+      "tool": "codex",
+      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+    },
+    {
+      "slug": "project-management-experiment-tracker",
+      "tool": "codex",
+      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+    },
+    {
+      "slug": "support-analytics-reporter",
+      "tool": "codex",
+      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+    },
+    {
+      "slug": "support-executive-summary-generator",
+      "tool": "codex",
+      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+    },
+    {
+      "slug": "support-legal-compliance-checker",
+      "tool": "codex",
+      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+    }
+  ]
+}
