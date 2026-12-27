@@ -1,6 +1,9 @@
 import React from "react"
 import { Pressable, Text, View } from "react-native"
 
+import { continuousCorner } from "../../theme/styles"
+import * as Haptics from "../../utils/haptics"
+
 import { SegmentedControlProps } from "./types"
 
 export function SegmentedControl<T extends string>({
@@ -13,19 +16,24 @@ export function SegmentedControl<T extends string>({
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={accessibilityLabel}
-      className="flex-row bg-raised rounded-xl p-1 min-h-11"
+      style={continuousCorner}
+      className="flex-row bg-raised rounded-xl p-1 min-h-touch"
     >
       {options.map((option) => {
         const selected = option.id === value
         return (
           <Pressable
             key={option.id}
-            onPress={() => onChange(option.id)}
+            onPress={() => {
+              void Haptics.selectionAsync()
+              onChange(option.id)
+            }}
             accessibilityRole="radio"
             accessibilityLabel={option.label}
             accessibilityState={{ selected, checked: selected }}
-            className={`flex-1 min-h-11 items-center justify-center rounded-lg px-2 ${
-              selected ? "bg-canvas" : "bg-transparent"
+            style={continuousCorner}
+            className={`flex-1 min-h-touch items-center justify-center rounded-lg px-2 border-2 ${
+              selected ? "bg-selected border-selected-border" : "bg-transparent border-transparent"
             }`}
           >
             <Text

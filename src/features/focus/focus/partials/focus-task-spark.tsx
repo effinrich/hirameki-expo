@@ -18,7 +18,7 @@ export const FocusTaskSpark: React.FC<FocusTaskSparkProps> = ({
 }) => {
   return (
     <div
-      className={`w-full text-left rounded-xl border border-amber-400/25 bg-neutral-950/70 ${
+      className={`w-full text-left rounded-xl border border-emphasis-border bg-emphasis-muted ${
         compact ? "p-3.5" : "p-5 md:p-6"
       }`}
     >
@@ -28,7 +28,7 @@ export const FocusTaskSpark: React.FC<FocusTaskSparkProps> = ({
       >
         {task.title}
       </h2>
-      <span className="block mt-2 text-xs font-medium text-amber-300">First physical step</span>
+      <span className="block mt-2 text-xs font-medium text-emphasis-text">First physical step</span>
       <p
         id={sparkId}
         className={`mt-1 font-semibold text-neutral-50 leading-snug text-pretty ${

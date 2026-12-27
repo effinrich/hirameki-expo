@@ -7,6 +7,7 @@ import { ALL_AREAS } from "./consts"
 import {
   arrivalGreetingFor,
   buildManualTask,
+  buildTaskListRows,
   composerBanner,
   countOpen,
   deletedAnnouncement,
@@ -166,6 +167,30 @@ describe("deletedAnnouncement", () => {
     expect(deletedAnnouncement({ ...seeds[0], title: "Call the dentist" })).toBe(
       "Deleted Call the dentist. Undo is available at the bottom of the screen.",
     )
+  })
+})
+
+describe("buildTaskListRows", () => {
+  const open = [task("a", "Home", false), task("b", "Work", false), task("c", "Health", false)]
+  const done = [task("d", "Home", true)]
+
+  test("inserts stuck after the third open step", () => {
+    const kinds = buildTaskListRows(open, [], false, true, true).map((row) => row.kind)
+    expect(kinds).toEqual(["task", "task", "task", "stuck"])
+  })
+
+  test("appends stuck when fewer than three open steps", () => {
+    const kinds = buildTaskListRows(open.slice(0, 2), [], false, true, true).map((row) => row.kind)
+    expect(kinds).toEqual(["task", "task", "stuck"])
+  })
+
+  test("skips the empty-open row on a blank first-run list", () => {
+    expect(buildTaskListRows([], [], false, false, false)).toEqual([])
+  })
+
+  test("keeps the empty-open copy and done toggle when the view is all done", () => {
+    const kinds = buildTaskListRows([], done, false, false, true).map((row) => row.kind)
+    expect(kinds).toEqual(["empty-open", "done-toggle"])
   })
 })
 

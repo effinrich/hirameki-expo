@@ -1,13 +1,14 @@
 import React from "react"
 import { ActivityIndicator, Pressable, Text } from "react-native"
 
-import colors from "../../theme/colors"
+import { useThemeColors } from "../../hooks/use-theme-colors"
+import { continuousCorner } from "../../theme/styles"
 
 import {
   CONTAINER_CLASSES,
   DISABLED_CONTAINER,
   DISABLED_LABEL,
-  ICON_COLORS,
+  ICON_COLOR_TOKENS,
   LABEL_CLASSES,
   LABEL_SIZE_CLASSES,
   SIZE_CLASSES,
@@ -27,8 +28,9 @@ export function Button({
   accessibilityHint,
   className = "",
 }: ButtonProps) {
+  const colors = useThemeColors()
   const inactive = disabled || loading
-  const iconColor = disabled ? colors["text-tertiary"] : ICON_COLORS[variant]
+  const iconColor = disabled ? colors["text-tertiary"] : colors[ICON_COLOR_TOKENS[variant]]
   const shownLabel = loading && loadingLabel ? loadingLabel : label
 
   return (
@@ -39,6 +41,7 @@ export function Button({
       accessibilityLabel={accessibilityLabel ?? shownLabel}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: inactive, busy: loading }}
+      style={continuousCorner}
       className={`flex-row items-center justify-center gap-2 active:opacity-80 ${SIZE_CLASSES[size]} ${
         disabled ? DISABLED_CONTAINER : CONTAINER_CLASSES[variant]
       } ${className}`}

@@ -25,10 +25,16 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
   const notificationIdRef = useRef<string | null>(null)
   const secondsRemainingRef = useRef(parseFocusSeconds(minutes))
 
-  const [secondsRemaining, setSecondsRemaining] = useState(parseFocusSeconds(minutes))
+  const parsedSeconds = parseFocusSeconds(minutes)
+  const [secondsRemaining, setSecondsRemaining] = useState(parsedSeconds)
   const [isRunning, setIsRunning] = useState(false)
   const [hasStarted, setHasStarted] = useState(false)
   const [addedMinutes, setAddedMinutes] = useState(0)
+  const [sourceMinutes, setSourceMinutes] = useState(minutes)
+  if (!hasStarted && sourceMinutes !== minutes) {
+    setSourceMinutes(minutes)
+    setSecondsRemaining(parsedSeconds)
+  }
   useEffect(() => {
     secondsRemainingRef.current = secondsRemaining
   }, [secondsRemaining])

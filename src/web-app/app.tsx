@@ -128,7 +128,7 @@ export default function App() {
   )
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-100 flex flex-col font-sans selection:bg-amber-400 selection:text-neutral-950">
+    <div className="min-h-screen bg-neutral-950 text-neutral-100 flex flex-col font-sans selection:bg-accent selection:text-on-accent">
       <ErrorBoundary fallback={renderRootErrorFallback}>
         <AppHeader
           activeView={activeView}
@@ -229,16 +229,18 @@ export default function App() {
 
         {/* Unstick Me Decision Assistant Modal */}
         <ErrorBoundary fallback={renderUnstickErrorFallback} resetKeys={[isUnstickOpen]}>
-          <UnstickMeModal
-            isOpen={isUnstickOpen}
-            onClose={() => setIsUnstickOpen(false)}
-            tasks={tasks}
-            canUseAi={!!currentUser}
-            onStartFocus={(task) => {
-              setFocusTask(task)
-              setIsUnstickOpen(false)
-            }}
-          />
+          {isUnstickOpen ? (
+            <UnstickMeModal
+              isOpen={isUnstickOpen}
+              onClose={() => setIsUnstickOpen(false)}
+              tasks={tasks}
+              canUseAi={!!currentUser}
+              onStartFocus={(task) => {
+                setFocusTask(task)
+                setIsUnstickOpen(false)
+              }}
+            />
+          ) : null}
         </ErrorBoundary>
 
         {undo && (

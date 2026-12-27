@@ -1,4 +1,5 @@
-// Same rule that disables Break it down until there is something to sort.
+export const MIN_DUMP_TEXT_LENGTH = 5
+
 export function hasEnoughDumpText(text: string): boolean {
-  return text.trim().length > 0
+  return text.trim().length >= MIN_DUMP_TEXT_LENGTH
 }

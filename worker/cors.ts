@@ -1,3 +1,6 @@
+// Browser same-origin calls on app.gethira.app and workers.dev do not need
+// CORS. `*` is for native / Expo Go. Do not pin Access-Control-Allow-Origin
+// to the Custom Domain — that would break workers.dev and PR previews.
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",

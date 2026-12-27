@@ -4,6 +4,10 @@ Canonical instructions for any agent. `CLAUDE.md` is only `@AGENTS.md`. `.cursor
 
 > **Architecture skill, required:** follow the feature-based-architecture skill for new projects and for structural refactors (creating, moving, or splitting a component or feature file, or extracting types/consts/hooks/helpers). Use `.agents/skills/feature-based-architecture/SKILL.md` in this repo; outside it, the same skill is installed at `~/.agents/skills/feature-based-architecture/SKILL.md`.
 
+> **Native UI skills:** when designing or polishing native screens, follow `.agents/skills/appllama-app-design-skill/SKILL.md` (Apple HIG, semantic light/dark color, native controls, 44pt targets, motion, simulator loop) and `.agents/skills/react-native-best-practices/SKILL.md` (lists, TextInput, barrels, Reanimated — measure before memoizing). Cursor and Claude Code also load copies from `.cursor/skills/` and `.claude/skills/`. Rule mirror: `.cursor/rules/40-native-app-design.mdc`.
+
+> **NativeWind / React Native skills:** when styling or building native screens, follow `.agents/skills/vercel-react-native-skills/SKILL.md` (NativeWind, lists, animations, UI patterns). Cursor and Claude Code also load copies from `.cursor/skills/` and `.claude/skills/`. Do **not** treat `rules/ui-styling.md` as Hira’s visual spec — that stays Appllama + `theme/palettes.js`.
+
 > **TypeSafe, a direction (not yet a hard rule):** we want to lean on the TypeSafe skill (`.agents/skills/typesafe-ai`) for typed judgments — routing, ranking, extraction, verification, anything that reaches a conclusion — rather than ad-hoc LLM prompt-and-parse. Prefer it where it clearly fits and raise it when unsure. This is a direction we're growing into; it is not a mandate to force into every decision.
 
 ## Apps
@@ -48,11 +52,13 @@ Web and native are parallel implementations of the same product, not copies. Kee
 
 - `bun run web`: web UI + API (Expo; commonly port 8081).
 - `bun run start` / `android` / `ios`: native.
+- `bun run build`: `expo export -p web` into `dist/`. `bun run worker:assets` copies prerendered HTML into `dist/client` for the Worker. `worker:dev` / `worker:dry-run` / `worker:staging` / `worker:deploy` wrap wrangler. Push to main updates staging (`wrangler preview --name staging`); production is the Promote Worker workflow, which also attaches the Custom Domain in `wrangler.jsonc` `routes[0].pattern` (`app.gethira.app` until Rich picks a final subdomain).
 - `bun run lint` / `lint:fix`: oxlint. `bun run fmt` / `fmt:fix`: oxfmt.
 - `bunx tsc --noEmit`: one app, root tsconfig. Do not point tsc at `mobile/`.
 - `bun run verify:gates`: lint, tsc, and feature layout. Writes `_workspace/gates.json`. Those three are pass only when that file says pass.
 - Firestore rules: `bun run test:firestore` (needs Java).
 - Web UI changes: exercise the changed flow in the browser against the running Expo web server. Reuse it; do not start a second one.
+- Native iOS on this Linux VM: Expo Simulators (`npx --yes eas-cli@latest simulator:start`, REST `POST /v2/device-run-sessions`). Needs `EXPO_TOKEN`. Follow `docs/eas-simulator.md`. The old `eas simulator --platform ios` command is gone.
 - Do not commit or push unless asked.
 
 ## Secrets
@@ -76,13 +82,17 @@ Web and native are parallel implementations of the same product, not copies. Kee
 
 **Changelog:**
 
-| Date       | Change                                                        | Target  | Why                                                                               |
-| ---------- | ------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------- |
-| 2026-10-24 | Harness v2 first build                                        | all     | No agents or orchestrator existed; `jev-explain` stayed in place                  |
-| 2026-10-24 | AGENTS.md is the single source of truth                       | docs    | CLAUDE.md imports only this file; rules and harness follow the live Expo tree     |
-| 2026-11-05 | `bun run verify:gates` owns the lint, tsc, and layout verdict | gates   | Agents were able to report pass without a command result                          |
-| 2026-11-05 | Ponytail stays on full                                        | voice   | Optional voice let agents drift back to long replies                              |
-| 2026-11-06 | Loop lives in `HARNESS.md`                                    | harness | Feature, surfaces, verify, TypeSafe, and jev-explain skills were a second harness |
+| Date       | Change                                                           | Target  | Why                                                                                     |
+| ---------- | ---------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------- |
+| 2026-10-24 | Harness v2 first build                                           | all     | No agents or orchestrator existed; `jev-explain` stayed in place                        |
+| 2026-10-24 | AGENTS.md is the single source of truth                          | docs    | CLAUDE.md imports only this file; rules and harness follow the live Expo tree           |
+| 2026-11-05 | `bun run verify:gates` owns the lint, tsc, and layout verdict    | gates   | Agents were able to report pass without a command result                                |
+| 2026-11-05 | Ponytail stays on full                                           | voice   | Optional voice let agents drift back to long replies                                    |
+| 2026-11-06 | Loop lives in `HARNESS.md`                                       | harness | Feature, surfaces, verify, TypeSafe, and jev-explain skills were a second harness       |
+| 2026-12-07 | Staging Preview on main; production is a manual promote          | web     | Durable Objects block Version URLs; `wrangler preview --name staging` is the stable URL |
+| 2026-12-17 | Vendored appllama-app-design-skill + Callstack RN best practices | native  | Agents were designing native UI without a HIG/performance skill in-repo                 |
+| 2026-12-18 | Vendored Vercel Labs vercel-react-native-skills                  | native  | Agents styling native UI had no in-repo NativeWind skill                                |
+| 2026-12-21 | Native iOS verify uses Expo Simulators `simulator:start` / REST  | native  | Linux agents have no Xcode; the old `eas simulator` command is gone                     |
 
 ## Learned Workspace Facts
 

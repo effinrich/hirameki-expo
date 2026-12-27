@@ -1,52 +1,120 @@
-# EAS cloud iOS simulator (Windows)
+# Expo Simulators (remote iOS)
 
-`eas simulator --platform ios` alone starts a **blank** remote iPhone. It does not install Hira, Expo Go, or connect Metro. That is why the browser preview looks like an empty phone shell.
+This Linux / Cursor Cloud VM has no Xcode. Native iOS verification uses **Expo Simulators**: a billed remote iPhone on Expo infrastructure, driven with `eas simulator:*` (alias `eas sim:*`) or the REST API.
 
-LAN Metro (`exp://192.168.…`) cannot reach Expo’s hosted Mac. Use a tunnel, or install a prebuilt simulator binary that embeds JS.
+The old one-shot `eas simulator --platform ios` command is gone. Use `eas simulator:start`. Blank sessions do not install Hira, Expo Go, or Metro — pass an application source or you get an empty phone.
 
-## Fastest: Expo Go + Metro tunnel
+Official walkthrough: https://docs.expo.dev/eas/simulators/get-started  
+REST: https://docs.expo.dev/eas/simulators/reference/rest-api  
+Skill: https://github.com/expo/skills/blob/main/plugins/expo/skills/eas-simulator/SKILL.md
 
-Speech fix in `services/on-device-speech.native.ts` rides with Metro. Custom native modules (e.g. speech) degrade in Expo Go; do not expect full native feature parity.
+## Auth (required on this VM)
 
-```powershell
-# Terminal A — Metro reachable from the cloud Mac
-bunx expo start --tunnel
+Headless agents cannot `eas login` in a browser. Set `EXPO_TOKEN` (expo.dev → Account → Access Tokens). Never print, commit, or log the value.
 
-# Copy the printed exp://… URL, then Terminal B:
-eas simulator --platform ios --expo-go --open-url "exp://YOUR-TUNNEL-HOST"
+```bash
+npx --yes eas-cli@latest whoami
+npx --yes eas-cli@latest simulator:availability --json
 ```
 
-Open the printed `/preview` URL. Stop with `eas simulator:stop`.
+Stop if `whoami` is not logged in, or if availability is `{"available":false}`. Expo Simulators is paid-plan only. `.env.eas-simulator` is gitignored; it holds the session token.
 
-## Fixed UI (no Metro): preview-simulator build
+Project id (`app.json` `extra.eas.projectId`): `aadbbbca-4f32-452e-a2ac-5433e9d6be1f`.
 
-Existing simulator builds on the account are **SDK 52**. This repo is **SDK 58** — rebuild before installing.
+## Start (EAS CLI)
 
-```powershell
-eas build --platform ios --profile preview-simulator --non-interactive
-# wait for finish, copy Build ID, then:
-eas simulator --platform ios --build-id <BUILD_ID>
+Always name the session. `--non-interactive` returns when the device is ready; it does **not** stop the session.
+
+Fastest for JS that rides with Metro (Expo Go; custom native modules degrade):
+
+```bash
+EXPO_UNSTABLE_TUNNEL_V2=1 bunx expo start --tunnel
+# copy the exp://… URL, then:
+npx --yes eas-cli@latest simulator:start \
+  --platform ios \
+  --type agent-device \
+  --expo-go \
+  --sdk-version 58 \
+  --open-url "exp://YOUR-TUNNEL-HOST" \
+  --name "Hira native iOS HIG" \
+  --max-duration-minutes 30 \
+  --max-idle-time-minutes 10 \
+  --non-interactive
 ```
 
-`preview-simulator` embeds JS at build time (`developmentClient` is false). Local Metro/speech fixes are **not** on that binary until you rebuild.
+Confirm live: `npx --yes eas-cli@latest simulator:get --json --non-interactive`  
+Continue only when `status` is `IN_PROGRESS` and `remoteConfig` is present. The dotenv file alone is not proof.
 
-## Live Fast Refresh: development client
+Fixed UI (no Metro): SDK 58 simulator build, then `--build-id`. Existing SDK 52 simulator artifacts will not install.
 
-`eas.json` `development` already has `developmentClient: true` and `ios.simulator: true`. Add `expo-dev-client` before relying on that profile, then rebuild for SDK 58:
-
-```powershell
-bunx expo install expo-dev-client
-eas build --platform ios --profile development --non-interactive
-
-bunx expo start --tunnel
-# URL-encode the Metro URL for the query param:
-$metro = "http://YOUR-TUNNEL-HOST"   # or exp://… from the CLI
-$enc = [uri]::EscapeDataString($metro)
-eas simulator --platform ios --build-id <DEV_BUILD_ID> --open-url "hira://expo-development-client/?url=$enc"
+```bash
+npx --yes eas-cli@latest build --platform ios --profile preview-simulator --non-interactive
+npx --yes eas-cli@latest simulator:start \
+  --platform ios --type agent-device \
+  --build-id <BUILD_ID> \
+  --name "Hira preview-simulator" \
+  --non-interactive
 ```
+
+Live Fast Refresh: `development` already has `developmentClient: true` and `ios.simulator: true`. Add `expo-dev-client`, rebuild, then `--open-url "hira://expo-development-client/?url=<encoded-metro>"`.
+
+## REST API
+
+Same lifecycle without EAS CLI. Token in `Authorization: Bearer $EXPO_TOKEN`. Do not log `remoteConfig`.
+
+```bash
+curl -X POST "https://api.expo.dev/v2/device-run-sessions" \
+  -H "Authorization: Bearer $EXPO_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "appId": "aadbbbca-4f32-452e-a2ac-5433e9d6be1f",
+    "platform": "ios",
+    "type": "agent-device",
+    "name": "Hira native iOS HIG",
+    "expoGo": true,
+    "sdkVersion": "58",
+    "openUrl": "exp://YOUR-TUNNEL-HOST",
+    "maxDurationMinutes": 30,
+    "maxIdleTimeMinutes": 10
+  }'
+```
+
+Poll `GET /v2/device-run-sessions/:id` every five seconds until `status` is `in-progress` and `remoteConfig` is not `null`. Stop with `POST /v2/device-run-sessions/:id/stop`.
+
+Choose at most one application source: `buildId`, `buildFingerprint`, `applicationArchiveUrl`, or `expoGo: true`.
+
+## Drive the device
+
+`simulator:exec` loads `.env.eas-simulator` and runs the controller. There is no `simulator:tap`.
+
+```bash
+npx --yes eas-cli@latest simulator:exec npx agent-device@latest open host.exp.Exponent --platform ios
+npx --yes eas-cli@latest simulator:exec npx agent-device@latest snapshot -i
+npx --yes eas-cli@latest simulator:exec npx agent-device@latest press 'label="Close"'
+npx --yes eas-cli@latest simulator:exec npx agent-device@latest screenshot ./artifacts/home.png
+```
+
+iOS direct actions (any session type with a preview server):
+
+```bash
+npx --yes eas-cli@latest simulator:control screenshot.capture --output ./artifacts/screen.png
+npx --yes eas-cli@latest simulator:control appearance.set dark
+```
+
+Handoff the session page / private preview URL to a desktop browser. Never `open` the preview URL on the simulator. Do not pass `--public-link` from an agent (that link lets anyone control the device).
+
+## Stop
+
+```bash
+npx --yes eas-cli@latest simulator:stop
+```
+
+`--non-interactive` does not stop the remote phone. Always stop sessions this agent starts, including after errors.
 
 ## Do not
 
-- Expect a blank `eas simulator` session to show Hira
-- Point the cloud sim at `192.168.*` Metro
-- Reuse October SDK 52 simulator artifacts against this SDK 58 tree
+- Call the removed `eas simulator --platform ios` (no `:start`)
+- Expect a session with no application source to show Hira
+- Point the cloud sim at `192.168.*` Metro (use `--tunnel` / `EXPO_UNSTABLE_TUNNEL_V2=1`)
+- Reuse SDK 52 simulator builds against this SDK 58 tree
+- Commit `.env.eas-simulator` or print `remoteConfig` tokens

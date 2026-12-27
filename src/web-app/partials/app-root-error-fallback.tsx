@@ -18,14 +18,14 @@ export function AppRootErrorFallback({ onRetry }: AppRootErrorFallbackProps) {
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="mt-3 rounded-xl bg-amber-400 px-5 py-2.5 text-xs font-semibold text-neutral-950 hover:bg-amber-300"
+        className="mt-3 min-h-11 rounded-xl bg-accent px-5 py-2.5 text-xs font-semibold text-on-accent hover:bg-accent-hover"
       >
         Reload Hira
       </button>
       <button
         type="button"
         onClick={onRetry}
-        className="mt-1 text-xs text-neutral-400 underline underline-offset-4 hover:text-neutral-200"
+        className="mt-1 min-h-11 text-xs text-link underline underline-offset-4 hover:text-link-hover"
       >
         Try again first
       </button>

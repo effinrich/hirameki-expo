@@ -43,3 +43,7 @@ export const MANUAL_STEP_DEFAULTS = {
 
 // firestore.rules caps a task title at 300 characters.
 export const MANUAL_TITLE_MAX = 300
+
+// headerRight hosts this control. NativeWind min-* and RN hitSlop are unreliable
+// inside Stack.Toolbar.View on the large-title home header, so the box is 44pt.
+export const ACCOUNT_BUTTON_HIT_TARGET_PT = 44

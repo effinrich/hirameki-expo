@@ -23,7 +23,7 @@ const BEATS: { name: string; detail: string }[] = [
 export const FirstRunEntry: React.FC = () => {
   return (
     <section className="border-t border-neutral-800 pt-9">
-      <BrandMark className="w-8 h-8 text-amber-400" />
+      <BrandMark className="w-8 h-8 text-accent" />
 
       <h1 className="mt-4 text-2xl leading-tight text-neutral-100 max-w-prose">
         An ADHD brain dump, broken into steps you can start

@@ -16,3 +16,4 @@ alwaysApply: true
 - Ponytail stays on full. It changes how an agent writes. It does not decide done.
 - `bunx tsc --noEmit` uses the root tsconfig. Do not point tsc at `mobile/`.
 - Web UI changes: exercise the changed flow in the browser against the Expo web server (`bun run web`, commonly port 8081). Reuse a running server; do not start a second one.
+- Native iOS on this Linux VM: Expo Simulators (`npx --yes eas-cli@latest simulator:start`, REST `POST /v2/device-run-sessions`). Needs `EXPO_TOKEN`. Follow `docs/eas-simulator.md`. The old `eas simulator --platform ios` command is gone.
