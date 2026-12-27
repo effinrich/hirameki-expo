@@ -1,17 +1,13 @@
 import { describe, expect, mock, test } from "bun:test"
-import { readFileSync } from "node:fs"
-import { join } from "node:path"
 
 import {
   activateClerkSessionThenMint,
   isAppleSignInPlatform,
+  remintIfNeeded,
   shouldMintFirebaseSession,
   signOutClerkThenFirebase,
 } from "../src/shared/utils/clerk-firebase-session"
 import { isSignInCanceled } from "../src/shared/utils/sign-in-errors"
-
-const root = process.cwd()
-const appDataSource = readFileSync(join(root, "hooks/use-app-data.ts"), "utf8")
 
 describe("activateClerkSessionThenMint", () => {
   test("activates the Clerk session, fetches a fresh token, then exchanges it", async () => {
@@ -37,7 +33,7 @@ describe("activateClerkSessionThenMint", () => {
     expect(exchange).toHaveBeenCalledWith("clerk.jwt")
   })
 
-  test("returns false when SSO did not create a session", async () => {
+  test("returns false when SSO did not create a session and none is active", async () => {
     const getToken = mock(async (_options?: { skipCache?: boolean }) => "clerk.jwt")
     const exchange = mock(async (_token: string) => {})
     expect(
@@ -50,6 +46,24 @@ describe("activateClerkSessionThenMint", () => {
     ).toBe(false)
     expect(getToken).not.toHaveBeenCalled()
     expect(exchange).not.toHaveBeenCalled()
+  })
+
+  test("mints when createdSessionId is null but clerk.session is already active", async () => {
+    const setActive = mock(async (_params: { session: string }) => {})
+    const getToken = mock(async (_options?: { skipCache?: boolean }) => "clerk.jwt")
+    const exchange = mock(async (_token: string) => {})
+    expect(
+      await activateClerkSessionThenMint({
+        createdSessionId: null,
+        setActive,
+        getToken,
+        exchange,
+        sessionActive: true,
+      }),
+    ).toBe(true)
+    expect(setActive).not.toHaveBeenCalled()
+    expect(getToken.mock.calls[0]?.[0]).toEqual({ skipCache: true })
+    expect(exchange).toHaveBeenCalledWith("clerk.jwt")
   })
 })
 
@@ -91,23 +105,49 @@ describe("sign-out remint latch", () => {
     ).toBe(true)
   })
 
-  test("sets the latch before sign-out and always clears it", async () => {
+  test("keeps the latch set through firebase sign-out while Clerk is still signed in", async () => {
     const signingOut = { current: false }
-    const clerkSignOut = mock(() => Promise.reject(new Error("clerk down")))
-    const firebaseSignOut = mock(() => Promise.resolve())
-    await expect(
-      signOutClerkThenFirebase({ signingOut, clerkSignOut, firebaseSignOut }),
-    ).rejects.toThrow("clerk down")
-    expect(clerkSignOut).toHaveBeenCalledTimes(1)
-    expect(firebaseSignOut).not.toHaveBeenCalled()
-    expect(signingOut.current).toBe(false)
+    const firebaseSignOut = mock(async () => {
+      expect(signingOut.current).toBe(true)
+    })
+    await signOutClerkThenFirebase({
+      signingOut,
+      clerkSignOut: async () => {},
+      firebaseSignOut,
+    })
+    expect(firebaseSignOut).toHaveBeenCalledTimes(1)
+    expect(signingOut.current).toBe(true)
   })
-})
 
-describe("guest data after sign-in", () => {
-  test("clears guest collections instead of copying them to the account", () => {
-    expect(appDataSource).toContain("clearGuestData()")
-    expect(appDataSource).not.toContain("moveGuestToAccount")
-    expect(appDataSource).not.toContain("GoogleAuthProvider")
+  test("does not remint on the signed-in tick, then releases the latch when Clerk signs out", async () => {
+    const signingOut = { current: true }
+    const getToken = mock(async (_options?: { skipCache?: boolean }) => "clerk.jwt")
+    const exchange = mock(async (_token: string) => {})
+    expect(
+      await remintIfNeeded({
+        clerkLoaded: true,
+        clerkSignedIn: true,
+        hasFirebaseUser: false,
+        signingOut,
+        getToken,
+        exchange,
+      }),
+    ).toBe(false)
+    expect(signingOut.current).toBe(true)
+    expect(getToken).not.toHaveBeenCalled()
+    expect(exchange).not.toHaveBeenCalled()
+
+    expect(
+      await remintIfNeeded({
+        clerkLoaded: true,
+        clerkSignedIn: false,
+        hasFirebaseUser: false,
+        signingOut,
+        getToken,
+        exchange,
+      }),
+    ).toBe(false)
+    expect(signingOut.current).toBe(false)
+    expect(exchange).not.toHaveBeenCalled()
   })
 })

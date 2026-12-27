@@ -12,7 +12,7 @@ import { auth, signOutFirebase } from "../services/firebase"
 import {
   activateClerkSessionThenMint,
   isAppleSignInPlatform,
-  shouldMintFirebaseSession,
+  remintIfNeeded,
   signOutClerkThenFirebase,
 } from "../src/shared/utils/clerk-firebase-session"
 import { logWarn } from "../src/shared/utils/logger"
@@ -50,23 +50,23 @@ export function useAuthSession() {
   }, [])
 
   useEffect(() => {
-    if (
-      !shouldMintFirebaseSession({
-        clerkLoaded: isLoaded,
-        clerkSignedIn: Boolean(isSignedIn),
-        hasFirebaseUser: Boolean(user),
-        signingOut: signingOut.current,
-      })
-    ) {
-      return
-    }
     let cancelled = false
     const sync = async () => {
       try {
-        if (signingOut.current) return
-        const token = await getToken({ skipCache: true })
-        if (!token || cancelled || signingOut.current) return
-        await exchangeClerkSession(token)
+        await remintIfNeeded({
+          clerkLoaded: isLoaded,
+          clerkSignedIn: Boolean(isSignedIn),
+          hasFirebaseUser: Boolean(user),
+          signingOut,
+          getToken: async (options) => {
+            if (cancelled || signingOut.current) return null
+            return getToken(options)
+          },
+          exchange: async (token) => {
+            if (cancelled || signingOut.current) return
+            await exchangeClerkSession(token)
+          },
+        })
       } catch (error) {
         if (cancelled || signingOut.current) return
         if (__DEV__) logWarn("Couldn't exchange Clerk session:", error)
@@ -85,6 +85,7 @@ export function useAuthSession() {
       setActive,
       getToken,
       exchange: exchangeClerkSession,
+      sessionActive: Boolean(clerk.session),
     })
 
   const signIn = () => {

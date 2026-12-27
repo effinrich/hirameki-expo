@@ -3,16 +3,18 @@ import { SignJWT, createLocalJWKSet, exportJWK, exportPKCS8, generateKeyPair, jw
 
 import { POST, handleFirebaseSession } from "../app/api/firebase-session+api"
 
+import { configureAiGuard, guardAiRequest } from "./ai-guard"
 import {
   ClerkSessionInvalidError,
   ClerkSigningKeyUnavailableError,
   verifyClerkSessionToken,
 } from "./clerk-session"
-import { SESSION_RATE_LIMITED, SIGN_IN_TO_SYNC } from "./consts"
+import { RATE_LIMITED, SESSION_RATE_LIMITED, SIGN_IN_TO_SYNC } from "./consts"
 import { signFirebaseCustomToken } from "./firebase-custom-token"
 import { mintFirebaseCustomToken } from "./mint-firebase-session"
 import { createRateLimiter } from "./rate-limit"
 import { AuthMintMisconfiguredError } from "./secrets"
+import { configureFirebaseSessionLimiter } from "./session-rate-limit"
 
 const ISSUER = "https://clerk.example"
 const PARTY = "https://app.gethira.app"
@@ -122,5 +124,51 @@ describe("POST /api/firebase-session", () => {
     })
     expect(second.status).toBe(429)
     expect(await second.json()).toEqual({ error: SESSION_RATE_LIMITED })
+  })
+
+  test("does not spend AI quota when minting a session", async () => {
+    const aiLimiter = createRateLimiter(1, 60_000)
+    const sessionLimiter = createRateLimiter(2, 60_000)
+    configureAiGuard({ rateLimiter: aiLimiter })
+    configureFirebaseSessionLimiter(sessionLimiter)
+    try {
+      const aiOk = await guardAiRequest(
+        new Request("http://localhost/api/untangle", {
+          method: "POST",
+          headers: { Authorization: "Bearer ok", "Content-Type": "application/json" },
+          body: "{}",
+        }),
+        1024,
+        { verifyToken: async () => "user_abc" },
+      )
+      expect(aiOk.ok).toBe(true)
+      const aiBlocked = await guardAiRequest(
+        new Request("http://localhost/api/untangle", {
+          method: "POST",
+          headers: { Authorization: "Bearer ok", "Content-Type": "application/json" },
+          body: "{}",
+        }),
+        1024,
+        { verifyToken: async () => "user_abc" },
+      )
+      expect(aiBlocked.ok).toBe(false)
+      if (aiBlocked.ok) throw new Error("expected AI 429")
+      expect(aiBlocked.response.status).toBe(429)
+      expect(await aiBlocked.response.json()).toEqual({ error: RATE_LIMITED })
+
+      const first = await handleFirebaseSession(sessionRequest("clerk.jwt"), {
+        verify: async () => "user_abc",
+        mint: async () => "custom.jwt",
+      })
+      expect(first.status).toBe(200)
+      const second = await handleFirebaseSession(sessionRequest("clerk.jwt"), {
+        verify: async () => "user_abc",
+        mint: async () => "custom.jwt",
+      })
+      expect(second.status).toBe(200)
+    } finally {
+      configureAiGuard({})
+      configureFirebaseSessionLimiter()
+    }
   })
 })

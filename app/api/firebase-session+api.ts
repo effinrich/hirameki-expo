@@ -1,4 +1,3 @@
-import { getAiRateLimiter } from "../../server/ai-guard"
 import {
   ClerkSigningKeyUnavailableError,
   verifyClerkSessionToken,
@@ -7,6 +6,7 @@ import { SESSION_RATE_LIMITED, SIGN_IN_TO_SYNC } from "../../server/consts"
 import { mintFirebaseCustomToken } from "../../server/mint-firebase-session"
 import type { RateLimiter } from "../../server/rate-limit"
 import { AuthMintMisconfiguredError } from "../../server/secrets"
+import { getFirebaseSessionRateLimiter } from "../../server/session-rate-limit"
 
 function jsonError(error: string, status: number): Response {
   return Response.json({ error }, { status })
@@ -35,7 +35,7 @@ export async function handleFirebaseSession(
   }
 
   const verify = deps.verify ?? verifyClerkSessionToken
-  const limiter = deps.rateLimiter ?? getAiRateLimiter()
+  const limiter = deps.rateLimiter ?? getFirebaseSessionRateLimiter()
 
   try {
     const uid = await verify(token)
