@@ -81,9 +81,15 @@ function unsignedNoneToken() {
 }
 
 describe("verifyClerkSessionToken", () => {
-  test("returns the Clerk user id for a valid session JWT", async () => {
+  test("accepts a token whose azp is in CLERK_AUTHORIZED_PARTIES", async () => {
     const { privateKey, jwks } = await testKeys()
     const token = await signClerkToken(privateKey, { sub: "user_abc" })
+    expect(await verifyClerkSessionToken(token, opts(jwks))).toBe("user_abc")
+  })
+
+  test("accepts a token with no azp", async () => {
+    const { privateKey, jwks } = await testKeys()
+    const token = await signClerkToken(privateKey, { sub: "user_abc", azp: null })
     expect(await verifyClerkSessionToken(token, opts(jwks))).toBe("user_abc")
   })
 
@@ -117,21 +123,17 @@ describe("verifyClerkSessionToken", () => {
     )
   })
 
-  test("rejects a token with no sub, a future nbf, or a missing azp", async () => {
+  test("rejects a token with no sub or a future nbf", async () => {
     const { privateKey, jwks } = await testKeys()
     const noSub = await signClerkToken(privateKey, {})
     const futureNbf = await signClerkToken(privateKey, {
       sub: "user_abc",
       nbf: Math.floor(Date.now() / 1000) + 30,
     })
-    const noAzp = await signClerkToken(privateKey, { sub: "user_abc", azp: null })
     expect(await rejection(verifyClerkSessionToken(noSub, opts(jwks)))).toBeInstanceOf(
       ClerkSessionInvalidError,
     )
     expect(await rejection(verifyClerkSessionToken(futureNbf, opts(jwks)))).toBeInstanceOf(
-      ClerkSessionInvalidError,
-    )
-    expect(await rejection(verifyClerkSessionToken(noAzp, opts(jwks)))).toBeInstanceOf(
       ClerkSessionInvalidError,
     )
   })

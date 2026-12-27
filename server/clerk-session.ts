@@ -73,8 +73,11 @@ export async function verifyClerkSessionToken(
   const uid = optionalString(payload.sub)
   if (!uid) throw new ClerkSessionInvalidError("Clerk session is missing a subject")
 
+  // Native API tokens may omit azp when Origin is empty. Clerk:
+  // "If the azp claim doesn't exist, you can skip this step."
+  // https://clerk.com/docs/guides/sessions/manual-jwt-verification
   const azp = optionalString(asRecord(payload).azp)
-  if (!azp || !allowed.includes(azp)) {
+  if (azp && !allowed.includes(azp)) {
     throw new ClerkSessionInvalidError("Clerk session authorized party is not allowed")
   }
 
