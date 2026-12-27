@@ -3,7 +3,7 @@ import { resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { detect, formatViolations } from "./gate-loosening/detect.mjs"
-import { hasApprovalLabel, readEvent } from "./gate-loosening/label.mjs"
+import { isApproved, readEvent } from "./gate-loosening/label.mjs"
 import { parseDiff } from "./gate-loosening/parse-diff.mjs"
 
 function git(args) {
@@ -35,7 +35,7 @@ function withGitContents(changes, base) {
 
 export function run(argv = process.argv.slice(2), env = process.env) {
   const event = readEvent(env.GITHUB_EVENT_PATH)
-  const approved = hasApprovalLabel(event)
+  const approved = isApproved(event, env)
   let base
   try {
     base = resolveBase(argv, env)

@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { describe, test } from "node:test"
 
 import { detect } from "./detect.mjs"
-import { hasApprovalLabel } from "./label.mjs"
+import { hasApprovalLabel, isApproved, prNumberFrom } from "./label.mjs"
 import { parseDiff } from "./parse-diff.mjs"
 import { toUnifiedDiff } from "./utils.mjs"
 
@@ -98,5 +98,36 @@ void describe("gate-change-approved label", () => {
     )
     assert.equal(hasApprovalLabel({ pull_request: { labels: [{ name: "other" }] } }), false)
     assert.equal(hasApprovalLabel(null), false)
+  })
+
+  void test("prefers live GitHub labels over a stale event payload", () => {
+    const event = { pull_request: { number: 96, labels: [] } }
+    const env = { GITHUB_REPOSITORY: "effinrich/hirameki-expo" }
+    assert.equal(
+      isApproved(event, env, () => [{ name: "gate-change-approved" }]),
+      true,
+    )
+    assert.equal(
+      isApproved(
+        { pull_request: { number: 96, labels: [{ name: "gate-change-approved" }] } },
+        env,
+        () => [],
+      ),
+      false,
+    )
+  })
+
+  void test("falls back to the event payload when GitHub labels are unavailable", () => {
+    const event = { pull_request: { labels: [{ name: "gate-change-approved" }] } }
+    assert.equal(isApproved(event, {}, () => null), true)
+    assert.equal(isApproved(event, { GITHUB_REPOSITORY: "not a repo" }, () => null), true)
+  })
+
+  void test("reads the pull request number from the event, env, or ref", () => {
+    assert.equal(prNumberFrom({ pull_request: { number: 96 } }, {}), 96)
+    assert.equal(prNumberFrom({ issue: { number: 12 } }, {}), 12)
+    assert.equal(prNumberFrom(null, { GITHUB_PR_NUMBER: "96" }), 96)
+    assert.equal(prNumberFrom(null, { GITHUB_REF: "refs/pull/96/merge" }), 96)
+    assert.equal(prNumberFrom(null, {}), null)
   })
 })
