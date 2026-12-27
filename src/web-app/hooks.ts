@@ -86,6 +86,7 @@ export function useAuth() {
         getToken,
         exchange: exchangeClerkSession,
         sessionActive: Boolean(clerk.session),
+        signingOut,
       })
     } catch (err) {
       if (isSignInCanceled(err)) return

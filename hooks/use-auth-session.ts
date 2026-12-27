@@ -15,7 +15,7 @@ import {
   remintIfNeeded,
   signOutClerkThenFirebase,
 } from "../src/shared/utils/clerk-firebase-session"
-import { logWarn } from "../src/shared/utils/logger"
+import { logError, logWarn } from "../src/shared/utils/logger"
 import {
   APPLE_SIGN_IN_FAILED,
   GOOGLE_SIGN_IN_FAILED,
@@ -86,6 +86,7 @@ export function useAuthSession() {
       getToken,
       exchange: exchangeClerkSession,
       sessionActive: Boolean(clerk.session),
+      signingOut,
     })
 
   const signIn = () => {
@@ -112,11 +113,15 @@ export function useAuthSession() {
   }
 
   const signOut = async () => {
-    await signOutClerkThenFirebase({
-      signingOut,
-      clerkSignOut: () => clerk.signOut(),
-      firebaseSignOut: signOutFirebase,
-    })
+    try {
+      await signOutClerkThenFirebase({
+        signingOut,
+        clerkSignOut: () => clerk.signOut(),
+        firebaseSignOut: signOutFirebase,
+      })
+    } catch (error) {
+      logError("Sign out error:", error)
+    }
   }
 
   return {

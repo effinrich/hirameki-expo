@@ -2,6 +2,8 @@ export type ClerkGetToken = (options?: { skipCache?: boolean }) => Promise<strin
 
 export type ClerkSetActive = (params: { session: string }) => Promise<unknown>
 
+export type SignOutLatch = { current: boolean }
+
 export function isAppleSignInPlatform(os: string): boolean {
   return os === "ios"
 }
@@ -18,21 +20,22 @@ export function shouldMintFirebaseSession(input: {
 }
 
 export function releaseSignOutLatch(
-  signingOut: { current: boolean },
+  signingOut: SignOutLatch,
+  clerkLoaded: boolean,
   clerkSignedIn: boolean,
 ): void {
-  if (!clerkSignedIn) signingOut.current = false
+  if (clerkLoaded && !clerkSignedIn) signingOut.current = false
 }
 
 export async function remintIfNeeded(input: {
   clerkLoaded: boolean
   clerkSignedIn: boolean
   hasFirebaseUser: boolean
-  signingOut: { current: boolean }
+  signingOut: SignOutLatch
   getToken: ClerkGetToken
   exchange: (token: string) => Promise<void>
 }): Promise<boolean> {
-  releaseSignOutLatch(input.signingOut, input.clerkSignedIn)
+  releaseSignOutLatch(input.signingOut, input.clerkLoaded, input.clerkSignedIn)
   if (
     !shouldMintFirebaseSession({
       clerkLoaded: input.clerkLoaded,
@@ -55,6 +58,7 @@ export async function activateClerkSessionThenMint(input: {
   getToken: ClerkGetToken
   exchange: (token: string) => Promise<void>
   sessionActive?: boolean
+  signingOut?: SignOutLatch
 }): Promise<boolean> {
   if (input.createdSessionId) {
     if (typeof input.setActive === "function") {
@@ -63,6 +67,7 @@ export async function activateClerkSessionThenMint(input: {
   } else if (!input.sessionActive) {
     return false
   }
+  if (input.signingOut) input.signingOut.current = false
   const token = await input.getToken({ skipCache: true })
   if (!token) throw new Error("Clerk session did not return a token")
   await input.exchange(token)
@@ -70,11 +75,16 @@ export async function activateClerkSessionThenMint(input: {
 }
 
 export async function signOutClerkThenFirebase(input: {
-  signingOut: { current: boolean }
+  signingOut: SignOutLatch
   clerkSignOut: () => Promise<void>
   firebaseSignOut: () => Promise<void>
 }): Promise<void> {
   input.signingOut.current = true
-  await input.clerkSignOut()
+  try {
+    await input.clerkSignOut()
+  } catch (error) {
+    input.signingOut.current = false
+    throw error
+  }
   await input.firebaseSignOut()
 }
