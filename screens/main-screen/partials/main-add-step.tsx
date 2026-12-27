@@ -23,15 +23,21 @@ export function MainAddStep({ open, onClose, onAdd }: MainAddStepProps) {
   const [emptyError, setEmptyError] = useState(false)
 
   useEffect(() => {
-    if (!open) {
-      setText("")
-      setEmptyError(false)
-      return
-    }
-    inputRef.current?.focus()
+    if (open) inputRef.current?.focus()
   }, [open])
 
+  if (!open && (text !== "" || emptyError)) {
+    setText("")
+    setEmptyError(false)
+  }
+
   if (!open) return null
+
+  const close = () => {
+    setText("")
+    setEmptyError(false)
+    onClose()
+  }
 
   const submit = () => {
     const title = text.trim()
@@ -41,7 +47,7 @@ export function MainAddStep({ open, onClose, onAdd }: MainAddStepProps) {
       return
     }
     onAdd(title)
-    onClose()
+    close()
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
     AccessibilityInfo.announceForAccessibility(`Added ${title}`)
   }
@@ -64,7 +70,7 @@ export function MainAddStep({ open, onClose, onAdd }: MainAddStepProps) {
         onSubmitEditing={submit}
       />
       <View className={stacked ? "gap-3" : "flex-row gap-3"}>
-        <Button label="Cancel" variant="ghost" onPress={onClose} />
+        <Button label="Cancel" variant="ghost" onPress={close} />
         <Button
           label="Add step"
           icon={Plus}

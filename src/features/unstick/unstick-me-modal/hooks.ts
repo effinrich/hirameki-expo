@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 import { apiUnstickMe } from "../../../services/api"
 import { SIGN_IN_TO_USE_AI } from "../../../shared/consts/ai"
@@ -22,9 +22,7 @@ export function useUnstickMeModal({
   const [error, setError] = useState<string | null>(null)
 
   // A failed attempt must not follow the user into the next open.
-  useEffect(() => {
-    if (!isOpen) setError(null)
-  }, [isOpen])
+  if (!isOpen && error !== null) setError(null)
 
   const incompleteTasks = tasks.filter((t) => !t.completed)
   const chosenTask =

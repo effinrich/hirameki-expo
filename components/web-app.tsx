@@ -1,6 +1,6 @@
 "use dom"
 
-import { StrictMode, useEffect, useState } from "react"
+import { StrictMode, useSyncExternalStore } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import type { DOMProps } from "expo/dom"
 
@@ -14,10 +14,15 @@ interface WebAppProps {
   dom?: DOMProps
 }
 
+const subscribeToNothing = () => () => {}
+
 export default function WebApp(_props: WebAppProps) {
   // src/ reads localStorage during render, so it must skip the server render pass.
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => setMounted(true), [])
+  const mounted = useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  )
   if (!mounted) return null
 
   return (

@@ -33,11 +33,6 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
     secondsRemainingRef.current = secondsRemaining
   }, [secondsRemaining])
 
-  // The task loads after mount; keep the sprint length in sync until the session starts.
-  useEffect(() => {
-    if (!hasStarted) setSecondsRemaining(parseFocusSeconds(minutes))
-  }, [minutes, hasStarted])
-
   useEffect(() => {
     let cancelled = false
 
@@ -103,21 +98,21 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
   }, [])
 
   useEffect(() => {
-    let interval: ReturnType<typeof setInterval> | null = null
-    if (isRunning && secondsRemaining > 0) {
-      interval = setInterval(() => {
-        setSecondsRemaining((prev) => prev - 1)
-      }, 1000)
-    } else if (secondsRemaining === 0 && isRunning) {
-      setIsRunning(false)
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-    }
-    return () => {
-      if (interval) clearInterval(interval)
-    }
-  }, [isRunning, secondsRemaining])
+    if (!isRunning) return undefined
+    const interval = setInterval(() => {
+      const next = Math.max(0, secondsRemainingRef.current - 1)
+      secondsRemainingRef.current = next
+      setSecondsRemaining(next)
+      if (next === 0) {
+        setIsRunning(false)
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+      }
+    }, 1000)
+    return () => clearInterval(interval)
+  }, [isRunning])
 
   const start = () => {
+    setSecondsRemaining(parseFocusSeconds(minutes))
     setHasStarted(true)
     setIsRunning(true)
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)

@@ -17,6 +17,8 @@ import { createUserTasksCollection } from "../services/db/user-tasks-collection"
 import { logWarn } from "../src/shared/utils/logger"
 import { SpoonCount, spoonsFields } from "../src/shared/utils/spoons"
 
+import { useDataSourceStore } from "./data-source-store"
+
 export interface DataCollections {
   tasks: Collection<MicroTask, string>
   parkingLot: Collection<ParkedThought, string>
@@ -43,25 +45,31 @@ function errorMessage(error: unknown): string {
  * then cleared locally.
  */
 export function useAppData(user: User | null, authReady: boolean) {
-  const [source, setSource] = useState<DataSource>(GUEST_SOURCE)
-  const [dataReady, setDataReady] = useState(false)
-  const [syncError, setSyncError] = useState<string | null>(null)
+  const { source, publish } = useDataSourceStore(GUEST_SOURCE)
   const userId = user?.uid ?? null
+  const sessionKey = !authReady ? null : (userId ?? "guest")
+  const [readyKey, setReadyKey] = useState<string | null>(null)
+  const [seenKey, setSeenKey] = useState(sessionKey)
+  const [syncError, setSyncError] = useState<string | null>(null)
+  if (sessionKey !== seenKey) {
+    setSeenKey(sessionKey)
+    setReadyKey(null)
+    setSyncError(null)
+  }
+  const dataReady = sessionKey !== null && readyKey === sessionKey
 
   useEffect(() => {
     if (!authReady) return undefined
     let cancelled = false
-    setDataReady(false)
-    setSyncError(null)
 
     if (!userId) {
       removeDeviceKeys(STORAGE_KEYS.userPrefix)
-      setSource(GUEST_SOURCE)
+      publish(GUEST_SOURCE)
       importLegacyGuestData()
         .then(() => Promise.all([ensureGuestSeeded(), guestParkingLotCollection.preload()]))
         .catch((error) => setSyncError(errorMessage(error)))
         .finally(() => {
-          if (!cancelled) setDataReady(true)
+          if (!cancelled) setReadyKey("guest")
         })
       return () => {
         cancelled = true
@@ -73,12 +81,12 @@ export function useAppData(user: User | null, authReady: boolean) {
     const tasks = createUserTasksCollection(userId, onError)
     const parkingLot = createUserParkingLotCollection(userId, onError)
     const outbox = startUserOutbox(userId, tasks, parkingLot)
-    setSource({ tasks, parkingLot, outbox })
+    publish({ tasks, parkingLot, outbox })
 
     Promise.all([tasks.preload(), parkingLot.preload(), outbox.waitForInit()])
       .catch(onError)
       .finally(() => {
-        if (!cancelled) setDataReady(true)
+        if (!cancelled) setReadyKey(userId)
       })
     let retryTimer: ReturnType<typeof setTimeout> | undefined
     const migrate = (attempt: number) => {
@@ -98,7 +106,7 @@ export function useAppData(user: User | null, authReady: boolean) {
       void tasks.cleanup()
       void parkingLot.cleanup()
     }
-  }, [authReady, userId])
+  }, [authReady, userId, publish])
 
   const write = (change: (collections: DataCollections) => void) => {
     if (!source.outbox) {

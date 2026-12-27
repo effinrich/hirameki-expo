@@ -23,27 +23,35 @@ function useFocusTimer(isOpen: boolean) {
   const [secondsRemaining, setSecondsRemaining] = useState(defaultSeconds)
   const [isRunning, setIsRunning] = useState(false)
   const [hasStarted, setHasStarted] = useState(false)
+  const [sessionOpen, setSessionOpen] = useState(isOpen)
+  const secondsRemainingRef = useRef(secondsRemaining)
 
   useEffect(() => {
+    secondsRemainingRef.current = secondsRemaining
+  }, [secondsRemaining])
+
+  if (isOpen !== sessionOpen) {
+    setSessionOpen(isOpen)
     setIsRunning(false)
     if (isOpen) {
       setSecondsRemaining(defaultSeconds)
       setHasStarted(false)
     }
-  }, [isOpen, defaultSeconds])
+  }
 
   useEffect(() => {
-    let interval: ReturnType<typeof setInterval> | undefined
-    if (isRunning && secondsRemaining > 0) {
-      interval = setInterval(() => {
-        setSecondsRemaining((prev) => prev - 1)
-      }, 1000)
-    } else if (secondsRemaining === 0 && isRunning) {
-      setIsRunning(false)
-      soundService.playCompletionChime()
-    }
+    if (!isRunning) return undefined
+    const interval = setInterval(() => {
+      const next = Math.max(0, secondsRemainingRef.current - 1)
+      secondsRemainingRef.current = next
+      setSecondsRemaining(next)
+      if (next === 0) {
+        setIsRunning(false)
+        soundService.playCompletionChime()
+      }
+    }, 1000)
     return () => clearInterval(interval)
-  }, [isRunning, secondsRemaining])
+  }, [isRunning])
 
   const start = () => {
     setHasStarted(true)
@@ -74,11 +82,10 @@ function useAmbientSound(isOpen: boolean) {
   const [ambientSound, setAmbientSound] = useState<AmbientSoundType>("none")
   const [volume, setVolume] = useState(0.4)
 
+  if (!isOpen && ambientSound !== "none") setAmbientSound("none")
+
   useEffect(() => {
-    if (!isOpen) {
-      ambientEngine.stop()
-      setAmbientSound("none")
-    }
+    if (!isOpen) ambientEngine.stop()
     return () => ambientEngine.stop()
   }, [isOpen])
 
