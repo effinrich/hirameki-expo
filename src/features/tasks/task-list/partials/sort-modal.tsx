@@ -11,8 +11,6 @@ import { useModalDialog } from "../../../../shared/hooks/use-modal-dialog"
 import { SORT_OPTIONS } from "../consts"
 import { SortOption } from "../types"
 
-import { useModalDialog } from "../../../../shared/hooks/use-modal-dialog"
-
 interface SortModalProps {
   sortBy: SortOption
   onSelectSort: (option: SortOption) => void

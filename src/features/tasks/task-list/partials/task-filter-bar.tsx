@@ -6,8 +6,6 @@ import { matchLiteral } from "../../../../shared/utils/unknown"
 import { FILTER_TABS } from "../consts"
 import { FilterTab, SortOptionConfig } from "../types"
 
-import { matchLiteral } from "../../../../shared/utils/unknown"
-
 interface TaskFilterBarProps {
   filterTab: FilterTab
   activeCount: number
