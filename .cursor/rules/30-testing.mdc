@@ -8,7 +8,7 @@ alwaysApply: true
 ## Tests and stories
 
 - When they exist, tests and stories sit beside the component in its folder: `focus/focus.test.tsx`, `focus/focus.stories.tsx`.
-- The repo has no test runner and no test script. Do not invent one or add test files unless asked. Firestore rules tests are the exception: `bun run test:firestore`.
+- Unit tests: `bun test --path-ignore-patterns firestore-tests`. Firestore rules: `bun run test:firestore` (needs Java). Auth UI stories: `bun run test:storybook` with `parameters.a11y.test = 'error'`. Do not add a second test runner or extra test files unless asked.
 
 ## Verify every change
 

@@ -3,15 +3,21 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
 const source = readFileSync(join(process.cwd(), "screens/unstick/unstick.tsx"), "utf8")
+const gate = readFileSync(
+  join(process.cwd(), "screens/unstick/partials/unstick-sign-in-gate.tsx"),
+  "utf8",
+)
 
 describe("Unstick Apple sign-in", () => {
   test("places the native Apple button above the Google sign-in action when available", () => {
-    expect(source).toContain("AppleSignInButton")
+    expect(source).toContain("UnstickSignInGate")
     expect(source).toContain("appleSignInAvailable")
-    expect(source).toContain("onPress={signInWithApple}")
-    expect(source.indexOf("AppleSignInButton")).toBeLessThan(source.indexOf("Sign in with Google"))
-    expect(source).toContain("Hira's AI needs an account")
-    expect(source).not.toContain("Google account")
+    expect(source).toContain("signInWithApple")
+    expect(gate).toContain("AppleSignInButton")
+    expect(gate).toContain("onPress={onSignInWithApple}")
+    expect(gate.indexOf("AppleSignInButton")).toBeLessThan(gate.indexOf("Sign in with Google"))
+    expect(gate).toContain("Hira's AI needs an account")
+    expect(gate).not.toContain("Google account")
   })
 })
 

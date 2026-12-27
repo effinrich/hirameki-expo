@@ -1,8 +1,8 @@
 import React from "react"
-import { User } from "firebase/auth"
 import { RotateCcw, Zap } from "lucide-react"
 
 import { SECONDARY_BUTTON } from "../../shared/consts/chrome"
+import type { AuthUserPreview } from "../../shared/types/auth-user"
 import { SHELL_WIDTH_CLASS } from "../consts"
 import { ActiveView } from "../types"
 
@@ -13,7 +13,7 @@ import { BrandMark } from "./brand-mark"
 interface AppHeaderProps {
   activeView: ActiveView
   onChangeView: (view: ActiveView) => void
-  currentUser: User | null
+  currentUser: AuthUserPreview | null
   authLoading: boolean
   onSignIn: () => void
   onSignOut: () => void

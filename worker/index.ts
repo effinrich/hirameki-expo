@@ -1,4 +1,5 @@
 import { POST as postBreakdown } from "../app/api/breakdown-task+api"
+import { POST as postFirebaseSession } from "../app/api/firebase-session+api"
 import { POST as postTranscribe } from "../app/api/transcribe-audio+api"
 import { POST as postUnstick } from "../app/api/unstick-me+api"
 import { POST as postUntangle } from "../app/api/untangle+api"
@@ -17,6 +18,7 @@ const handlers = {
   "/api/unstick-me": postUnstick,
   "/api/breakdown-task": postBreakdown,
   "/api/transcribe-audio": postTranscribe,
+  "/api/firebase-session": postFirebaseSession,
 }
 
 export default {

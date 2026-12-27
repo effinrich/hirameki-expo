@@ -1,20 +1,14 @@
 import { useEffect, useState } from "react"
-import { User } from "firebase/auth"
+import { useAuth as useClerkAuth, useClerk } from "@clerk/expo"
+import { useSSO } from "@clerk/expo/experimental"
+import { User, onAuthStateChanged } from "firebase/auth"
 
-import { friendlySignInError, signInWithGoogle, signOutUser } from "../services/auth"
+import { isSignInCanceled } from "../../services/sign-in-errors"
+import { friendlySignInError, signOutUser } from "../services/auth"
+import { exchangeClerkSession } from "../services/clerk-firebase"
 import { auth, testFirestoreConnection } from "../services/firebase"
-import { resolveWebOrigin } from "../services/web-origin"
-import { logError } from "../shared/utils/logger"
+import { logError, logWarn } from "../shared/utils/logger"
 
-async function handleSignOut() {
-  try {
-    await signOutUser()
-  } catch (err) {
-    logError("Sign out error:", err)
-  }
-}
-
-// Test Firestore connection on boot (required by Firebase integration skill)
 export function useFirestoreConnectionTest() {
   const [connected, setConnected] = useState(false)
 
@@ -30,32 +24,66 @@ export function useFirestoreConnectionTest() {
 }
 
 export function useAuth() {
+  const { isLoaded, isSignedIn, getToken } = useClerkAuth()
+  const clerk = useClerk()
+  const { startSSOFlow } = useSSO()
   const [currentUser, setCurrentUser] = useState<User | null>(null)
   const [authLoading, setAuthLoading] = useState(true)
   const [authError, setAuthError] = useState<string | null>(null)
 
-  // Firebase Auth listener
   useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((user) => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
       setCurrentUser(user)
       setAuthLoading(false)
     })
     return () => unsubscribe()
   }, [])
 
+  useEffect(() => {
+    if (!isLoaded || !isSignedIn || currentUser) return
+    let cancelled = false
+    const sync = async () => {
+      try {
+        const token = await getToken()
+        if (!token || cancelled) return
+        await exchangeClerkSession(token)
+      } catch (error) {
+        if (cancelled) return
+        logWarn("Couldn't exchange Clerk session:", error)
+        setAuthError(friendlySignInError(error))
+      }
+    }
+    void sync()
+    return () => {
+      cancelled = true
+    }
+  }, [isLoaded, isSignedIn, getToken, currentUser])
+
   const handleGoogleSignIn = async () => {
     setAuthError(null)
     try {
-      await signInWithGoogle()
+      await startSSOFlow({ strategy: "oauth_google" })
+      const token = await getToken()
+      if (token) await exchangeClerkSession(token)
     } catch (err) {
+      if (isSignInCanceled(err)) return
       logError("Google sign in error:", err)
-      setAuthError(friendlySignInError(err, resolveWebOrigin()))
+      setAuthError(friendlySignInError(err))
+    }
+  }
+
+  const handleSignOut = async () => {
+    try {
+      await clerk.signOut()
+      await signOutUser()
+    } catch (err) {
+      logError("Sign out error:", err)
     }
   }
 
   return {
     currentUser,
-    authLoading,
+    authLoading: authLoading || !isLoaded,
     authError,
     dismissAuthError: () => setAuthError(null),
     handleGoogleSignIn,

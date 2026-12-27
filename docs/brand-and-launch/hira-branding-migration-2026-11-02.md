@@ -42,7 +42,7 @@ Every hit gets one of three outcomes: rename it, keep it with a reason (bundle I
 
 > **Chosen ID root (Rich, Nov 2):** `app.gethira` (reverse-DNS of gethira.app). Since the app is unreleased, use iOS bundle ID `app.gethira`, Android `applicationId` and `namespace` `app.gethira`, and `app.gethira.*` packages. Exception: any ID already shipped to TestFlight external or Play keeps its old value. Lock this in once gethira.app is registered.
 
-- [ ] Before changing native IDs, register matching Google OAuth clients (iOS bundle ID; Android package name and signing certificate), update `iosClientId` and `androidClientId` in `firebase-applet-config.json`, and configure the new native callback scheme in `app.json`. `services/google-oauth.ts` derives the redirect URI from the bundle/package ID, so verify `app.gethira:/oauthredirect` and complete Google sign-in on both native platforms before merging the ID migration.
+- [ ] Before changing native IDs, register matching Google OAuth clients (iOS bundle ID; Android package name and signing certificate) in Clerk / Google Cloud, and set `EXPO_PUBLIC_CLERK_GOOGLE_*` (see `docs/clerk-auth.md`).
 - [ ] **Bundle ID:** use `app.gethira` (Nov 2: the app is unreleased). Exception: if an ID has already shipped to TestFlight external or the App Store, keep that old value — a new ID would create a new app and lose reviews, users, IAP and push tokens.
 
 ### Android

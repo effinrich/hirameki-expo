@@ -8,41 +8,40 @@ const firebaseSource = readFileSync(join(root, "services/firebase.ts"), "utf8")
 const appDataSource = readFileSync(join(root, "hooks/use-app-data.ts"), "utf8")
 
 describe("useAuthSession", () => {
-  test("uses platform OAuth IDs and Hira's native redirect helper", () => {
-    expect(source).toContain("Google.useIdTokenAuthRequest(")
-    expect(source).toContain("googleNativeRedirectUri()")
-    expect(source).toContain("googleSignInBlocker()")
-    expect(source).toContain("warnGoogleSignInSetup()")
-    expect(source).toContain("googleAndroidClientId")
-    expect(source).not.toContain("firebaseConfig.oAuthClientId")
+  test("uses Clerk native Google and Apple, then exchanges for a Firebase custom token", () => {
+    expect(source).toContain("useSignInWithGoogle")
+    expect(source).toContain("useSignInWithApple")
+    expect(source).toContain("exchangeClerkSession")
+    expect(source).toContain("startGoogleAuthenticationFlow")
+    expect(source).not.toContain("Google.useIdTokenAuthRequest(")
+    expect(source).not.toContain("signInWithPopup")
+    expect(source).not.toContain("googleSignInBlocker")
   })
 
-  test("Apple sign-in is iOS-only, hashes a nonce, and signs into Firebase", () => {
+  test("Apple sign-in is iOS-only and uses Clerk, not Firebase credentials", () => {
     expect(source).toContain('Platform.OS !== "ios"')
     expect(source).toContain("AppleAuthentication.isAvailableAsync()")
-    expect(source).toContain("requestAppleIdToken")
-    expect(source).toContain("signInWithAppleCredential")
+    expect(source).toContain("startAppleAuthenticationFlow")
     expect(source).toContain("appleSignInAvailable")
-    expect(source).not.toContain("signInWithPopup")
+    expect(source).not.toContain("signInWithAppleCredential")
+    expect(firebaseSource).toContain("signInWithCustomToken")
+    expect(firebaseSource).not.toContain("signInWithAppleCredential")
   })
 
-  test("canceled Apple sign-in is a silent no-op; other errors use user copy and logWarn in __DEV__", () => {
-    expect(source).toContain("isAppleSignInCanceled(error)")
+  test("canceled sign-in is a silent no-op; other errors use user copy and logWarn in __DEV__", () => {
+    expect(source).toContain("isSignInCanceled(error)")
     expect(source).toContain("APPLE_SIGN_IN_FAILED")
+    expect(source).toContain("GOOGLE_SIGN_IN_FAILED")
     expect(source).toContain("if (__DEV__) logWarn(")
-    expect(source).toContain('"Apple sign-in failed:"')
     expect(source).not.toContain("console.warn")
     expect(source).not.toContain("oxlint-disable")
   })
 })
 
-describe("guest migration after Apple sign-in", () => {
-  test("Apple uses the same Firebase credential sign-in as Google, which triggers guest copy-up", () => {
-    expect(firebaseSource).toContain("signInWithAppleCredential")
-    expect(firebaseSource).toContain("appleFirebaseCredential(idToken, rawNonce)")
-    expect(firebaseSource).toContain("signInWithCredential(auth, appleFirebaseCredential")
-    expect(firebaseSource).toContain("ensureUserProfile")
-    expect(appDataSource).toContain("moveGuestToAccount(userId")
+describe("guest data after sign-in", () => {
+  test("clears guest collections instead of copying them to the account", () => {
+    expect(appDataSource).toContain("clearGuestData()")
+    expect(appDataSource).not.toContain("moveGuestToAccount")
     expect(appDataSource).not.toContain("GoogleAuthProvider")
   })
 })

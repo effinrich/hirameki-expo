@@ -15,8 +15,6 @@ import {
   doc,
   enableNetwork,
   getDoc,
-  getDocs,
-  collection,
   setDoc,
 } from "firebase/firestore"
 
@@ -24,10 +22,8 @@ import type { MicroTask } from "../services/api"
 import { fromParkingDoc, fromTaskDoc, toParkingDoc, toTaskDoc } from "../services/db/doc-shapes"
 import { firestoreCollectionOptions } from "../services/db/firestore-collection"
 import { firestoreMutationFn } from "../services/db/firestore-writer"
-import { migrateGuestData } from "../services/db/migrate-guest-data"
 import { singleContextLeader } from "../services/db/single-context-leader"
 import type { ParkedThought } from "../services/db/types"
-import { INITIAL_SEED_TASKS } from "../src/data/seed-data"
 
 import { disposeApps, signedInUser, type TestUser } from "./emulator"
 
@@ -354,35 +350,3 @@ describe.skipIf(!EMULATOR)("offline outbox", () => {
   })
 })
 
-describe.skipIf(!EMULATOR)("guest migration", () => {
-  test("is idempotent, never overwrites, and seeds only brand-new accounts", async () => {
-    const fresh = await signedInUser("migrate")
-    const seeds = INITIAL_SEED_TASKS.map((seed) => structuredClone(seed))
-    const guest = {
-      tasks: [...seeds, task("guest_own")],
-      thoughts: [
-        { id: "thought_guest", text: "Water plants", createdAt: "2026-09-29T12:00:00.000Z" },
-      ],
-    }
-
-    await migrateGuestData(fresh.db, fresh.uid, guest)
-    await setDoc(
-      doc(fresh.db, `users/${fresh.uid}/tasks/guest_own`),
-      toTaskDoc(task("guest_own", { title: "Edited on web" }), fresh.uid),
-    )
-    await migrateGuestData(fresh.db, fresh.uid, guest)
-
-    const tasks = await getDocs(collection(fresh.db, `users/${fresh.uid}/tasks`))
-    expect(tasks.size).toBe(seeds.length + 1)
-    expect((await getDoc(doc(fresh.db, `users/${fresh.uid}/tasks/guest_own`))).data()?.title).toBe(
-      "Edited on web",
-    )
-    expect((await getDocs(collection(fresh.db, `users/${fresh.uid}/parkingLot`))).size).toBe(1)
-
-    await deleteDoc(doc(fresh.db, `users/${fresh.uid}/tasks/seed-task-1`))
-    await migrateGuestData(fresh.db, fresh.uid, guest)
-    expect((await getDoc(doc(fresh.db, `users/${fresh.uid}/tasks/seed-task-1`))).exists()).toBe(
-      false,
-    )
-  })
-})

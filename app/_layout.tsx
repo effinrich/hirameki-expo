@@ -6,6 +6,7 @@ import { LogBox } from "react-native"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 
 import { AppProvider } from "../components/app-provider/app-provider"
+import { HiraClerkProvider } from "../components/clerk-provider/clerk-provider"
 import { NativeStack } from "../components/native-stack/native-stack"
 import { ThemeRoot } from "../components/theme-root/theme-root"
 
@@ -23,9 +24,11 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <ThemeRoot>
           <StatusBar style="auto" />
-          <AppProvider>
-            <NativeStack />
-          </AppProvider>
+          <HiraClerkProvider>
+            <AppProvider>
+              <NativeStack />
+            </AppProvider>
+          </HiraClerkProvider>
         </ThemeRoot>
       </SafeAreaProvider>
     </QueryClientProvider>

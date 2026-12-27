@@ -16,8 +16,8 @@ This repo is **one Expo Router app** at the root (`package.json` `"main": "expo-
 
 - **Web**: React DOM in `src/`, mounted by `components/web-app.tsx` (`'use dom'`). Features live in `src/features/<feature>/<component>/`. App shell: `src/web-app/app.tsx` (kept out of `src/app/` so it does not collide with Expo Router's `app/`). New cross-feature code goes in `src/shared/{ui,hooks,types,consts,utils}`. Existing app-level web code stays in `src/services/`, `src/types/`, `src/data/`.
 - **Native**: screens in `screens/<screen>/<screen>.tsx`, re-exported by `app/*.tsx` when `Platform.OS !== "web"`. Shared native code lives in `components/`, `hooks/`, `services/`, `theme/`, `utils/`.
-- **API**: Expo Router routes in `app/api/*+api.ts` (`untangle`, `transcribe-audio`, `breakdown-task`, `unstick-me`). Shared Gemini client: `server/gemini.ts`. `GEMINI_API_KEY` stays server-side.
-- **Data**: Firebase Auth + Firestore, not Convex. Web: `src/services/{firebase,auth,tasks,parking-lot}.ts`. Native: `services/firebase.ts` and `services/db/` (TanStack DB, guest SQLite cache, offline outbox). Rules: `firestore.rules`.
+- **API**: Expo Router routes in `app/api/*+api.ts` (`untangle`, `transcribe-audio`, `breakdown-task`, `unstick-me`, `firebase-session`). Shared Gemini client: `server/gemini.ts`. `GEMINI_API_KEY` stays server-side. AI routes verify a Clerk session JWT. `POST /api/firebase-session` mints a Firebase custom token whose `uid` is the Clerk `sub`.
+- **Data**: Firebase Auth + Firestore, not Convex. Sign-in is Clerk (Google on all platforms, Apple on iOS). After Clerk has a session, the client exchanges it for a Firebase custom token so Firestore `request.auth.uid` is the Clerk `user_*` id. Web: `src/services/{firebase,auth,tasks,parking-lot}.ts`. Native: `services/firebase.ts` and `services/db/` (TanStack DB, guest SQLite cache, offline outbox). Guest dumps are discarded on sign-in. Rules: `firestore.rules`. See `docs/clerk-auth.md`.
 
 ### Firebase projects (deploy trap)
 
@@ -57,6 +57,7 @@ Web and native are parallel implementations of the same product, not copies. Kee
 - `bunx tsc --noEmit`: one app, root tsconfig. Do not point tsc at `mobile/`.
 - `bun run verify:gates`: lint, tsc, and feature layout. Writes `_workspace/gates.json`. Those three are pass only when that file says pass.
 - Firestore rules: `bun run test:firestore` (needs Java).
+- Storybook: `bun run storybook` / `bun run test:storybook` (Vitest + Playwright Chromium; `parameters.a11y.test = 'error'`).
 - Web UI changes: exercise the changed flow in the browser against the running Expo web server. Reuse it; do not start a second one.
 - Native iOS on this Linux VM: Expo Simulators (`npx --yes eas-cli@latest simulator:start`, REST `POST /v2/device-run-sessions`). Needs `EXPO_TOKEN`. Follow `docs/eas-simulator.md`. The old `eas simulator --platform ios` command is gone.
 - Do not commit or push unless asked.
@@ -93,6 +94,7 @@ Web and native are parallel implementations of the same product, not copies. Kee
 | 2026-12-17 | Vendored appllama-app-design-skill + Callstack RN best practices | native  | Agents were designing native UI without a HIG/performance skill in-repo                 |
 | 2026-12-18 | Vendored Vercel Labs vercel-react-native-skills                  | native  | Agents styling native UI had no in-repo NativeWind skill                                |
 | 2026-12-21 | Native iOS verify uses Expo Simulators `simulator:start` / REST  | native  | Linux agents have no Xcode; the old `eas simulator` command is gone                     |
+| 2026-12-27 | Clerk sign-in; Firestore uid is Clerk `user_*`; guest dumps discarded | auth | Firebase Auth Google/Apple and uid mapping are gone; see `docs/clerk-auth.md` |
 
 ## Learned Workspace Facts
 

@@ -1,0 +1,72 @@
+import { type JWTVerifyGetKey, createRemoteJWKSet, jwtVerify } from "jose"
+
+import { asRecord, optionalString } from "../src/shared/utils/unknown"
+
+import { clerkAuthorizedParties, clerkIssuer, clerkJwksUrl } from "./secrets"
+
+export class ClerkSigningKeyUnavailableError extends Error {
+  constructor(cause?: unknown) {
+    super("Clerk signing keys are temporarily unavailable", { cause })
+    this.name = "ClerkSigningKeyUnavailableError"
+  }
+}
+
+export class ClerkSessionInvalidError extends Error {
+  constructor(message = "Clerk session is invalid") {
+    super(message)
+    this.name = "ClerkSessionInvalidError"
+  }
+}
+
+function isSigningKeyAvailabilityError(error: unknown): boolean {
+  if (typeof error !== "object" || error === null || !("code" in error)) return false
+  return error.code === "ERR_JWKS_FETCH" || error.code === "ERR_JWKS_TIMEOUT"
+}
+
+let remoteJwks: JWTVerifyGetKey | null = null
+
+function defaultJwks(): JWTVerifyGetKey {
+  if (!remoteJwks) {
+    remoteJwks = createRemoteJWKSet(new URL(clerkJwksUrl()))
+  }
+  return remoteJwks
+}
+
+export interface VerifyClerkSessionOptions {
+  jwks?: JWTVerifyGetKey
+  issuer?: string
+  authorizedParties?: string[]
+  currentDate?: Date
+}
+
+export async function verifyClerkSessionToken(
+  token: string,
+  options: VerifyClerkSessionOptions = {},
+): Promise<string> {
+  const issuer = options.issuer ?? clerkIssuer()
+  let payload
+  try {
+    payload = (
+      await jwtVerify(token, options.jwks ?? defaultJwks(), {
+        issuer,
+        currentDate: options.currentDate,
+      })
+    ).payload
+  } catch (error) {
+    if (isSigningKeyAvailabilityError(error)) throw new ClerkSigningKeyUnavailableError(error)
+    throw new ClerkSessionInvalidError()
+  }
+
+  const uid = optionalString(payload.sub)
+  if (!uid) throw new ClerkSessionInvalidError("Clerk session is missing a subject")
+
+  const allowed = options.authorizedParties ?? clerkAuthorizedParties()
+  if (allowed.length > 0) {
+    const azp = optionalString(asRecord(payload).azp)
+    if (!azp || !allowed.includes(azp)) {
+      throw new ClerkSessionInvalidError("Clerk session authorized party is not allowed")
+    }
+  }
+
+  return uid
+}

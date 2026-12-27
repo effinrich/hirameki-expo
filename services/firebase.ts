@@ -3,21 +3,12 @@
 import { getReactNativePersistence } from "@firebase/auth"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { initializeApp } from "firebase/app"
-import {
-  Auth,
-  GoogleAuthProvider,
-  User,
-  initializeAuth,
-  signInWithCredential,
-  signOut,
-} from "firebase/auth"
+import { Auth, User, initializeAuth, signInWithCustomToken, signOut } from "firebase/auth"
 import { doc, getDoc, getFirestore, setDoc } from "firebase/firestore"
 import { Platform } from "react-native"
 
 import firebaseConfig from "../firebase-applet-config.json"
 import { logWarn } from "../src/shared/utils/logger"
-
-import { appleFirebaseCredential } from "./apple-oauth"
 
 const app = initializeApp(firebaseConfig)
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId)
@@ -46,19 +37,12 @@ async function ensureUserProfile(user: User): Promise<void> {
   })
 }
 
-export async function signInWithGoogleCredential(idToken: string): Promise<User> {
-  const credential = GoogleAuthProvider.credential(idToken)
-  const { user } = await signInWithCredential(auth, credential)
+export async function signInWithFirebaseCustomToken(customToken: string): Promise<User> {
+  const { user } = await signInWithCustomToken(auth, customToken)
   ensureUserProfile(user).catch((error) => logWarn("Couldn't create user profile:", error))
   return user
 }
 
-export async function signInWithAppleCredential(idToken: string, rawNonce: string): Promise<User> {
-  const { user } = await signInWithCredential(auth, appleFirebaseCredential(idToken, rawNonce))
-  ensureUserProfile(user).catch((error) => logWarn("Couldn't create user profile:", error))
-  return user
-}
-
-export async function signOutUser(): Promise<void> {
+export async function signOutFirebase(): Promise<void> {
   await signOut(auth)
 }

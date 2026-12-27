@@ -13,6 +13,10 @@ const composerSource = readFileSync(
   join(process.cwd(), "screens/main-screen/partials/main-composer.tsx"),
   "utf8",
 )
+const composerBannerSource = readFileSync(
+  join(process.cwd(), "screens/main-screen/partials/main-composer-sign-in-banner.tsx"),
+  "utf8",
+)
 const hooksSource = readFileSync(join(process.cwd(), "screens/main-screen/hooks.ts"), "utf8")
 const screenSource = readFileSync(join(process.cwd(), "components/screen/screen.tsx"), "utf8")
 const filterSource = readFileSync(
@@ -37,9 +41,10 @@ describe("MainScreen sign-in banner", () => {
     expect(accountSource).not.toContain("AppleSignInButton")
     expect(accountSource).toContain('accessibilityLabel="Sign in"')
     expect(accountSource).toContain("Keyboard.dismiss()")
-    expect(composerSource).toContain("AppleSignInButton")
-    expect(composerSource.indexOf("AppleSignInButton")).toBeLessThan(
-      composerSource.indexOf("Sign in with Google"),
+    expect(composerSource).toContain("MainComposerSignInBanner")
+    expect(composerBannerSource).toContain("AppleSignInButton")
+    expect(composerBannerSource.indexOf("AppleSignInButton")).toBeLessThan(
+      composerBannerSource.indexOf("Sign in with Google"),
     )
     expect(composerSource).toContain("disabled={!canSubmit || isRecording || isTranscribing}")
     expect(composerSource).not.toContain("emptyError")

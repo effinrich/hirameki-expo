@@ -5,7 +5,7 @@ import {
   RATE_LIMITED,
   SIGN_IN_TO_USE_AI,
 } from "./consts"
-import { FirebaseSigningKeyUnavailableError, verifyFirebaseIdToken } from "./firebase-id-token"
+import { ClerkSigningKeyUnavailableError, verifyClerkSessionToken } from "./clerk-session"
 import { type RateLimiter, createRateLimiter } from "./rate-limit"
 
 export type GuardedAiRequest = { ok: true; uid: string; bodyText: string }
@@ -88,12 +88,12 @@ export async function guardAiRequest(
     return { ok: false, response: jsonError(SIGN_IN_TO_USE_AI, 401) }
   }
 
-  const verify = deps.verifyToken ?? verifyFirebaseIdToken
+  const verify = deps.verifyToken ?? verifyClerkSessionToken
   let uid: string
   try {
     uid = await verify(token)
   } catch (error) {
-    if (error instanceof FirebaseSigningKeyUnavailableError) {
+    if (error instanceof ClerkSigningKeyUnavailableError) {
       return {
         ok: false,
         response: jsonError(
