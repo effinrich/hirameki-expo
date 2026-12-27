@@ -71,17 +71,20 @@ export const SignedInInitials: Story = {
   },
 }
 
+const onDismiss = fn()
+
 export const Error: Story = {
   render: (args) => (
     <div>
-      <AppAuthErrorBanner message="Couldn't sign in with Google." onDismiss={args.onSignOut} />
+      <AppAuthErrorBanner message="Couldn't sign in with Google." onDismiss={onDismiss} />
       <AppAuthStatus {...args} />
     </div>
   ),
-  play: async ({ canvasElement, args }) => {
+  play: async ({ canvasElement }) => {
+    onDismiss.mockClear()
     const canvas = within(canvasElement)
     await expect(canvas.getByRole("alert")).toHaveTextContent("Couldn't sign in with Google.")
     await userEvent.click(canvas.getByRole("button", { name: "Dismiss" }))
-    await expect(args.onSignOut).toHaveBeenCalled()
+    await expect(onDismiss).toHaveBeenCalled()
   },
 }

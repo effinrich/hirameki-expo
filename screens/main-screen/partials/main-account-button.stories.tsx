@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-native-web-vite"
+import { Alert } from "react-native"
 import { expect, fn, userEvent, within } from "storybook/test"
 
 import { MainAccountButton } from "./main-account-button"
@@ -45,8 +46,17 @@ export const UnsyncedChanges: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await expect(
-      canvas.getByRole("button", { name: "Account, signed in as Ada Lovelace" }),
-    ).toBeInTheDocument()
+    const alert = fn()
+    const original = Alert.alert
+    Alert.alert = alert as typeof Alert.alert
+    try {
+      await userEvent.click(
+        canvas.getByRole("button", { name: "Account, signed in as Ada Lovelace" }),
+      )
+      await expect(alert).toHaveBeenCalled()
+      expect(String(alert.mock.calls[0]?.[1] ?? "")).toMatch(/haven.t synced/i)
+    } finally {
+      Alert.alert = original
+    }
   },
 }

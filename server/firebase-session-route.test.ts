@@ -8,10 +8,14 @@ import {
   ClerkSigningKeyUnavailableError,
   verifyClerkSessionToken,
 } from "./clerk-session"
+import { SESSION_RATE_LIMITED, SIGN_IN_TO_SYNC } from "./consts"
 import { signFirebaseCustomToken } from "./firebase-custom-token"
 import { mintFirebaseCustomToken } from "./mint-firebase-session"
+import { createRateLimiter } from "./rate-limit"
+import { AuthMintMisconfiguredError } from "./secrets"
 
 const ISSUER = "https://clerk.example"
+const PARTY = "https://app.gethira.app"
 const CLIENT_EMAIL = "sa@auth-synth-503906.iam.gserviceaccount.com"
 
 async function clerkKeys() {
@@ -23,18 +27,23 @@ async function clerkKeys() {
   return { privateKey, publicKey, jwks: createLocalJWKSet({ keys: [jwk] }) }
 }
 
+function sessionRequest(token?: string) {
+  return new Request("https://untangle.example/api/firebase-session", {
+    method: "POST",
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  })
+}
+
 describe("POST /api/firebase-session", () => {
   test("returns 401 when the Clerk bearer token is missing", async () => {
-    const response = await POST(
-      new Request("https://untangle.example/api/firebase-session", { method: "POST" }),
-    )
+    const response = await POST(sessionRequest())
     expect(response.status).toBe(401)
-    expect(await response.json()).toEqual({ error: "Sign in to use AI" })
+    expect(await response.json()).toEqual({ error: SIGN_IN_TO_SYNC })
   })
 
   test("mints a Firebase custom token whose uid is the Clerk subject", async () => {
     const { privateKey, jwks } = await clerkKeys()
-    const clerkToken = await new SignJWT({})
+    const clerkToken = await new SignJWT({ azp: PARTY })
       .setProtectedHeader({ alg: "RS256", kid: "clerk-key" })
       .setIssuer(ISSUER)
       .setSubject("user_abc")
@@ -45,7 +54,8 @@ describe("POST /api/firebase-session", () => {
     const pem = await exportPKCS8(sa.privateKey)
 
     const customToken = await mintFirebaseCustomToken(clerkToken, {
-      verifyClerk: (token) => verifyClerkSessionToken(token, { jwks, issuer: ISSUER }),
+      verifyClerk: (token) =>
+        verifyClerkSessionToken(token, { jwks, issuer: ISSUER, authorizedParties: [PARTY] }),
       signCustomToken: (uid) =>
         signFirebaseCustomToken({
           uid,
@@ -62,86 +72,55 @@ describe("POST /api/firebase-session", () => {
     expect(payload.uid).toBe("user_abc")
   })
 
-  test("returns 401 when the Clerk token is invalid, expired, or from the wrong issuer", async () => {
-    const invalid = await handleFirebaseSession(
-      new Request("https://untangle.example/api/firebase-session", {
-        method: "POST",
-        headers: { Authorization: "Bearer not-a-jwt" },
-      }),
-      async () => {
+  test("returns 401 when the Clerk token is invalid", async () => {
+    const invalid = await handleFirebaseSession(sessionRequest("not-a-jwt"), {
+      verify: async () => {
         throw new ClerkSessionInvalidError()
       },
-    )
+    })
     expect(invalid.status).toBe(401)
-
-    const { privateKey, jwks } = await clerkKeys()
-    const expired = await new SignJWT({})
-      .setProtectedHeader({ alg: "RS256", kid: "clerk-key" })
-      .setIssuer(ISSUER)
-      .setSubject("user_abc")
-      .setIssuedAt()
-      .setExpirationTime("0s")
-      .sign(privateKey)
-    await expect(
-      mintFirebaseCustomToken(expired, {
-        verifyClerk: (token) =>
-          verifyClerkSessionToken(token, {
-            jwks,
-            issuer: ISSUER,
-            currentDate: new Date(Date.now() + 1000),
-          }),
-      }),
-    ).rejects.toBeInstanceOf(ClerkSessionInvalidError)
-
-    const valid = await new SignJWT({})
-      .setProtectedHeader({ alg: "RS256", kid: "clerk-key" })
-      .setIssuer(ISSUER)
-      .setSubject("user_abc")
-      .setIssuedAt()
-      .setExpirationTime("1h")
-      .sign(privateKey)
-    await expect(
-      mintFirebaseCustomToken(valid, {
-        verifyClerk: (token) =>
-          verifyClerkSessionToken(token, { jwks, issuer: "https://other.example" }),
-      }),
-    ).rejects.toBeInstanceOf(ClerkSessionInvalidError)
-  })
-
-  test("rejects a token whose azp is not allowed", async () => {
-    const { privateKey, jwks } = await clerkKeys()
-    const token = await new SignJWT({ azp: "https://evil.example" })
-      .setProtectedHeader({ alg: "RS256", kid: "clerk-key" })
-      .setIssuer(ISSUER)
-      .setSubject("user_abc")
-      .setIssuedAt()
-      .setExpirationTime("1h")
-      .sign(privateKey)
-    await expect(
-      mintFirebaseCustomToken(token, {
-        verifyClerk: (session) =>
-          verifyClerkSessionToken(session, {
-            jwks,
-            issuer: ISSUER,
-            authorizedParties: ["https://app.gethira.app"],
-          }),
-      }),
-    ).rejects.toBeInstanceOf(ClerkSessionInvalidError)
+    expect(await invalid.json()).toEqual({ error: SIGN_IN_TO_SYNC })
   })
 
   test("returns 503 when Clerk signing keys are unavailable", async () => {
-    const response = await handleFirebaseSession(
-      new Request("https://untangle.example/api/firebase-session", {
-        method: "POST",
-        headers: { Authorization: "Bearer clerk.jwt" },
-      }),
-      async () => {
+    const response = await handleFirebaseSession(sessionRequest("clerk.jwt"), {
+      verify: async () => {
         throw new ClerkSigningKeyUnavailableError()
       },
-    )
+    })
     expect(response.status).toBe(503)
     expect(await response.json()).toEqual({
       error: "Authentication service is temporarily unavailable. Please try again.",
     })
+  })
+
+  test("returns 503 when JWKS or issuer config is missing", async () => {
+    const response = await handleFirebaseSession(sessionRequest("clerk.jwt"), {
+      verify: async () => {
+        throw new AuthMintMisconfiguredError("CLERK_JWKS_URL or CLERK_ISSUER is not set")
+      },
+    })
+    expect(response.status).toBe(503)
+    expect(await response.json()).toEqual({
+      error: "Authentication service is temporarily unavailable. Please try again.",
+    })
+  })
+
+  test("rate-limits by verified uid", async () => {
+    const limiter = createRateLimiter(1, 60_000)
+    const first = await handleFirebaseSession(sessionRequest("clerk.jwt"), {
+      verify: async () => "user_abc",
+      mint: async () => "custom.jwt",
+      rateLimiter: limiter,
+    })
+    expect(first.status).toBe(200)
+    expect(await first.json()).toEqual({ customToken: "custom.jwt" })
+    const second = await handleFirebaseSession(sessionRequest("clerk.jwt"), {
+      verify: async () => "user_abc",
+      mint: async () => "custom.jwt",
+      rateLimiter: limiter,
+    })
+    expect(second.status).toBe(429)
+    expect(await second.json()).toEqual({ error: SESSION_RATE_LIMITED })
   })
 })

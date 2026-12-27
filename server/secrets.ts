@@ -13,33 +13,29 @@ function required(name: string): string {
   return value
 }
 
-export function clerkSecretKey(): string {
-  return required("CLERK_SECRET_KEY")
-}
-
-export function clerkIssuer(): string | undefined {
+export function clerkIssuer(): string {
   const issuer = process.env.CLERK_ISSUER?.trim()
   if (issuer) return issuer.replace(/\/$/, "")
   const jwks = process.env.CLERK_JWKS_URL?.trim()
-  if (!jwks) return undefined
+  if (!jwks) throw new AuthMintMisconfiguredError("CLERK_ISSUER or CLERK_JWKS_URL is not set")
   return jwks.replace(/\/\.well-known\/jwks\.json$/i, "").replace(/\/$/, "")
 }
 
 export function clerkJwksUrl(): string {
   const explicit = process.env.CLERK_JWKS_URL?.trim()
   if (explicit) return explicit
-  const issuer = clerkIssuer()
-  if (!issuer) throw new AuthMintMisconfiguredError("CLERK_JWKS_URL or CLERK_ISSUER is not set")
-  return `${issuer}/.well-known/jwks.json`
+  return `${clerkIssuer()}/.well-known/jwks.json`
 }
 
 export function clerkAuthorizedParties(): string[] {
-  const raw = process.env.CLERK_AUTHORIZED_PARTIES?.trim()
-  if (!raw) return []
-  return raw
+  const parts = required("CLERK_AUTHORIZED_PARTIES")
     .split(",")
     .map((part) => part.trim())
     .filter((part) => part.length > 0)
+  if (parts.length === 0) {
+    throw new AuthMintMisconfiguredError("CLERK_AUTHORIZED_PARTIES is not set")
+  }
+  return parts
 }
 
 export function firebaseSaClientEmail(): string {

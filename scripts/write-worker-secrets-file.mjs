@@ -2,7 +2,6 @@ import { writeFileSync } from "node:fs"
 
 const NAMES = [
   "GEMINI_API_KEY",
-  "CLERK_SECRET_KEY",
   "CLERK_JWKS_URL",
   "CLERK_ISSUER",
   "CLERK_AUTHORIZED_PARTIES",

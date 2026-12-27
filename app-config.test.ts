@@ -46,7 +46,7 @@ describe("native app config", () => {
     expect(android.package).toBe("app.gethira.android")
   })
 
-  test("registers the Google OAuth redirect scheme expo-auth-session sends", () => {
+  test("registers the URL schemes Clerk SSO and deep links use", () => {
     const schemes = asArray(expo.scheme)
     expect(schemes[0]).toBe("hira")
     expect(schemes).toContain("untangle")
@@ -66,6 +66,18 @@ describe("native app config", () => {
     const filter = asRecord(oauthFilter)
     expect(filter.action).toBe("VIEW")
     expect(asArray(filter.category)).toEqual(["BROWSABLE", "DEFAULT"])
+  })
+
+  test("locks Clerk Expo plugins and Google extra keys", () => {
+    expect(asArray(expo.plugins).some((entry) => pluginName(entry) === "@clerk/expo")).toBe(true)
+    expect(
+      asArray(expo.plugins).some((entry) => pluginName(entry) === "@clerk/expo-google-signin"),
+    ).toBe(true)
+    const overlay = readFileSync(join(root, "app.config.js"), "utf8")
+    expect(overlay).toContain("EXPO_PUBLIC_CLERK_GOOGLE_WEB_CLIENT_ID")
+    expect(overlay).toContain("EXPO_PUBLIC_CLERK_GOOGLE_IOS_CLIENT_ID")
+    expect(overlay).toContain("EXPO_PUBLIC_CLERK_GOOGLE_ANDROID_CLIENT_ID")
+    expect(overlay).toContain("EXPO_PUBLIC_CLERK_GOOGLE_IOS_URL_SCHEME")
   })
 
   test("eas.json defines development and preview profiles for EAS Build", () => {

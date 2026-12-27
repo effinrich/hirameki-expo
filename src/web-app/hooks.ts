@@ -1,13 +1,19 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useAuth as useClerkAuth, useClerk } from "@clerk/expo"
 import { useSSO } from "@clerk/expo/experimental"
 import { User, onAuthStateChanged } from "firebase/auth"
 
-import { isSignInCanceled } from "../../services/sign-in-errors"
 import { friendlySignInError, signOutUser } from "../services/auth"
 import { exchangeClerkSession } from "../services/clerk-firebase"
 import { auth, testFirestoreConnection } from "../services/firebase"
+
+import {
+  activateClerkSessionThenMint,
+  shouldMintFirebaseSession,
+  signOutClerkThenFirebase,
+} from "../shared/utils/clerk-firebase-session"
 import { logError, logWarn } from "../shared/utils/logger"
+import { isSignInCanceled } from "../shared/utils/sign-in-errors"
 
 export function useFirestoreConnectionTest() {
   const [connected, setConnected] = useState(false)
@@ -30,6 +36,7 @@ export function useAuth() {
   const [currentUser, setCurrentUser] = useState<User | null>(null)
   const [authLoading, setAuthLoading] = useState(true)
   const [authError, setAuthError] = useState<string | null>(null)
+  const signingOut = useRef(false)
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -40,15 +47,25 @@ export function useAuth() {
   }, [])
 
   useEffect(() => {
-    if (!isLoaded || !isSignedIn || currentUser) return
+    if (
+      !shouldMintFirebaseSession({
+        clerkLoaded: isLoaded,
+        clerkSignedIn: Boolean(isSignedIn),
+        hasFirebaseUser: Boolean(currentUser),
+        signingOut: signingOut.current,
+      })
+    ) {
+      return
+    }
     let cancelled = false
     const sync = async () => {
       try {
-        const token = await getToken()
-        if (!token || cancelled) return
+        if (signingOut.current) return
+        const token = await getToken({ skipCache: true })
+        if (!token || cancelled || signingOut.current) return
         await exchangeClerkSession(token)
       } catch (error) {
-        if (cancelled) return
+        if (cancelled || signingOut.current) return
         logWarn("Couldn't exchange Clerk session:", error)
         setAuthError(friendlySignInError(error))
       }
@@ -62,9 +79,13 @@ export function useAuth() {
   const handleGoogleSignIn = async () => {
     setAuthError(null)
     try {
-      await startSSOFlow({ strategy: "oauth_google" })
-      const token = await getToken()
-      if (token) await exchangeClerkSession(token)
+      const { createdSessionId } = await startSSOFlow({ strategy: "oauth_google" })
+      await activateClerkSessionThenMint({
+        createdSessionId,
+        setActive: clerk.setActive,
+        getToken,
+        exchange: exchangeClerkSession,
+      })
     } catch (err) {
       if (isSignInCanceled(err)) return
       logError("Google sign in error:", err)
@@ -74,8 +95,11 @@ export function useAuth() {
 
   const handleSignOut = async () => {
     try {
-      await clerk.signOut()
-      await signOutUser()
+      await signOutClerkThenFirebase({
+        signingOut,
+        clerkSignOut: () => clerk.signOut(),
+        firebaseSignOut: signOutUser,
+      })
     } catch (err) {
       logError("Sign out error:", err)
     }

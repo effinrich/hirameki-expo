@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useAuth, useClerk } from "@clerk/expo"
 import { useSignInWithApple } from "@clerk/expo/apple"
 import { useSignInWithGoogle } from "@clerk/expo/google"
@@ -8,13 +8,20 @@ import { Platform } from "react-native"
 
 import { exchangeClerkSession } from "../services/clerk-firebase"
 import { auth, signOutFirebase } from "../services/firebase"
+
+import {
+  activateClerkSessionThenMint,
+  isAppleSignInPlatform,
+  shouldMintFirebaseSession,
+  signOutClerkThenFirebase,
+} from "../src/shared/utils/clerk-firebase-session"
+import { logWarn } from "../src/shared/utils/logger"
 import {
   APPLE_SIGN_IN_FAILED,
   GOOGLE_SIGN_IN_FAILED,
   SIGN_IN_UNAVAILABLE,
   isSignInCanceled,
-} from "../services/sign-in-errors"
-import { logWarn } from "../src/shared/utils/logger"
+} from "../src/shared/utils/sign-in-errors"
 
 export function useAuthSession() {
   const { isLoaded, isSignedIn, getToken } = useAuth()
@@ -25,6 +32,7 @@ export function useAuthSession() {
   const [authReady, setAuthReady] = useState(false)
   const [signInError, setSignInError] = useState<string | null>(null)
   const [appleSignInAvailable, setAppleSignInAvailable] = useState(false)
+  const signingOut = useRef(false)
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (next) => {
@@ -35,22 +43,32 @@ export function useAuthSession() {
   }, [])
 
   useEffect(() => {
-    if (Platform.OS !== "ios") return
+    if (!isAppleSignInPlatform(Platform.OS)) return
     AppleAuthentication.isAvailableAsync()
       .then(setAppleSignInAvailable)
       .catch(() => setAppleSignInAvailable(false))
   }, [])
 
   useEffect(() => {
-    if (!isLoaded || !isSignedIn || user) return
+    if (
+      !shouldMintFirebaseSession({
+        clerkLoaded: isLoaded,
+        clerkSignedIn: Boolean(isSignedIn),
+        hasFirebaseUser: Boolean(user),
+        signingOut: signingOut.current,
+      })
+    ) {
+      return
+    }
     let cancelled = false
     const sync = async () => {
       try {
-        const token = await getToken()
-        if (!token || cancelled) return
+        if (signingOut.current) return
+        const token = await getToken({ skipCache: true })
+        if (!token || cancelled || signingOut.current) return
         await exchangeClerkSession(token)
       } catch (error) {
-        if (cancelled) return
+        if (cancelled || signingOut.current) return
         if (__DEV__) logWarn("Couldn't exchange Clerk session:", error)
         setSignInError(SIGN_IN_UNAVAILABLE)
       }
@@ -61,16 +79,13 @@ export function useAuthSession() {
     }
   }, [isLoaded, isSignedIn, getToken, user])
 
-  const activateClerkSession = async (createdSessionId: string | null, setActive?: unknown) => {
-    if (!createdSessionId) return false
-    if (typeof setActive === "function") {
-      await setActive({ session: createdSessionId })
-    }
-    const token = await getToken()
-    if (!token) throw new Error("Clerk session did not return a token")
-    await exchangeClerkSession(token)
-    return true
-  }
+  const activateClerkSession = async (createdSessionId: string | null, setActive?: unknown) =>
+    activateClerkSessionThenMint({
+      createdSessionId,
+      setActive,
+      getToken,
+      exchange: exchangeClerkSession,
+    })
 
   const signIn = () => {
     setSignInError(null)
@@ -84,7 +99,7 @@ export function useAuthSession() {
   }
 
   const signInWithApple = () => {
-    if (Platform.OS !== "ios") return
+    if (!isAppleSignInPlatform(Platform.OS)) return
     setSignInError(null)
     startAppleAuthenticationFlow()
       .then(({ createdSessionId, setActive }) => activateClerkSession(createdSessionId, setActive))
@@ -96,8 +111,11 @@ export function useAuthSession() {
   }
 
   const signOut = async () => {
-    await clerk.signOut()
-    await signOutFirebase()
+    await signOutClerkThenFirebase({
+      signingOut,
+      clerkSignOut: () => clerk.signOut(),
+      firebaseSignOut: signOutFirebase,
+    })
   }
 
   return {

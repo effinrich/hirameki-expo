@@ -2,7 +2,12 @@ import { type JWTVerifyGetKey, createRemoteJWKSet, jwtVerify } from "jose"
 
 import { asRecord, optionalString } from "../src/shared/utils/unknown"
 
-import { clerkAuthorizedParties, clerkIssuer, clerkJwksUrl } from "./secrets"
+import {
+  AuthMintMisconfiguredError,
+  clerkAuthorizedParties,
+  clerkIssuer,
+  clerkJwksUrl,
+} from "./secrets"
 
 export class ClerkSigningKeyUnavailableError extends Error {
   constructor(cause?: unknown) {
@@ -44,15 +49,23 @@ export async function verifyClerkSessionToken(
   options: VerifyClerkSessionOptions = {},
 ): Promise<string> {
   const issuer = options.issuer ?? clerkIssuer()
+  const allowed = options.authorizedParties ?? clerkAuthorizedParties()
+  if (allowed.length === 0) {
+    throw new AuthMintMisconfiguredError("CLERK_AUTHORIZED_PARTIES is not set")
+  }
+
   let payload
   try {
     payload = (
       await jwtVerify(token, options.jwks ?? defaultJwks(), {
         issuer,
+        algorithms: ["RS256"],
+        clockTolerance: 5,
         currentDate: options.currentDate,
       })
     ).payload
   } catch (error) {
+    if (error instanceof AuthMintMisconfiguredError) throw error
     if (isSigningKeyAvailabilityError(error)) throw new ClerkSigningKeyUnavailableError(error)
     throw new ClerkSessionInvalidError()
   }
@@ -60,12 +73,9 @@ export async function verifyClerkSessionToken(
   const uid = optionalString(payload.sub)
   if (!uid) throw new ClerkSessionInvalidError("Clerk session is missing a subject")
 
-  const allowed = options.authorizedParties ?? clerkAuthorizedParties()
-  if (allowed.length > 0) {
-    const azp = optionalString(asRecord(payload).azp)
-    if (!azp || !allowed.includes(azp)) {
-      throw new ClerkSessionInvalidError("Clerk session authorized party is not allowed")
-    }
+  const azp = optionalString(asRecord(payload).azp)
+  if (!azp || !allowed.includes(azp)) {
+    throw new ClerkSessionInvalidError("Clerk session authorized party is not allowed")
   }
 
   return uid

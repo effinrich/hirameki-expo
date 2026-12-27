@@ -1,4 +1,4 @@
-import { isRecord, optionalString } from "../src/shared/utils/unknown"
+import { isRecord, optionalString } from "./unknown"
 
 export const GOOGLE_SIGN_IN_FAILED =
   "Couldn't sign in with Google. You can keep using Hira as a guest."
@@ -6,7 +6,8 @@ export const GOOGLE_SIGN_IN_FAILED =
 export const APPLE_SIGN_IN_FAILED =
   "Couldn't sign in with Apple. You can keep using Hira as a guest."
 
-export const SIGN_IN_UNAVAILABLE = "Sign-in isn't available right now. You can keep using Hira as a guest."
+export const SIGN_IN_UNAVAILABLE =
+  "Sign-in isn't available right now. You can keep using Hira as a guest."
 
 export function isSignInCanceled(error: unknown): boolean {
   if (!isRecord(error)) return false

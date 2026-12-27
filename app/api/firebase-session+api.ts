@@ -1,5 +1,11 @@
-import { ClerkSigningKeyUnavailableError } from "../../server/clerk-session"
+import { getAiRateLimiter } from "../../server/ai-guard"
+import {
+  ClerkSigningKeyUnavailableError,
+  verifyClerkSessionToken,
+} from "../../server/clerk-session"
+import { SESSION_RATE_LIMITED, SIGN_IN_TO_SYNC } from "../../server/consts"
 import { mintFirebaseCustomToken } from "../../server/mint-firebase-session"
+import type { RateLimiter } from "../../server/rate-limit"
 import { AuthMintMisconfiguredError } from "../../server/secrets"
 
 function jsonError(error: string, status: number): Response {
@@ -13,17 +19,32 @@ function bearerToken(request: Request): string | null {
   return match?.[1] ?? null
 }
 
+export interface FirebaseSessionDeps {
+  mint?: (token: string) => Promise<string>
+  verify?: (token: string) => Promise<string>
+  rateLimiter?: RateLimiter
+}
+
 export async function handleFirebaseSession(
   request: Request,
-  mint: (token: string) => Promise<string> = mintFirebaseCustomToken,
+  deps: FirebaseSessionDeps = {},
 ): Promise<Response> {
   const token = bearerToken(request)
   if (!token) {
-    return jsonError("Sign in to use AI", 401)
+    return jsonError(SIGN_IN_TO_SYNC, 401)
   }
 
+  const verify = deps.verify ?? verifyClerkSessionToken
+  const limiter = deps.rateLimiter ?? getAiRateLimiter()
+
   try {
-    const customToken = await mint(token)
+    const uid = await verify(token)
+    if (!(await limiter.allow(uid))) {
+      return jsonError(SESSION_RATE_LIMITED, 429)
+    }
+    const customToken = deps.mint
+      ? await deps.mint(token)
+      : await mintFirebaseCustomToken(token, { verifyClerk: async () => uid })
     return Response.json({ customToken })
   } catch (error) {
     if (
@@ -32,7 +53,7 @@ export async function handleFirebaseSession(
     ) {
       return jsonError("Authentication service is temporarily unavailable. Please try again.", 503)
     }
-    return jsonError("Sign in to use AI", 401)
+    return jsonError(SIGN_IN_TO_SYNC, 401)
   }
 }
 

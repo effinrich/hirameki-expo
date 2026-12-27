@@ -1,4 +1,4 @@
-import { isSignInCanceled } from "../../services/sign-in-errors"
+import { isSignInCanceled } from "../shared/utils/sign-in-errors"
 
 export function friendlySignInError(err: unknown): string {
   if (isSignInCanceled(err)) return "Google sign-in was cancelled."

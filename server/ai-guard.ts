@@ -26,6 +26,10 @@ export function configureAiGuard(deps: AiGuardDeps = {}): void {
   configuredLimiter = deps.rateLimiter
 }
 
+export function getAiRateLimiter(): RateLimiter {
+  return configuredLimiter ?? defaultLimiter
+}
+
 function jsonError(error: string, status: number): Response {
   return Response.json({ error }, { status })
 }
