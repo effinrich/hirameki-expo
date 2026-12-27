@@ -37,6 +37,10 @@ const previewIos = asRecord(previewSimulator.ios)
 const workerApiBaseUrl = "https://untangle.effinrich-e13.workers.dev"
 
 describe("native app config", () => {
+  test("follows the system light/dark appearance", () => {
+    expect(expo.userInterfaceStyle).toBe("automatic")
+  })
+
   test("pins the iOS bundle identifier and Android package", () => {
     expect(ios.bundleIdentifier).toBe("app.gethira.ios")
     expect(android.package).toBe("app.gethira.android")

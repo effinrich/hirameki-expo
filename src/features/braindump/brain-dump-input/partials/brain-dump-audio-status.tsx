@@ -36,7 +36,7 @@ export const BrainDumpAudioStatus: React.FC<BrainDumpAudioStatusProps> = ({
       )}
 
       {isTranscribing && (
-        <div className="mt-2 p-2 bg-amber-500/10 border border-amber-500/30 rounded-lg flex items-center gap-2 text-xs text-amber-300">
+        <div className="mt-2 p-2 bg-emphasis-muted border border-emphasis-border rounded-lg flex items-center gap-2 text-xs text-emphasis-text">
           <Loader2 className="w-3.5 h-3.5 animate-spin" />
           <span>Transcribing audio with Gemini 3.5 Transcribe model...</span>
         </div>

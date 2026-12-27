@@ -2,7 +2,7 @@ import React from "react"
 import type { LucideIcon } from "lucide-react-native"
 import { ScrollView, Text, View } from "react-native"
 
-import colors from "../../../theme/colors"
+import { useThemeColors } from "../../../hooks/use-theme-colors"
 
 interface OnboardingPageProps {
   icon: LucideIcon
@@ -13,6 +13,8 @@ interface OnboardingPageProps {
 }
 
 export function OnboardingPage({ icon: Icon, title, body, width, active }: OnboardingPageProps) {
+  const colors = useThemeColors()
+
   return (
     <ScrollView
       style={{ width }}
@@ -22,9 +24,9 @@ export function OnboardingPage({ icon: Icon, title, body, width, active }: Onboa
     >
       <View
         accessible={false}
-        className="w-28 h-28 rounded-full bg-accent-muted border border-accent items-center justify-center self-center"
+        className="w-28 h-28 rounded-full bg-emphasis-muted border border-emphasis-border items-center justify-center self-center"
       >
-        <Icon size={52} color={colors["accent-text"]} />
+        <Icon size={52} color={colors["emphasis-text"]} />
       </View>
       <View className="gap-3">
         <Text

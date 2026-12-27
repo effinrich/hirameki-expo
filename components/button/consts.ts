@@ -1,4 +1,4 @@
-import colors from "../../theme/colors"
+import { PaletteToken } from "../../theme/palettes"
 
 import { ButtonSize, ButtonVariant } from "./types"
 
@@ -16,11 +16,11 @@ export const LABEL_CLASSES: Record<ButtonVariant, string> = {
   ghost: "text-text-secondary",
 }
 
-export const ICON_COLORS: Record<ButtonVariant, string> = {
-  primary: colors["on-accent"],
-  success: colors["on-success"],
-  secondary: colors["text-primary"],
-  ghost: colors["text-secondary"],
+export const ICON_COLOR_TOKENS: Record<ButtonVariant, PaletteToken> = {
+  primary: "on-accent",
+  success: "on-success",
+  secondary: "text-primary",
+  ghost: "text-secondary",
 }
 
 export const SIZE_CLASSES: Record<ButtonSize, string> = {

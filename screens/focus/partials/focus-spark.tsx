@@ -11,7 +11,7 @@ interface FocusSparkProps {
 export function FocusSpark({ title, firstPhysicalStep, compact }: FocusSparkProps) {
   return (
     <View
-      className={`rounded-2xl border border-accent/25 bg-raised gap-2 ${compact ? "p-4" : "p-5"}`}
+      className={`rounded-2xl border border-emphasis-border bg-emphasis-muted gap-2 ${compact ? "p-4" : "p-5"}`}
     >
       <Text
         className={`font-semibold text-text-secondary ${compact ? "text-footnote" : "text-subhead"}`}
@@ -21,7 +21,9 @@ export function FocusSpark({ title, firstPhysicalStep, compact }: FocusSparkProp
       </Text>
       {firstPhysicalStep ? (
         <View className="gap-1">
-          <Text className="text-footnote font-semibold text-accent-text">First physical step</Text>
+          <Text className="text-footnote font-semibold text-emphasis-text">
+            First physical step
+          </Text>
           <Text
             className={`font-bold text-text-primary ${compact ? "text-title2" : "text-title1"}`}
             maxFontSizeMultiplier={1.6}

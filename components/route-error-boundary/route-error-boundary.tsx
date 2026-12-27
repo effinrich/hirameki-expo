@@ -4,7 +4,7 @@ import { Text, View } from "react-native"
 import { Button } from "../button/button"
 import { Screen } from "../screen/screen"
 
-import colors from "../../theme/colors"
+import { useThemeColors } from "../../hooks/use-theme-colors"
 import { CircleAlert } from "../../theme/icons"
 
 interface RouteErrorBoundaryProps {
@@ -15,6 +15,8 @@ interface RouteErrorBoundaryProps {
 // Exported from each route file as `ErrorBoundary`; Expo Router calls it with the thrown
 // error and a retry that re-renders the route, so one broken screen never takes the app down.
 export function RouteErrorBoundary({ error, retry }: RouteErrorBoundaryProps) {
+  const colors = useThemeColors()
+
   return (
     <Screen>
       <View className="items-center gap-3 py-16">

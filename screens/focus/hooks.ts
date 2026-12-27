@@ -25,18 +25,23 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
   const notificationIdRef = useRef<string | null>(null)
   const secondsRemainingRef = useRef(parseFocusSeconds(minutes))
 
-  const [secondsRemaining, setSecondsRemaining] = useState(parseFocusSeconds(minutes))
+  const parsedSeconds = parseFocusSeconds(minutes)
+  const [secondsRemaining, setSecondsRemaining] = useState(parsedSeconds)
   const [isRunning, setIsRunning] = useState(false)
   const [hasStarted, setHasStarted] = useState(false)
   const [addedMinutes, setAddedMinutes] = useState(0)
+  const [sourceMinutes, setSourceMinutes] = useState(minutes)
+  if (!hasStarted && sourceMinutes !== minutes) {
+    setSourceMinutes(minutes)
+    setSecondsRemaining(parsedSeconds)
+  }
   useEffect(() => {
     secondsRemainingRef.current = secondsRemaining
   }, [secondsRemaining])
 
-  // The task loads after mount; keep the sprint length in sync until the session starts.
-  useEffect(() => {
-    if (!hasStarted) setSecondsRemaining(parseFocusSeconds(minutes))
-  }, [minutes, hasStarted])
+  if (isRunning && secondsRemaining === 0) {
+    setIsRunning(false)
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -103,19 +108,17 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
   }, [])
 
   useEffect(() => {
-    let interval: ReturnType<typeof setInterval> | null = null
-    if (isRunning && secondsRemaining > 0) {
-      interval = setInterval(() => {
-        setSecondsRemaining((prev) => prev - 1)
-      }, 1000)
-    } else if (secondsRemaining === 0 && isRunning) {
-      setIsRunning(false)
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-    }
-    return () => {
-      if (interval) clearInterval(interval)
-    }
+    if (!isRunning || secondsRemaining <= 0) return undefined
+    const interval = setInterval(() => {
+      setSecondsRemaining((prev) => (prev <= 1 ? 0 : prev - 1))
+    }, 1000)
+    return () => clearInterval(interval)
   }, [isRunning, secondsRemaining])
+
+  useEffect(() => {
+    if (!hasStarted || secondsRemaining !== 0) return
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+  }, [hasStarted, secondsRemaining])
 
   const start = () => {
     setHasStarted(true)

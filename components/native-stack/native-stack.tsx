@@ -4,9 +4,11 @@ import { View } from "react-native"
 
 import { CompleteUndoHost } from "../complete-undo-host/complete-undo-host"
 
-import colors from "../../theme/colors"
+import { useThemeColors } from "../../hooks/use-theme-colors"
 
 export function NativeStack() {
+  const colors = useThemeColors()
+
   return (
     <View className="flex-1">
       <Stack

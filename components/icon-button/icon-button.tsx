@@ -2,7 +2,7 @@ import React from "react"
 import type { LucideIcon } from "lucide-react-native"
 import { Pressable } from "react-native"
 
-import colors from "../../theme/colors"
+import { useThemeColors } from "../../hooks/use-theme-colors"
 
 interface IconButtonProps {
   icon: LucideIcon
@@ -19,10 +19,13 @@ export function IconButton({
   accessibilityLabel,
   accessibilityHint,
   onPress,
-  color = colors["text-primary"],
+  color,
   disabled = false,
   className = "",
 }: IconButtonProps) {
+  const colors = useThemeColors()
+  const glyphColor = color ?? colors["text-primary"]
+
   return (
     <Pressable
       onPress={onPress}
@@ -33,7 +36,7 @@ export function IconButton({
       accessibilityState={{ disabled }}
       className={`min-h-touch min-w-touch items-center justify-center bg-transparent border-0 active:opacity-70 ${className}`}
     >
-      <Icon size={22} color={disabled ? colors["text-tertiary"] : color} accessible={false} />
+      <Icon size={22} color={disabled ? colors["text-tertiary"] : glyphColor} accessible={false} />
     </Pressable>
   )
 }

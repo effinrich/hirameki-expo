@@ -47,16 +47,21 @@ export function useAppData(user: User | null, authReady: boolean) {
   const [dataReady, setDataReady] = useState(false)
   const [syncError, setSyncError] = useState<string | null>(null)
   const userId = user?.uid ?? null
+  const sessionKey = authReady ? (userId ?? "guest") : "pending"
+  const [activeKey, setActiveKey] = useState(sessionKey)
+  if (activeKey !== sessionKey) {
+    setActiveKey(sessionKey)
+    setDataReady(false)
+    setSyncError(null)
+    if (!userId) setSource(GUEST_SOURCE)
+  }
 
   useEffect(() => {
     if (!authReady) return undefined
     let cancelled = false
-    setDataReady(false)
-    setSyncError(null)
 
     if (!userId) {
       removeDeviceKeys(STORAGE_KEYS.userPrefix)
-      setSource(GUEST_SOURCE)
       importLegacyGuestData()
         .then(() => Promise.all([ensureGuestSeeded(), guestParkingLotCollection.preload()]))
         .catch((error) => setSyncError(errorMessage(error)))
@@ -73,7 +78,9 @@ export function useAppData(user: User | null, authReady: boolean) {
     const tasks = createUserTasksCollection(userId, onError)
     const parkingLot = createUserParkingLotCollection(userId, onError)
     const outbox = startUserOutbox(userId, tasks, parkingLot)
-    setSource({ tasks, parkingLot, outbox })
+    queueMicrotask(() => {
+      if (!cancelled) setSource({ tasks, parkingLot, outbox })
+    })
 
     Promise.all([tasks.preload(), parkingLot.preload(), outbox.waitForInit()])
       .catch(onError)

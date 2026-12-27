@@ -1,5 +1,6 @@
 import React from "react"
 
+import { CONTROL } from "../../../../shared/consts/chrome"
 import { SPOON_COUNTS, SpoonCount } from "../../../../shared/utils/spoons"
 
 interface BrainDumpSpoonsControlProps {
@@ -29,7 +30,7 @@ export const BrainDumpSpoonsControl: React.FC<BrainDumpSpoonsControlProps> = ({
           const next = Number(e.target.value)
           if (next === 1 || next === 2 || next === 3) onChange(next)
         }}
-        className="min-h-11 rounded-md border border-neutral-800 bg-neutral-950 px-3 text-base text-neutral-200 focus-visible:ring-2 focus-visible:ring-amber-400"
+        className={CONTROL}
       >
         {SPOON_COUNTS.map((count) => (
           <option key={count} value={count}>

@@ -29,4 +29,15 @@ describe("Unstick close control", () => {
     expect(source).toContain('accessibilityLabel="Close"')
     expect(source).not.toContain('label="Close"')
   })
+
+  test("routes Close through the 44pt header toolbar hit target", () => {
+    const toolbar = readFileSync(
+      join(process.cwd(), "components/header-toolbar-button/header-toolbar-button.tsx"),
+      "utf8",
+    )
+    expect(toolbar).toContain("minWidth: TOOLBAR_BUTTON_HIT_TARGET_PT")
+    expect(toolbar).toContain("minHeight: TOOLBAR_BUTTON_HIT_TARGET_PT")
+    expect(toolbar).not.toContain("hitSlop=")
+    expect(toolbar).not.toContain("TOOLBAR_BUTTON_HIT_SLOP")
+  })
 })

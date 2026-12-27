@@ -1,0 +1,1 @@
+export const TOOLBAR_BUTTON_HIT_TARGET_PT = 44

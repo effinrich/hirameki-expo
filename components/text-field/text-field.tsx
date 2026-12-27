@@ -2,7 +2,8 @@ import React, { forwardRef, useState } from "react"
 import { Text, TextInput, TextInputProps, View } from "react-native"
 
 import { useAccessibleAnnouncement } from "../../hooks/use-accessible-announcement"
-import colors from "../../theme/colors"
+import { useThemeColors } from "../../hooks/use-theme-colors"
+import { continuousCorner } from "../../theme/styles"
 
 interface TextFieldProps extends Omit<TextInputProps, "placeholderTextColor"> {
   label: string
@@ -15,11 +16,12 @@ export const TextField = forwardRef<React.ComponentRef<typeof TextInput>, TextFi
     { label, helper, error, multiline, onFocus, onBlur, className = "", ...inputProps },
     ref,
   ) {
+    const colors = useThemeColors()
     const [focused, setFocused] = useState(false)
     const borderClass = error
       ? "border border-danger"
       : focused
-        ? "border-accent border-2"
+        ? "border-focus-ring border-2"
         : "border-border-field border"
     useAccessibleAnnouncement(error ?? "")
 
@@ -35,8 +37,8 @@ export const TextField = forwardRef<React.ComponentRef<typeof TextInput>, TextFi
           accessibilityLabel={label}
           accessibilityHint={error ?? helper}
           placeholderTextColor={colors["text-tertiary"]}
-          selectionColor={colors.accent}
-          cursorColor={colors.accent}
+          selectionColor={colors["focus-ring"]}
+          cursorColor={colors["focus-ring"]}
           textAlignVertical={multiline ? "top" : "center"}
           onFocus={(event) => {
             setFocused(true)
@@ -46,6 +48,7 @@ export const TextField = forwardRef<React.ComponentRef<typeof TextInput>, TextFi
             setFocused(false)
             onBlur?.(event)
           }}
+          style={continuousCorner}
           className={`bg-field rounded-xl px-4 text-body text-text-primary ${
             multiline ? "min-h-[88px] max-h-[200px] py-3" : "min-h-control py-2"
           } ${borderClass} ${className}`}

@@ -20,30 +20,36 @@ interface FocusSessionOptions {
 // Cocoon until an explicit Start; `hasStarted` (not `isRunning`) keeps the cockpit open while paused.
 function useFocusTimer(isOpen: boolean) {
   const defaultSeconds = getTaskFocusSeconds()
+  const [sessionOpen, setSessionOpen] = useState(isOpen)
   const [secondsRemaining, setSecondsRemaining] = useState(defaultSeconds)
   const [isRunning, setIsRunning] = useState(false)
   const [hasStarted, setHasStarted] = useState(false)
 
-  useEffect(() => {
+  if (sessionOpen !== isOpen) {
+    setSessionOpen(isOpen)
     setIsRunning(false)
     if (isOpen) {
       setSecondsRemaining(defaultSeconds)
       setHasStarted(false)
     }
-  }, [isOpen, defaultSeconds])
+  }
+
+  if (isRunning && secondsRemaining === 0) {
+    setIsRunning(false)
+  }
 
   useEffect(() => {
-    let interval: ReturnType<typeof setInterval> | undefined
-    if (isRunning && secondsRemaining > 0) {
-      interval = setInterval(() => {
-        setSecondsRemaining((prev) => prev - 1)
-      }, 1000)
-    } else if (secondsRemaining === 0 && isRunning) {
-      setIsRunning(false)
-      soundService.playCompletionChime()
-    }
+    if (!isRunning || secondsRemaining <= 0) return undefined
+    const interval = setInterval(() => {
+      setSecondsRemaining((prev) => (prev <= 1 ? 0 : prev - 1))
+    }, 1000)
     return () => clearInterval(interval)
   }, [isRunning, secondsRemaining])
+
+  useEffect(() => {
+    if (secondsRemaining !== 0) return
+    soundService.playCompletionChime()
+  }, [secondsRemaining])
 
   const start = () => {
     setHasStarted(true)
@@ -74,11 +80,14 @@ function useAmbientSound(isOpen: boolean) {
   const [ambientSound, setAmbientSound] = useState<AmbientSoundType>("none")
   const [volume, setVolume] = useState(0.4)
 
+  const [sessionOpen, setSessionOpen] = useState(isOpen)
+  if (sessionOpen !== isOpen) {
+    setSessionOpen(isOpen)
+    if (!isOpen) setAmbientSound("none")
+  }
+
   useEffect(() => {
-    if (!isOpen) {
-      ambientEngine.stop()
-      setAmbientSound("none")
-    }
+    if (!isOpen) ambientEngine.stop()
     return () => ambientEngine.stop()
   }, [isOpen])
 

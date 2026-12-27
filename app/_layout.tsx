@@ -7,6 +7,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context"
 
 import { AppProvider } from "../components/app-provider/app-provider"
 import { NativeStack } from "../components/native-stack/native-stack"
+import { ThemeRoot } from "../components/theme-root/theme-root"
 
 import "../global.css"
 
@@ -20,10 +21,12 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <SafeAreaProvider>
-        <StatusBar style="light" />
-        <AppProvider>
-          <NativeStack />
-        </AppProvider>
+        <ThemeRoot>
+          <StatusBar style="auto" />
+          <AppProvider>
+            <NativeStack />
+          </AppProvider>
+        </ThemeRoot>
       </SafeAreaProvider>
     </QueryClientProvider>
   )

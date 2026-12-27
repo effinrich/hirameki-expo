@@ -13,7 +13,7 @@ import {
   UNDO_MS,
   UNDO_SCREEN_READER_MS,
 } from "./consts"
-import { ComposerBannerContent, Greeting, SortType, UntangleStatus } from "./types"
+import { ComposerBannerContent, Greeting, SortType, TaskListRow, UntangleStatus } from "./types"
 
 type QueryExpression = Parameters<typeof lower>[0]
 
@@ -124,6 +124,46 @@ export function undoDurationMs(screenReaderOn: boolean): number {
 
 export function deletedAnnouncement(task: MicroTask): string {
   return `Deleted ${task.title}. Undo is available at the bottom of the screen.`
+}
+
+// Stuck sits after the third open step, or after the open list when there are fewer than three.
+export function buildTaskListRows(
+  openTasks: MicroTask[],
+  doneTasks: MicroTask[],
+  showDone: boolean,
+  showStuck: boolean,
+  includeEmptyOpen: boolean,
+): TaskListRow[] {
+  const rows: TaskListRow[] = []
+
+  if (openTasks.length === 0) {
+    if (includeEmptyOpen) {
+      rows.push({ kind: "empty-open", id: "empty-open", doneCount: doneTasks.length })
+    }
+    if (showStuck) rows.push({ kind: "stuck", id: "stuck" })
+  } else {
+    openTasks.forEach((task, index) => {
+      rows.push({ kind: "task", id: task.id, task })
+      if (showStuck && index === 2) rows.push({ kind: "stuck", id: "stuck" })
+    })
+    if (showStuck && openTasks.length < 3) rows.push({ kind: "stuck", id: "stuck" })
+  }
+
+  if (doneTasks.length > 0) {
+    rows.push({
+      kind: "done-toggle",
+      id: "done-toggle",
+      count: doneTasks.length,
+      expanded: showDone,
+    })
+    if (showDone) {
+      for (const task of doneTasks) {
+        rows.push({ kind: "done-task", id: `done-${task.id}`, task })
+      }
+    }
+  }
+
+  return rows
 }
 
 // The typed step is its own first physical action. The id is a placeholder: addTasks assigns
