@@ -19,24 +19,30 @@ export function useParkingLot(currentUser: User | null) {
     readStoredList<ParkingLotItem>(PARKING_LOT_STORAGE_KEY, [], "parking lot"),
   )
   const [parkingLotError, setParkingLotError] = useState<string | null>(null)
+  const signedInUid = currentUser?.uid ?? null
+  const [sessionUid, setSessionUid] = useState(signedInUid)
+  if (signedInUid !== sessionUid) {
+    setSessionUid(signedInUid)
+    setParkingLot(
+      signedInUid ? [] : readStoredList<ParkingLotItem>(PARKING_LOT_STORAGE_KEY, [], "parking lot"),
+    )
+  }
 
-  // When user is authenticated, listen to the Firestore parking lot
   useEffect(() => {
     if (!currentUser) return undefined
 
+    localStorage.removeItem(PARKING_LOT_STORAGE_KEY)
     const unsubParking = subscribeToParkingLot(currentUser.uid, (remoteItems) => {
-      if (remoteItems.length > 0) {
-        setParkingLot(remoteItems)
-      }
+      setParkingLot(remoteItems)
     })
 
     return () => unsubParking()
   }, [currentUser])
 
-  // Sync parking lot to localStorage
   useEffect(() => {
+    if (currentUser) return
     writeStoredList(PARKING_LOT_STORAGE_KEY, parkingLot)
-  }, [parkingLot])
+  }, [parkingLot, currentUser])
 
   // A parked thought is local first, so a failed sync must not look like a
   // lost thought, and it must not surface as an unhandled rejection either.

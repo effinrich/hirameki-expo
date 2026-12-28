@@ -1,7 +1,7 @@
 import Constants from "expo-constants"
 import { Platform } from "react-native"
 
-import { auth } from "./firebase"
+import { clerkSessionToken } from "../src/shared/utils/clerk-session-token"
 
 export type ApiErrorKind = "offline" | "server" | "bad-response" | "sign-in" | "rate-limited"
 
@@ -52,29 +52,7 @@ function resolveApiBaseUrl(): string {
 
 const API_BASE_URL = resolveApiBaseUrl()
 
-export async function postJson(path: string, body: unknown): Promise<unknown> {
-  const user = auth.currentUser
-  if (!user) {
-    throw new ApiError("sign-in", SIGN_IN_TO_USE_AI, 401)
-  }
-
-  let response: Response
-  try {
-    const token = await user.getIdToken()
-    response = await fetch(`${API_BASE_URL}${path}`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(body),
-    })
-  } catch (error) {
-    if (error instanceof ApiError) throw error
-    throw new ApiError("offline", error instanceof Error ? error.message : String(error))
-  }
-
+async function readJsonResponse(path: string, response: Response): Promise<unknown> {
   const contentType = response.headers.get("content-type") ?? ""
   if (!response.ok) {
     if (response.status === 401) {
@@ -92,11 +70,50 @@ export async function postJson(path: string, body: unknown): Promise<unknown> {
       response.status,
     )
   }
-
   try {
-    const data: unknown = await response.json()
-    return data
+    return await response.json()
   } catch (error) {
     throw new ApiError("bad-response", error instanceof Error ? error.message : String(error))
   }
+}
+
+export async function postClerkBearer(path: string, clerkToken: string): Promise<unknown> {
+  let response: Response
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${clerkToken}`,
+      },
+    })
+  } catch (error) {
+    throw new ApiError("offline", error instanceof Error ? error.message : String(error))
+  }
+  return readJsonResponse(path, response)
+}
+
+export async function postJson(path: string, body: unknown): Promise<unknown> {
+  const token = await clerkSessionToken()
+  if (!token) {
+    throw new ApiError("sign-in", SIGN_IN_TO_USE_AI, 401)
+  }
+
+  let response: Response
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(body),
+    })
+  } catch (error) {
+    if (error instanceof ApiError) throw error
+    throw new ApiError("offline", error instanceof Error ? error.message : String(error))
+  }
+
+  return readJsonResponse(path, response)
 }

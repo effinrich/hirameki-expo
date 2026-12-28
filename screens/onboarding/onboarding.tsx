@@ -3,7 +3,6 @@ import { useRouter } from "expo-router"
 import { ScrollView, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { AppleSignInButton } from "../../components/apple-sign-in-button/apple-sign-in-button"
 import { Button } from "../../components/button/button"
 import { useAppState } from "../../hooks/app-context"
 import { ArrowRight } from "../../theme/icons"
@@ -12,6 +11,7 @@ import { PAGES } from "./consts"
 import { useOnboardingPager } from "./hooks"
 import { OnboardingDots } from "./partials/onboarding-dots"
 import { OnboardingPage } from "./partials/onboarding-page"
+import { OnboardingSignInActions } from "./partials/onboarding-sign-in-actions"
 
 export default function OnboardingScreen() {
   const router = useRouter()
@@ -66,26 +66,17 @@ export default function OnboardingScreen() {
       <View className="px-6 gap-3">
         <OnboardingDots count={PAGES.length} index={pager.index} />
         {pager.isLast ? (
-          <>
-            <Button label="Start as guest" size="lg" onPress={() => finish(false)} />
-            {appleSignInAvailable ? (
-              <AppleSignInButton
-                onPress={() => {
-                  completeOnboarding()
-                  signInWithApple()
-                  router.replace("/")
-                }}
-              />
-            ) : null}
-            <Button
-              label="Sign in with Google"
-              variant="secondary"
-              size="lg"
-              disabled={!canSignIn}
-              accessibilityHint="Syncs your steps across devices"
-              onPress={() => finish(true)}
-            />
-          </>
+          <OnboardingSignInActions
+            canSignIn={canSignIn}
+            appleSignInAvailable={appleSignInAvailable}
+            onGuest={() => finish(false)}
+            onGoogle={() => finish(true)}
+            onApple={() => {
+              completeOnboarding()
+              signInWithApple()
+              router.replace("/")
+            }}
+          />
         ) : (
           <Button label="Next" icon={ArrowRight} size="lg" onPress={pager.next} />
         )}

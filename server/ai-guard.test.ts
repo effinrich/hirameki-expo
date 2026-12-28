@@ -4,7 +4,7 @@ import { asRecord, optionalString } from "../src/shared/utils/unknown"
 
 import { guardAiRequest } from "./ai-guard"
 import { BODY_TOO_LARGE, RATE_LIMITED, SIGN_IN_TO_USE_AI } from "./consts"
-import { FirebaseSigningKeyUnavailableError } from "./firebase-id-token"
+import { ClerkSigningKeyUnavailableError } from "./clerk-session"
 import { createRateLimiter } from "./rate-limit"
 
 function request(init: { auth?: string; body?: string; contentLength?: string }): Request {
@@ -83,13 +83,13 @@ describe("guardAiRequest", () => {
     expect(cancelled).toBe(true)
   })
 
-  test("returns 503 when Firebase signing keys are unavailable", async () => {
+  test("returns 503 when Clerk signing keys are unavailable", async () => {
     const result = await guardAiRequest(
       request({ auth: ["Bearer", "unit-test"].join(" ") }),
       1024,
       {
         verifyToken: async () => {
-          throw new FirebaseSigningKeyUnavailableError()
+          throw new ClerkSigningKeyUnavailableError()
         },
       },
     )

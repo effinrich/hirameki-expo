@@ -1,6 +1,7 @@
 "use dom"
 
 import { StrictMode, useSyncExternalStore } from "react"
+import { ClerkProvider } from "@clerk/expo"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import type { DOMProps } from "expo/dom"
 
@@ -17,19 +18,18 @@ interface WebAppProps {
 const subscribeToNothing = () => () => {}
 
 export default function WebApp(_props: WebAppProps) {
-  // src/ reads localStorage during render, so it must skip the server render pass.
-  const mounted = useSyncExternalStore(
-    subscribeToNothing,
-    () => true,
-    () => false,
-  )
+  const mounted = useSyncExternalStore(subscribe, clientMounted, serverMounted)
   if (!mounted) return null
+
+  const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY ?? ""
 
   return (
     <StrictMode>
-      <QueryClientProvider client={queryClient}>
-        <App />
-      </QueryClientProvider>
+      <ClerkProvider publishableKey={publishableKey}>
+        <QueryClientProvider client={queryClient}>
+          <App />
+        </QueryClientProvider>
+      </ClerkProvider>
     </StrictMode>
   )
 }

@@ -51,10 +51,12 @@ export function createDurableObjectRateLimiter(
   namespace: RateLimitNamespace,
   maxHits: number,
   windowMs: number,
+  options: { keyPrefix?: string } = {},
 ): RateLimiter {
+  const prefix = options.keyPrefix ?? ""
   return {
     async allow(uid: string, now = Date.now()) {
-      const stub = namespace.get(namespace.idFromName(uid))
+      const stub = namespace.get(namespace.idFromName(`${prefix}${uid}`))
       const response = await stub.fetch(
         new Request("https://rate-limit/allow", {
           method: "POST",

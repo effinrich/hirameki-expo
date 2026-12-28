@@ -2,7 +2,6 @@ import React from "react"
 import { useRouter } from "expo-router"
 import { Text, View } from "react-native"
 
-import { AppleSignInButton } from "../../components/apple-sign-in-button/apple-sign-in-button"
 import { Button } from "../../components/button/button"
 import { HeaderToolbarButton } from "../../components/header-toolbar-button/header-toolbar-button"
 import { OptionRow } from "../../components/option-row/option-row"
@@ -10,13 +9,13 @@ import { Screen } from "../../components/screen/screen"
 import { StatusBanner } from "../../components/status-banner/status-banner"
 import { useAppState } from "../../hooks/app-context"
 import { useOpenTasks } from "../../hooks/use-live-data"
-import { SIGN_IN_TO_USE_AI } from "../../services/api-client"
 import { Play, RotateCcw, Sparkles, X } from "../../theme/icons"
 import { focusHref } from "../../utils/focus-href"
 
 import { MOODS, SPARK_MINUTES } from "./consts"
 import { useUnstick } from "./hooks"
 import { UnstickResultCard } from "./partials/unstick-result-card"
+import { UnstickSignInGate } from "./partials/unstick-sign-in-gate"
 
 export default function UnstickScreen() {
   const router = useRouter()
@@ -116,16 +115,12 @@ export default function UnstickScreen() {
             </View>
 
             {!unstick.canUseAi ? (
-              <>
-                {appleSignInAvailable ? <AppleSignInButton onPress={signInWithApple} /> : null}
-                <StatusBanner
-                  tone="info"
-                  title={SIGN_IN_TO_USE_AI}
-                  message="Hira's AI needs an account to pick a step for you."
-                  actionLabel={canSignIn ? "Sign in with Google" : undefined}
-                  onAction={signIn}
-                />
-              </>
+              <UnstickSignInGate
+                canSignIn={canSignIn}
+                appleSignInAvailable={appleSignInAvailable}
+                onSignIn={signIn}
+                onSignInWithApple={signInWithApple}
+              />
             ) : null}
 
             {unstick.error ? (

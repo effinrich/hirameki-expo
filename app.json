@@ -66,6 +66,9 @@
     },
     "plugins": [
       "expo-apple-authentication",
+      "expo-secure-store",
+      "@clerk/expo",
+      "@clerk/expo-google-signin",
       "expo-speech-recognition",
       [
         "expo-router",

@@ -17,12 +17,11 @@ function asSchemeList(value) {
   return []
 }
 
-const googleScheme = googleReversedIosScheme(process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID)
-// Primary: hira:// — keep untangle:// as a working alias (branding migration §3).
+const googleIosClientId = process.env.EXPO_PUBLIC_CLERK_GOOGLE_IOS_CLIENT_ID
+const googleScheme =
+  process.env.EXPO_PUBLIC_CLERK_GOOGLE_IOS_URL_SCHEME || googleReversedIosScheme(googleIosClientId)
 const baseScheme = appJson.expo.scheme
 const legacyAlias = "untangle"
-// Android OAuth redirect is `${android.package}:/oauthredirect` (hooks/google-oauth.ts).
-// Must stay registered as a scheme; use the same fallback the redirect helper uses.
 const DEFAULT_ANDROID_PACKAGE = "app.gethira.android"
 const androidPackage = appJson.expo?.android?.package || DEFAULT_ANDROID_PACKAGE
 
@@ -40,5 +39,13 @@ module.exports = {
   expo: {
     ...appJson.expo,
     scheme: uniqueSchemes.length === 1 ? uniqueSchemes[0] : uniqueSchemes,
+    extra: {
+      ...appJson.expo.extra,
+      EXPO_PUBLIC_CLERK_GOOGLE_WEB_CLIENT_ID: process.env.EXPO_PUBLIC_CLERK_GOOGLE_WEB_CLIENT_ID,
+      EXPO_PUBLIC_CLERK_GOOGLE_IOS_CLIENT_ID: googleIosClientId,
+      EXPO_PUBLIC_CLERK_GOOGLE_ANDROID_CLIENT_ID:
+        process.env.EXPO_PUBLIC_CLERK_GOOGLE_ANDROID_CLIENT_ID,
+      EXPO_PUBLIC_CLERK_GOOGLE_IOS_URL_SCHEME: googleScheme,
+    },
   },
 }
