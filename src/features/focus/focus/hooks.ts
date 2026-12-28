@@ -20,12 +20,17 @@ interface FocusSessionOptions {
 // Cocoon until an explicit Start; `hasStarted` (not `isRunning`) keeps the cockpit open while paused.
 function useFocusTimer(isOpen: boolean) {
   const defaultSeconds = getTaskFocusSeconds()
-  const [sessionOpen, setSessionOpen] = useState(isOpen)
   const [secondsRemaining, setSecondsRemaining] = useState(defaultSeconds)
   const [isRunning, setIsRunning] = useState(false)
   const [hasStarted, setHasStarted] = useState(false)
+  const [sessionOpen, setSessionOpen] = useState(isOpen)
+  const secondsRemainingRef = useRef(secondsRemaining)
 
-  if (sessionOpen !== isOpen) {
+  useEffect(() => {
+    secondsRemainingRef.current = secondsRemaining
+  }, [secondsRemaining])
+
+  if (isOpen !== sessionOpen) {
     setSessionOpen(isOpen)
     setIsRunning(false)
     if (isOpen) {
@@ -34,22 +39,19 @@ function useFocusTimer(isOpen: boolean) {
     }
   }
 
-  if (isRunning && secondsRemaining === 0) {
-    setIsRunning(false)
-  }
-
   useEffect(() => {
-    if (!isRunning || secondsRemaining <= 0) return undefined
+    if (!isRunning) return undefined
     const interval = setInterval(() => {
-      setSecondsRemaining((prev) => (prev <= 1 ? 0 : prev - 1))
+      const next = Math.max(0, secondsRemainingRef.current - 1)
+      secondsRemainingRef.current = next
+      setSecondsRemaining(next)
+      if (next === 0) {
+        setIsRunning(false)
+        soundService.playCompletionChime()
+      }
     }, 1000)
     return () => clearInterval(interval)
-  }, [isRunning, secondsRemaining])
-
-  useEffect(() => {
-    if (secondsRemaining !== 0) return
-    soundService.playCompletionChime()
-  }, [secondsRemaining])
+  }, [isRunning])
 
   const start = () => {
     setHasStarted(true)
@@ -80,11 +82,7 @@ function useAmbientSound(isOpen: boolean) {
   const [ambientSound, setAmbientSound] = useState<AmbientSoundType>("none")
   const [volume, setVolume] = useState(0.4)
 
-  const [sessionOpen, setSessionOpen] = useState(isOpen)
-  if (sessionOpen !== isOpen) {
-    setSessionOpen(isOpen)
-    if (!isOpen) setAmbientSound("none")
-  }
+  if (!isOpen && ambientSound !== "none") setAmbientSound("none")
 
   useEffect(() => {
     if (!isOpen) ambientEngine.stop()

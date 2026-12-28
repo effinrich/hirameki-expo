@@ -1,5 +1,5 @@
-import { Plus, Search, SlidersHorizontal } from "lucide-react"
 import React from "react"
+import { Plus, Search, SlidersHorizontal } from "lucide-react"
 
 import { CONTROL } from "../../../../shared/consts/chrome"
 import { matchLiteral } from "../../../../shared/utils/unknown"

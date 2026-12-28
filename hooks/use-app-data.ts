@@ -17,6 +17,8 @@ import { createUserTasksCollection } from "../services/db/user-tasks-collection"
 import { logWarn } from "../src/shared/utils/logger"
 import { SpoonCount, spoonsFields } from "../src/shared/utils/spoons"
 
+import { useDataSourceStore } from "./data-source-store"
+
 export interface DataCollections {
   tasks: Collection<MicroTask, string>
   parkingLot: Collection<ParkedThought, string>
@@ -39,18 +41,18 @@ function errorMessage(error: unknown): string {
  * and write through a persisted outbox. Guest dumps are discarded on sign-in.
  */
 export function useAppData(user: User | null, authReady: boolean) {
-  const [source, setSource] = useState<DataSource>(GUEST_SOURCE)
-  const [dataReady, setDataReady] = useState(false)
-  const [syncError, setSyncError] = useState<string | null>(null)
+  const { source, publish } = useDataSourceStore(GUEST_SOURCE)
   const userId = user?.uid ?? null
-  const sessionKey = authReady ? (userId ?? "guest") : "pending"
-  const [activeKey, setActiveKey] = useState(sessionKey)
-  if (activeKey !== sessionKey) {
-    setActiveKey(sessionKey)
-    setDataReady(false)
+  const sessionKey = !authReady ? null : (userId ?? "guest")
+  const [readyKey, setReadyKey] = useState<string | null>(null)
+  const [seenKey, setSeenKey] = useState(sessionKey)
+  const [syncError, setSyncError] = useState<string | null>(null)
+  if (sessionKey !== seenKey) {
+    setSeenKey(sessionKey)
+    setReadyKey(null)
     setSyncError(null)
-    if (!userId) setSource(GUEST_SOURCE)
   }
+  const dataReady = sessionKey !== null && readyKey === sessionKey
 
   useEffect(() => {
     if (!authReady) return undefined
@@ -58,11 +60,12 @@ export function useAppData(user: User | null, authReady: boolean) {
 
     if (!userId) {
       removeDeviceKeys(STORAGE_KEYS.userPrefix)
+      publish(GUEST_SOURCE)
       importLegacyGuestData()
         .then(() => Promise.all([ensureGuestSeeded(), guestParkingLotCollection.preload()]))
         .catch((error) => setSyncError(errorMessage(error)))
         .finally(() => {
-          if (!cancelled) setDataReady(true)
+          if (!cancelled) setReadyKey("guest")
         })
       return () => {
         cancelled = true
@@ -74,9 +77,7 @@ export function useAppData(user: User | null, authReady: boolean) {
     const tasks = createUserTasksCollection(userId, onError)
     const parkingLot = createUserParkingLotCollection(userId, onError)
     const outbox = startUserOutbox(userId, tasks, parkingLot)
-    queueMicrotask(() => {
-      if (!cancelled) setSource({ tasks, parkingLot, outbox })
-    })
+    publish({ tasks, parkingLot, outbox })
 
     Promise.all([
       tasks.preload(),
@@ -86,7 +87,7 @@ export function useAppData(user: User | null, authReady: boolean) {
     ])
       .catch(onError)
       .finally(() => {
-        if (!cancelled) setDataReady(true)
+        if (!cancelled) setReadyKey(userId)
       })
 
     return () => {
@@ -95,7 +96,7 @@ export function useAppData(user: User | null, authReady: boolean) {
       void tasks.cleanup()
       void parkingLot.cleanup()
     }
-  }, [authReady, userId])
+  }, [authReady, userId, publish])
 
   const write = (change: (collections: DataCollections) => void) => {
     if (!source.outbox) {

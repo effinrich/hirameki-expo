@@ -161,17 +161,16 @@ export function useDeleteWithUndo(
 ) {
   const { completePending, dismissComplete } = useAppState()
   const [deleted, setDeleted] = useState<MicroTask | null>(null)
+  const [seenComplete, setSeenComplete] = useState(completePending)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const generation = useRef(0)
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
-  const [pendingComplete, setPendingComplete] = useState(completePending)
-  if (pendingComplete !== completePending) {
-    setPendingComplete(completePending)
-    if (completePending && !exclusiveUndo("complete").keepDelete) {
-      setDeleted(null)
-    }
+  // CompleteUndoHost sits above the stack; latest action owns the visible Undo.
+  if (completePending !== seenComplete) {
+    setSeenComplete(completePending)
+    if (completePending && !exclusiveUndo("complete").keepDelete) setDeleted(null)
   }
 
   useEffect(() => {

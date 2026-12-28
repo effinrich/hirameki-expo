@@ -17,7 +17,7 @@
     {
       "command": "node .agents/skills/feature-based-architecture/scripts/validate.mjs",
       "exitCode": 0,
-      "tail": "OK feature-based architecture: src/features/braindump, src/features/focus, src/features/stats, src/features/tasks, src/features/unstick"
+      "tail": "OK feature-based architecture: src\\features\\braindump, src\\features\\focus, src\\features\\stats, src\\features\\tasks, src\\features\\unstick"
     }
   ]
 }

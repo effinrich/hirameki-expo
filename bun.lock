@@ -66,6 +66,7 @@
         "@types/canvas-confetti": "^1.9.0",
         "@types/node": "^22.14.0",
         "@types/react": "~19.3.0",
+        "eslint-plugin-better-exhaustive-deps": "github:apperside/eslint-plugin-better-exhaustive-deps",
         "@vitest/browser-playwright": "^5.1.2",
         "oxfmt": "^0.70.0",
         "oxlint": "^1.85.0",
@@ -1330,6 +1331,8 @@
     "escape-html": ["escape-html@1.0.3", "", {}, "sha512-NiSupZ4OeuGwr68lGIeym/ksIZMJodUGOSCZ/FSnTxcrekbvqrgdUxlJOMpijaKZVjAJrWrGs/6Jy8OMuyj9ow=="],
 
     "escape-string-regexp": ["escape-string-regexp@4.0.0", "", {}, "sha512-TtpcNJ3XAzx3Gq8sWRzJaVajRs0uVxA2YAkdb1jm2YkPz4G6egUFAyA3n5vtEIZefPk5Wa4UXbKuS5fKkJWdgA=="],
+
+    "eslint-plugin-better-exhaustive-deps": ["eslint-plugin-better-exhaustive-deps@github:apperside/eslint-plugin-better-exhaustive-deps#57ef258", {}, "apperside-eslint-plugin-better-exhaustive-deps-57ef258", "sha512-WXYeBdFt2swaXDRQUN1yzG88YT945z8+AJty209gcHPnpBXQ2RBZ9lyvMJiKwEIcGBNtKXiCB75n5XgoMCvkJA=="],
 
     "esprima": ["esprima@4.0.1", "", { "bin": { "esparse": "./bin/esparse.js", "esvalidate": "./bin/esvalidate.js" } }, "sha512-eGuFFw7Upda+g4p+QHvnW0RyTX/SVeJBDM/gCtMARO0cLuT2HcEKnTPvhjV6aGeqrCB/sbNop0Kszm0jsaWU4A=="],
 

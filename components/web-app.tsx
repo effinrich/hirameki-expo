@@ -10,13 +10,12 @@ import App from "../src/web-app/app"
 import "../src/index.css"
 
 const queryClient = new QueryClient()
-const subscribe = () => () => {}
-const clientMounted = () => true
-const serverMounted = () => false
 
 interface WebAppProps {
   dom?: DOMProps
 }
+
+const subscribeToNothing = () => () => {}
 
 export default function WebApp(_props: WebAppProps) {
   const mounted = useSyncExternalStore(subscribe, clientMounted, serverMounted)

@@ -29,6 +29,7 @@
     "react/jsx-key": "error",
     "react/no-array-index-key": "off",
     "react/react-in-jsx-scope": "off",
+    "react/set-state-in-effect": "error",
     "import/default": "off",
     "import/no-named-as-default-member": "off",
     "import/no-named-as-default": "off",

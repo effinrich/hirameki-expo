@@ -39,10 +39,6 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
     secondsRemainingRef.current = secondsRemaining
   }, [secondsRemaining])
 
-  if (isRunning && secondsRemaining === 0) {
-    setIsRunning(false)
-  }
-
   useEffect(() => {
     let cancelled = false
 
@@ -108,19 +104,21 @@ export function useFocusTimer(title: string | undefined, minutes: string | undef
   }, [])
 
   useEffect(() => {
-    if (!isRunning || secondsRemaining <= 0) return undefined
+    if (!isRunning) return undefined
     const interval = setInterval(() => {
-      setSecondsRemaining((prev) => (prev <= 1 ? 0 : prev - 1))
+      const next = Math.max(0, secondsRemainingRef.current - 1)
+      secondsRemainingRef.current = next
+      setSecondsRemaining(next)
+      if (next === 0) {
+        setIsRunning(false)
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+      }
     }, 1000)
     return () => clearInterval(interval)
-  }, [isRunning, secondsRemaining])
-
-  useEffect(() => {
-    if (!hasStarted || secondsRemaining !== 0) return
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-  }, [hasStarted, secondsRemaining])
+  }, [isRunning])
 
   const start = () => {
+    setSecondsRemaining(parseFocusSeconds(minutes))
     setHasStarted(true)
     setIsRunning(true)
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
