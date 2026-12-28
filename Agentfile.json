@@ -94,57 +94,57 @@
     {
       "slug": "design-ui-designer",
       "tool": "qwen",
-      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+      "projectPath": null
     },
     {
       "slug": "design-ux-researcher",
       "tool": "qwen",
-      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+      "projectPath": null
     },
     {
       "slug": "engineering-mobile-app-builder",
       "tool": "qwen",
-      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+      "projectPath": null
     },
     {
       "slug": "engineering-rapid-prototyper",
       "tool": "qwen",
-      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+      "projectPath": null
     },
     {
       "slug": "marketing-app-store-optimizer",
       "tool": "qwen",
-      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+      "projectPath": null
     },
     {
       "slug": "academic-anthropologist",
       "tool": "qwen",
-      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+      "projectPath": null
     },
     {
       "slug": "academic-geographer",
       "tool": "qwen",
-      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+      "projectPath": null
     },
     {
       "slug": "academic-historian",
       "tool": "qwen",
-      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+      "projectPath": null
     },
     {
       "slug": "academic-narratologist",
       "tool": "qwen",
-      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+      "projectPath": null
     },
     {
       "slug": "academic-psychologist",
       "tool": "qwen",
-      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+      "projectPath": null
     },
     {
       "slug": "academic-statistician",
       "tool": "qwen",
-      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+      "projectPath": null
     },
     {
       "slug": "academic-anthropologist",
@@ -179,72 +179,72 @@
     {
       "slug": "design-brand-guardian",
       "tool": "codex",
-      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+      "projectPath": null
     },
     {
       "slug": "marketing-app-store-optimizer",
       "tool": "codex",
-      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+      "projectPath": null
     },
     {
       "slug": "marketing-content-creator",
       "tool": "codex",
-      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+      "projectPath": null
     },
     {
       "slug": "marketing-growth-hacker",
       "tool": "codex",
-      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+      "projectPath": null
     },
     {
       "slug": "marketing-instagram-curator",
       "tool": "codex",
-      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+      "projectPath": null
     },
     {
       "slug": "marketing-reddit-community-builder",
       "tool": "codex",
-      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+      "projectPath": null
     },
     {
       "slug": "marketing-social-media-strategist",
       "tool": "codex",
-      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+      "projectPath": null
     },
     {
       "slug": "marketing-tiktok-strategist",
       "tool": "codex",
-      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+      "projectPath": null
     },
     {
       "slug": "marketing-twitter-engager",
       "tool": "codex",
-      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+      "projectPath": null
     },
     {
       "slug": "product-trend-researcher",
       "tool": "codex",
-      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+      "projectPath": null
     },
     {
       "slug": "project-management-experiment-tracker",
       "tool": "codex",
-      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+      "projectPath": null
     },
     {
       "slug": "support-analytics-reporter",
       "tool": "codex",
-      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+      "projectPath": null
     },
     {
       "slug": "support-executive-summary-generator",
       "tool": "codex",
-      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+      "projectPath": null
     },
     {
       "slug": "support-legal-compliance-checker",
       "tool": "codex",
-      "projectPath": "D:\\documents-from-c\\GitHub\\hirameki-expo"
+      "projectPath": null
     }
   ]
 }
