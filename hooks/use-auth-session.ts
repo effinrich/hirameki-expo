@@ -1,111 +1,137 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import { useAuth, useClerk } from "@clerk/expo"
+import { useSignInWithApple } from "@clerk/expo/apple"
+import { useSignInWithGoogle } from "@clerk/expo/google"
 import * as AppleAuthentication from "expo-apple-authentication"
-import * as Google from "expo-auth-session/providers/google"
-import * as WebBrowser from "expo-web-browser"
 import { User, onAuthStateChanged } from "firebase/auth"
 import { Platform } from "react-native"
 
+import { exchangeClerkSession } from "../services/clerk-firebase"
+import { auth, signOutFirebase } from "../services/firebase"
+
+import {
+  activateClerkSessionThenMint,
+  isAppleSignInPlatform,
+  remintIfNeeded,
+  signOutClerkThenFirebase,
+} from "../src/shared/utils/clerk-firebase-session"
+import { logError, logWarn } from "../src/shared/utils/logger"
 import {
   APPLE_SIGN_IN_FAILED,
-  isAppleSignInCanceled,
-  requestAppleIdToken,
-} from "../services/apple-oauth"
-import {
-  auth,
-  signInWithAppleCredential,
-  signInWithGoogleCredential,
-  signOutUser,
-} from "../services/firebase"
-import { logWarn } from "../src/shared/utils/logger"
-
-import {
-  googleAndroidClientId,
-  googleIosClientId,
-  googleNativeRedirectUri,
-  googleSignInBlocker,
-  googleWebClientId,
-  warnGoogleSignInSetup,
-} from "./google-oauth"
-
-// Dismiss the auth browser/sheet when the redirect returns into the app.
-WebBrowser.maybeCompleteAuthSession()
+  GOOGLE_SIGN_IN_FAILED,
+  SIGN_IN_UNAVAILABLE,
+  isSignInCanceled,
+} from "../src/shared/utils/sign-in-errors"
 
 export function useAuthSession() {
+  const { isLoaded, isSignedIn, getToken } = useAuth()
+  const clerk = useClerk()
+  const { startGoogleAuthenticationFlow } = useSignInWithGoogle()
+  const { startAppleAuthenticationFlow } = useSignInWithApple()
   const [user, setUser] = useState<User | null>(null)
   const [authReady, setAuthReady] = useState(false)
   const [signInError, setSignInError] = useState<string | null>(null)
   const [appleSignInAvailable, setAppleSignInAvailable] = useState(false)
-
-  const nativeRedirectUri = googleNativeRedirectUri()
-
-  const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
-    // Platform hooks prefer iosClientId / androidClientId / webClientId; clientId is fallback only.
-    webClientId: googleWebClientId,
-    iosClientId: googleIosClientId,
-    androidClientId: googleAndroidClientId,
-    clientId: googleWebClientId,
-    // Bypass makeRedirectUri's Expo Go / StoreClient path so Google gets a compliant native URI.
-    ...(nativeRedirectUri ? { redirectUri: nativeRedirectUri } : {}),
-  })
+  const signingOut = useRef(false)
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (u) => {
-      setUser(u)
+    const unsubscribe = onAuthStateChanged(auth, (next) => {
+      setUser(next)
       setAuthReady(true)
     })
     return () => unsubscribe()
   }, [])
 
   useEffect(() => {
-    if (Platform.OS !== "ios") return
+    if (!isAppleSignInPlatform(Platform.OS)) return
     AppleAuthentication.isAvailableAsync()
       .then(setAppleSignInAvailable)
       .catch(() => setAppleSignInAvailable(false))
   }, [])
 
   useEffect(() => {
-    if (response?.type !== "success") return
-    const { id_token } = response.params
-    if (!id_token) return
-    signInWithGoogleCredential(id_token).catch(() => {
-      setSignInError("Couldn't sign in with Google. You can keep using Hira as a guest.")
+    let cancelled = false
+    const sync = async () => {
+      try {
+        await remintIfNeeded({
+          clerkLoaded: isLoaded,
+          clerkSignedIn: Boolean(isSignedIn),
+          hasFirebaseUser: Boolean(user),
+          signingOut,
+          getToken: async (options) => {
+            if (cancelled || signingOut.current) return null
+            return getToken(options)
+          },
+          exchange: async (token) => {
+            if (cancelled || signingOut.current) return
+            await exchangeClerkSession(token)
+          },
+        })
+      } catch (error) {
+        if (cancelled || signingOut.current) return
+        if (__DEV__) logWarn("Couldn't exchange Clerk session:", error)
+        setSignInError(SIGN_IN_UNAVAILABLE)
+      }
+    }
+    void sync()
+    return () => {
+      cancelled = true
+    }
+  }, [isLoaded, isSignedIn, getToken, user])
+
+  const activateClerkSession = async (createdSessionId: string | null, setActive?: unknown) =>
+    activateClerkSessionThenMint({
+      createdSessionId,
+      setActive,
+      getToken,
+      exchange: exchangeClerkSession,
+      sessionActive: Boolean(clerk.session),
+      signingOut,
     })
-  }, [response])
 
   const signIn = () => {
     setSignInError(null)
-    const blocker = googleSignInBlocker()
-    if (blocker) {
-      warnGoogleSignInSetup()
-      setSignInError(blocker)
-      return
-    }
-    promptAsync().catch(() => {
-      setSignInError("Couldn't open Google sign-in. Try again in a moment.")
-    })
+    startGoogleAuthenticationFlow()
+      .then(({ createdSessionId, setActive }) => activateClerkSession(createdSessionId, setActive))
+      .catch((error: unknown) => {
+        if (isSignInCanceled(error)) return
+        if (__DEV__) logWarn("Google sign-in failed:", error)
+        setSignInError(GOOGLE_SIGN_IN_FAILED)
+      })
   }
 
   const signInWithApple = () => {
-    if (Platform.OS !== "ios") return
+    if (!isAppleSignInPlatform(Platform.OS)) return
     setSignInError(null)
-    requestAppleIdToken()
-      .then(({ idToken, rawNonce }) => signInWithAppleCredential(idToken, rawNonce))
+    startAppleAuthenticationFlow()
+      .then(({ createdSessionId, setActive }) => activateClerkSession(createdSessionId, setActive))
       .catch((error: unknown) => {
-        if (isAppleSignInCanceled(error)) return
+        if (isSignInCanceled(error)) return
         if (__DEV__) logWarn("Apple sign-in failed:", error)
         setSignInError(APPLE_SIGN_IN_FAILED)
       })
   }
 
+  const signOut = async () => {
+    try {
+      await signOutClerkThenFirebase({
+        signingOut,
+        clerkSignOut: () => clerk.signOut(),
+        firebaseSignOut: signOutFirebase,
+      })
+    } catch (error) {
+      logError("Sign out error:", error)
+    }
+  }
+
   return {
     user,
     authReady,
-    // Keep tappable when blocked so signIn() can surface the Expo Go / missing-client message.
-    canSignIn: !!request || !!googleSignInBlocker(),
+    canSignIn: isLoaded,
     signIn,
     signInWithApple,
     appleSignInAvailable,
-    signOut: signOutUser,
+    signOut,
     signInError,
     clearSignInError: () => setSignInError(null),
   }

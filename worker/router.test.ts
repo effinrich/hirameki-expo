@@ -11,12 +11,13 @@ const handlers = {
 }
 
 describe("handleApiRequest", () => {
-  test("lists the four AI routes", () => {
+  test("lists the AI routes and the Firebase session mint", () => {
     expect([...API_PATHS]).toEqual([
       "/api/untangle",
       "/api/unstick-me",
       "/api/breakdown-task",
       "/api/transcribe-audio",
+      "/api/firebase-session",
     ])
   })
 

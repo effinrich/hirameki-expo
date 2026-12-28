@@ -4,13 +4,14 @@ import { Text, TextInput, View } from "react-native"
 import { UntangleStatus } from "../types"
 import { composerBanner } from "../utils"
 
-import { AppleSignInButton } from "../../../components/apple-sign-in-button/apple-sign-in-button"
 import { Button } from "../../../components/button/button"
 import { StatusBanner } from "../../../components/status-banner/status-banner"
 import { TextField } from "../../../components/text-field/text-field"
 import { useAccessibleAnnouncement } from "../../../hooks/use-accessible-announcement"
 import { useStackedLayout } from "../../../hooks/use-stacked-layout"
 import { Mic, Sparkles, Square } from "../../../theme/icons"
+
+import { MainComposerSignInBanner } from "./main-composer-sign-in-banner"
 
 interface MainComposerProps {
   inputRef: RefObject<ComponentRef<typeof TextInput> | null>
@@ -100,22 +101,24 @@ export function MainComposer({
         />
       </View>
 
-      {banner ? (
-        <>
-          {signInAction && appleSignInAvailable ? (
-            <AppleSignInButton onPress={onSignInWithApple} />
-          ) : null}
-          <StatusBanner
-            tone={banner.tone}
-            compact={signInAction}
-            title={banner.title}
-            message={banner.message}
-            actionLabel={
-              signInAction ? (canSignIn ? "Sign in with Google" : undefined) : "Try again"
-            }
-            onAction={signInAction ? onSignIn : onSubmit}
-          />
-        </>
+      {banner && signInAction ? (
+        <MainComposerSignInBanner
+          tone={banner.tone}
+          title={banner.title}
+          message={banner.message}
+          canSignIn={canSignIn}
+          appleSignInAvailable={appleSignInAvailable}
+          onSignIn={onSignIn}
+          onSignInWithApple={onSignInWithApple}
+        />
+      ) : banner ? (
+        <StatusBanner
+          tone={banner.tone}
+          title={banner.title}
+          message={banner.message}
+          actionLabel="Try again"
+          onAction={onSubmit}
+        />
       ) : null}
     </View>
   )

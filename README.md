@@ -7,9 +7,10 @@ ADHD Brain Dump & Micro-Task Planner built as one **Expo SDK 52** / **Expo Route
 ## Architecture & Shared Backend
 
 - **One app, two UIs**: On web, `app/index.tsx` renders the React DOM UI in `src/` (Tailwind v4) through an Expo DOM component (`components/web-app.tsx`). On iOS/Android it renders the React Native screens in `screens/` (NativeWind v4).
-- **API routes**: `app/api/*+api.ts` (`/api/untangle`, `/api/breakdown-task`, `/api/unstick-me`, `/api/transcribe-audio`) run on the Expo server; `GEMINI_API_KEY` stays server-side. Native dev builds call them on the Metro host; release builds require a deployed endpoint in `EXPO_PUBLIC_API_BASE_URL` or `app.json` `extra.apiBaseUrl` and fail at startup if neither is set (see `services/api-client.ts`).
+- **API routes**: `app/api/*+api.ts` (`/api/untangle`, `/api/breakdown-task`, `/api/unstick-me`, `/api/transcribe-audio`, `/api/firebase-session`) run on the Expo server; `GEMINI_API_KEY` stays server-side. AI routes verify a Clerk session JWT. Native dev builds call them on the Metro host; release builds require a deployed endpoint in `EXPO_PUBLIC_API_BASE_URL` or `app.json` `extra.apiBaseUrl` and fail at startup if neither is set (see `services/api-client.ts`).
 - **Gemini 3.5 Transcribe**: Audio microphone recordings are transcribed into clean text.
-- **Firebase Firestore**: Web and native use the same Firestore collection (`/users/{userId}/tasks`).
+- **Auth**: Clerk (Google; Apple on iOS). Firestore still keys `/users/{userId}/…` by the Clerk `user_*` id via a Firebase custom token. See `docs/clerk-auth.md`.
+- **Firebase Firestore**: Web and native use the same Firestore collection (`/users/{userId}/tasks`). Guest dumps are discarded on sign-in.
 - **Haptic Feedback**: Uses `expo-haptics` for dopamine rewards when completing micro-tasks.
 
 ---
@@ -66,9 +67,9 @@ bun run start   # iOS/Android
 │   └── button/, text-field/, option-row/, screen/, status-banner/ # Native UI primitives
 ├── hooks/
 │   ├── use-voice-recorder.ts # Record, base64-encode, and transcribe audio
-│   ├── use-app-data.ts # Picks guest or signed-in collections; writes, guest migration, sign-out cleanup
+│   ├── use-app-data.ts # Picks guest or signed-in collections; writes, guest wipe on sign-in, sign-out cleanup
 │   ├── use-live-data.ts # useLiveQuery reads (tasks, one task, parked thoughts)
-│   └── use-auth-session.ts, use-onboarding-flag.ts # Google session; onboarding flag (AsyncStorage)
+│   └── use-auth-session.ts, use-onboarding-flag.ts # Clerk session; onboarding flag (AsyncStorage)
 ├── theme/
 │   ├── colors.js      # Native semantic color tokens (used by tailwind.config.js)
 │   └── icons.ts       # Per-icon lucide imports (keeps the bundle small)
@@ -79,9 +80,9 @@ bun run start   # iOS/Android
 ├── services/
 │   ├── api.ts         # Native API calls (brain-dump/untangle route, transcribe, unstick)
 │   ├── api-client.ts  # Base URL resolution, JSON checks, friendly ApiError
-│   ├── firebase.ts    # Firebase app, Firestore, Google sign-in
+│   ├── firebase.ts    # Firebase app, Firestore, profile create-once
 │   ├── storage.ts     # AsyncStorage onboarding flag
-│   └── db/            # TanStack DB collections (guest SQLite-backed, signed-in Firestore mirror), offline outbox, guest migration
+│   └── db/            # TanStack DB collections (guest SQLite-backed, signed-in Firestore mirror), offline outbox; guest dumps discarded on sign-in
 ├── public/            # Static web assets
 ├── app.json           # Expo app config (permissions, bundle IDs, icons)
 ├── package.json       # Dependencies for web, native, and API routes

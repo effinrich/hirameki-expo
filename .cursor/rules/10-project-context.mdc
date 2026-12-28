@@ -11,8 +11,8 @@ This repo is one Expo Router app at the root. There is no Vite app, no Express `
 
 - **Web**: React DOM in `src/`, mounted by `components/web-app.tsx` (`'use dom'`). Features in `src/features/<feature>/<component>/`. App shell: `src/web-app/app.tsx`. Existing app-level code stays in `src/services/`, `src/types/`, `src/data/`; new cross-feature code goes in `src/shared/`.
 - **Native**: `screens/<screen>/<screen>.tsx`, re-exported by `app/*.tsx` when not on web. Shared native code in `components/`, `hooks/`, `services/`, `theme/`, `utils/`.
-- **API**: `app/api/*+api.ts`; shared Gemini client in `server/gemini.ts`.
-- **Data**: Firebase (Auth + Firestore), not Convex. Web: `src/services/{firebase,auth,tasks,parking-lot}.ts`. Native: `services/firebase.ts` and `services/db/`. Rules: `firestore.rules`. Ignore Convex, Supabase, or Prisma guidance here.
+- **API**: `app/api/*+api.ts` (including `firebase-session`); shared Gemini client in `server/gemini.ts`. AI routes verify a Clerk session JWT.
+- **Data**: Firebase (Auth + Firestore), not Convex. Sign-in is Clerk; Firestore uids are Clerk `user_*` ids via a custom token. Web: `src/services/{firebase,auth,tasks,parking-lot}.ts`. Native: `services/firebase.ts` and `services/db/`. Guest dumps are discarded on sign-in. Rules: `firestore.rules`. Ignore Convex, Supabase, or Prisma guidance here.
 
 Web and native are parallel implementations. Keep JSON contracts aligned; do not merge the trees in a feature change.
 
@@ -25,6 +25,7 @@ Web and native are parallel implementations. Keep JSON contracts aligned; do not
 - `bun run verify:gates`: lint, tsc, and feature layout. Writes `_workspace/gates.json`.
 - `bunx tsc --noEmit`: one app, root tsconfig. Do not point tsc at `mobile/`.
 - Firestore rules: `bun run test:firestore` (needs Java).
+- Storybook: `bun run storybook` / `bun run test:storybook` (`parameters.a11y.test = 'error'`).
 - Native iOS on this Linux VM: Expo Simulators (`simulator:start` / REST `/v2/device-run-sessions`). Needs `EXPO_TOKEN`. See `docs/eas-simulator.md`.
 
 ## Secrets

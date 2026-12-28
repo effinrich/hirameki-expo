@@ -17,7 +17,13 @@ import { buildManualTask } from "../screens/main-screen/utils"
 import type { MicroTask } from "../services/api"
 import { toParkingDoc, toTaskDoc } from "../services/db/doc-shapes"
 
-import { anonymousLiteDb, disposeApps, signedInUser, type TestUser } from "./emulator"
+import {
+  anonymousLiteDb,
+  disposeApps,
+  signedInClerkShapedUser,
+  signedInUser,
+  type TestUser,
+} from "./emulator"
 
 let alice: TestUser
 let bob: TestUser
@@ -214,5 +220,25 @@ describe.skipIf(!EMULATOR)("profiles", () => {
         merge: true,
       }),
     ).rejects.toThrow()
+  })
+})
+
+describe.skipIf(!EMULATOR)("Clerk-shaped uid", () => {
+  let clerkUser: TestUser
+
+  beforeAll(async () => {
+    if (!EMULATOR) return
+    clerkUser = await signedInClerkShapedUser("clerk")
+  })
+
+  test("profile and task create succeed; createdAt stays immutable", async () => {
+    expect(clerkUser.uid).toBe("user_2ClerkShape")
+    await setDoc(
+      doc(clerkUser.liteDb, `users/${clerkUser.uid}`),
+      profile(clerkUser, "2026-09-29T12:00:00.000Z"),
+    )
+    const ref = taskRef(clerkUser, clerkUser.uid, "clerk_task")
+    await setDoc(ref, toTaskDoc({ ...sampleTask, id: "clerk_task" }, clerkUser.uid))
+    await expect(updateDoc(ref, { createdAt: "2020-01-01T00:00:00.000Z" })).rejects.toThrow()
   })
 })

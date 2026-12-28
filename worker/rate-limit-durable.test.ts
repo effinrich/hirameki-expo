@@ -83,4 +83,34 @@ describe("createDurableObjectRateLimiter", () => {
     expect(await limiter.allow("uid-b", 0)).toBe(true)
     expect(await limiter.allow("uid-a", 1)).toBe(false)
   })
+
+  test("prefixes Durable Object ids so session mint does not share AI quota", async () => {
+    const hitsByUid = new Map<string, number[]>()
+    const namespace: RateLimitNamespace = {
+      idFromName: (name) => name,
+      get: (id) => ({
+        fetch: async (request) => {
+          const body = asRecord(await request.json())
+          const uid = String(id)
+          const result = nextRateLimitWindow(
+            hitsByUid.get(uid) ?? [],
+            optionalNumber(body.now) ?? 0,
+            optionalNumber(body.maxHits) ?? 0,
+            optionalNumber(body.windowMs) ?? 0,
+          )
+          hitsByUid.set(uid, result.hits)
+          return Response.json({ allowed: result.allowed })
+        },
+      }),
+    }
+
+    const ai = createDurableObjectRateLimiter(namespace, 1, 10_000)
+    const session = createDurableObjectRateLimiter(namespace, 1, 10_000, {
+      keyPrefix: "firebase-session:",
+    })
+    expect(await ai.allow("uid-a", 0)).toBe(true)
+    expect(await session.allow("uid-a", 0)).toBe(true)
+    expect(await ai.allow("uid-a", 1)).toBe(false)
+    expect(await session.allow("uid-a", 1)).toBe(false)
+  })
 })

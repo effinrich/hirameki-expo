@@ -4,8 +4,9 @@ import { asRecord, pickLiteral, stringOr } from "../shared/utils/unknown"
 import { createUnstickPayload } from "../shared/utils/unstick-payload"
 import { MicroTask, UnstickResult } from "../types"
 
+import { clerkSessionToken } from "../shared/utils/clerk-session-token"
+
 import { resolveWebApiUrl } from "./api-url"
-import { auth } from "./firebase"
 
 function substepText(sub: unknown): string {
   if (typeof sub === "string") return sub
@@ -24,11 +25,10 @@ export interface UntangleResponse {
 }
 
 async function aiHeaders(): Promise<Record<string, string>> {
-  const user = auth.currentUser
-  if (!user) {
+  const token = await clerkSessionToken()
+  if (!token) {
     throw Object.assign(new Error(SIGN_IN_TO_USE_AI), { status: 401 })
   }
-  const token = await user.getIdToken()
   return {
     "Content-Type": "application/json",
     Authorization: `Bearer ${token}`,

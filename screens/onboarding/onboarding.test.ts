@@ -3,14 +3,19 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
 const source = readFileSync(join(process.cwd(), "screens/onboarding/onboarding.tsx"), "utf8")
+const actions = readFileSync(
+  join(process.cwd(), "screens/onboarding/partials/onboarding-sign-in-actions.tsx"),
+  "utf8",
+)
 const consts = readFileSync(join(process.cwd(), "screens/onboarding/consts.ts"), "utf8")
 
 describe("Onboarding Apple sign-in", () => {
   test("shows the native Apple button above Google on iOS when available", () => {
-    expect(source).toContain("AppleSignInButton")
+    expect(source).toContain("OnboardingSignInActions")
     expect(source).toContain("appleSignInAvailable")
     expect(source).toContain("signInWithApple")
-    expect(source.indexOf("AppleSignInButton")).toBeLessThan(source.indexOf("Sign in with Google"))
+    expect(actions).toContain("AppleSignInButton")
+    expect(actions.indexOf("AppleSignInButton")).toBeLessThan(actions.indexOf("Sign in with Google"))
     expect(source).not.toContain("expo-apple-authentication")
   })
 })

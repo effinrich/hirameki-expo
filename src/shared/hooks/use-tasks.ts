@@ -27,35 +27,28 @@ export function useTasks(currentUser: User | null) {
     })),
   )
   const [writeError, setWriteError] = useState<string | null>(null)
+  const signedInUid = currentUser?.uid ?? null
+  const [sessionUid, setSessionUid] = useState(signedInUid)
+  if (signedInUid !== sessionUid) {
+    setSessionUid(signedInUid)
+    setTasks(
+      signedInUid
+        ? []
+        : readStoredList(TASKS_STORAGE_KEY, INITIAL_SEED_TASKS, "tasks").map((task) => ({
+            ...task,
+            ...spoonsFields(task),
+          })),
+    )
+  }
 
-  // When user is authenticated, migrate local tasks and listen to Firestore in real time
   useEffect(() => {
     if (!currentUser) return undefined
 
-    const localTasksJson = localStorage.getItem(TASKS_STORAGE_KEY)
-    if (localTasksJson) {
-      try {
-        const localTasks: MicroTask[] = JSON.parse(localTasksJson)
-        void Promise.all(
-          localTasks.map((t) =>
-            saveTaskToFirestore(currentUser.uid, {
-              ...t,
-              ...spoonsFields(t),
-              userId: currentUser.uid,
-            }),
-          ),
-        ).catch((err) => logError("Failed to migrate local tasks:", err))
-      } catch {
-        // ignore
-      }
-    }
-
+    localStorage.removeItem(TASKS_STORAGE_KEY)
     const unsubTasks = subscribeToUserTasks(
       currentUser.uid,
       (remoteTasks) => {
-        if (remoteTasks.length > 0) {
-          setTasks(remoteTasks)
-        }
+        setTasks(remoteTasks)
       },
       (err) => logError("Tasks sync error:", err),
     )
@@ -63,10 +56,10 @@ export function useTasks(currentUser: User | null) {
     return () => unsubTasks()
   }, [currentUser])
 
-  // Sync tasks to localStorage for offline / guest access
   useEffect(() => {
+    if (currentUser) return
     writeStoredList(TASKS_STORAGE_KEY, tasks)
-  }, [tasks])
+  }, [tasks, currentUser])
 
   // Optimistic write: the local change lands first; a failed write is rolled back and
   // surfaced, never silently dropped. Signed-in writes only; guests are local-only.

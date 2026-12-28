@@ -1,14 +1,14 @@
 import React from "react"
-import { User as FirebaseUser } from "firebase/auth"
 import { Alert, Keyboard, Pressable, Text, View } from "react-native"
 
 import { ACCOUNT_BUTTON_HIT_TARGET_PT } from "../consts"
 
 import { useThemeColors } from "../../../hooks/use-theme-colors"
+import type { AuthUserPreview } from "../../../src/shared/types/auth-user"
 import { User } from "../../../theme/icons"
 
 interface MainAccountButtonProps {
-  user: FirebaseUser | null
+  user: AuthUserPreview | null
   onPromptSignIn: () => void
   onSignOut: () => Promise<void>
   hasUnsyncedChanges: () => boolean

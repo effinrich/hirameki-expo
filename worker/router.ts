@@ -7,6 +7,7 @@ export const API_PATHS = [
   "/api/unstick-me",
   "/api/breakdown-task",
   "/api/transcribe-audio",
+  "/api/firebase-session",
 ] as const
 
 function normalizePath(pathname: string): string {

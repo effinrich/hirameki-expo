@@ -44,6 +44,11 @@ jobs:
           # Unset so the bundle uses window.location.origin. Baking
           # https://app.gethira.app here would break staging and workers.dev.
           EXPO_PUBLIC_APP_URL: ${{ vars.EXPO_PUBLIC_APP_URL }}
+          EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY }}
+          EXPO_PUBLIC_CLERK_GOOGLE_WEB_CLIENT_ID: ${{ vars.EXPO_PUBLIC_CLERK_GOOGLE_WEB_CLIENT_ID }}
+          EXPO_PUBLIC_CLERK_GOOGLE_IOS_CLIENT_ID: ${{ vars.EXPO_PUBLIC_CLERK_GOOGLE_IOS_CLIENT_ID }}
+          EXPO_PUBLIC_CLERK_GOOGLE_ANDROID_CLIENT_ID: ${{ vars.EXPO_PUBLIC_CLERK_GOOGLE_ANDROID_CLIENT_ID }}
+          EXPO_PUBLIC_CLERK_GOOGLE_IOS_URL_SCHEME: ${{ vars.EXPO_PUBLIC_CLERK_GOOGLE_IOS_URL_SCHEME }}
 
       - name: Wrangler dry-run
         run: bunx wrangler deploy --dry-run --outdir=.wrangler/dry-run
@@ -144,11 +149,17 @@ jobs:
         id: flags
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLERK_JWKS_URL: ${{ secrets.CLERK_JWKS_URL }}
+          CLERK_ISSUER: ${{ secrets.CLERK_ISSUER }}
+          CLERK_AUTHORIZED_PARTIES: ${{ secrets.CLERK_AUTHORIZED_PARTIES }}
+          FIREBASE_SERVICE_ACCOUNT_CLIENT_EMAIL: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CLIENT_EMAIL }}
+          FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY }}
+          FIREBASE_SERVICE_ACCOUNT_PROJECT_ID: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PROJECT_ID }}
         run: |
           extra=""
-          if [ -n "$GEMINI_API_KEY" ]; then
-            umask 077
-            python3 -c 'import json, os; json.dump({"GEMINI_API_KEY": os.environ["GEMINI_API_KEY"]}, open("/tmp/preview-secrets.json", "w"))'
+          umask 077
+          node scripts/write-worker-secrets-file.mjs /tmp/preview-secrets.json
+          if [ -s /tmp/preview-secrets.json ] && [ "$(cat /tmp/preview-secrets.json)" != "{}" ]; then
             extra="--secrets-file /tmp/preview-secrets.json"
           fi
           echo "extra=$extra" >> "$GITHUB_OUTPUT"

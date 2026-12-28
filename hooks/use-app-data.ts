@@ -7,8 +7,8 @@ import type { User } from "firebase/auth"
 import type { MicroTask } from "../services/api"
 import { guestParkingLotCollection } from "../services/db/guest-parking-lot-collection"
 import { ensureGuestSeeded, guestTasksCollection } from "../services/db/guest-tasks-collection"
+import { clearGuestData } from "../services/db/clear-guest-data"
 import { importLegacyGuestData } from "../services/db/legacy-guest-data"
-import { moveGuestToAccount } from "../services/db/move-guest-to-account"
 import { FIRESTORE_WRITE, startUserOutbox } from "../services/db/outbox"
 import { STORAGE_KEYS, removeDeviceKeys } from "../services/db/storage"
 import type { ParkedThought } from "../services/db/types"
@@ -30,17 +30,13 @@ const GUEST_SOURCE: DataSource = {
   outbox: null,
 }
 
-const MIGRATION_RETRY_MS = 5_000
-const MIGRATION_RETRY_MAX_MS = 60_000
-
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
 /**
  * Guests read and write device-only collections. Signed-in users read a live Firestore mirror
- * and write through a persisted outbox; guest data is copied up (retrying until it succeeds),
- * then cleared locally.
+ * and write through a persisted outbox. Guest dumps are discarded on sign-in.
  */
 export function useAppData(user: User | null, authReady: boolean) {
   const [source, setSource] = useState<DataSource>(GUEST_SOURCE)
@@ -82,25 +78,19 @@ export function useAppData(user: User | null, authReady: boolean) {
       if (!cancelled) setSource({ tasks, parkingLot, outbox })
     })
 
-    Promise.all([tasks.preload(), parkingLot.preload(), outbox.waitForInit()])
+    Promise.all([
+      tasks.preload(),
+      parkingLot.preload(),
+      outbox.waitForInit(),
+      clearGuestData(),
+    ])
       .catch(onError)
       .finally(() => {
         if (!cancelled) setDataReady(true)
       })
-    let retryTimer: ReturnType<typeof setTimeout> | undefined
-    const migrate = (attempt: number) => {
-      moveGuestToAccount(userId, () => !cancelled).catch((error) => {
-        if (cancelled) return
-        const delay = Math.min(MIGRATION_RETRY_MS * 2 ** attempt, MIGRATION_RETRY_MAX_MS)
-        logWarn(`Guest data migration failed; retrying in ${delay / 1000}s:`, error)
-        retryTimer = setTimeout(() => migrate(attempt + 1), delay)
-      })
-    }
-    migrate(0)
 
     return () => {
       cancelled = true
-      clearTimeout(retryTimer)
       outbox.dispose()
       void tasks.cleanup()
       void parkingLot.cleanup()

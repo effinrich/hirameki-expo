@@ -1,15 +1,16 @@
 import { afterEach, describe, expect, mock, spyOn, test } from "bun:test"
 
-import { apiBreakdownTask, apiTranscribeAudio, apiUnstickMe, apiUntangleBrainDump } from "./api"
 import { resolveWebApiUrl } from "./api-url"
 
-const FAKE_ID_TOKEN = "test-id-token"
+const FAKE_CLERK_TOKEN = "test-clerk-token"
 
-void mock.module("./firebase", () => ({
-  auth: { currentUser: { getIdToken: () => Promise.resolve(FAKE_ID_TOKEN) } },
-  db: {},
-  googleProvider: {},
+mock.module("../shared/utils/clerk-session-token", () => ({
+  clerkSessionToken: () => Promise.resolve(FAKE_CLERK_TOKEN),
 }))
+
+const { apiBreakdownTask, apiTranscribeAudio, apiUnstickMe, apiUntangleBrainDump } = await import(
+  "./api"
+)
 
 function requestUrl(input: RequestInfo | URL): string {
   if (typeof input === "string") return input
@@ -63,7 +64,7 @@ describe("apiUntangleBrainDump", () => {
     const fetchMock = stubFetch(async (input, init) => {
       expect(requestUrl(input)).toBe("/api/untangle")
       expect(init?.method).toBe("POST")
-      expect(new Headers(init?.headers).get("Authorization")).toBe(`Bearer ${FAKE_ID_TOKEN}`)
+      expect(new Headers(init?.headers).get("Authorization")).toBe(`Bearer ${FAKE_CLERK_TOKEN}`)
       const body = JSON.parse(requestBody(init?.body))
       expect(body).toEqual({ rawDump: "buy milk", userSpoonsPreference: "1" })
       return new Response(

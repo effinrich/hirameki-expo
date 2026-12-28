@@ -1,9 +1,11 @@
 import { POST as postBreakdown } from "../app/api/breakdown-task+api"
+import { POST as postFirebaseSession } from "../app/api/firebase-session+api"
 import { POST as postTranscribe } from "../app/api/transcribe-audio+api"
 import { POST as postUnstick } from "../app/api/unstick-me+api"
 import { POST as postUntangle } from "../app/api/untangle+api"
 import { configureAiGuard } from "../server/ai-guard"
 import { AI_RATE_LIMIT_MAX, AI_RATE_LIMIT_WINDOW_MS } from "../server/consts"
+import { configureFirebaseSessionLimiter } from "../server/session-rate-limit"
 
 import { RateLimitDurableObject, createDurableObjectRateLimiter } from "./rate-limit-durable"
 import { withRobotsTag } from "./robots"
@@ -17,6 +19,7 @@ const handlers = {
   "/api/unstick-me": postUnstick,
   "/api/breakdown-task": postBreakdown,
   "/api/transcribe-audio": postTranscribe,
+  "/api/firebase-session": postFirebaseSession,
 }
 
 export default {
@@ -28,6 +31,11 @@ export default {
         AI_RATE_LIMIT_WINDOW_MS,
       ),
     })
+    configureFirebaseSessionLimiter(
+      createDurableObjectRateLimiter(env.RATE_LIMIT, AI_RATE_LIMIT_MAX, AI_RATE_LIMIT_WINDOW_MS, {
+        keyPrefix: "firebase-session:",
+      }),
+    )
 
     const path = new URL(request.url).pathname
     if (!path.startsWith("/api")) {

@@ -34,15 +34,16 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, `ap
 
 ### Web Architecture (`src/` + `app/api/`)
 
-- **Backend (**`app/api/`**)**: Expo Router API routes, one `+api.ts` file per endpoint, served with prerendered HTML (`web.output: "static"` plus `apiRoutes: true` on the `expo-router` plugin in `app.json`). `GEMINI_API_KEY` is read server-side only. The shared Gemini client lives in `server/gemini.ts`.
+- **Backend (**`app/api/`**)**: Expo Router API routes, one `+api.ts` file per endpoint, served with prerendered HTML (`web.output: "static"` plus `apiRoutes: true` on the `expo-router` plugin in `app.json`). `GEMINI_API_KEY` is read server-side only. The shared Gemini client lives in `server/gemini.ts`. AI routes verify a Clerk session JWT.
   - Endpoints:
     - `POST /api/untangle` (`app/api/untangle+api.ts`): Slices raw brain dumps into categorized micro-tasks using `gemini-3.8-flash`.
     - `POST /api/transcribe-audio` (`app/api/transcribe-audio+api.ts`): Transcribes microphone audio payloads using `gemini-3.5-transcribe`.
     - `POST /api/breakdown-task` (`app/api/breakdown-task+api.ts`): Decomposes overwhelming tasks into sub-2-minute micro-steps.
     - `POST /api/unstick-me` (`app/api/unstick-me+api.ts`): Evaluates current emotional friction and chooses the lowest-resistance starter task.
+    - `POST /api/firebase-session` (`app/api/firebase-session+api.ts`): Verifies the Clerk session and mints a Firebase custom token with `uid` = Clerk `sub`.
 - **Frontend (**`src/`**)**:
 - `components/web-app.tsx`: `'use dom'` entry that mounts `src/web-app/app.tsx` with Tailwind v4 (`src/index.css`, `postcss.config.js`).
-  - `src/web-app/app.tsx`: Central coordinator for the view, Google Auth state, and modal triggers. Task and parking-lot sync (Firestore with guest local storage fallback) lives in `src/shared/hooks/use-tasks.ts` and `src/shared/hooks/use-parking-lot.ts`.
+  - `src/web-app/app.tsx`: Central coordinator for the view, Clerk Google SSO, and modal triggers. Task and parking-lot sync (Firestore while signed in; guest localStorage while signed out; guest dumps discarded on sign-in) lives in `src/shared/hooks/use-tasks.ts` and `src/shared/hooks/use-parking-lot.ts`.
   - `src/features/braindump/brain-dump-input/brain-dump-input.tsx`: Input pad with voice dictation via `src/shared/hooks/use-audio-recorder.ts` and template sparks.
   - `src/features/tasks/task-list/task-list.tsx`: Micro-task list featuring:
     - **Mental State & Energy Sort Bar**: Sort options (`energy-asc`, `energy-desc`, `priority-desc`, `newest`).
@@ -53,8 +54,9 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, `ap
   - `src/features/unstick/unstick-me-modal/unstick-me-modal.tsx`: Unstick engine for decision fatigue.
   - `src/features/stats/dopamine-tracker/dopamine-tracker.tsx`: Guilt-free momentum ledger tracking minutes in flow and completion percentages across priority areas.
 - **Database & Auth (**`src/services/`**)**: `firebase.ts` initializes the app; `auth.ts`, `tasks.ts`, and `parking-lot.ts` hold sign-in and the Firestore reads and writes.
-  - Firebase Authentication with Google Sign-In popup.
+  - Clerk Google sign-in (browser SSO). Apple is iOS-only on native. After Clerk has a session, the client exchanges it for a Firebase custom token so Firestore `request.auth.uid` is the Clerk `user_*` id.
   - Cloud Firestore real-time listeners (`onSnapshot`) syncing to `/users/{userId}/tasks/{taskId}` and `/users/{userId}/parkingLot/{itemId}`.
+  - Guest localStorage dumps are discarded on sign-in.
   - Verified and deployed `firestore.rules` enforcing user-scoped read/write invariants and field schemas (`firebase-blueprint.json`).
 
 ### Native Architecture (iOS/Android)
@@ -71,9 +73,9 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, `ap
   - `expo-haptics` for tactile dopamine rewards upon completing tasks or starting focus mode.
   - `expo-notifications` for focus-sprint end notifications (`screens/focus/hooks.ts`).
 - **Shared Backend Client**: `services/api.ts` posts through `services/api-client.ts`. Dev builds call the Expo dev server API routes (`app/api/*`) on the Metro host (from `expo-constants` `hostUri`); release builds require a deployed endpoint in `EXPO_PUBLIC_API_BASE_URL` or `app.json` `extra.apiBaseUrl` and fail at startup if neither is set. Non-JSON or failed responses throw a typed `ApiError` with a user-facing message.
-- **Auth & Sync**: `services/firebase.ts` (Google sign-in via `expo-auth-session`; creates the user profile once). Data sync lives in `services/db/` (below).
+- **Auth & Sync**: Clerk native Google (`@clerk/expo-google-signin`) and iOS Apple, then a Firebase custom-token session (`services/clerk-firebase.ts`). Profile create-once stays in `services/firebase.ts`. Data sync lives in `services/db/` (below).
 - **App state**: `components/app-provider/app-provider.tsx` composes `hooks/use-auth-session.ts`, `hooks/use-app-data.ts`, and `hooks/use-onboarding-flag.ts`, and exposes them through `useAppState()` (`hooks/app-context.ts`). Screens read data with `useLiveQuery` via `hooks/use-live-data.ts` (and the sort/area live query in `screens/main-screen/hooks.ts`), so they never touch Firestore. The onboarding flag stays in AsyncStorage (`services/storage.ts`). The provider holds the splash (`expo-splash-screen`) until these load, with a 4s cap.
-- **Data layer (`services/db/`, TanStack DB)**: guests use `localStorageCollection`s (`guest-tasks-collection.ts`, `guest-parking-lot-collection.ts`) stored in `expo-sqlite/kv-store`; the web's `INITIAL_SEED_TASKS` are inserted once per install (a `seeded` flag keeps deleted samples deleted). Guest data from older builds' AsyncStorage keys is imported once before seeding (`legacy-guest-data.ts`). Signed-in users get per-uid collections (`user-tasks-collection.ts`, `user-parking-lot-collection.ts`) that mirror `users/{uid}/tasks` and `users/{uid}/parkingLot` via `onSnapshot`, cached on device; cache-only snapshots (offline start) never delete items or overwrite that cache. Writes go through `@tanstack/offline-transactions` (`outbox.ts`): optimistic, persisted across app kills, replayed when online, committed as one Firestore batch per transaction, rolled back on rules rejections (`firestore-writer.ts`); a failed write shows a banner on the main screen. On sign-in, `move-guest-to-account.ts` runs `migrate-guest-data.ts` to copy guest data with create-if-missing transactions (stable ids, idempotent; untouched samples only go to accounts with no tasks), retrying with backoff while signed in, and then clears the guest copy unless the session ended mid-copy. On sign-out, the user's cache and outbox are deleted from the device and the app returns to guest data.
+- **Data layer (`services/db/`, TanStack DB)**: guests use `localStorageCollection`s (`guest-tasks-collection.ts`, `guest-parking-lot-collection.ts`) stored in `expo-sqlite/kv-store`; the web's `INITIAL_SEED_TASKS` are inserted once per install (a `seeded` flag keeps deleted samples deleted). Guest data from older builds' AsyncStorage keys is imported once before seeding (`legacy-guest-data.ts`). Signed-in users get per-uid collections (`user-tasks-collection.ts`, `user-parking-lot-collection.ts`) that mirror `users/{uid}/tasks` and `users/{uid}/parkingLot` via `onSnapshot`, cached on device; cache-only snapshots (offline start) never delete items or overwrite that cache. Writes go through `@tanstack/offline-transactions` (`outbox.ts`): optimistic, persisted across app kills, replayed when online, committed as one Firestore batch per transaction, rolled back on rules rejections (`firestore-writer.ts`); a failed write shows a banner on the main screen. On sign-in, guest collections are cleared and not uploaded. On sign-out, the user's cache and outbox are deleted from the device and the app returns to guest data.
 - **Firestore rules tests**: `bun run test:firestore` runs `firestore-tests/` against the Auth + Firestore emulators (`firebase.json`, demo project; needs Java). Rule changes take effect only after `firebase deploy --only firestore:rules`.
 - **Design system**: semantic color tokens in `theme/palettes.js` (light + dark) feed NativeWind CSS variables in `tailwind.config.js` (with an iOS type ramp and 44/48/56pt control heights). `theme/colors.js` re-exports dark. Shared primitives: `components/button/`, `components/text-field/`, `components/option-row/`, `components/screen/`, `components/status-banner/`. Import icons from `theme/icons.ts`, not the `lucide-react-native` barrel, which bundles every icon. Native UI follows `.agents/skills/appllama-app-design-skill/` and `.agents/skills/react-native-best-practices/`.
 
@@ -92,10 +94,11 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, `ap
 â”‚   â”œâ”€â”€ [...rest].tsx       # Unknown paths. Native: link home. Web (Expo): app shell
 â”‚   â”œâ”€â”€ +not-found.tsx      # Worker 404.html. Cloudflare serves it with HTTP 404
 â”‚   â”œâ”€â”€ _sitemap.tsx        # Replaces Expo's sitemap with [...rest]
-â”‚   â””â”€â”€ api/                # untangle, transcribe-audio, breakdown-task, unstick-me (+api.ts)
+â”‚   â””â”€â”€ api/                # untangle, transcribe-audio, breakdown-task, unstick-me, firebase-session
 â”œâ”€â”€ server/gemini.ts        # Shared Gemini client for API routes
 â”œâ”€â”€ components/
-â”‚   â”œâ”€â”€ web-app.tsx         # 'use dom' entry that mounts src/web-app/app.tsx
+â”‚   â”œâ”€â”€ web-app.tsx         # 'use dom' entry; ClerkProvider wraps src/web-app/app.tsx
+â”‚   â”œâ”€â”€ clerk-provider/     # Native ClerkProvider + token cache
 â”‚   â”œâ”€â”€ task-card-mobile.tsx
 â”‚   â”œâ”€â”€ app-provider/, native-stack/  # Native state provider and Stack config
 â”‚   â””â”€â”€ button/, text-field/, option-row/, screen/, status-banner/  # Native UI primitives
@@ -135,7 +138,7 @@ The repository is one **Expo Router app (Expo SDK 52)** at the root. On web, `ap
 
 2. **Native Firestore Sync**:
 
-- `services/firebase.ts` signs in with a Google credential and subscribes to the user's tasks; `screens/main-screen/hooks.ts` wires it up with `expo-auth-session`.
+- Clerk signs in with Google (and Apple on iOS); `services/clerk-firebase.ts` exchanges the session for a Firebase custom token. Screens read tasks through `hooks/use-live-data.ts`, not Firestore.
 
 3. **Native Push Notifications for Timers**:
 

@@ -1,20 +1,20 @@
-import { useEffect, useState } from "react"
-import { User } from "firebase/auth"
+import { useEffect, useRef, useState } from "react"
+import { useAuth as useClerkAuth, useClerk } from "@clerk/expo"
+import { useSSO } from "@clerk/expo/experimental"
+import { User, onAuthStateChanged } from "firebase/auth"
 
-import { friendlySignInError, signInWithGoogle, signOutUser } from "../services/auth"
+import { friendlySignInError, signOutUser } from "../services/auth"
+import { exchangeClerkSession } from "../services/clerk-firebase"
 import { auth, testFirestoreConnection } from "../services/firebase"
-import { resolveWebOrigin } from "../services/web-origin"
-import { logError } from "../shared/utils/logger"
 
-async function handleSignOut() {
-  try {
-    await signOutUser()
-  } catch (err) {
-    logError("Sign out error:", err)
-  }
-}
+import {
+  activateClerkSessionThenMint,
+  remintIfNeeded,
+  signOutClerkThenFirebase,
+} from "../shared/utils/clerk-firebase-session"
+import { logError, logWarn } from "../shared/utils/logger"
+import { isSignInCanceled } from "../shared/utils/sign-in-errors"
 
-// Test Firestore connection on boot (required by Firebase integration skill)
 export function useFirestoreConnectionTest() {
   const [connected, setConnected] = useState(false)
 
@@ -30,32 +30,86 @@ export function useFirestoreConnectionTest() {
 }
 
 export function useAuth() {
+  const { isLoaded, isSignedIn, getToken } = useClerkAuth()
+  const clerk = useClerk()
+  const { startSSOFlow } = useSSO()
   const [currentUser, setCurrentUser] = useState<User | null>(null)
   const [authLoading, setAuthLoading] = useState(true)
   const [authError, setAuthError] = useState<string | null>(null)
+  const signingOut = useRef(false)
 
-  // Firebase Auth listener
   useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((user) => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
       setCurrentUser(user)
       setAuthLoading(false)
     })
     return () => unsubscribe()
   }, [])
 
+  useEffect(() => {
+    let cancelled = false
+    const sync = async () => {
+      try {
+        await remintIfNeeded({
+          clerkLoaded: isLoaded,
+          clerkSignedIn: Boolean(isSignedIn),
+          hasFirebaseUser: Boolean(currentUser),
+          signingOut,
+          getToken: async (options) => {
+            if (cancelled || signingOut.current) return null
+            return getToken(options)
+          },
+          exchange: async (token) => {
+            if (cancelled || signingOut.current) return
+            await exchangeClerkSession(token)
+          },
+        })
+      } catch (error) {
+        if (cancelled || signingOut.current) return
+        logWarn("Couldn't exchange Clerk session:", error)
+        setAuthError(friendlySignInError(error))
+      }
+    }
+    void sync()
+    return () => {
+      cancelled = true
+    }
+  }, [isLoaded, isSignedIn, getToken, currentUser])
+
   const handleGoogleSignIn = async () => {
     setAuthError(null)
     try {
-      await signInWithGoogle()
+      const { createdSessionId } = await startSSOFlow({ strategy: "oauth_google" })
+      await activateClerkSessionThenMint({
+        createdSessionId,
+        setActive: clerk.setActive,
+        getToken,
+        exchange: exchangeClerkSession,
+        sessionActive: Boolean(clerk.session),
+        signingOut,
+      })
     } catch (err) {
+      if (isSignInCanceled(err)) return
       logError("Google sign in error:", err)
-      setAuthError(friendlySignInError(err, resolveWebOrigin()))
+      setAuthError(friendlySignInError(err))
+    }
+  }
+
+  const handleSignOut = async () => {
+    try {
+      await signOutClerkThenFirebase({
+        signingOut,
+        clerkSignOut: () => clerk.signOut(),
+        firebaseSignOut: signOutUser,
+      })
+    } catch (err) {
+      logError("Sign out error:", err)
     }
   }
 
   return {
     currentUser,
-    authLoading,
+    authLoading: authLoading || !isLoaded,
     authError,
     dismissAuthError: () => setAuthError(null),
     handleGoogleSignIn,
