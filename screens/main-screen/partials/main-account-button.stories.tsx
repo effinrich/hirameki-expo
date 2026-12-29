@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-native-web-vite"
-import { expect, fn, userEvent, within } from "storybook/test"
+import { expect, fn, userEvent, waitFor, within } from "storybook/test"
 
 import { MainAccountButton } from "./main-account-button"
 
@@ -52,6 +52,8 @@ export const UnsyncedChanges: Story = {
     await expect(await body.findByText(/Changes waiting to sync/i)).toBeInTheDocument()
     await expect(body.getByRole("button", { name: "Sign out" })).toBeInTheDocument()
     await userEvent.click(body.getByRole("button", { name: "Close" }))
-    await expect(body.queryByText(/Changes waiting to sync/i)).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(body.queryByText(/Changes waiting to sync/i)).not.toBeInTheDocument()
+    })
   },
 }
