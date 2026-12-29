@@ -1,10 +1,9 @@
-import React from "react"
+import React, { useState } from "react"
 import { Text, View } from "react-native"
 
 import { AppleSignInButton } from "../apple-sign-in-button/apple-sign-in-button"
 import { Button } from "../button/button"
 
-import { useEmailOtpAuth } from "../../hooks/use-email-otp-auth"
 import { Mail } from "../../theme/icons"
 
 import { EmailOtpForm } from "./partials/email-otp-form"
@@ -28,31 +27,10 @@ export function AuthOptions({
   guestLabel = "Continue as guest",
   onSignedIn,
 }: AuthOptionsProps) {
-  const otp = useEmailOtpAuth(onSignedIn)
+  const [emailOpen, setEmailOpen] = useState(false)
 
-  if (otp.step !== "idle") {
-    return (
-      <EmailOtpForm
-        step={otp.step}
-        email={otp.email}
-        onChangeEmail={otp.setEmail}
-        code={otp.code}
-        onChangeCode={otp.setCode}
-        busy={otp.busy}
-        error={otp.error}
-        onClearError={otp.clearError}
-        onSendCode={() => {
-          void otp.sendCode()
-        }}
-        onVerifyCode={() => {
-          void otp.verifyCode()
-        }}
-        onResendCode={() => {
-          void otp.resendCode()
-        }}
-        onBack={otp.step === "code" ? otp.backToEmail : otp.reset}
-      />
-    )
+  if (emailOpen) {
+    return <EmailOtpForm onCancel={() => setEmailOpen(false)} onComplete={onSignedIn} />
   }
 
   return (
@@ -80,7 +58,7 @@ export function AuthOptions({
         size="lg"
         disabled={!canSignIn}
         accessibilityHint="Sign in or create an account with a 6-digit code"
-        onPress={otp.openEmail}
+        onPress={() => setEmailOpen(true)}
       />
       {onGuest ? (
         <Button testID="auth-guest-button" label={guestLabel} variant="ghost" onPress={onGuest} />

@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useSignIn, useSignUp } from "@clerk/expo"
 
-export type EmailOtpStep = "idle" | "email" | "code"
+export type EmailOtpStep = "email" | "code"
 type AuthMode = "sign-in" | "sign-up"
 
 function firstClerkError(error: unknown, fallback: string): string {
@@ -21,28 +21,17 @@ function isNotFoundError(error: unknown): boolean {
 export function useEmailOtpAuth(onComplete?: () => void) {
   const { signIn } = useSignIn()
   const { signUp } = useSignUp()
-  const [step, setStep] = useState<EmailOtpStep>("idle")
+  const [step, setStep] = useState<EmailOtpStep>("email")
   const [mode, setMode] = useState<AuthMode>("sign-in")
   const [email, setEmail] = useState("")
   const [code, setCode] = useState("")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const openEmail = () => {
-    setError(null)
-    setStep("email")
-  }
-
   const backToEmail = () => {
     setError(null)
     setCode("")
     setStep("email")
-  }
-
-  const reset = () => {
-    setError(null)
-    setCode("")
-    setStep("idle")
   }
 
   const sendCode = async () => {
@@ -154,9 +143,7 @@ export function useEmailOtpAuth(onComplete?: () => void) {
     busy,
     error,
     clearError: () => setError(null),
-    openEmail,
     backToEmail,
-    reset,
     sendCode,
     verifyCode,
     resendCode,

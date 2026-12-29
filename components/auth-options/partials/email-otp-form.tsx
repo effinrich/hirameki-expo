@@ -5,37 +5,29 @@ import { Button } from "../../button/button"
 import { StatusBanner } from "../../status-banner/status-banner"
 import { TextField } from "../../text-field/text-field"
 
-import type { EmailOtpStep } from "../../../hooks/use-email-otp-auth"
+import { useEmailOtpAuth } from "../../../hooks/use-email-otp-auth"
 
 interface EmailOtpFormProps {
-  step: Exclude<EmailOtpStep, "idle">
-  email: string
-  onChangeEmail: (next: string) => void
-  code: string
-  onChangeCode: (next: string) => void
-  busy: boolean
-  error: string | null
-  onClearError: () => void
-  onSendCode: () => void
-  onVerifyCode: () => void
-  onResendCode: () => void
-  onBack: () => void
+  onCancel: () => void
+  onComplete?: () => void
 }
 
-export function EmailOtpForm({
-  step,
-  email,
-  onChangeEmail,
-  code,
-  onChangeCode,
-  busy,
-  error,
-  onClearError,
-  onSendCode,
-  onVerifyCode,
-  onResendCode,
-  onBack,
-}: EmailOtpFormProps) {
+export function EmailOtpForm({ onCancel, onComplete }: EmailOtpFormProps) {
+  const {
+    step,
+    email,
+    setEmail,
+    code,
+    setCode,
+    busy,
+    error,
+    clearError,
+    backToEmail,
+    sendCode,
+    verifyCode,
+    resendCode,
+  } = useEmailOtpAuth(onComplete)
+
   if (step === "email") {
     return (
       <View className="gap-3">
@@ -46,8 +38,8 @@ export function EmailOtpForm({
           placeholder="you@example.com"
           value={email}
           onChangeText={(next) => {
-            onChangeEmail(next)
-            if (error) onClearError()
+            setEmail(next)
+            if (error) clearError()
           }}
           keyboardType="email-address"
           autoCapitalize="none"
@@ -55,7 +47,9 @@ export function EmailOtpForm({
           textContentType="emailAddress"
           autoCorrect={false}
           returnKeyType="send"
-          onSubmitEditing={onSendCode}
+          onSubmitEditing={() => {
+            void sendCode()
+          }}
         />
         {error ? (
           <StatusBanner
@@ -64,7 +58,7 @@ export function EmailOtpForm({
             title="Check your email"
             message={error}
             actionLabel="Dismiss"
-            onAction={onClearError}
+            onAction={clearError}
           />
         ) : null}
         <Button
@@ -74,9 +68,11 @@ export function EmailOtpForm({
           size="lg"
           loading={busy}
           disabled={busy || !email.trim()}
-          onPress={onSendCode}
+          onPress={() => {
+            void sendCode()
+          }}
         />
-        <Button label="Back" variant="ghost" disabled={busy} onPress={onBack} />
+        <Button label="Back" variant="ghost" disabled={busy} onPress={onCancel} />
       </View>
     )
   }
@@ -84,7 +80,8 @@ export function EmailOtpForm({
   return (
     <View className="gap-3">
       <Text className="text-subhead text-text-secondary">
-        Enter the 6-digit code sent to <Text className="text-text-primary font-semibold">{email}</Text>.
+        Enter the 6-digit code sent to{" "}
+        <Text className="text-text-primary font-semibold">{email}</Text>.
       </Text>
       <TextField
         testID="auth-code-input"
@@ -92,15 +89,17 @@ export function EmailOtpForm({
         placeholder="123456"
         value={code}
         onChangeText={(next) => {
-          onChangeCode(next.replaceAll(/\D/g, "").slice(0, 6))
-          if (error) onClearError()
+          setCode(next.replaceAll(/\D/g, "").slice(0, 6))
+          if (error) clearError()
         }}
         keyboardType="number-pad"
         autoComplete="one-time-code"
         textContentType="oneTimeCode"
         maxLength={6}
         returnKeyType="done"
-        onSubmitEditing={onVerifyCode}
+        onSubmitEditing={() => {
+          void verifyCode()
+        }}
       />
       {error ? (
         <StatusBanner
@@ -109,7 +108,7 @@ export function EmailOtpForm({
           title="Couldn't verify code"
           message={error}
           actionLabel="Dismiss"
-          onAction={onClearError}
+          onAction={clearError}
         />
       ) : null}
       <Button
@@ -119,11 +118,20 @@ export function EmailOtpForm({
         size="lg"
         loading={busy}
         disabled={busy || code.trim().length < 4}
-        onPress={onVerifyCode}
+        onPress={() => {
+          void verifyCode()
+        }}
       />
       <View className="flex-row justify-between gap-2">
-        <Button label="Change email" variant="ghost" disabled={busy} onPress={onBack} />
-        <Button label="Resend code" variant="ghost" disabled={busy} onPress={onResendCode} />
+        <Button label="Change email" variant="ghost" disabled={busy} onPress={backToEmail} />
+        <Button
+          label="Resend code"
+          variant="ghost"
+          disabled={busy}
+          onPress={() => {
+            void resendCode()
+          }}
+        />
       </View>
     </View>
   )
