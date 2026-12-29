@@ -76,6 +76,7 @@ export default function OnboardingScreen() {
               signInWithApple()
               router.replace("/")
             }}
+            onSignedIn={() => finish(false)}
           />
         ) : (
           <Button label="Next" icon={ArrowRight} size="lg" onPress={pager.next} />

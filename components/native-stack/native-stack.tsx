@@ -48,6 +48,13 @@ export function NativeStack() {
             presentation: "modal",
           }}
         />
+        <Stack.Screen
+          name="sign-in"
+          options={{
+            title: "Sign in",
+            presentation: "modal",
+          }}
+        />
       </Stack>
       <CompleteUndoHost />
     </View>

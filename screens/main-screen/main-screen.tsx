@@ -45,7 +45,7 @@ export default function MainScreen() {
     [addTasks],
   )
   const dump = useBrainDump(handleUntangled)
-  const { promptSignIn, startRecording } = dump
+  const { startRecording } = dump
   const tasks = useTasks()
   const view = useTaskView(tasks)
   const undoable = useDeleteWithUndo(app.deleteTask, app.restoreTask)
@@ -88,9 +88,8 @@ export default function MainScreen() {
   }, [startRecording])
 
   const handlePromptSignIn = useCallback(() => {
-    promptSignIn()
-    setCaptureOpen(true)
-  }, [promptSignIn])
+    router.push("/sign-in")
+  }, [router])
 
   const handleDockLayout = useCallback((event: LayoutChangeEvent) => {
     const nextHeight = Math.round(event.nativeEvent.layout.height)
