@@ -1,7 +1,6 @@
 import React from "react"
 
-import { AppleSignInButton } from "../../../components/apple-sign-in-button/apple-sign-in-button"
-import { Button } from "../../../components/button/button"
+import { AuthOptions } from "../../../components/auth-options/auth-options"
 
 interface OnboardingSignInActionsProps {
   canSignIn: boolean
@@ -9,6 +8,7 @@ interface OnboardingSignInActionsProps {
   onGuest: () => void
   onGoogle: () => void
   onApple: () => void
+  onSignedIn?: () => void
 }
 
 export function OnboardingSignInActions({
@@ -17,19 +17,17 @@ export function OnboardingSignInActions({
   onGuest,
   onGoogle,
   onApple,
+  onSignedIn,
 }: OnboardingSignInActionsProps) {
   return (
-    <>
-      <Button label="Start as guest" size="lg" onPress={onGuest} />
-      {appleSignInAvailable ? <AppleSignInButton onPress={onApple} /> : null}
-      <Button
-        label="Sign in with Google"
-        variant="secondary"
-        size="lg"
-        disabled={!canSignIn}
-        accessibilityHint="Syncs your steps across devices"
-        onPress={onGoogle}
-      />
-    </>
+    <AuthOptions
+      canSignIn={canSignIn}
+      appleSignInAvailable={appleSignInAvailable}
+      onApple={onApple}
+      onGoogle={onGoogle}
+      onGuest={onGuest}
+      guestLabel="Start as guest"
+      onSignedIn={onSignedIn}
+    />
   )
 }
