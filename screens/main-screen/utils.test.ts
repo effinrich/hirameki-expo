@@ -248,4 +248,19 @@ describe("momentumStats", () => {
   test("returns zero counts for an empty list", () => {
     expect(momentumStats([])).toEqual({ completedCount: 0, totalCount: 0, areas: [] })
   })
+
+  test("works on Hermes where Array.prototype.toSorted is unavailable", () => {
+    const original = Array.prototype.toSorted
+    Reflect.defineProperty(Array.prototype, "toSorted", { value: undefined, configurable: true })
+    try {
+      const sample: MicroTask[] = [
+        { ...seeds[0], id: "1", category: "Work", completed: false },
+        { ...seeds[0], id: "2", category: "Health", completed: true },
+        { ...seeds[0], id: "3", category: "Health", completed: false },
+      ]
+      expect(momentumStats(sample).areas.map((a) => a.area)).toEqual(["Health", "Work"])
+    } finally {
+      Reflect.defineProperty(Array.prototype, "toSorted", { value: original, configurable: true })
+    }
+  })
 })
