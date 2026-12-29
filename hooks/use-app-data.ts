@@ -147,6 +147,37 @@ export function useAppData(user: User | null, authReady: boolean) {
       }),
     )
 
+  const toggleSubstep = (id: string, substepId: string) => {
+    if (!source.tasks.has(id)) {
+      logWarn("toggleSubstep skipped: task is gone", id)
+      return
+    }
+    write(({ tasks }) =>
+      tasks.update(id, (draft) => {
+        draft.substeps = draft.substeps.map((sub) =>
+          sub.id === substepId ? { ...sub, completed: !sub.completed } : sub,
+        )
+      }),
+    )
+  }
+
+  const applyBreakdown = (id: string, easierFirstStep: string, microSteps: string[]) => {
+    if (!source.tasks.has(id)) {
+      logWarn("applyBreakdown skipped: task is gone", id)
+      return
+    }
+    const added = microSteps
+      .map((text) => text.trim())
+      .filter((text) => text.length > 0)
+      .map((text) => ({ id: `micro_${randomUUID()}`, text, completed: false }))
+    write(({ tasks }) =>
+      tasks.update(id, (draft) => {
+        if (easierFirstStep.trim()) draft.firstPhysicalStep = easierFirstStep.trim()
+        draft.substeps = [...draft.substeps, ...added].slice(0, 50)
+      }),
+    )
+  }
+
   const deleteTask = (id: string) => write(({ tasks }) => tasks.delete(id))
 
   // Undo re-inserts the deleted task as it was (same id and createdAt, so the same place in the
@@ -182,6 +213,8 @@ export function useAppData(user: User | null, authReady: boolean) {
     addTasks,
     setCompleted,
     setSpoons,
+    toggleSubstep,
+    applyBreakdown,
     deleteTask,
     restoreTask,
     parkThought,
