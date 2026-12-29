@@ -14,6 +14,7 @@
     "fmt": "oxfmt",
     "fmt:fix": "oxfmt --fix",
     "verify:gates": "node scripts/verify-gates.mjs",
+    "release:preflight": "node scripts/release-preflight.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test:storybook": "vitest run --project=storybook",
