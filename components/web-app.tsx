@@ -15,7 +15,9 @@ interface WebAppProps {
   dom?: DOMProps
 }
 
-const subscribeToNothing = () => () => {}
+const subscribe = () => () => {}
+const clientMounted = () => true
+const serverMounted = () => false
 
 export default function WebApp(_props: WebAppProps) {
   const mounted = useSyncExternalStore(subscribe, clientMounted, serverMounted)

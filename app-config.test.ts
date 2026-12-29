@@ -52,10 +52,14 @@ describe("native app config", () => {
     expect(schemes).toContain("untangle")
     expect(schemes).toContain("app.untangle.adhd")
 
-    const urlTypes = asArray(infoPlist.CFBundleURLTypes)
-    const urlSchemes = urlTypes.flatMap((entry) => asArray(asRecord(entry).CFBundleURLSchemes))
-    expect(urlSchemes).toContain("untangle")
-    expect(urlSchemes).toContain("app.untangle.adhd")
+    expect(infoPlist.CFBundleURLTypes).toBeUndefined()
+    const resolved = asRecord(asRecord(require("./app.config.js")).expo)
+    const resolvedSchemes = asArray(resolved.scheme)
+    expect(resolvedSchemes).toContain("hira")
+    expect(resolvedSchemes).toContain("untangle")
+    expect(resolvedSchemes).toContain("app.untangle.adhd")
+    expect(resolvedSchemes).toContain("app.gethira.ios")
+    expect(resolvedSchemes).toContain("app.gethira.android")
 
     const oauthFilter = asArray(android.intentFilters).find((entry) => {
       const filter = asRecord(entry)
