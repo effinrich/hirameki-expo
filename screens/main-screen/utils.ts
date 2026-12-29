@@ -210,14 +210,14 @@ export function momentumStats(tasks: MicroTask[]): MomentumStats {
     counts.set(area, entry)
   }
 
-  const areas = [...counts.entries()]
-    .map(([area, { completed, total }]) => ({
-      area,
-      completed,
-      total,
-      percent: total > 0 ? Math.round((completed / total) * 100) : 0,
-    }))
-    .toSorted((a, b) => b.total - a.total || a.area.localeCompare(b.area))
+  const areas = [...counts.entries()].map(([area, { completed, total }]) => ({
+    area,
+    completed,
+    total,
+    percent: total > 0 ? Math.round((completed / total) * 100) : 0,
+  }))
+  // Hermes does not implement Array.prototype.toSorted; areas is freshly allocated above.
+  areas.sort((a, b) => b.total - a.total || a.area.localeCompare(b.area))
 
   return { completedCount, totalCount: tasks.length, areas }
 }
