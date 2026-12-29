@@ -1,5 +1,5 @@
-import React, { ReactNode } from "react"
-import { FlatList, Pressable, Text } from "react-native"
+import React, { ReactNode, useCallback } from "react"
+import { FlatList, ListRenderItemInfo, Pressable, Text } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { TaskListRow } from "../types"
@@ -26,6 +26,7 @@ interface MainTaskListProps {
   onSetSpoons: (id: string, spoons: SpoonCount) => void
   onStartFocus: (task: MicroTask) => void
   onDelete: (task: MicroTask) => void
+  bottomOffset?: number
 }
 
 function rowKey(row: TaskListRow): string {
@@ -44,6 +45,7 @@ export function MainTaskList({
   onSetSpoons,
   onStartFocus,
   onDelete,
+  bottomOffset = 0,
 }: MainTaskListProps) {
   const colors = useThemeColors()
   const insets = useSafeAreaInsets()
@@ -51,59 +53,71 @@ export function MainTaskList({
   const rows = buildTaskListRows(openTasks, doneTasks, showDone, showStuck, includeEmptyOpen)
   const DoneChevron = showDone ? ChevronUp : ChevronDown
 
-  const card = (task: MicroTask) => (
-    <TaskCardMobile
-      task={task}
-      onSetCompleted={onSetCompleted}
-      onSetSpoons={onSetSpoons}
-      onStartFocus={onStartFocus}
-      onDelete={onDelete}
-    />
-  )
-
-  const renderRow = (row: TaskListRow) => {
-    switch (row.kind) {
-      case "empty-open":
-        return (
-          <Text className="px-4 py-6 text-center text-subhead text-text-secondary">
-            {row.doneCount > 0
-              ? "Everything in this view is done. Nice."
-              : "No steps match this view. Try a different sort or area."}
-          </Text>
-        )
-      case "task":
-      case "done-task":
-        return card(row.task)
-      case "stuck":
-        return stuckCard
-      case "done-toggle":
-        return (
-          <Pressable
-            onPress={onToggleDone}
-            accessibilityRole="button"
-            accessibilityLabel={`Done, ${row.count} ${row.count === 1 ? "step" : "steps"}`}
-            accessibilityState={{ expanded: row.expanded }}
-            className="min-h-control flex-row items-center justify-between px-1 active:opacity-70"
-          >
-            <Text className="text-subhead font-semibold text-text-secondary">
-              Done ({row.count})
+  const renderRow = useCallback(
+    ({ item: row }: ListRenderItemInfo<TaskListRow>) => {
+      switch (row.kind) {
+        case "empty-open":
+          return (
+            <Text className="px-4 py-6 text-center text-subhead text-text-secondary">
+              {row.doneCount > 0
+                ? "Everything in this view is done. Nice."
+                : "No steps match this view. Try a different sort or area."}
             </Text>
-            <DoneChevron size={20} color={colors["text-secondary"]} accessible={false} />
-          </Pressable>
-        )
-      default: {
-        const unhandled: never = row
-        return unhandled
+          )
+        case "task":
+        case "done-task":
+          return (
+            <TaskCardMobile
+              task={row.task}
+              onSetCompleted={onSetCompleted}
+              onSetSpoons={onSetSpoons}
+              onStartFocus={onStartFocus}
+              onDelete={onDelete}
+            />
+          )
+        case "stuck":
+          return stuckCard
+        case "done-toggle":
+          return (
+            <Pressable
+              testID="main-done-toggle"
+              onPress={onToggleDone}
+              accessibilityRole="button"
+              accessibilityLabel={`Done, ${row.count} ${row.count === 1 ? "step" : "steps"}`}
+              accessibilityState={{ expanded: row.expanded }}
+              className="min-h-control flex-row items-center justify-between px-1 active:opacity-70"
+            >
+              <Text className="text-subhead font-semibold text-text-secondary">
+                Done ({row.count})
+              </Text>
+              <DoneChevron size={20} color={colors["text-secondary"]} accessible={false} />
+            </Pressable>
+          )
+        default: {
+          const unhandled: never = row
+          return unhandled
+        }
       }
-    }
-  }
+    },
+    [
+      DoneChevron,
+      colors,
+      onDelete,
+      onSetCompleted,
+      onSetSpoons,
+      onStartFocus,
+      onToggleDone,
+      stuckCard,
+    ],
+  )
 
   return (
     <FlatList
+      testID="main-task-list"
       className="flex-1 bg-canvas"
       data={rows}
       keyExtractor={rowKey}
-      renderItem={({ item }) => renderRow(item)}
+      renderItem={renderRow}
       ListHeaderComponent={<MainTaskListHeader>{header}</MainTaskListHeader>}
       ItemSeparatorComponent={ListRowGap}
       contentInsetAdjustmentBehavior="automatic"
@@ -112,8 +126,8 @@ export function MainTaskList({
       automaticallyAdjustKeyboardInsets
       contentContainerStyle={{
         paddingHorizontal: 16,
-        paddingTop: 16,
-        paddingBottom: insets.bottom + 32,
+        paddingTop: 12,
+        paddingBottom: bottomOffset > 0 ? bottomOffset : insets.bottom + 32,
       }}
     />
   )

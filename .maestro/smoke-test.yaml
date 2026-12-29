@@ -1,0 +1,32 @@
+# Smoke Test — Adaptive Launch (Onboarding or Home)
+appId: app.gethira.ios
+tags:
+  - ci
+  - smoke
+---
+- launchApp
+
+# Prevent iOS XCTest kAXErrorInvalidUIElement on cold boot
+- swipe:
+    direction: DOWN
+    duration: 100
+
+- extendedWaitUntil:
+    visible:
+      id: "auth-loaded"
+    timeout: 15000
+
+# Adaptive: skip onboarding if this is a fresh install
+- runFlow:
+    when:
+      visible: "Skip"
+    commands:
+      - tapOn: "Skip"
+
+- extendedWaitUntil:
+    visible:
+      id: "main-task-list"
+    timeout: 10000
+
+- assertVisible: "What's on your mind?"
+- takeScreenshot: 01-home-loaded

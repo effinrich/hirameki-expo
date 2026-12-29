@@ -30,6 +30,7 @@ export function MainListHeader({
           Next steps{count > 0 ? ` (${count})` : ""}
         </Text>
         <IconButton
+          testID="main-add-step-button"
           icon={Plus}
           accessibilityLabel="Add a step yourself"
           accessibilityHint="Type one step without using AI"
@@ -38,6 +39,7 @@ export function MainListHeader({
       </View>
       {showChip ? (
         <Pressable
+          testID="main-filter-chip"
           onPress={onOpenSheet}
           accessibilityRole="button"
           accessibilityLabel={`Sort and filter. Currently ${summary}`}

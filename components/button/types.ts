@@ -14,5 +14,6 @@ export interface ButtonProps {
   disabled?: boolean
   accessibilityLabel?: string
   accessibilityHint?: string
+  testID?: string
   className?: string
 }

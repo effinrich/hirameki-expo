@@ -12,6 +12,7 @@ export function FocusFinish({ quiet, onClaim }: FocusFinishProps) {
   if (quiet) {
     return (
       <Button
+        testID="focus-claim-quiet"
         label="Already done? Mark it finished"
         variant="ghost"
         onPress={onClaim}
@@ -22,6 +23,7 @@ export function FocusFinish({ quiet, onClaim }: FocusFinishProps) {
 
   return (
     <Button
+      testID="focus-claim-win"
       label="I finished this. Claim the win"
       accessibilityHint="Marks the step done. Undo is available for a few seconds."
       icon={Check}

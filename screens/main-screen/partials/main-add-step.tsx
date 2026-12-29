@@ -56,6 +56,7 @@ export function MainAddStep({ open, onClose, onAdd }: MainAddStepProps) {
     <View className="gap-3">
       <TextField
         ref={inputRef}
+        testID="add-step-input"
         label="Add a step"
         helper="One small thing you can start on. It goes straight to your list."
         error={emptyError ? "Type a step first." : undefined}
@@ -72,6 +73,7 @@ export function MainAddStep({ open, onClose, onAdd }: MainAddStepProps) {
       <View className={stacked ? "gap-3" : "flex-row gap-3"}>
         <Button label="Cancel" variant="ghost" onPress={close} />
         <Button
+          testID="add-step-submit"
           label="Add step"
           icon={Plus}
           variant="secondary"

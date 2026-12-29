@@ -1,0 +1,6 @@
+flows:
+  - smoke-test.yaml
+  - add-and-focus-task.yaml
+  - filter-sheet.yaml
+executionOrder:
+  continueOnFailure: true

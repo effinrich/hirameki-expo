@@ -10,11 +10,12 @@ import { continuousCorner } from "../../../theme/styles"
 interface MainUndoToastProps {
   task: MicroTask | null
   onUndo: () => void
+  bottomOffset?: number
 }
 
-// Floats over the list above the home indicator. Entering and exiting animations follow the
-// system Reduce Motion setting.
-export function MainUndoToast({ task, onUndo }: MainUndoToastProps) {
+// Floats over the list above the home indicator (or capture dock). Entering and exiting animations
+// follow the system Reduce Motion setting.
+export function MainUndoToast({ task, onUndo, bottomOffset = 0 }: MainUndoToastProps) {
   const insets = useSafeAreaInsets()
   const stacked = useStackedLayout()
   if (!task) return null
@@ -25,7 +26,12 @@ export function MainUndoToast({ task, onUndo }: MainUndoToastProps) {
       entering={FadeInDown}
       exiting={FadeOutDown}
       pointerEvents="box-none"
-      style={{ position: "absolute", left: 16, right: 16, bottom: insets.bottom + 8 }}
+      style={{
+        position: "absolute",
+        left: 16,
+        right: 16,
+        bottom: bottomOffset > 0 ? bottomOffset : insets.bottom + 8,
+      }}
     >
       <View
         style={continuousCorner}
