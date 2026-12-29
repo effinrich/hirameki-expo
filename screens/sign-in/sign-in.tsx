@@ -27,7 +27,13 @@ export default function SignInScreen() {
 
   const renderHeaderRight = useCallback(
     () => (
-      <IconButton testID="sign-in-close" icon={X} accessibilityLabel="Close" onPress={close} />
+      <IconButton
+        testID="sign-in-close"
+        icon={X}
+        accessibilityLabel="Close"
+        circular
+        onPress={close}
+      />
     ),
     [close],
   )

@@ -1,11 +1,13 @@
-import React from "react"
-import { Alert, Keyboard, Pressable, Text, View } from "react-native"
+import React, { useState } from "react"
+import { Keyboard, Pressable, Text, View } from "react-native"
 
 import { ACCOUNT_BUTTON_HIT_TARGET_PT } from "../consts"
 
 import { useThemeColors } from "../../../hooks/use-theme-colors"
 import type { AuthUserPreview } from "../../../src/shared/types/auth-user"
 import { User } from "../../../theme/icons"
+
+import { AccountSheet } from "./account-sheet"
 
 interface MainAccountButtonProps {
   user: AuthUserPreview | null
@@ -30,6 +32,7 @@ export function MainAccountButton({
   hasUnsyncedChanges,
 }: MainAccountButtonProps) {
   const colors = useThemeColors()
+  const [sheetOpen, setSheetOpen] = useState(false)
 
   const circleStyle = {
     backgroundColor: colors.raised,
@@ -46,7 +49,7 @@ export function MainAccountButton({
         }}
         accessibilityRole="button"
         accessibilityLabel="Sign in"
-        accessibilityHint="Shows Apple and Google sign-in in the composer"
+        accessibilityHint="Opens sign-in options"
         style={hitTargetStyle}
         className="active:opacity-75"
       >
@@ -58,30 +61,34 @@ export function MainAccountButton({
   }
 
   const name = user.displayName || user.email || "your account"
-  const confirmSignOut = () =>
-    Alert.alert(
-      `Signed in as ${name}`,
-      hasUnsyncedChanges()
-        ? "Some changes haven’t synced yet. Signing out removes them from this device."
-        : "Your steps sync to this account.",
-      [
-        { text: "Cancel", style: "cancel" },
-        { text: "Sign out", style: "destructive", onPress: () => void onSignOut() },
-      ],
-    )
 
   return (
-    <Pressable
-      onPress={confirmSignOut}
-      accessibilityRole="button"
-      accessibilityLabel={`Account, signed in as ${name}`}
-      style={hitTargetStyle}
-    >
-      <View className="w-9 h-9 rounded-full bg-selected items-center justify-center">
-        <Text className="text-body font-semibold text-text-primary">
-          {name.charAt(0).toUpperCase()}
-        </Text>
-      </View>
-    </Pressable>
+    <>
+      <Pressable
+        onPress={() => {
+          Keyboard.dismiss()
+          setSheetOpen(true)
+        }}
+        accessibilityRole="button"
+        accessibilityLabel={`Account, signed in as ${name}`}
+        accessibilityHint="Opens account and sync details"
+        style={hitTargetStyle}
+        className="active:opacity-75"
+      >
+        <View style={circleStyle} className="w-9 h-9 rounded-full items-center justify-center">
+          <Text className="text-body font-semibold text-text-primary">
+            {name.charAt(0).toUpperCase()}
+          </Text>
+        </View>
+      </Pressable>
+
+      <AccountSheet
+        visible={sheetOpen}
+        user={user}
+        hasUnsynced={hasUnsyncedChanges()}
+        onSignOut={onSignOut}
+        onClose={() => setSheetOpen(false)}
+      />
+    </>
   )
 }

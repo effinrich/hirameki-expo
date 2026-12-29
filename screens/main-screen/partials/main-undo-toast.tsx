@@ -50,7 +50,7 @@ export function MainUndoToast({ task, onUndo, bottomOffset = 0 }: MainUndoToastP
           accessibilityHint={`Puts ${task.title} back in your list`}
           className="min-h-touch min-w-touch items-center justify-center px-3 rounded-xl active:opacity-70"
         >
-          <Text className="text-subhead font-semibold text-text-primary">Undo</Text>
+          <Text className="text-subhead font-semibold text-link">Undo</Text>
         </Pressable>
       </View>
     </Animated.View>
