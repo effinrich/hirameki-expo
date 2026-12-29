@@ -1,6 +1,5 @@
 import React, { ReactNode, useEffect, useMemo } from "react"
 import * as SplashScreen from "expo-splash-screen"
-import { View } from "react-native"
 
 import { AppContext } from "../../hooks/app-context"
 import { useAppData } from "../../hooks/use-app-data"
@@ -33,10 +32,5 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [session, data, onboarding, completeUndo],
   )
 
-  return (
-    <AppContext.Provider value={value}>
-      {ready ? <View testID="auth-loaded" style={{ width: 0, height: 0 }} /> : null}
-      {children}
-    </AppContext.Provider>
-  )
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>
 }

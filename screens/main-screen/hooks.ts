@@ -1,4 +1,4 @@
-import { type ComponentRef, useEffect, useMemo, useRef, useState } from "react"
+import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { and, eq, lower } from "@tanstack/db"
 import { useLiveQuery } from "@tanstack/react-db"
 import { AccessibilityInfo, Keyboard, TextInput } from "react-native"
@@ -37,11 +37,11 @@ export function useBrainDump(onUntangled: (tasks: MicroTask[]) => void) {
     setText(next)
   }
 
-  const promptSignIn = () => {
+  const promptSignIn = useCallback(() => {
     Keyboard.dismiss()
     inputRef.current?.blur()
     setStatus({ state: "error", kind: "sign-in", message: SIGN_IN_TO_USE_AI })
-  }
+  }, [])
 
   const submit = async () => {
     if (status.state === "untangling") return

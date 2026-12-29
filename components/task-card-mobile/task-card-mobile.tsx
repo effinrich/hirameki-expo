@@ -75,7 +75,7 @@ export const TaskCardMobile = memo(function TaskCardMobile({
         {task.title}
       </Text>
       {!task.completed && (
-        <Text className="text-footnote text-text-secondary" numberOfLines={1}>
+        <Text className="text-footnote text-text-secondary" numberOfLines={2}>
           {firstStep || task.category}
         </Text>
       )}

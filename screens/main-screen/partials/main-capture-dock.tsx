@@ -1,5 +1,5 @@
 import React from "react"
-import { Pressable, Text, View } from "react-native"
+import { LayoutChangeEvent, Pressable, Text, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { IconButton } from "../../../components/icon-button/icon-button"
@@ -11,14 +11,21 @@ interface MainCaptureDockProps {
   hasDraft: boolean
   onOpenCapture: () => void
   onOpenVoice: () => void
+  onLayout?: (event: LayoutChangeEvent) => void
 }
 
-export function MainCaptureDock({ hasDraft, onOpenCapture, onOpenVoice }: MainCaptureDockProps) {
+export function MainCaptureDock({
+  hasDraft,
+  onOpenCapture,
+  onOpenVoice,
+  onLayout,
+}: MainCaptureDockProps) {
   const colors = useThemeColors()
   const insets = useSafeAreaInsets()
 
   return (
     <View
+      onLayout={onLayout}
       className="border-t border-divider bg-canvas px-4 pt-2.5"
       style={{ paddingBottom: Math.max(insets.bottom, 12) }}
     >
@@ -35,10 +42,11 @@ export function MainCaptureDock({ hasDraft, onOpenCapture, onOpenVoice }: MainCa
         >
           <Sparkles size={18} color={colors["emphasis-text"]} accessible={false} />
           <Text
-            numberOfLines={1}
+            numberOfLines={2}
+            maxFontSizeMultiplier={1.5}
             className={`flex-1 text-body ${hasDraft ? "text-text-primary" : "text-text-tertiary"}`}
           >
-            {hasDraft ? "Continue your brain dump…" : "What’s on your mind?"}
+            {hasDraft ? "Continue your brain dump…" : "What's on your mind?"}
           </Text>
         </Pressable>
         <IconButton

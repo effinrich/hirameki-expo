@@ -12,8 +12,7 @@ tags:
     duration: 100
 
 - extendedWaitUntil:
-    visible:
-      id: "auth-loaded"
+    visible: "Skip|Next steps.*|What's on your mind.*"
     timeout: 15000
 
 # Adaptive: skip onboarding if this is a fresh install
@@ -28,5 +27,5 @@ tags:
       id: "main-task-list"
     timeout: 10000
 
-- assertVisible: "What's on your mind?"
+- assertVisible: "What's on your mind.*"
 - takeScreenshot: 01-home-loaded

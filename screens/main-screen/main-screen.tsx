@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react"
 import { Redirect, Stack, useRouter } from "expo-router"
-import { View } from "react-native"
+import { LayoutChangeEvent, View } from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { LoadingScreen } from "../../components/loading-screen/loading-screen"
 import { StatusBanner } from "../../components/status-banner/status-banner"
@@ -31,15 +32,19 @@ import { arrivalGreetingFor, buildManualTask, countOpen, viewSummary } from "./u
 export default function MainScreen() {
   const router = useRouter()
   const app = useAppState()
+  const insets = useSafeAreaInsets()
+  const { addTasks, hasUnsyncedChanges, recordComplete, setCompleted, signOut, user } = app
   const [captureOpen, setCaptureOpen] = useState(false)
+  const [dockHeight, setDockHeight] = useState(0)
   const handleUntangled = useCallback(
     (newTasks: MicroTask[]) => {
-      app.addTasks(newTasks)
+      addTasks(newTasks)
       setCaptureOpen(false)
     },
-    [app],
+    [addTasks],
   )
   const dump = useBrainDump(handleUntangled)
+  const { promptSignIn, startRecording } = dump
   const tasks = useTasks()
   const view = useTaskView(tasks)
   const undoable = useDeleteWithUndo(app.deleteTask, app.restoreTask)
@@ -53,7 +58,6 @@ export default function MainScreen() {
     setArrival(arrivalGreetingFor(tasks))
   }, [tasks, app.dataReady])
 
-  const { recordComplete, setCompleted } = app
   const markDone = useCallback(
     (id: string, completed: boolean) => {
       if (completed) {
@@ -79,24 +83,29 @@ export default function MainScreen() {
 
   const handleOpenVoice = useCallback(() => {
     setCaptureOpen(true)
-    void dump.startRecording()
-  }, [dump])
+    void startRecording()
+  }, [startRecording])
 
   const handlePromptSignIn = useCallback(() => {
-    dump.promptSignIn()
+    promptSignIn()
     setCaptureOpen(true)
-  }, [dump])
+  }, [promptSignIn])
+
+  const handleDockLayout = useCallback((event: LayoutChangeEvent) => {
+    const nextHeight = Math.round(event.nativeEvent.layout.height)
+    setDockHeight((prev) => (prev === nextHeight ? prev : nextHeight))
+  }, [])
 
   const renderHeaderRight = useCallback(
     () => (
       <MainAccountButton
-        user={app.user}
+        user={user}
         onPromptSignIn={handlePromptSignIn}
-        onSignOut={app.signOut}
-        hasUnsyncedChanges={app.hasUnsyncedChanges}
+        onSignOut={signOut}
+        hasUnsyncedChanges={hasUnsyncedChanges}
       />
     ),
-    [app.hasUnsyncedChanges, app.signOut, app.user, handlePromptSignIn],
+    [handlePromptSignIn, hasUnsyncedChanges, signOut, user],
   )
 
   if (app.onboardingComplete === null) return <LoadingScreen />
@@ -208,13 +217,16 @@ export default function MainScreen() {
           hasDraft={dump.text.trim().length > 0}
           onOpenCapture={handleOpenCapture}
           onOpenVoice={handleOpenVoice}
+          onLayout={handleDockLayout}
         />
       ) : null}
 
       <MainUndoToast
         task={undoable.deleted}
         onUndo={undoable.undo}
-        bottomOffset={hasTasks ? 88 : 0}
+        bottomOffset={
+          hasTasks ? (dockHeight > 0 ? dockHeight + 8 : 57 + Math.max(insets.bottom, 12) + 8) : 0
+        }
       />
 
       <MainCaptureSheet visible={hasTasks && captureOpen} onClose={() => setCaptureOpen(false)}>

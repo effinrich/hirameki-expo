@@ -13,8 +13,7 @@ env:
     duration: 100
 
 - extendedWaitUntil:
-    visible:
-      id: "auth-loaded"
+    visible: "Skip|Next steps.*|What's on your mind.*"
     timeout: 15000
 
 - runFlow:
@@ -37,11 +36,16 @@ env:
     id: "add-step-submit"
 
 - extendedWaitUntil:
-    visible: ${STEP_TITLE}
-    timeout: 3000
+    visible:
+      id: "task-card-focus-.*"
+      text: "${STEP_TITLE}.*"
+    timeout: 5000
 
-# Open Focus modal for the newly added step
-- tapOn: ${STEP_TITLE}
+# Open Focus modal for the newly added step (id avoids matching the checkbox)
+- tapOn:
+    id: "task-card-focus-.*"
+    text: "${STEP_TITLE}.*"
+    index: 0
 
 - extendedWaitUntil:
     visible:

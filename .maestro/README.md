@@ -20,11 +20,10 @@ maestro test --include-tags ci .maestro/
 
 ## Pre-Flight & `testID` Inventory
 
-Every flow launches the app, performs the iOS XCTest cold-boot no-op swipe, and waits for `auth-loaded` (rendered by `AppProvider` once auth, data, and onboarding flags resolve).
+Every flow launches the app, performs the iOS XCTest cold-boot no-op swipe, and waits for real hydrated UI (`Skip` on onboarding or `Next steps` / `What's on your mind` on Home).
 
 | `testID` | Location | Purpose |
 |---|---|---|
-| `auth-loaded` | `components/app-provider/app-provider.tsx` | Zero-size marker proving startup hydration completed |
 | `main-task-list` | `screens/main-screen/partials/main-task-list.tsx` | Home `FlatList` |
 | `main-add-step-button` | `screens/main-screen/partials/main-list-header.tsx` | Opens manual add-step form |
 | `add-step-input` | `screens/main-screen/partials/main-add-step.tsx` | Manual step title input |

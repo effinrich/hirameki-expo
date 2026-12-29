@@ -18,7 +18,7 @@ export function TaskSpoonBadge({ value, energyLevel, onPress, testID }: TaskSpoo
     <Pressable
       testID={testID}
       onPress={onPress}
-      hitSlop={6}
+      hitSlop={8}
       accessibilityRole="button"
       accessibilityLabel={`${spoonsLabel(spoons)}. Tap to change`}
       style={continuousCorner}

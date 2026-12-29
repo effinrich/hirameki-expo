@@ -10,8 +10,7 @@ tags:
     duration: 100
 
 - extendedWaitUntil:
-    visible:
-      id: "auth-loaded"
+    visible: "Skip|Next steps.*|What's on your mind.*"
     timeout: 15000
 
 - runFlow:
