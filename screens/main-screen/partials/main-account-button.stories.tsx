@@ -51,5 +51,7 @@ export const UnsyncedChanges: Story = {
     const body = within(canvasElement.ownerDocument.body)
     await expect(await body.findByText(/Changes waiting to sync/i)).toBeInTheDocument()
     await expect(body.getByRole("button", { name: "Sign out" })).toBeInTheDocument()
+    await userEvent.click(body.getByRole("button", { name: "Close" }))
+    await expect(body.queryByText(/Changes waiting to sync/i)).not.toBeInTheDocument()
   },
 }
