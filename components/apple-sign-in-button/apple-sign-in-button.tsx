@@ -1,6 +1,6 @@
 import React from "react"
 import * as AppleAuthentication from "expo-apple-authentication"
-import { StyleSheet } from "react-native"
+import { StyleSheet, useColorScheme } from "react-native"
 
 interface AppleSignInButtonProps {
   onPress: () => void
@@ -8,10 +8,15 @@ interface AppleSignInButtonProps {
 }
 
 export function AppleSignInButton({ onPress, compact = false }: AppleSignInButtonProps) {
+  const isDark = useColorScheme() !== "light"
   return (
     <AppleAuthentication.AppleAuthenticationButton
       buttonType={AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
-      buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE}
+      buttonStyle={
+        isDark
+          ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
+          : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
+      }
       cornerRadius={compact ? 12 : 16}
       style={compact ? styles.compact : styles.full}
       onPress={onPress}
@@ -21,5 +26,5 @@ export function AppleSignInButton({ onPress, compact = false }: AppleSignInButto
 
 const styles = StyleSheet.create({
   full: { width: "100%", height: 56 },
-  compact: { width: 168, height: 44 },
+  compact: { width: "100%", height: 48 },
 })

@@ -31,6 +31,12 @@ export function MainAccountButton({
 }: MainAccountButtonProps) {
   const colors = useThemeColors()
 
+  const circleStyle = {
+    backgroundColor: colors.raised,
+    borderColor: colors["border-control"],
+    borderWidth: 1,
+  }
+
   if (!user) {
     return (
       <Pressable
@@ -42,8 +48,11 @@ export function MainAccountButton({
         accessibilityLabel="Sign in"
         accessibilityHint="Shows Apple and Google sign-in in the composer"
         style={hitTargetStyle}
+        className="active:opacity-75"
       >
-        <User size={22} color={colors["text-primary"]} accessible={false} />
+        <View style={circleStyle} className="w-9 h-9 rounded-full items-center justify-center">
+          <User size={20} color={colors["text-primary"]} accessible={false} />
+        </View>
       </Pressable>
     )
   }
