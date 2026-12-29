@@ -41,16 +41,22 @@ describe("compactTaskMeta", () => {
 })
 
 describe("cardAccessibilityLabel", () => {
-  test("an open step reads its title, meta and first step", () => {
+  test("an open step reads its title, area and first step without repeating spoons", () => {
     expect(cardAccessibilityLabel(task)).toBe(
-      "Call the dentist. Health · 1 of 3 spoons. First step: Unlock your phone",
+      "Call the dentist. Health. First step: Unlock your phone",
     )
   })
 
   test("an open step whose first step repeats the title reads it once", () => {
     expect(cardAccessibilityLabel({ ...task, firstPhysicalStep: "call the dentist " })).toBe(
-      "Call the dentist. Health · 1 of 3 spoons",
+      "Call the dentist. Health",
     )
+  })
+
+  test("drops an empty area cleanly", () => {
+    expect(
+      cardAccessibilityLabel({ ...task, category: "  ", firstPhysicalStep: "call the dentist" }),
+    ).toBe("Call the dentist")
   })
 
   test("a done step reads its title and that it's done", () => {

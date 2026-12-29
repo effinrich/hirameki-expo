@@ -17,6 +17,8 @@ export function compactTaskMeta(task: MicroTask): string {
 export function cardAccessibilityLabel(task: MicroTask): string {
   if (task.completed) return `${task.title}, done`
   const firstStep = distinctFirstStep(task)
-  const label = `${task.title}. ${taskMeta(task)}`
+  // Spoons are announced by the adjacent TaskSpoonBadge button.
+  const category = task.category.trim()
+  const label = category ? `${task.title}. ${category}` : task.title
   return firstStep ? `${label}. First step: ${firstStep}` : label
 }

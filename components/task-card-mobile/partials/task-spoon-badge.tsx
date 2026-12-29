@@ -18,11 +18,11 @@ export function TaskSpoonBadge({ value, energyLevel, onPress, testID }: TaskSpoo
     <Pressable
       testID={testID}
       onPress={onPress}
-      hitSlop={8}
+      hitSlop={6}
       accessibilityRole="button"
       accessibilityLabel={`${spoonsLabel(spoons)}. Tap to change`}
       style={continuousCorner}
-      className="min-h-[28px] flex-row items-center gap-1 rounded-full bg-raised px-2.5 py-0.5 active:opacity-70"
+      className="min-h-[32px] min-w-[44px] flex-row items-center justify-center gap-1 rounded-full bg-raised px-2.5 py-1 active:opacity-70"
     >
       <View className="items-center" accessible={false}>
         <View className="w-2 h-2.5 rounded-full bg-text-secondary" />
