@@ -181,3 +181,43 @@ export function buildManualTask(text: string, now = new Date()): MicroTask {
     createdAt: now.toISOString(),
   }
 }
+
+export interface MomentumAreaStat {
+  area: string
+  completed: number
+  total: number
+  percent: number
+}
+
+export interface MomentumStats {
+  completedCount: number
+  totalCount: number
+  areas: MomentumAreaStat[]
+}
+
+export function momentumStats(tasks: MicroTask[]): MomentumStats {
+  const counts = new Map<string, { completed: number; total: number }>()
+  let completedCount = 0
+
+  for (const task of tasks) {
+    const area = task.category.trim() || "Personal"
+    const entry = counts.get(area) ?? { completed: 0, total: 0 }
+    entry.total += 1
+    if (task.completed) {
+      entry.completed += 1
+      completedCount += 1
+    }
+    counts.set(area, entry)
+  }
+
+  const areas = [...counts.entries()]
+    .map(([area, { completed, total }]) => ({
+      area,
+      completed,
+      total,
+      percent: total > 0 ? Math.round((completed / total) * 100) : 0,
+    }))
+    .toSorted((a, b) => b.total - a.total || a.area.localeCompare(b.area))
+
+  return { completedCount, totalCount: tasks.length, areas }
+}

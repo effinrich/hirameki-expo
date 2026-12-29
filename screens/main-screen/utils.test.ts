@@ -12,6 +12,7 @@ import {
   countOpen,
   deletedAnnouncement,
   doneTasksIn,
+  momentumStats,
   resolveSortType,
   snapshotTask,
   undoDurationMs,
@@ -222,5 +223,29 @@ describe("buildManualTask", () => {
 
   test("keeps the title within the 300 characters Firestore accepts", () => {
     expect(buildManualTask("x".repeat(400), now).title).toHaveLength(300)
+  })
+})
+
+describe("momentumStats", () => {
+  test("counts completed steps and groups by area sorted by total", () => {
+    const sample: MicroTask[] = [
+      { ...seeds[0], id: "1", category: "Health", completed: true },
+      { ...seeds[0], id: "2", category: "Health", completed: false },
+      { ...seeds[0], id: "3", category: "Work", completed: true },
+      { ...seeds[0], id: "4", category: " ", completed: false },
+    ]
+    expect(momentumStats(sample)).toEqual({
+      completedCount: 2,
+      totalCount: 4,
+      areas: [
+        { area: "Health", completed: 1, total: 2, percent: 50 },
+        { area: "Personal", completed: 0, total: 1, percent: 0 },
+        { area: "Work", completed: 1, total: 1, percent: 100 },
+      ],
+    })
+  })
+
+  test("returns zero counts for an empty list", () => {
+    expect(momentumStats([])).toEqual({ completedCount: 0, totalCount: 0, areas: [] })
   })
 })

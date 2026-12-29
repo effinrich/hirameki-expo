@@ -16,6 +16,7 @@ import { MainTaskListHeader } from "./main-task-list-header"
 
 interface MainTaskListProps {
   header: ReactNode
+  footer?: ReactNode
   openTasks: MicroTask[]
   doneTasks: MicroTask[]
   showDone: boolean
@@ -35,6 +36,7 @@ function rowKey(row: TaskListRow): string {
 
 export function MainTaskList({
   header,
+  footer,
   openTasks,
   doneTasks,
   showDone,
@@ -119,6 +121,7 @@ export function MainTaskList({
       keyExtractor={rowKey}
       renderItem={renderRow}
       ListHeaderComponent={<MainTaskListHeader>{header}</MainTaskListHeader>}
+      ListFooterComponent={footer ? <>{footer}</> : undefined}
       ItemSeparatorComponent={ListRowGap}
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
