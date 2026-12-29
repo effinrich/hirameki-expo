@@ -1,13 +1,15 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useSignIn, useSignUp } from "@clerk/expo"
 
 export type EmailOtpStep = "email" | "code"
 type AuthMode = "sign-in" | "sign-up"
+const RESEND_COOLDOWN_SECONDS = 30
 
 function firstClerkError(error: unknown, fallback: string): string {
   if (!error || typeof error !== "object") return fallback
   const record = error as { longMessage?: string; message?: string; code?: string }
-  if (record.code === "form_code_incorrect") return "That code didn't match. Check it and try again."
+  if (record.code === "form_code_incorrect")
+    return "That code didn't match. Check it and try again."
   if (record.code === "verification_expired") return "That code expired. Send a fresh one."
   if (record.code === "form_param_format_invalid") return "Enter a valid email address."
   return record.longMessage || record.message || fallback
@@ -27,6 +29,13 @@ export function useEmailOtpAuth(onComplete?: () => void) {
   const [code, setCode] = useState("")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [resendCooldown, setResendCooldown] = useState(0)
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return
+    const timer = setTimeout(() => setResendCooldown((prev) => Math.max(0, prev - 1)), 1000)
+    return () => clearTimeout(timer)
+  }, [resendCooldown])
 
   const backToEmail = () => {
     setError(null)
@@ -47,6 +56,7 @@ export function useEmailOtpAuth(onComplete?: () => void) {
       if (!signInResult.error) {
         setMode("sign-in")
         setCode("")
+        setResendCooldown(RESEND_COOLDOWN_SECONDS)
         setStep("code")
         return
       }
@@ -67,6 +77,7 @@ export function useEmailOtpAuth(onComplete?: () => void) {
       }
       setMode("sign-up")
       setCode("")
+      setResendCooldown(RESEND_COOLDOWN_SECONDS)
       setStep("code")
     } catch {
       setError("Couldn't send a code right now. Check your connection and try again.")
@@ -116,7 +127,7 @@ export function useEmailOtpAuth(onComplete?: () => void) {
   }
 
   const resendCode = async () => {
-    if (busy) return
+    if (busy || resendCooldown > 0) return
     setBusy(true)
     setError(null)
     try {
@@ -126,6 +137,8 @@ export function useEmailOtpAuth(onComplete?: () => void) {
           : await signUp.verifications.sendEmailCode()
       if (result.error) {
         setError(firstClerkError(result.error, "Couldn't resend the code. Try again."))
+      } else {
+        setResendCooldown(RESEND_COOLDOWN_SECONDS)
       }
     } catch {
       setError("Couldn't resend the code right now.")
@@ -142,6 +155,7 @@ export function useEmailOtpAuth(onComplete?: () => void) {
     setCode,
     busy,
     error,
+    resendCooldown,
     clearError: () => setError(null),
     backToEmail,
     sendCode,

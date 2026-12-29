@@ -49,7 +49,7 @@ export const TextField = forwardRef<React.ComponentRef<typeof TextInput>, TextFi
             onBlur?.(event)
           }}
           style={continuousCorner}
-          className={`bg-field rounded-xl px-4 text-body text-text-primary ${
+          className={`bg-field rounded-2xl px-4 text-body text-text-primary ${
             multiline ? "min-h-[88px] max-h-[200px] py-3" : "min-h-control py-2"
           } ${borderClass} ${className}`}
         />

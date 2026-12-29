@@ -4,6 +4,7 @@ import Animated, { FadeInDown, FadeOutDown } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { useStackedLayout } from "../../hooks/use-stacked-layout"
+import { continuousCorner } from "../../theme/styles"
 
 interface UndoToastProps {
   message: string
@@ -31,6 +32,7 @@ export function UndoToast({
       style={{ position: "absolute", left: 16, right: 16, bottom: insets.bottom + 8, zIndex: 90 }}
     >
       <View
+        style={continuousCorner}
         className={`${stacked ? "flex-col items-start" : "flex-row items-center"} gap-2 py-1 pl-4 pr-2 rounded-2xl border border-border-control bg-raised`}
       >
         <Text
@@ -47,7 +49,7 @@ export function UndoToast({
             accessibilityHint={undoAccessibilityHint}
             className="min-h-touch min-w-touch items-center justify-center px-3 rounded-xl active:opacity-70"
           >
-            <Text className="text-subhead font-semibold text-text-primary">Undo</Text>
+            <Text className="text-subhead font-semibold text-link">Undo</Text>
           </Pressable>
           {onDismiss ? (
             <Pressable

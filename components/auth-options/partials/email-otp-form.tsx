@@ -1,11 +1,12 @@
 import React from "react"
 import { Text, View } from "react-native"
 
+import { useEmailOtpAuth } from "../../../hooks/use-email-otp-auth"
 import { Button } from "../../button/button"
 import { StatusBanner } from "../../status-banner/status-banner"
 import { TextField } from "../../text-field/text-field"
 
-import { useEmailOtpAuth } from "../../../hooks/use-email-otp-auth"
+import { OtpCodeInput } from "./otp-code-input"
 
 interface EmailOtpFormProps {
   onCancel: () => void
@@ -21,6 +22,7 @@ export function EmailOtpForm({ onCancel, onComplete }: EmailOtpFormProps) {
     setCode,
     busy,
     error,
+    resendCooldown,
     clearError,
     backToEmail,
     sendCode,
@@ -83,20 +85,15 @@ export function EmailOtpForm({ onCancel, onComplete }: EmailOtpFormProps) {
         Enter the 6-digit code sent to{" "}
         <Text className="text-text-primary font-semibold">{email}</Text>.
       </Text>
-      <TextField
+      <OtpCodeInput
         testID="auth-code-input"
         label="Verification code"
-        placeholder="123456"
+        helper="Auto-fills from Mail or Messages."
         value={code}
         onChangeText={(next) => {
-          setCode(next.replaceAll(/\D/g, "").slice(0, 6))
+          setCode(next)
           if (error) clearError()
         }}
-        keyboardType="number-pad"
-        autoComplete="one-time-code"
-        textContentType="oneTimeCode"
-        maxLength={6}
-        returnKeyType="done"
         onSubmitEditing={() => {
           void verifyCode()
         }}
@@ -125,9 +122,9 @@ export function EmailOtpForm({ onCancel, onComplete }: EmailOtpFormProps) {
       <View className="flex-row justify-between gap-2">
         <Button label="Change email" variant="ghost" disabled={busy} onPress={backToEmail} />
         <Button
-          label="Resend code"
+          label={resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend code"}
           variant="ghost"
-          disabled={busy}
+          disabled={busy || resendCooldown > 0}
           onPress={() => {
             void resendCode()
           }}

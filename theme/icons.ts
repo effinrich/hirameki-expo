@@ -10,6 +10,7 @@ export { default as CircleAlert } from "lucide-react-native/dist/esm/icons/circl
 export { default as Crosshair } from "lucide-react-native/dist/esm/icons/crosshair"
 export { default as Info } from "lucide-react-native/dist/esm/icons/info"
 export { default as ListTodo } from "lucide-react-native/dist/esm/icons/list-todo"
+export { default as LogOut } from "lucide-react-native/dist/esm/icons/log-out"
 export { default as Mail } from "lucide-react-native/dist/esm/icons/mail"
 export { default as Mic } from "lucide-react-native/dist/esm/icons/mic"
 export { default as Pause } from "lucide-react-native/dist/esm/icons/pause"
