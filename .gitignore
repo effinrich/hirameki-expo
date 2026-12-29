@@ -48,5 +48,5 @@ web-build/
 # tokenade — legacy per-project embedding model cache (now global)
 .fastembed_cache/
 env
-env.local
 env.eas-simulator
+env.local
