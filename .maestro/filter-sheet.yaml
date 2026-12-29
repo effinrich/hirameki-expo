@@ -1,0 +1,48 @@
+# Sort & Filter Sheet
+appId: app.gethira.ios
+tags:
+  - ci
+---
+- launchApp
+
+- swipe:
+    direction: DOWN
+    duration: 100
+
+- extendedWaitUntil:
+    visible: "Skip|Next steps.*|What's on your mind.*"
+    timeout: 15000
+
+- runFlow:
+    when:
+      visible: "Skip"
+    commands:
+      - tapOn: "Skip"
+
+# Ensure at least one step exists so the filter chip is shown
+- runFlow:
+    when:
+      notVisible:
+        id: "main-filter-chip"
+    commands:
+      - tapOn:
+          id: "main-add-step-button"
+      - tapOn:
+          id: "add-step-input"
+      - inputText: "Check mail"
+      - tapOn:
+          id: "add-step-submit"
+
+- extendedWaitUntil:
+    visible:
+      id: "main-filter-chip"
+    timeout: 5000
+
+- tapOn:
+    id: "main-filter-chip"
+- assertVisible: "Sort & filter"
+- takeScreenshot: 04-filter-sheet
+- tapOn:
+    id: "filter-sheet-done"
+- assertVisible:
+    id: "main-task-list"

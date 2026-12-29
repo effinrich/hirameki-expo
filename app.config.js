@@ -24,11 +24,13 @@ const baseScheme = appJson.expo.scheme
 const legacyAlias = "untangle"
 const DEFAULT_ANDROID_PACKAGE = "app.gethira.android"
 const androidPackage = appJson.expo?.android?.package || DEFAULT_ANDROID_PACKAGE
+const iosBundleId = appJson.expo?.ios?.bundleIdentifier
 
 const primary = asSchemeList(baseScheme)
 const schemes = [
   ...(primary.length > 0 ? primary : [DEFAULT_SCHEME]),
   ...(legacyAlias ? [legacyAlias] : []),
+  ...(iosBundleId ? [iosBundleId] : []),
   androidPackage,
   ...(googleScheme ? [googleScheme] : []),
 ]

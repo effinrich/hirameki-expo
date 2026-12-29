@@ -11,6 +11,7 @@ interface IconButtonProps {
   onPress: () => void
   color?: string
   disabled?: boolean
+  testID?: string
   className?: string
 }
 
@@ -21,6 +22,7 @@ export function IconButton({
   onPress,
   color,
   disabled = false,
+  testID,
   className = "",
 }: IconButtonProps) {
   const colors = useThemeColors()
@@ -30,6 +32,7 @@ export function IconButton({
     <Pressable
       onPress={onPress}
       disabled={disabled}
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}

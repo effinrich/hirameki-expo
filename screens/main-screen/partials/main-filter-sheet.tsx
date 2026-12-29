@@ -56,7 +56,7 @@ export function MainFilterSheet({
           <Text className="text-title2 font-semibold text-text-primary" accessibilityRole="header">
             Sort & filter
           </Text>
-          <IconButton icon={X} accessibilityLabel="Close" onPress={onClose} />
+          <IconButton testID="filter-sheet-close" icon={X} accessibilityLabel="Close" onPress={onClose} />
         </View>
         <ScrollView
           className="flex-1"
@@ -90,7 +90,7 @@ export function MainFilterSheet({
           </View>
         </ScrollView>
         <SheetFooter>
-          <Button label="Done" size="lg" onPress={commit} />
+          <Button testID="filter-sheet-done" label="Done" size="lg" onPress={commit} />
         </SheetFooter>
       </View>
     </Modal>

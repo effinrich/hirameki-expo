@@ -106,13 +106,15 @@ describe("MainScreen density and filter", () => {
     expect(hooksSource).not.toContain("if (!visible) return")
   })
 
-  test("renders the stuck card after the first three open steps", () => {
-    expect(listSource).toContain("stuckCard")
+  test("promotes the stuck card above the list and uses the capture dock when populated", () => {
+    expect(source).toContain("MainStuckCard")
+    expect(source).toContain("openCount > 1")
+    expect(source).toContain("MainCaptureDock")
+    expect(source).toContain("MainCaptureSheet")
+    expect(source).toContain("showStuck={false}")
     expect(listSource).toContain("buildTaskListRows")
     expect(listSource).toContain("FlatList")
     expect(listSource).not.toContain("FadeInDown")
-    expect(source).toContain("openCount > 1")
-    expect(source).toContain("showStuck={hasTasks && openCount > 1}")
   })
 
   test("presents the filter sheet as an iOS form sheet", () => {

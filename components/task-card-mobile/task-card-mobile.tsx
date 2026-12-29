@@ -1,4 +1,4 @@
-import React from "react"
+import React, { memo, useState } from "react"
 import { Pressable, Text, View } from "react-native"
 
 import { useStackedLayout } from "../../hooks/use-stacked-layout"
@@ -11,9 +11,10 @@ import { distinctFirstStep } from "../../utils/first-step"
 import * as Haptics from "../../utils/haptics"
 
 import { STACKED_TITLE_LINES } from "./consts"
+import { SpoonPickerSheet } from "./partials/spoon-picker-sheet"
 import { SwipeToDelete } from "./partials/swipe-to-delete"
 import { TaskCheckbox } from "./partials/task-checkbox"
-import { TaskSpoons } from "./partials/task-spoons"
+import { TaskSpoonBadge } from "./partials/task-spoon-badge"
 import { cardAccessibilityLabel } from "./utils"
 
 interface TaskCardMobileProps {
@@ -26,7 +27,7 @@ interface TaskCardMobileProps {
 
 const DELETE_ACTION = [{ name: "delete", label: "Delete" }]
 
-export function TaskCardMobile({
+export const TaskCardMobile = memo(function TaskCardMobile({
   task,
   onSetCompleted,
   onSetSpoons,
@@ -36,6 +37,7 @@ export function TaskCardMobile({
   const colors = useThemeColors()
   const stacked = useStackedLayout()
   const firstStep = distinctFirstStep(task)
+  const [spoonSheetOpen, setSpoonSheetOpen] = useState(false)
 
   const toggle = () => {
     if (!task.completed) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
@@ -59,28 +61,13 @@ export function TaskCardMobile({
     onSetSpoons(task.id, spoons)
   }
 
-  const spoons = !task.completed ? (
-    <TaskSpoons value={task.spoons} energyLevel={task.energyLevel} onChange={setSpoons} />
-  ) : null
-
-  const meta = (
-    <Text
-      numberOfLines={stacked ? 1 : undefined}
-      adjustsFontSizeToFit={stacked}
-      minimumFontScale={0.7}
-      className="text-footnote text-text-secondary shrink"
-    >
-      {task.category}
-    </Text>
-  )
-
   const checkbox = <TaskCheckbox title={task.title} checked={task.completed} onToggle={toggle} />
 
   const details = (
-    <View className="flex-1 gap-1">
+    <View className="flex-1 gap-0.5">
       <Text
         selectable
-        numberOfLines={stacked ? STACKED_TITLE_LINES : undefined}
+        numberOfLines={stacked ? STACKED_TITLE_LINES : 2}
         className={`text-body font-semibold ${
           task.completed ? "text-text-tertiary line-through" : "text-text-primary"
         }`}
@@ -88,73 +75,79 @@ export function TaskCardMobile({
         {task.title}
       </Text>
       {!task.completed && (
-        <>
-          {stacked ? null : meta}
-          {firstStep ? (
-            <Text className="text-subhead text-text-secondary" numberOfLines={2}>
-              <Text className="font-semibold text-text-primary">First step: </Text>
-              {firstStep}
-            </Text>
-          ) : null}
-        </>
+        <Text className="text-footnote text-text-secondary" numberOfLines={2}>
+          {firstStep || task.category}
+        </Text>
       )}
     </View>
   )
 
   return (
-    <SwipeToDelete onDelete={deleteNow}>
-      <View
-        style={continuousCorner}
-        className={`${stacked ? "flex-col" : "flex-row items-start"} gap-1 p-2 rounded-2xl ${
-          task.completed ? "bg-canvas border border-divider" : "bg-surface"
-        }`}
-      >
-        {/* Stacked, the meta shares the checkbox row instead of taking lines of its own. The
-            card's accessibility label already reads it, so this copy is hidden. */}
-        {stacked && !task.completed ? (
-          <View className="flex-row items-center gap-2">
-            {checkbox}
-            <View
-              accessibilityElementsHidden
-              importantForAccessibility="no-hide-descendants"
-              className="flex-1"
-            >
-              {meta}
-            </View>
-            {spoons}
-          </View>
-        ) : (
-          checkbox
-        )}
+    <>
+      <SwipeToDelete onDelete={deleteNow}>
+        <View
+          testID={`task-card-${task.id}`}
+          style={continuousCorner}
+          className={`flex-row items-center gap-1 px-2 py-1.5 rounded-2xl ${
+            task.completed ? "bg-canvas border border-divider" : "bg-surface"
+          }`}
+        >
+          {checkbox}
 
-        {task.completed ? (
-          <View
-            accessible
-            accessibilityLabel={cardAccessibilityLabel(task)}
-            accessibilityActions={DELETE_ACTION}
-            onAccessibilityAction={deleteNow}
-            className="flex-1 py-2.5 pr-2"
-          >
-            {details}
-          </View>
-        ) : (
-          <View className="flex-1">
-            <Pressable
-              onPress={startFocus}
-              accessibilityRole="button"
+          {task.completed ? (
+            <View
+              accessible
               accessibilityLabel={cardAccessibilityLabel(task)}
-              accessibilityHint="Starts focus on this step"
               accessibilityActions={DELETE_ACTION}
               onAccessibilityAction={deleteNow}
-              className="flex-row items-center gap-2 py-2.5 pr-1 active:opacity-70"
+              className="flex-1 py-2 pr-2"
             >
               {details}
-              <ChevronRight size={20} color={colors["text-tertiary"]} accessible={false} />
-            </Pressable>
-            {stacked ? null : spoons}
-          </View>
-        )}
-      </View>
-    </SwipeToDelete>
+            </View>
+          ) : (
+            <View className="flex-1 flex-row items-center gap-1">
+              <Pressable
+                testID={`task-card-focus-${task.id}`}
+                onPress={startFocus}
+                accessibilityRole="button"
+                accessibilityLabel={cardAccessibilityLabel(task)}
+                accessibilityHint="Starts focus on this step"
+                accessibilityActions={DELETE_ACTION}
+                onAccessibilityAction={deleteNow}
+                className="flex-1 flex-row items-center gap-2 py-2 active:opacity-70"
+              >
+                {details}
+              </Pressable>
+              <TaskSpoonBadge
+                testID={`task-card-spoons-${task.id}`}
+                value={task.spoons}
+                energyLevel={task.energyLevel}
+                onPress={() => setSpoonSheetOpen(true)}
+              />
+              <Pressable
+                onPress={startFocus}
+                hitSlop={8}
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                className="py-2 pr-1 active:opacity-70"
+              >
+                <ChevronRight size={18} color={colors["text-tertiary"]} />
+              </Pressable>
+            </View>
+          )}
+        </View>
+      </SwipeToDelete>
+
+      {!task.completed && spoonSheetOpen ? (
+        <SpoonPickerSheet
+          visible={spoonSheetOpen}
+          title={task.title}
+          value={task.spoons}
+          energyLevel={task.energyLevel}
+          onSelect={setSpoons}
+          onClose={() => setSpoonSheetOpen(false)}
+        />
+      ) : null}
+    </>
   )
-}
+})

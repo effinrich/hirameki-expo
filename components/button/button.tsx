@@ -26,6 +26,7 @@ export function Button({
   disabled = false,
   accessibilityLabel,
   accessibilityHint,
+  testID,
   className = "",
 }: ButtonProps) {
   const colors = useThemeColors()
@@ -37,6 +38,7 @@ export function Button({
     <Pressable
       onPress={onPress}
       disabled={inactive}
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? shownLabel}
       accessibilityHint={accessibilityHint}

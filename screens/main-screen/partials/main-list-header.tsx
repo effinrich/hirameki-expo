@@ -26,10 +26,14 @@ export function MainListHeader({
   return (
     <View className="gap-3">
       <View className="flex-row items-center justify-between gap-2">
-        <Text className="text-title2 font-semibold text-text-primary" accessibilityRole="header">
+        <Text
+          className="flex-1 text-title2 font-semibold text-text-primary"
+          accessibilityRole="header"
+        >
           Next steps{count > 0 ? ` (${count})` : ""}
         </Text>
         <IconButton
+          testID="main-add-step-button"
           icon={Plus}
           accessibilityLabel="Add a step yourself"
           accessibilityHint="Type one step without using AI"
@@ -38,11 +42,12 @@ export function MainListHeader({
       </View>
       {showChip ? (
         <Pressable
+          testID="main-filter-chip"
           onPress={onOpenSheet}
           accessibilityRole="button"
           accessibilityLabel={`Sort and filter. Currently ${summary}`}
           style={continuousCorner}
-          className="min-h-touch min-w-touch flex-row items-center gap-2 self-start px-4 rounded-full bg-raised active:opacity-80"
+          className="min-h-touch min-w-touch flex-row items-center gap-2 self-start px-4 py-2 rounded-full bg-raised active:opacity-80"
         >
           <SlidersHorizontal size={18} color={colors["text-primary"]} accessible={false} />
           <Text className="text-subhead text-text-primary shrink">{summary}</Text>

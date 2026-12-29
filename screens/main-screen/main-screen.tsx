@@ -1,11 +1,13 @@
-import React, { useEffect, useRef, useState } from "react"
+import React, { useCallback, useEffect, useRef, useState } from "react"
 import { Redirect, Stack, useRouter } from "expo-router"
-import { View } from "react-native"
+import { LayoutChangeEvent, View } from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { LoadingScreen } from "../../components/loading-screen/loading-screen"
 import { StatusBanner } from "../../components/status-banner/status-banner"
 import { useAppState } from "../../hooks/app-context"
 import { useTasks } from "../../hooks/use-live-data"
+import { MicroTask } from "../../services/api"
 import { celebrateIfAllowed } from "../../utils/celebrate"
 import { focusHref } from "../../utils/focus-href"
 
@@ -13,6 +15,8 @@ import { EXAMPLE_DUMP } from "./consts"
 import { useBrainDump, useDeleteWithUndo, useTaskView } from "./hooks"
 import { MainAccountButton } from "./partials/main-account-button"
 import { MainAddStep } from "./partials/main-add-step"
+import { MainCaptureDock } from "./partials/main-capture-dock"
+import { MainCaptureSheet } from "./partials/main-capture-sheet"
 import { MainComposer } from "./partials/main-composer"
 import { MainEmptyState } from "./partials/main-empty-state"
 import { MainFilterSheet } from "./partials/main-filter-sheet"
@@ -28,7 +32,19 @@ import { arrivalGreetingFor, buildManualTask, countOpen, viewSummary } from "./u
 export default function MainScreen() {
   const router = useRouter()
   const app = useAppState()
-  const dump = useBrainDump(app.addTasks)
+  const insets = useSafeAreaInsets()
+  const { addTasks, hasUnsyncedChanges, recordComplete, setCompleted, signOut, user } = app
+  const [captureOpen, setCaptureOpen] = useState(false)
+  const [dockHeight, setDockHeight] = useState(0)
+  const handleUntangled = useCallback(
+    (newTasks: MicroTask[]) => {
+      addTasks(newTasks)
+      setCaptureOpen(false)
+    },
+    [addTasks],
+  )
+  const dump = useBrainDump(handleUntangled)
+  const { promptSignIn, startRecording } = dump
   const tasks = useTasks()
   const view = useTaskView(tasks)
   const undoable = useDeleteWithUndo(app.deleteTask, app.restoreTask)
@@ -42,6 +58,56 @@ export default function MainScreen() {
     setArrival(arrivalGreetingFor(tasks))
   }, [tasks, app.dataReady])
 
+  const markDone = useCallback(
+    (id: string, completed: boolean) => {
+      if (completed) {
+        const task = tasks.find((item) => item.id === id)
+        if (task) {
+          recordComplete(task)
+          void celebrateIfAllowed()
+        }
+      }
+      setCompleted(id, completed)
+    },
+    [recordComplete, setCompleted, tasks],
+  )
+
+  const handleStartFocus = useCallback(
+    (task: { id: string }) => router.push(focusHref(task.id)),
+    [router],
+  )
+
+  const handleOpenCapture = useCallback(() => {
+    setCaptureOpen(true)
+  }, [])
+
+  const handleOpenVoice = useCallback(() => {
+    setCaptureOpen(true)
+    void startRecording()
+  }, [startRecording])
+
+  const handlePromptSignIn = useCallback(() => {
+    promptSignIn()
+    setCaptureOpen(true)
+  }, [promptSignIn])
+
+  const handleDockLayout = useCallback((event: LayoutChangeEvent) => {
+    const nextHeight = Math.round(event.nativeEvent.layout.height)
+    setDockHeight((prev) => (prev === nextHeight ? prev : nextHeight))
+  }, [])
+
+  const renderHeaderRight = useCallback(
+    () => (
+      <MainAccountButton
+        user={user}
+        onPromptSignIn={handlePromptSignIn}
+        onSignOut={signOut}
+        hasUnsyncedChanges={hasUnsyncedChanges}
+      />
+    ),
+    [handlePromptSignIn, hasUnsyncedChanges, signOut, user],
+  )
+
   if (app.onboardingComplete === null) return <LoadingScreen />
   if (!app.onboardingComplete) return <Redirect href="/onboarding" />
   if (!app.dataReady) return <LoadingScreen />
@@ -49,37 +115,39 @@ export default function MainScreen() {
   const untangling = dump.status.state === "untangling"
   const hasTasks = tasks.length > 0
   const openCount = countOpen(tasks)
-  const stuckCard = openCount > 1 ? <MainStuckCard onPress={() => router.push("/unstick")} /> : null
 
-  const markDone = (id: string, completed: boolean) => {
-    if (completed) {
-      const task = tasks.find((item) => item.id === id)
-      if (task) {
-        app.recordComplete(task)
-        void celebrateIfAllowed()
-      }
-    }
-    app.setCompleted(id, completed)
-  }
+  const composer = (
+    <MainComposer
+      inputRef={dump.inputRef}
+      text={dump.text}
+      onChangeText={dump.changeText}
+      status={dump.status}
+      canSubmit={dump.canSubmit}
+      isRecording={dump.isRecording}
+      isTranscribing={dump.isTranscribing}
+      onStartRecording={dump.startRecording}
+      onStopRecording={dump.stopRecording}
+      onSubmit={dump.submit}
+      signedIn={!!app.user}
+      canSignIn={app.canSignIn}
+      onSignIn={app.signIn}
+      appleSignInAvailable={app.appleSignInAvailable}
+      onSignInWithApple={app.signInWithApple}
+    />
+  )
 
   return (
-    <>
-      <Stack.Screen
-        options={{
-          headerRight: () => (
-            <MainAccountButton
-              user={app.user}
-              onPromptSignIn={dump.promptSignIn}
-              onSignOut={app.signOut}
-              hasUnsyncedChanges={app.hasUnsyncedChanges}
-            />
-          ),
-        }}
-      />
+    <View className="flex-1 bg-canvas">
+      <Stack.Screen options={{ headerRight: renderHeaderRight }} />
+
       <MainTaskList
         header={
           <>
-            <MainGreeting greeting={arrival} openCount={openCount} />
+            {hasTasks && openCount > 1 ? (
+              <MainStuckCard onPress={() => router.push("/unstick")} />
+            ) : (
+              <MainGreeting greeting={arrival} openCount={openCount} />
+            )}
 
             {app.signInError || app.syncError ? (
               <View className="gap-3">
@@ -105,23 +173,7 @@ export default function MainScreen() {
               </View>
             ) : null}
 
-            <MainComposer
-              inputRef={dump.inputRef}
-              text={dump.text}
-              onChangeText={dump.changeText}
-              status={dump.status}
-              canSubmit={dump.canSubmit}
-              isRecording={dump.isRecording}
-              isTranscribing={dump.isTranscribing}
-              onStartRecording={dump.startRecording}
-              onStopRecording={dump.stopRecording}
-              onSubmit={dump.submit}
-              signedIn={!!app.user}
-              canSignIn={app.canSignIn}
-              onSignIn={app.signIn}
-              appleSignInAvailable={app.appleSignInAvailable}
-              onSignInWithApple={app.signInWithApple}
-            />
+            {!hasTasks ? composer : null}
 
             <View className="gap-3">
               <MainListHeader
@@ -150,16 +202,36 @@ export default function MainScreen() {
         openTasks={hasTasks ? view.openTasks : []}
         doneTasks={hasTasks ? view.doneTasks : []}
         showDone={view.showDone}
-        showStuck={hasTasks && openCount > 1}
-        stuckCard={stuckCard}
+        showStuck={false}
+        stuckCard={null}
         onToggleDone={view.toggleDone}
         onSetCompleted={markDone}
         onSetSpoons={app.setSpoons}
-        onStartFocus={(task) => router.push(focusHref(task.id))}
+        onStartFocus={handleStartFocus}
         onDelete={undoable.remove}
+        bottomOffset={hasTasks ? 24 : 0}
       />
 
-      <MainUndoToast task={undoable.deleted} onUndo={undoable.undo} />
+      {hasTasks ? (
+        <MainCaptureDock
+          hasDraft={dump.text.trim().length > 0}
+          onOpenCapture={handleOpenCapture}
+          onOpenVoice={handleOpenVoice}
+          onLayout={handleDockLayout}
+        />
+      ) : null}
+
+      <MainUndoToast
+        task={undoable.deleted}
+        onUndo={undoable.undo}
+        bottomOffset={
+          hasTasks ? (dockHeight > 0 ? dockHeight + 8 : 57 + Math.max(insets.bottom, 12) + 8) : 0
+        }
+      />
+
+      <MainCaptureSheet visible={hasTasks && captureOpen} onClose={() => setCaptureOpen(false)}>
+        {composer}
+      </MainCaptureSheet>
 
       <MainFilterSheet
         key={view.sheetEpoch}
@@ -171,6 +243,6 @@ export default function MainScreen() {
         areas={view.areas}
         onSelectArea={view.selectArea}
       />
-    </>
+    </View>
   )
 }

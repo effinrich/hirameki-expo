@@ -14,6 +14,7 @@ export function FocusStartCue({ sprintMinutes, onStart }: FocusStartCueProps) {
   return (
     <View className="gap-2">
       <Button
+        testID="focus-start-button"
         label={`Start ${sprintMinutes}-min sprint`}
         accessibilityHint="Starts the timer for this step"
         icon={Play}
