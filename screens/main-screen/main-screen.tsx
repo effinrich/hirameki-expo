@@ -22,6 +22,7 @@ import { MainEmptyState } from "./partials/main-empty-state"
 import { MainFilterSheet } from "./partials/main-filter-sheet"
 import { MainGreeting } from "./partials/main-greeting"
 import { MainListHeader } from "./partials/main-list-header"
+import { MainMomentum } from "./partials/main-momentum"
 import { MainStuckCard } from "./partials/main-stuck-card"
 import { MainTaskList } from "./partials/main-task-list"
 import { MainTaskSkeleton } from "./partials/main-task-skeleton"
@@ -209,6 +210,7 @@ export default function MainScreen() {
         onSetSpoons={app.setSpoons}
         onStartFocus={handleStartFocus}
         onDelete={undoable.remove}
+        footer={hasTasks ? <MainMomentum tasks={tasks} /> : null}
         bottomOffset={hasTasks ? 24 : 0}
       />
 
