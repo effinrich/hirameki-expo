@@ -31,6 +31,11 @@ export interface UnstickResult {
   sparkChallenge: string
 }
 
+export interface BreakdownResult {
+  easierFirstStep: string
+  microSteps: string[]
+}
+
 function substepText(sub: unknown): string {
   if (typeof sub === "string") return sub
   return stringOr(asRecord(sub).text, "")
@@ -78,5 +83,20 @@ export async function unstickMe(tasks: MicroTask[], currentMood: string): Promis
     chosenTaskId: stringOr(data.chosenTaskId, ""),
     reasoning: stringOr(data.reasoning, ""),
     sparkChallenge: stringOr(data.sparkChallenge, ""),
+  }
+}
+
+export async function breakdownTask(
+  taskTitle: string,
+  currentFirstStep?: string,
+): Promise<BreakdownResult> {
+  const data = asRecord(
+    await postJson("/api/breakdown-task", { taskTitle, currentFirstStep: currentFirstStep ?? "" }),
+  )
+  return {
+    easierFirstStep: stringOr(data.easierFirstStep, ""),
+    microSteps: asArray(data.microSteps)
+      .map((item) => (typeof item === "string" ? item.trim() : substepText(item).trim()))
+      .filter((text) => text.length > 0),
   }
 }
