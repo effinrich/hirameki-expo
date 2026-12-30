@@ -3,11 +3,12 @@ import { useLocalSearchParams, useRouter } from "expo-router"
 import { Alert } from "react-native"
 
 import { LoadingScreen } from "../../components/loading-screen/loading-screen"
+import { ModalHeader } from "../../components/modal-header/modal-header"
 import { Screen } from "../../components/screen/screen"
 import { useAppState } from "../../hooks/app-context"
 import { useParkedThoughts, useTask } from "../../hooks/use-live-data"
 import { breakdownTask } from "../../services/api"
-import { SIGN_IN_TO_USE_AI, friendlyErrorMessage } from "../../services/api-client"
+import { friendlyErrorMessage } from "../../services/api-client"
 import { celebrateIfAllowed } from "../../utils/celebrate"
 import * as Haptics from "../../utils/haptics"
 
@@ -19,7 +20,6 @@ import { FocusSpark } from "./partials/focus-spark"
 import { FocusStartCue } from "./partials/focus-start-cue"
 import { FocusSubsteps } from "./partials/focus-substeps"
 import { FocusTimer } from "./partials/focus-timer"
-import { LeaveFocusButton } from "./partials/leave-focus-button"
 import { parseFocusSeconds } from "./utils"
 
 export default function Focus() {
@@ -88,7 +88,7 @@ export default function Focus() {
   const handleBreakdownFurther = async () => {
     if (!task || isBreakingDown) return
     if (!user) {
-      setBreakdownError(SIGN_IN_TO_USE_AI)
+      router.push("/sign-in")
       return
     }
     setIsBreakingDown(true)
@@ -120,10 +120,19 @@ export default function Focus() {
     </>
   )
 
+  const header = (
+    <ModalHeader
+      title="Focus"
+      closeLabel="Leave focus"
+      closeHint="Leaves without marking the step done"
+      onClose={leave}
+    />
+  )
+
   if (!ready) {
     return (
       <>
-        <LeaveFocusButton onPress={leave} />
+        {header}
         <LoadingScreen />
       </>
     )
@@ -131,58 +140,52 @@ export default function Focus() {
 
   if (!task) {
     return (
-      <>
-        <LeaveFocusButton onPress={close} />
-        <Screen>
-          <FocusMissingTask onGoHome={close} />
-        </Screen>
-      </>
+      <Screen header={<ModalHeader title="Focus" closeLabel="Leave focus" onClose={close} />}>
+        <FocusMissingTask onGoHome={close} />
+      </Screen>
     )
   }
 
   return (
-    <>
-      <LeaveFocusButton onPress={leave} />
-      <Screen footer={finish}>
-        <FocusSpark
-          title={task?.title ?? "Your next step"}
-          firstPhysicalStep={task?.firstPhysicalStep}
-          compact={timer.hasStarted}
-        />
+    <Screen header={header} footer={finish}>
+      <FocusSpark
+        title={task?.title ?? "Your next step"}
+        firstPhysicalStep={task?.firstPhysicalStep}
+        compact={timer.hasStarted}
+      />
 
-        {timer.hasStarted ? (
-          <FocusTimer
-            secondsRemaining={timer.secondsRemaining}
-            totalSeconds={sprintSeconds}
-            isRunning={timer.isRunning}
-            onToggleRunning={timer.toggleRunning}
-            onAddMinutes={timer.addMinutes}
-          />
-        ) : null}
-
-        <FocusSubsteps
-          open={stepsOpen}
-          onToggleOpen={() => setStepsOpen((prev) => !prev)}
-          substeps={task.substeps}
-          onToggleSubstep={handleToggleSubstep}
-          isBreakingDown={isBreakingDown}
-          breakdownError={breakdownError}
-          onDismissError={() => setBreakdownError(null)}
-          onBreakdownFurther={() => {
-            void handleBreakdownFurther()
-          }}
+      {timer.hasStarted ? (
+        <FocusTimer
+          secondsRemaining={timer.secondsRemaining}
+          totalSeconds={sprintSeconds}
+          isRunning={timer.isRunning}
+          onToggleRunning={timer.toggleRunning}
+          onAddMinutes={timer.addMinutes}
         />
+      ) : null}
 
-        <FocusParkingLot
-          open={parkingOpen}
-          onToggle={() => setParkingOpen((prev) => !prev)}
-          draft={draft}
-          onChangeDraft={setDraft}
-          thoughts={thoughts}
-          onPark={park}
-          onRemove={removeThought}
-        />
-      </Screen>
-    </>
+      <FocusSubsteps
+        open={stepsOpen}
+        onToggleOpen={() => setStepsOpen((prev) => !prev)}
+        substeps={task.substeps}
+        onToggleSubstep={handleToggleSubstep}
+        isBreakingDown={isBreakingDown}
+        breakdownError={breakdownError}
+        onDismissError={() => setBreakdownError(null)}
+        onBreakdownFurther={() => {
+          void handleBreakdownFurther()
+        }}
+      />
+
+      <FocusParkingLot
+        open={parkingOpen}
+        onToggle={() => setParkingOpen((prev) => !prev)}
+        draft={draft}
+        onChangeDraft={setDraft}
+        thoughts={thoughts}
+        onPark={park}
+        onRemove={removeThought}
+      />
+    </Screen>
   )
 }

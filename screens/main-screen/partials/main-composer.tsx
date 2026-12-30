@@ -11,8 +11,6 @@ import { useAccessibleAnnouncement } from "../../../hooks/use-accessible-announc
 import { useStackedLayout } from "../../../hooks/use-stacked-layout"
 import { Mic, Sparkles, Square } from "../../../theme/icons"
 
-import { MainComposerSignInBanner } from "./main-composer-sign-in-banner"
-
 interface MainComposerProps {
   inputRef: RefObject<ComponentRef<typeof TextInput> | null>
   text: string
@@ -25,10 +23,7 @@ interface MainComposerProps {
   onStopRecording: () => void
   onSubmit: () => void
   signedIn: boolean
-  canSignIn: boolean
-  onSignIn: () => void
-  appleSignInAvailable: boolean
-  onSignInWithApple: () => void
+  onPromptSignIn: () => void
 }
 
 export function MainComposer({
@@ -43,16 +38,33 @@ export function MainComposer({
   onStopRecording,
   onSubmit,
   signedIn,
-  canSignIn,
-  onSignIn,
-  appleSignInAvailable,
-  onSignInWithApple,
+  onPromptSignIn,
 }: MainComposerProps) {
   const untangling = status.state === "untangling"
   const banner = composerBanner(status, signedIn)
   const stacked = useStackedLayout()
   const signInAction = banner?.action === "sign-in"
   useAccessibleAnnouncement(isRecording ? "Listening. Tap Stop when you're done." : "")
+
+  const handleSpeak = () => {
+    if (isRecording) {
+      onStopRecording()
+      return
+    }
+    if (!signedIn) {
+      onPromptSignIn()
+      return
+    }
+    onStartRecording()
+  }
+
+  const handleSubmit = () => {
+    if (!signedIn) {
+      onPromptSignIn()
+      return
+    }
+    onSubmit()
+  }
 
   return (
     <View className="gap-3">
@@ -86,7 +98,7 @@ export function MainComposer({
           size="lg"
           loading={isTranscribing}
           disabled={untangling}
-          onPress={isRecording ? onStopRecording : onStartRecording}
+          onPress={handleSpeak}
         />
         <Button
           label="Break it down"
@@ -96,28 +108,18 @@ export function MainComposer({
           size="lg"
           loading={untangling}
           disabled={!canSubmit || isRecording || isTranscribing}
-          onPress={onSubmit}
+          onPress={handleSubmit}
           className={stacked ? "" : "flex-1"}
         />
       </View>
 
-      {banner && signInAction ? (
-        <MainComposerSignInBanner
-          tone={banner.tone}
-          title={banner.title}
-          message={banner.message}
-          canSignIn={canSignIn}
-          appleSignInAvailable={appleSignInAvailable}
-          onSignIn={onSignIn}
-          onSignInWithApple={onSignInWithApple}
-        />
-      ) : banner ? (
+      {banner && !signInAction ? (
         <StatusBanner
           tone={banner.tone}
           title={banner.title}
           message={banner.message}
           actionLabel="Try again"
-          onAction={onSubmit}
+          onAction={handleSubmit}
         />
       ) : null}
     </View>

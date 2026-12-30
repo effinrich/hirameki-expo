@@ -3,50 +3,45 @@ import { useRouter } from "expo-router"
 import { Text, View } from "react-native"
 
 import { Button } from "../../components/button/button"
-import { HeaderToolbarButton } from "../../components/header-toolbar-button/header-toolbar-button"
+import { ModalHeader } from "../../components/modal-header/modal-header"
 import { OptionRow } from "../../components/option-row/option-row"
 import { Screen } from "../../components/screen/screen"
 import { StatusBanner } from "../../components/status-banner/status-banner"
-import { useAppState } from "../../hooks/app-context"
 import { useOpenTasks } from "../../hooks/use-live-data"
-import { Play, RotateCcw, Sparkles, X } from "../../theme/icons"
+import { Play, RotateCcw, Sparkles } from "../../theme/icons"
 import { focusHref } from "../../utils/focus-href"
 
 import { MOODS, SPARK_MINUTES } from "./consts"
 import { useUnstick } from "./hooks"
 import { UnstickResultCard } from "./partials/unstick-result-card"
-import { UnstickSignInGate } from "./partials/unstick-sign-in-gate"
 
 export default function UnstickScreen() {
   const router = useRouter()
-  const { signIn, canSignIn, appleSignInAvailable, signInWithApple } = useAppState()
   const openTasks = useOpenTasks()
   const unstick = useUnstick(openTasks)
 
-  const closeToolbar = (
-    <HeaderToolbarButton
-      iosIcon="xmark"
-      icon={X}
-      accessibilityLabel="Close"
-      onPress={() => router.back()}
-    />
-  )
+  const header = <ModalHeader title="Get unstuck" onClose={() => router.back()} />
 
   if (openTasks.length === 0) {
     return (
-      <>
-        {closeToolbar}
-        <Screen>
-          <Text className="text-title2 font-semibold text-text-primary">
-            Nothing to pick from yet
-          </Text>
-          <Text className="text-body text-text-secondary">
-            Do a quick brain dump first. Then Hira can pick the easiest step for you.
-          </Text>
-          <Button label="Back to brain dump" size="lg" onPress={() => router.back()} />
-        </Screen>
-      </>
+      <Screen header={header}>
+        <Text className="text-title2 font-semibold text-text-primary">
+          Nothing to pick from yet
+        </Text>
+        <Text className="text-body text-text-secondary">
+          Do a quick brain dump first. Then Hira can pick the easiest step for you.
+        </Text>
+        <Button label="Back to brain dump" size="lg" onPress={() => router.back()} />
+      </Screen>
     )
+  }
+
+  const handlePick = () => {
+    if (!unstick.canUseAi) {
+      router.push("/sign-in")
+      return
+    }
+    unstick.pick()
   }
 
   const footer = unstick.result ? (
@@ -69,66 +64,53 @@ export default function UnstickScreen() {
       icon={Sparkles}
       size="lg"
       loading={unstick.loading}
-      disabled={!unstick.canUseAi}
-      onPress={unstick.pick}
+      onPress={handlePick}
     />
   )
 
   return (
-    <>
-      {closeToolbar}
-      <Screen footer={footer}>
-        {unstick.result ? (
-          <UnstickResultCard result={unstick.result} task={unstick.chosenTask} />
-        ) : (
-          <>
-            <View className="gap-3">
-              <Text
-                className="text-title2 font-semibold text-text-primary"
-                accessibilityRole="header"
-              >
-                Let Hira decide
-              </Text>
-              <Text className="text-body text-text-secondary">
-                Picking a step is hard. Tell us how your brain feels and we’ll pick the lightest way
-                in.
-              </Text>
-            </View>
-
-            <View
-              className="gap-3"
-              accessibilityRole="radiogroup"
-              accessibilityLabel="How does your brain feel right now?"
+    <Screen header={header} footer={footer}>
+      {unstick.result ? (
+        <UnstickResultCard result={unstick.result} task={unstick.chosenTask} />
+      ) : (
+        <>
+          <View className="gap-3">
+            <Text
+              className="text-title2 font-semibold text-text-primary"
+              accessibilityRole="header"
             >
-              <Text className="text-body font-semibold text-text-primary">
-                How does your brain feel right now?
-              </Text>
-              {MOODS.map((mood) => (
-                <OptionRow
-                  key={mood.id}
-                  label={mood.label}
-                  description={mood.description}
-                  selected={unstick.moodId === mood.id}
-                  onSelect={() => unstick.selectMood(mood.id)}
-                />
-              ))}
-            </View>
+              Let Hira decide
+            </Text>
+            <Text className="text-body text-text-secondary">
+              Picking a step is hard. Tell us how your brain feels and we’ll pick the lightest way
+              in.
+            </Text>
+          </View>
 
-            {!unstick.canUseAi ? (
-              <UnstickSignInGate
-                canSignIn={canSignIn}
-                appleSignInAvailable={appleSignInAvailable}
-                onSignIn={signIn}
-                onSignInWithApple={signInWithApple}
+          <View
+            className="gap-3"
+            accessibilityRole="radiogroup"
+            accessibilityLabel="How does your brain feel right now?"
+          >
+            <Text className="text-body font-semibold text-text-primary">
+              How does your brain feel right now?
+            </Text>
+            {MOODS.map((mood) => (
+              <OptionRow
+                key={mood.id}
+                label={mood.label}
+                description={mood.description}
+                selected={unstick.moodId === mood.id}
+                onSelect={() => unstick.selectMood(mood.id)}
               />
-            ) : null}
+            ))}
+          </View>
 
-            {unstick.error ? (
-              <StatusBanner title="Couldn't pick a step" message={unstick.error} />
-            ) : null}
-          </>
-        )}
-      </Screen>
-    </>
+          {unstick.error ? (
+            <StatusBanner title="Couldn't pick a step" message={unstick.error} />
+          ) : null}
+        </>
+      )}
+    </Screen>
   )
 }

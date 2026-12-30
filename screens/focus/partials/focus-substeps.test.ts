@@ -21,7 +21,7 @@ describe("FocusSubsteps", () => {
 
   test("wires Focus to breakdownTask and guards guest users cleanly", () => {
     expect(apiSource).toContain('postJson("/api/breakdown-task"')
-    expect(focusSource).toContain("SIGN_IN_TO_USE_AI")
+    expect(focusSource).toContain('router.push("/sign-in")')
     expect(focusSource).toContain("toggleSubstep")
     expect(focusSource).toContain("applyBreakdown")
     expect(focusSource).toContain("<FocusSubsteps")
