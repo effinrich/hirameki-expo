@@ -69,10 +69,10 @@ describe("MainScreen sign-in banner", () => {
 })
 
 describe("MainScreen account header control", () => {
-  test("uses headerRight with a 44pt target, not Stack.Toolbar", () => {
+  test("uses inline MainHeader with a 44pt target, not Stack.Toolbar or iOS headerRight", () => {
     expect(ACCOUNT_BUTTON_HIT_TARGET_PT).toBe(44)
-    expect(source).toContain("headerRight:")
-    expect(source).toContain("<MainAccountButton")
+    expect(source).toContain("<MainHeader")
+    expect(source).not.toContain("headerRight:")
     expect(accountSource).not.toContain("Stack.Toolbar")
     expect(accountSource).not.toContain("HeaderToolbarButton")
     expect(accountSource).not.toContain("hitSlop")

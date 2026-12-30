@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "project": "Hira — Design System & Native App",
+  "fileKey": "EtTPPmaLCIw5X48LtdxPsa",
+  "fileUrl": "https://www.figma.com/design/EtTPPmaLCIw5X48LtdxPsa",
+  "team": "My Effin Team",
+  "viewport": {
+    "device": "iPhone 17 Pro",
+    "width": 402,
+    "height": 874
+  },
+  "tokenSources": {
+    "palettes": "theme/palettes.js",
+    "designSystem": "DESIGN_SYSTEM.md",
+    "handoff": "docs/design/design-handoff.md",
+    "appIcon": "assets/icon.png"
+  },
+  "pages": {
+    "cover": { "id": "0:1", "name": "00 · Cover & Overview" },
+    "foundations": { "id": "13:1054", "name": "01 · Foundations" },
+    "components": { "id": "13:1056", "name": "02 · Components" },
+    "coreFlowsDark": { "id": "13:1057", "name": "03 · Core Flows (Dark)" },
+    "authAccountDark": { "id": "13:1058", "name": "04 · Auth & Account (Dark)" },
+    "lightShowcase": { "id": "13:1059", "name": "05 · Light Mode Showcase" }
+  },
+  "variableCollections": {
+    "color": {
+      "id": "VariableCollectionId:15:189",
+      "name": "Hira / Color",
+      "modes": {
+        "dark": "15:3",
+        "light": "15:4"
+      }
+    },
+    "areas": {
+      "id": "VariableCollectionId:15:220",
+      "name": "Hira / Areas",
+      "modes": {
+        "default": "15:5"
+      }
+    },
+    "layout": {
+      "id": "VariableCollectionId:15:230",
+      "name": "Hira / Layout",
+      "modes": {
+        "mobile": "15:6"
+      }
+    }
+  },
+  "components": [
+    {
+      "name": "Button",
+      "nodeId": "13:2260",
+      "source": "components/button/button.tsx",
+      "exportName": "Button"
+    },
+    {
+      "name": "AppleSignInButton",
+      "nodeId": "15:137",
+      "source": "components/apple-sign-in-button/apple-sign-in-button.tsx",
+      "exportName": "AppleSignInButton"
+    },
+    {
+      "name": "IconButton",
+      "nodeId": "15:141",
+      "source": "components/icon-button/icon-button.tsx",
+      "exportName": "IconButton"
+    },
+    {
+      "name": "TextField",
+      "nodeId": "13:2284",
+      "source": "components/text-field/text-field.tsx",
+      "exportName": "TextField"
+    },
+    {
+      "name": "FilterChip",
+      "nodeId": "13:2301",
+      "source": "components/filter-chip/filter-chip.tsx",
+      "exportName": "FilterChip"
+    },
+    {
+      "name": "SegmentedControl",
+      "nodeId": "15:147",
+      "source": "components/segmented-control/segmented-control.tsx",
+      "exportName": "SegmentedControl"
+    },
+    {
+      "name": "SpoonPill",
+      "nodeId": "13:2307",
+      "source": "components/task-card-mobile/partials/task-spoon-badge.tsx",
+      "exportName": "TaskSpoonBadge"
+    },
+    {
+      "name": "TaskCardMobile",
+      "nodeId": "15:158",
+      "source": "components/task-card-mobile/task-card-mobile.tsx",
+      "exportName": "TaskCardMobile"
+    },
+    {
+      "name": "SparkCard",
+      "nodeId": "15:163",
+      "source": "screens/focus/partials/focus-spark.tsx",
+      "exportName": "FocusSpark"
+    },
+    {
+      "name": "StatusBanner",
+      "nodeId": "13:2343",
+      "source": "components/status-banner/status-banner.tsx",
+      "exportName": "StatusBanner"
+    },
+    {
+      "name": "UndoToast",
+      "nodeId": "15:167",
+      "source": "components/undo-toast/undo-toast.tsx",
+      "exportName": "UndoToast"
+    }
+  ],
+  "systemChrome": {
+    "statusBar": "15:183",
+    "homeIndicator": "15:186"
+  }
+}

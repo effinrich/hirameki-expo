@@ -118,7 +118,7 @@ describe("semantic color roles", () => {
     const files = [
       "components/filter-chip/filter-chip.tsx",
       "components/segmented-control/segmented-control.tsx",
-      "screens/main-screen/partials/main-list-header.tsx",
+      "components/icon-button/icon-button.tsx",
     ]
     for (const path of files) {
       const source = read(path)

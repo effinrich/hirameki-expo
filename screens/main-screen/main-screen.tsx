@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react"
-import { Redirect, Stack, useRouter } from "expo-router"
+import { Redirect, useRouter } from "expo-router"
 import { LayoutChangeEvent, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
@@ -13,7 +13,6 @@ import { focusHref } from "../../utils/focus-href"
 
 import { EXAMPLE_DUMP } from "./consts"
 import { useBrainDump, useDeleteWithUndo, useTaskView } from "./hooks"
-import { MainAccountButton } from "./partials/main-account-button"
 import { MainAddStep } from "./partials/main-add-step"
 import { MainCaptureDock } from "./partials/main-capture-dock"
 import { MainCaptureSheet } from "./partials/main-capture-sheet"
@@ -21,6 +20,7 @@ import { MainComposer } from "./partials/main-composer"
 import { MainEmptyState } from "./partials/main-empty-state"
 import { MainFilterSheet } from "./partials/main-filter-sheet"
 import { MainGreeting } from "./partials/main-greeting"
+import { MainHeader } from "./partials/main-header"
 import { MainListHeader } from "./partials/main-list-header"
 import { MainMomentum } from "./partials/main-momentum"
 import { MainStuckCard } from "./partials/main-stuck-card"
@@ -96,18 +96,6 @@ export default function MainScreen() {
     setDockHeight((prev) => (prev === nextHeight ? prev : nextHeight))
   }, [])
 
-  const renderHeaderRight = useCallback(
-    () => (
-      <MainAccountButton
-        user={user}
-        onPromptSignIn={handlePromptSignIn}
-        onSignOut={signOut}
-        hasUnsyncedChanges={hasUnsyncedChanges}
-      />
-    ),
-    [handlePromptSignIn, hasUnsyncedChanges, signOut, user],
-  )
-
   if (app.onboardingComplete === null) return <LoadingScreen />
   if (!app.onboardingComplete) return <Redirect href="/onboarding" />
   if (!app.dataReady) return <LoadingScreen />
@@ -138,7 +126,15 @@ export default function MainScreen() {
 
   return (
     <View className="flex-1 bg-canvas">
-      <Stack.Screen options={{ headerRight: renderHeaderRight }} />
+      <MainHeader
+        user={user}
+        showFilter={hasTasks}
+        filterSummary={viewSummary(view.sortBy, view.area)}
+        onOpenFilter={view.openSheet}
+        onPromptSignIn={handlePromptSignIn}
+        onSignOut={signOut}
+        hasUnsyncedChanges={hasUnsyncedChanges}
+      />
 
       <MainTaskList
         header={
@@ -176,13 +172,7 @@ export default function MainScreen() {
             {!hasTasks ? composer : null}
 
             <View className="gap-3">
-              <MainListHeader
-                count={view.openTasks.length}
-                summary={viewSummary(view.sortBy, view.area)}
-                showChip={hasTasks}
-                onOpenSheet={view.openSheet}
-                onAddStep={() => setAddOpen(true)}
-              />
+              <MainListHeader count={view.openTasks.length} onAddStep={() => setAddOpen(true)} />
               {addOpen ? (
                 <MainAddStep
                   open={addOpen}

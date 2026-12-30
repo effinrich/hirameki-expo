@@ -24,10 +24,7 @@ export function NativeStack() {
         <Stack.Screen
           name="index"
           options={{
-            title: "Hira",
-            headerLargeTitle: true,
-            headerLargeStyle: { backgroundColor: colors.canvas },
-            headerLargeTitleShadowVisible: false,
+            headerShown: false,
           }}
         />
         <Stack.Screen
@@ -51,7 +48,7 @@ export function NativeStack() {
         <Stack.Screen
           name="sign-in"
           options={{
-            title: "Sign in",
+            headerShown: false,
             presentation: "modal",
           }}
         />

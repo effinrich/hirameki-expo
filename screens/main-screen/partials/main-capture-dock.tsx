@@ -2,10 +2,8 @@ import React from "react"
 import { LayoutChangeEvent, Pressable, Text, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { IconButton } from "../../../components/icon-button/icon-button"
 import { useThemeColors } from "../../../hooks/use-theme-colors"
-import { Mic, Sparkles } from "../../../theme/icons"
-import { continuousCorner } from "../../../theme/styles"
+import { Mic } from "../../../theme/icons"
 
 interface MainCaptureDockProps {
   hasDraft: boolean
@@ -26,36 +24,39 @@ export function MainCaptureDock({
   return (
     <View
       onLayout={onLayout}
-      className="border-t border-divider bg-canvas px-4 pt-2.5"
+      className="bg-canvas px-4 pt-2"
       style={{ paddingBottom: Math.max(insets.bottom, 12) }}
     >
-      <View
-        style={continuousCorner}
-        className="flex-row items-center gap-1 rounded-2xl border border-border-control bg-surface pl-3.5 pr-1"
-      >
+      <View className="flex-row items-center gap-2 rounded-full border border-border-field bg-field pl-4 pr-1.5 py-1">
         <Pressable
           testID="main-capture-dock-trigger"
           onPress={onOpenCapture}
           accessibilityRole="button"
-          accessibilityLabel={hasDraft ? "Continue brain dump" : "What's on your mind? Open brain dump"}
-          className="flex-1 min-h-touch flex-row items-center gap-2.5 py-2 active:opacity-70"
+          accessibilityLabel={
+            hasDraft ? "Continue brain dump" : "Brain dump something. Open brain dump"
+          }
+          className="flex-1 min-h-touch justify-center py-2 active:opacity-70"
         >
-          <Sparkles size={18} color={colors["emphasis-text"]} accessible={false} />
           <Text
-            numberOfLines={2}
+            numberOfLines={1}
             maxFontSizeMultiplier={1.5}
-            className={`flex-1 text-body ${hasDraft ? "text-text-primary" : "text-text-tertiary"}`}
+            className={`text-subhead ${hasDraft ? "text-text-primary" : "text-text-tertiary"}`}
           >
-            {hasDraft ? "Continue your brain dump…" : "What's on your mind?"}
+            {hasDraft ? "Continue your brain dump…" : "Brain dump something…"}
           </Text>
         </Pressable>
-        <IconButton
+        <Pressable
           testID="main-capture-dock-mic"
-          icon={Mic}
+          onPress={onOpenVoice}
+          accessibilityRole="button"
           accessibilityLabel="Speak a brain dump"
           accessibilityHint="Opens brain dump and starts recording"
-          onPress={onOpenVoice}
-        />
+          className="min-h-touch min-w-touch items-center justify-center active:opacity-80"
+        >
+          <View className="w-10 h-10 rounded-full bg-accent items-center justify-center">
+            <Mic size={18} color={colors["on-accent"]} accessible={false} />
+          </View>
+        </Pressable>
       </View>
     </View>
   )
