@@ -88,6 +88,7 @@ export default function MainScreen() {
   }, [startRecording])
 
   const handlePromptSignIn = useCallback(() => {
+    setCaptureOpen(false)
     router.push("/sign-in")
   }, [router])
 
@@ -117,10 +118,7 @@ export default function MainScreen() {
       onStopRecording={dump.stopRecording}
       onSubmit={dump.submit}
       signedIn={!!app.user}
-      canSignIn={app.canSignIn}
-      onSignIn={app.signIn}
-      appleSignInAvailable={app.appleSignInAvailable}
-      onSignInWithApple={app.signInWithApple}
+      onPromptSignIn={handlePromptSignIn}
     />
   )
 

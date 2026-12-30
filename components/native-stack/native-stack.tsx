@@ -34,14 +34,14 @@ export function NativeStack() {
         <Stack.Screen
           name="focus"
           options={{
-            title: "Focus",
+            headerShown: false,
             presentation: "modal",
           }}
         />
         <Stack.Screen
           name="unstick"
           options={{
-            title: "Get unstuck",
+            headerShown: false,
             presentation: "modal",
           }}
         />

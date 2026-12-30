@@ -23,7 +23,13 @@ export function MainCaptureSheet({ visible, onClose, children }: MainCaptureShee
           <Text className="text-title2 font-semibold text-text-primary" accessibilityRole="header">
             Brain dump
           </Text>
-          <IconButton testID="capture-sheet-close" icon={X} accessibilityLabel="Close" onPress={onClose} />
+          <IconButton
+            testID="capture-sheet-close"
+            icon={X}
+            circular
+            accessibilityLabel="Close"
+            onPress={onClose}
+          />
         </View>
         <ScrollView
           className="flex-1"

@@ -13,10 +13,6 @@ const composerSource = readFileSync(
   join(process.cwd(), "screens/main-screen/partials/main-composer.tsx"),
   "utf8",
 )
-const composerBannerSource = readFileSync(
-  join(process.cwd(), "screens/main-screen/partials/main-composer-sign-in-banner.tsx"),
-  "utf8",
-)
 const hooksSource = readFileSync(join(process.cwd(), "screens/main-screen/hooks.ts"), "utf8")
 const screenSource = readFileSync(join(process.cwd(), "components/screen/screen.tsx"), "utf8")
 const filterSource = readFileSync(
@@ -37,15 +33,13 @@ describe("MainScreen sign-in banner", () => {
     expect(source).not.toContain("EXPO_PUBLIC_GOOGLE")
   })
 
-  test("keeps Apple and Google sign-in in the composer, not the header", () => {
+  test("opens the /sign-in modal overlay instead of embedding sign-in cards in the composer", () => {
     expect(accountSource).not.toContain("AppleSignInButton")
     expect(accountSource).toContain('accessibilityLabel="Sign in"')
     expect(accountSource).toContain("Keyboard.dismiss()")
-    expect(composerSource).toContain("MainComposerSignInBanner")
-    expect(composerBannerSource).toContain("AppleSignInButton")
-    expect(composerBannerSource.indexOf("AppleSignInButton")).toBeLessThan(
-      composerBannerSource.indexOf("Sign in with Google"),
-    )
+    expect(composerSource).not.toContain("MainComposerSignInBanner")
+    expect(composerSource).toContain("onPromptSignIn")
+    expect(source).toContain('router.push("/sign-in")')
     expect(composerSource).toContain("disabled={!canSubmit || isRecording || isTranscribing}")
     expect(composerSource).not.toContain("emptyError")
   })

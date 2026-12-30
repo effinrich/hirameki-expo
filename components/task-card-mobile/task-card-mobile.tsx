@@ -67,19 +67,24 @@ export const TaskCardMobile = memo(function TaskCardMobile({
     <View className="flex-1 gap-0.5">
       <Text
         selectable
-        numberOfLines={stacked ? STACKED_TITLE_LINES : 2}
-        className={`text-body font-semibold ${
+        numberOfLines={stacked ? STACKED_TITLE_LINES : 1}
+        ellipsizeMode="tail"
+        className={`text-subhead font-semibold ${
           task.completed ? "text-text-tertiary line-through" : "text-text-primary"
         }`}
       >
         {task.title}
       </Text>
       {!task.completed && (
-        <View className="flex-row items-stretch gap-2 mt-0.5">
+        <View className="flex-row items-center gap-1.5">
           {firstStep ? (
-            <View className="w-0.5 rounded-full bg-emphasis my-0.5" accessible={false} />
+            <View className="w-0.5 h-3.5 rounded-full bg-emphasis" accessible={false} />
           ) : null}
-          <Text className="flex-1 text-footnote text-text-secondary" numberOfLines={2}>
+          <Text
+            className="flex-1 text-footnote text-text-secondary"
+            numberOfLines={1}
+            ellipsizeMode="tail"
+          >
             {firstStep || task.category}
           </Text>
         </View>
@@ -93,7 +98,7 @@ export const TaskCardMobile = memo(function TaskCardMobile({
         <View
           testID={`task-card-${task.id}`}
           style={continuousCorner}
-          className={`flex-row items-center gap-1 px-2 py-1.5 rounded-2xl ${
+          className={`flex-row items-center gap-1 px-2 py-1 rounded-2xl ${
             task.completed ? "bg-canvas border border-divider" : "bg-surface"
           }`}
         >
@@ -119,7 +124,7 @@ export const TaskCardMobile = memo(function TaskCardMobile({
                 accessibilityHint="Starts focus on this step"
                 accessibilityActions={DELETE_ACTION}
                 onAccessibilityAction={deleteNow}
-                className="flex-1 flex-row items-center gap-2 py-2 active:opacity-70"
+                className="flex-1 flex-row items-center gap-2 py-1.5 active:opacity-70"
               >
                 {details}
               </Pressable>
