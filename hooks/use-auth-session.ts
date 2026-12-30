@@ -8,7 +8,6 @@ import { Platform } from "react-native"
 
 import { exchangeClerkSession } from "../services/clerk-firebase"
 import { auth, signOutFirebase } from "../services/firebase"
-
 import {
   activateClerkSessionThenMint,
   isAppleSignInPlatform,
@@ -20,6 +19,7 @@ import {
   APPLE_SIGN_IN_FAILED,
   GOOGLE_SIGN_IN_FAILED,
   SIGN_IN_UNAVAILABLE,
+  formatSignInError,
   isSignInCanceled,
 } from "../src/shared/utils/sign-in-errors"
 
@@ -70,7 +70,7 @@ export function useAuthSession() {
       } catch (error) {
         if (cancelled || signingOut.current) return
         if (__DEV__) logWarn("Couldn't exchange Clerk session:", error)
-        setSignInError(SIGN_IN_UNAVAILABLE)
+        setSignInError(formatSignInError(SIGN_IN_UNAVAILABLE, error))
       }
     }
     void sync()
@@ -79,11 +79,20 @@ export function useAuthSession() {
     }
   }, [isLoaded, isSignedIn, getToken, user])
 
+  const freshToken = async (options?: { skipCache?: boolean }) => {
+    const active = clerk.session
+    if (active) {
+      const fromSession = await active.getToken(options)
+      if (fromSession) return fromSession
+    }
+    return getToken(options)
+  }
+
   const activateClerkSession = async (createdSessionId: string | null, setActive?: unknown) =>
     activateClerkSessionThenMint({
       createdSessionId,
       setActive,
-      getToken,
+      getToken: freshToken,
       exchange: exchangeClerkSession,
       sessionActive: Boolean(clerk.session),
       signingOut,
@@ -96,7 +105,7 @@ export function useAuthSession() {
       .catch((error: unknown) => {
         if (isSignInCanceled(error)) return
         if (__DEV__) logWarn("Google sign-in failed:", error)
-        setSignInError(GOOGLE_SIGN_IN_FAILED)
+        setSignInError(formatSignInError(GOOGLE_SIGN_IN_FAILED, error))
       })
   }
 
@@ -108,7 +117,7 @@ export function useAuthSession() {
       .catch((error: unknown) => {
         if (isSignInCanceled(error)) return
         if (__DEV__) logWarn("Apple sign-in failed:", error)
-        setSignInError(APPLE_SIGN_IN_FAILED)
+        setSignInError(formatSignInError(APPLE_SIGN_IN_FAILED, error))
       })
   }
 

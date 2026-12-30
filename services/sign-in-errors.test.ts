@@ -4,6 +4,7 @@ import {
   APPLE_SIGN_IN_FAILED,
   GOOGLE_SIGN_IN_FAILED,
   SIGN_IN_UNAVAILABLE,
+  formatSignInError,
   isSignInCanceled,
 } from "../src/shared/utils/sign-in-errors"
 
@@ -32,5 +33,20 @@ describe("sign-in copy", () => {
     expect(GOOGLE_SIGN_IN_FAILED).not.toContain("EXPO_PUBLIC_")
     expect(APPLE_SIGN_IN_FAILED).not.toContain("EXPO_PUBLIC_")
     expect(SIGN_IN_UNAVAILABLE).not.toContain("EXPO_PUBLIC_")
+  })
+
+  test("formatSignInError appends short error code without leaking env vars", () => {
+    expect(
+      formatSignInError(APPLE_SIGN_IN_FAILED, { errors: [{ code: "oauth_token_invalid" }] }),
+    ).toBe(`${APPLE_SIGN_IN_FAILED} [oauth_token_invalid]`)
+    expect(formatSignInError(GOOGLE_SIGN_IN_FAILED, { kind: "server", status: 503 })).toBe(
+      `${GOOGLE_SIGN_IN_FAILED} [server:503]`,
+    )
+    expect(formatSignInError(SIGN_IN_UNAVAILABLE, { code: "auth/invalid-custom-token" })).toBe(
+      `${SIGN_IN_UNAVAILABLE} [auth/invalid-custom-token]`,
+    )
+    expect(
+      formatSignInError(GOOGLE_SIGN_IN_FAILED, new Error("Missing EXPO_PUBLIC_CLERK_KEY")),
+    ).toBe(GOOGLE_SIGN_IN_FAILED)
   })
 })
