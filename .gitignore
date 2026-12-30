@@ -50,3 +50,4 @@ web-build/
 env
 env.eas-simulator
 env.local
+*-firebase-adminsdk-*.json

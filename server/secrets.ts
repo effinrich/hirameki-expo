@@ -43,7 +43,9 @@ export function firebaseSaClientEmail(): string {
 }
 
 export function firebaseSaPrivateKey(): string {
-  return required("FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY").replaceAll("\\n", "\n")
+  return required("FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY")
+    .replace(/^["']|["']$/g, "")
+    .replaceAll("\\n", "\n")
 }
 
 export function firebaseProjectId(): string {
