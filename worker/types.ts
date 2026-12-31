@@ -7,6 +7,7 @@ export interface WorkerEnv {
   RATE_LIMIT: RateLimitNamespace
   ASSETS?: { fetch(input: Request): Promise<Response> }
   GEMINI_API_KEY?: string
+  HIRA_ENV?: string
   CLERK_JWKS_URL?: string
   CLERK_ISSUER?: string
   CLERK_AUTHORIZED_PARTIES?: string

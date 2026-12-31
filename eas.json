@@ -25,7 +25,8 @@
       "distribution": "internal",
       "environment": "preview",
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://untangle.effinrich-e13.workers.dev"
+        "EXPO_PUBLIC_API_BASE_URL": "https://untangle.effinrich-e13.workers.dev",
+        "EXPO_PUBLIC_HIRA_ENV": "development"
       },
       "android": {
         "buildType": "apk"
@@ -50,7 +51,8 @@
       "channel": "production",
       "environment": "production",
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://untangle.effinrich-e13.workers.dev"
+        "EXPO_PUBLIC_API_BASE_URL": "https://untangle.effinrich-e13.workers.dev",
+        "EXPO_PUBLIC_HIRA_ENV": "production"
       }
     }
   },

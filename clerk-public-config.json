@@ -1,0 +1,16 @@
+{
+  "production": {
+    "publishableKey": "pk_live_Y2xlcmsuZ2V0aGlyYS5hcHAk",
+    "authorizedParties": ["https://app.gethira.app"],
+    "googleWebClientId": "",
+    "googleIosClientId": "",
+    "googleAndroidClientId": ""
+  },
+  "development": {
+    "publishableKey": "",
+    "authorizedParties": [],
+    "googleWebClientId": "",
+    "googleIosClientId": "",
+    "googleAndroidClientId": ""
+  }
+}

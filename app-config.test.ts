@@ -150,3 +150,12 @@ describe("native app config", () => {
     expect(asArray(android.permissions)).toContain("RECORD_AUDIO")
   })
 })
+
+describe("Clerk environment wiring", () => {
+  test("every release path names its environment", () => {
+    expect(asRecord(preview.env).EXPO_PUBLIC_HIRA_ENV).toBe("development")
+    expect(asRecord(production.env).EXPO_PUBLIC_HIRA_ENV).toBe("production")
+    const ota = readFileSync(join(root, ".github/workflows/release-please.yml"), "utf8")
+    expect(ota).toContain("EXPO_PUBLIC_HIRA_ENV: production")
+  })
+})

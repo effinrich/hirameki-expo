@@ -173,6 +173,18 @@ export function parseEasEnvList(stdout) {
   return vars
 }
 
+export function committedClerkEnv(config, envName) {
+  const settings = config?.[envName === "production" ? "production" : "development"] ?? {}
+  const values = {
+    EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: settings.publishableKey,
+    EXPO_PUBLIC_CLERK_GOOGLE_WEB_CLIENT_ID: settings.googleWebClientId,
+    EXPO_PUBLIC_CLERK_GOOGLE_IOS_CLIENT_ID: settings.googleIosClientId,
+    EXPO_PUBLIC_CLERK_GOOGLE_IOS_URL_SCHEME: expectedIosUrlScheme(settings.googleIosClientId),
+    EXPO_PUBLIC_CLERK_GOOGLE_ANDROID_CLIENT_ID: settings.googleAndroidClientId,
+  }
+  return Object.fromEntries(Object.entries(values).filter(([, value]) => Boolean(value)))
+}
+
 function readJsonIfExists(filePath) {
   if (!existsSync(filePath)) return null
   return JSON.parse(readFileSync(filePath, "utf8"))
@@ -250,6 +262,7 @@ export function runPreflight({ root = rootDir, offline = false } = {}) {
 
   const appJson = readJsonIfExists(join(root, "app.json"))
   const easJson = readJsonIfExists(join(root, "eas.json"))
+  const clerkConfig = readJsonIfExists(join(root, "clerk-public-config.json"))
   const localIosExpected = expectedIosUrlScheme(
     dotEnvLocal.EXPO_PUBLIC_CLERK_GOOGLE_IOS_CLIENT_ID ?? dotEnv.EXPO_PUBLIC_CLERK_GOOGLE_IOS_CLIENT_ID,
   )
@@ -275,7 +288,10 @@ export function runPreflight({ root = rootDir, offline = false } = {}) {
         results.push({ level: "warn", message: `eas ${envName}: skipped (${fetched.error})` })
         continue
       }
-      const map = Object.fromEntries(fetched.vars.map((v) => [v.name, v.value]))
+      const map = {
+        ...Object.fromEntries(fetched.vars.map((v) => [v.name, v.value])),
+        ...committedClerkEnv(clerkConfig, envName),
+      }
       if (envName === "production") prodKey = map.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY ?? prodKey
       checkEnvMap(envName, map, canonicalKeys, results, { strictClerk: true })
     }

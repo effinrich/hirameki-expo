@@ -84,6 +84,21 @@ jobs:
           wranglerVersion: "4.169.1"
           command: triggers deploy --show-diff
 
+      # A junk token must get 401. 503 means the promoted version is missing its
+      # Clerk config or a FIREBASE_SERVICE_ACCOUNT_* secret, so nobody can sign in.
+      - name: Probe sign-in endpoint
+        run: |
+          url="https://${WORKER_PRODUCTION_HOSTNAME}/api/firebase-session"
+          for attempt in 1 2 3 4 5 6; do
+            status="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 20 \
+              -X POST -H 'Authorization: Bearer deploy-probe' "$url" || true)"
+            echo "attempt $attempt: $status"
+            [ "$status" = "401" ] && exit 0
+            sleep 10
+          done
+          echo "::error::Sign-in is down in production: $url returned $status, expected 401. Check 'wrangler secret list' for FIREBASE_SERVICE_ACCOUNT_CLIENT_EMAIL and FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY."
+          exit 1
+
       - name: Promote summary
         run: |
           {

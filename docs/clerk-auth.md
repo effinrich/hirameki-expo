@@ -6,6 +6,16 @@ Guest dumps on this device are discarded on sign-in. They are not copied to the 
 
 Production Clerk keys (`pk_live_` / production JWKS) work only on `gethira.app` and its subdomains. `*.workers.dev` previews must use the **development** instance keys (`pk_test_` / development JWKS). Do not put workers.dev hosts on a production Clerk redirect allowlist.
 
+## Where the values live
+
+`clerk-public-config.json` is the source of truth for every public Clerk value: publishable key, authorized parties, and Google client IDs, with one block per environment. The Worker derives the Clerk issuer and JWKS URL from the publishable key. None of these are secrets; a publishable key is the base64 of the Frontend API host.
+
+- **Web** picks the block from the hostname: `gethira.app` and its subdomains use `production`, everything else uses `development`. Staging and production serve the same bundle, so this cannot be a build variable.
+- **Native** picks it from `EXPO_PUBLIC_HIRA_ENV` (set per profile in `eas.json`, and in `release-please.yml` for OTA updates).
+- **Worker** picks it from `HIRA_ENV` (`vars` and `previews.vars` in `wrangler.jsonc`).
+
+A blank value falls back to the matching `EXPO_PUBLIC_CLERK_*` or `CLERK_*` variable described below. Once a value is in the file, delete the copies in GitHub, EAS and Cloudflare. Only `FIREBASE_SERVICE_ACCOUNT_*` and the AI keys need to be Worker secrets.
+
 ---
 
 ## (a) Clerk Dashboard
