@@ -5,6 +5,10 @@ import { ClerkProvider } from "@clerk/expo"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import type { DOMProps } from "expo/dom"
 
+import {
+  hiraEnvironmentForHost,
+  resolveClerkPublishableKey,
+} from "../src/shared/utils/clerk-config"
 import App from "../src/web-app/app"
 
 import "../src/index.css"
@@ -23,7 +27,10 @@ export default function WebApp(_props: WebAppProps) {
   const mounted = useSyncExternalStore(subscribe, clientMounted, serverMounted)
   if (!mounted) return null
 
-  const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY ?? ""
+  const publishableKey = resolveClerkPublishableKey(
+    hiraEnvironmentForHost(window.location.hostname),
+    process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY,
+  )
 
   return (
     <StrictMode>

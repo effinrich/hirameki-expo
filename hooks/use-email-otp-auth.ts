@@ -1,24 +1,11 @@
 import { useEffect, useState } from "react"
 import { useSignIn, useSignUp } from "@clerk/expo"
 
+import { firstClerkError, isNotFoundError } from "../src/shared/utils/clerk-errors"
+
 export type EmailOtpStep = "email" | "code"
 type AuthMode = "sign-in" | "sign-up"
 const RESEND_COOLDOWN_SECONDS = 30
-
-function firstClerkError(error: unknown, fallback: string): string {
-  if (!error || typeof error !== "object") return fallback
-  const record = error as { longMessage?: string; message?: string; code?: string }
-  if (record.code === "form_code_incorrect")
-    return "That code didn't match. Check it and try again."
-  if (record.code === "verification_expired") return "That code expired. Send a fresh one."
-  if (record.code === "form_param_format_invalid") return "Enter a valid email address."
-  return record.longMessage || record.message || fallback
-}
-
-function isNotFoundError(error: unknown): boolean {
-  if (!error || typeof error !== "object") return false
-  return (error as { code?: string }).code === "form_identifier_not_found"
-}
 
 export function useEmailOtpAuth(onComplete?: () => void) {
   const { signIn } = useSignIn()

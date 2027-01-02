@@ -28,13 +28,14 @@ function isSigningKeyAvailabilityError(error: unknown): boolean {
   return error.code === "ERR_JWKS_FETCH" || error.code === "ERR_JWKS_TIMEOUT"
 }
 
-let remoteJwks: JWTVerifyGetKey | null = null
+let cachedJwks: { url: string; keys: JWTVerifyGetKey } | null = null
 
 function defaultJwks(): JWTVerifyGetKey {
-  if (!remoteJwks) {
-    remoteJwks = createRemoteJWKSet(new URL(clerkJwksUrl()))
+  const url = clerkJwksUrl()
+  if (cachedJwks?.url !== url) {
+    cachedJwks = { url, keys: createRemoteJWKSet(new URL(url)) }
   }
-  return remoteJwks
+  return cachedJwks.keys
 }
 
 export interface VerifyClerkSessionOptions {

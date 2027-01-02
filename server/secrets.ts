@@ -1,4 +1,9 @@
 import firebaseConfig from "../firebase-applet-config.json"
+import {
+  clerkIssuerFromKey,
+  clerkSettings,
+  hiraEnvironment,
+} from "../src/shared/utils/clerk-config"
 
 export class AuthMintMisconfiguredError extends Error {
   constructor(message: string) {
@@ -13,8 +18,18 @@ function required(name: string): string {
   return value
 }
 
+// Clerk's issuer and origins are public. They come from clerk-public-config.json
+// for HIRA_ENV; the CLERK_* variables only fill in what that file leaves blank.
+function committedClerkSettings() {
+  return clerkSettings(hiraEnvironment(process.env.HIRA_ENV))
+}
+
+function committedClerkIssuer(): string | null {
+  return clerkIssuerFromKey(committedClerkSettings().publishableKey)
+}
+
 export function clerkIssuer(): string {
-  const issuer = process.env.CLERK_ISSUER?.trim()
+  const issuer = committedClerkIssuer() ?? process.env.CLERK_ISSUER?.trim()
   if (issuer) return issuer.replace(/\/$/, "")
   const jwks = process.env.CLERK_JWKS_URL?.trim()
   if (!jwks) throw new AuthMintMisconfiguredError("CLERK_ISSUER or CLERK_JWKS_URL is not set")
@@ -22,12 +37,14 @@ export function clerkIssuer(): string {
 }
 
 export function clerkJwksUrl(): string {
-  const explicit = process.env.CLERK_JWKS_URL?.trim()
+  const explicit = committedClerkIssuer() ? undefined : process.env.CLERK_JWKS_URL?.trim()
   if (explicit) return explicit
   return `${clerkIssuer()}/.well-known/jwks.json`
 }
 
 export function clerkAuthorizedParties(): string[] {
+  const committed = committedClerkSettings().authorizedParties
+  if (committed.length > 0) return committed
   const parts = required("CLERK_AUTHORIZED_PARTIES")
     .split(",")
     .map((part) => part.trim())
@@ -36,6 +53,11 @@ export function clerkAuthorizedParties(): string[] {
     throw new AuthMintMisconfiguredError("CLERK_AUTHORIZED_PARTIES is not set")
   }
   return parts
+}
+
+export function assertFirebaseMintConfigured(): void {
+  firebaseSaClientEmail()
+  firebaseSaPrivateKey()
 }
 
 export function firebaseSaClientEmail(): string {
