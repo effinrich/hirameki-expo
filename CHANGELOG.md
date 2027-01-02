@@ -1,0 +1,57 @@
+# Changelog
+
+## [1.1.0](https://github.com/effinrich/hirameki-expo/compare/v1.0.0...v1.1.0) (2027-01-02)
+
+
+### Features
+
+* add configuration files and design documentation ([cd0e876](https://github.com/effinrich/hirameki-expo/commit/cd0e876834e413415bdf3e9421d08435c7f07990))
+* add EAS workflow for creating production builds for Android and iOS ([6792768](https://github.com/effinrich/hirameki-expo/commit/67927688ad8372887b7e47770ebb839e26ed16eb))
+* add Sign in with Apple on iOS ([#75](https://github.com/effinrich/hirameki-expo/issues/75)) ([fdfc5fa](https://github.com/effinrich/hirameki-expo/commit/fdfc5fac5d76fd67a8a91f8ebf517acdb69895c8))
+* **auth:** replace Firebase Auth with Clerk clean cutover ([#96](https://github.com/effinrich/hirameki-expo/issues/96)) ([bd1eaa3](https://github.com/effinrich/hirameki-expo/commit/bd1eaa30803f5e1850a25cf2739a68adfb0884b7))
+* enhance project structure and linting rules ([4476172](https://github.com/effinrich/hirameki-expo/commit/4476172d2715ef804bee8bf73d632d1c3aa0f3b2))
+* implement audio recording and transcription functionality ([b5ae1c7](https://github.com/effinrich/hirameki-expo/commit/b5ae1c7ffb114090b4853f149e6bdf34550d82b2))
+* implement core application features and UI components ([bb01843](https://github.com/effinrich/hirameki-expo/commit/bb01843a98ded87a123fcef7ca63d87b067425d1))
+* implement file conversion utility and enhance project configuration ([89aed0f](https://github.com/effinrich/hirameki-expo/commit/89aed0f94fc0af6e252541afed71891a6ac8bdac))
+* implement focus session management with timer and thought parking lot ([f2e4b24](https://github.com/effinrich/hirameki-expo/commit/f2e4b2430423975d03c7d1b3139b1a9408577cbc))
+* implement task management routes and mobile components ([54c370d](https://github.com/effinrich/hirameki-expo/commit/54c370dba24b327649d30696dae41b0680ba9f09))
+* initialize project scaffolding ([0b001af](https://github.com/effinrich/hirameki-expo/commit/0b001aff496eb632846e016e19a51b7b02672d50))
+* **native:** add collapsible micro-steps and breakdown action in Focus ([#101](https://github.com/effinrich/hirameki-expo/issues/101)) ([0850f15](https://github.com/effinrich/hirameki-expo/commit/0850f156098b1ac5cd9dbdc9fc1fa22244010e32))
+* **native:** add collapsible Momentum wins section to Home footer ([#102](https://github.com/effinrich/hirameki-expo/issues/102)) ([67f4c75](https://github.com/effinrich/hirameki-expo/commit/67f4c75585689353a09d9c9c65d997eed7a00d78))
+* **native:** design handoff doc, Email OTP auth, and /sign-in modal ([#104](https://github.com/effinrich/hirameki-expo/issues/104)) ([6e5d09a](https://github.com/effinrich/hirameki-expo/commit/6e5d09af3a8ad834f12cc350ee75a947109222ec))
+* **native:** Dual-Mode Home, compact spoon badge cards, perf fixes, Maestro suite ([#98](https://github.com/effinrich/hirameki-expo/issues/98)) ([047cef6](https://github.com/effinrich/hirameki-expo/commit/047cef6d5a2b57e722bc2689f368f67b0216c136))
+* **native:** Figma accessibility, contrast, and auth polish ([#105](https://github.com/effinrich/hirameki-expo/issues/105)) ([ac6d43e](https://github.com/effinrich/hirameki-expo/commit/ac6d43e8df585ceb3430d8f56431be43ce3229a4))
+* **native:** inline MainHeader, layout polish, and Figma design assets ([#109](https://github.com/effinrich/hirameki-expo/issues/109)) ([8c7164e](https://github.com/effinrich/hirameki-expo/commit/8c7164e52ebbf67173e1acf61931df27001ece67))
+* **native:** ModalHeader, inline sign-in modal wiring, and vendored agent skills ([#111](https://github.com/effinrich/hirameki-expo/issues/111)) ([0f04d42](https://github.com/effinrich/hirameki-expo/commit/0f04d428dbdaba14b001d2943ff3fe4597543d50))
+* refactor focus screen and implement timer functionality ([fec70ba](https://github.com/effinrich/hirameki-expo/commit/fec70ba2df9cdfddedef9ae222f4e066fa275250))
+* **release:** add release-preflight script and unit tests ([#99](https://github.com/effinrich/hirameki-expo/issues/99)) ([267932e](https://github.com/effinrich/hirameki-expo/commit/267932ec4373d3eb6a4951fc1cbdc0d7c1e9753f))
+* **tasks:** instant finish with undo, shake to undo, confetti, timer -5 ([#80](https://github.com/effinrich/hirameki-expo/issues/80)) ([5cadcb0](https://github.com/effinrich/hirameki-expo/commit/5cadcb0ae56cc3d235dafc83c86195be18b139bb))
+* **tasks:** replace energy tags with spoons ([#81](https://github.com/effinrich/hirameki-expo/issues/81)) ([3f05112](https://github.com/effinrich/hirameki-expo/commit/3f051122f48b00a752e737625d50f3f451aedadb))
+
+
+### Bug Fixes
+
+* 44pt Close, Sign in with keyboard up, 5-char dump ([#84](https://github.com/effinrich/hirameki-expo/issues/84)) ([c933c28](https://github.com/effinrich/hirameki-expo/commit/c933c28c6252aeedf533537b3c9509f999970f25))
+* add photo library purpose string for App Store ITMS-90683 ([#76](https://github.com/effinrich/hirameki-expo/issues/76)) ([a30c548](https://github.com/effinrich/hirameki-expo/commit/a30c5488707a35696402491c3b958febb688bd61))
+* **auth:** read active clerk.session token, surface error codes, and gitignore Firebase SA JSON ([#110](https://github.com/effinrich/hirameki-expo/issues/110)) ([9d518ac](https://github.com/effinrich/hirameki-expo/commit/9d518ac1845732488ca95892a8542c21c198b3e7))
+* **babel:** use react-native-worklets/plugin for Reanimated 4 ([#61](https://github.com/effinrich/hirameki-expo/issues/61)) ([9024551](https://github.com/effinrich/hirameki-expo/commit/9024551d6e50d484a523aa5c095419793b344a89))
+* bump expo-speech-recognition to SDK 58 for iOS Xcode builds ([#74](https://github.com/effinrich/hirameki-expo/issues/74)) ([132feb6](https://github.com/effinrich/hirameki-expo/commit/132feb60842a4c6002a6f40e6740aa3f87173a19))
+* **deploy:** pin the Vercel runtime and Node together ([#26](https://github.com/effinrich/hirameki-expo/issues/26)) ([a631b99](https://github.com/effinrich/hirameki-expo/commit/a631b9904a4e726631ef8d81ccd3c83163fd2908))
+* **eas:** set build environments and native API base URL ([#62](https://github.com/effinrich/hirameki-expo/issues/62)) ([551d44f](https://github.com/effinrich/hirameki-expo/commit/551d44f046ad3def778e7132745b3a2145e3539e))
+* hide Google sign-in setup copy from users and add dismiss ([#72](https://github.com/effinrich/hirameki-expo/issues/72)) ([2710994](https://github.com/effinrich/hirameki-expo/commit/271099405e4a2760d82f578ec7a0014cf864b6b6))
+* **ios:** add reversed Google iOS client ID URL scheme ([#78](https://github.com/effinrich/hirameki-expo/issues/78)) ([6e29b26](https://github.com/effinrich/hirameki-expo/commit/6e29b26dc7d172a0699d81948680058f609f50e0))
+* make typecheck and lint pass on a clean checkout ([#65](https://github.com/effinrich/hirameki-expo/issues/65)) ([744de4b](https://github.com/effinrich/hirameki-expo/commit/744de4b807bbccdc1bb695d95fd823f0090b330f))
+* **native:** add on-danger token and use min-h-touch ([#94](https://github.com/effinrich/hirameki-expo/issues/94)) ([265b3e8](https://github.com/effinrich/hirameki-expo/commit/265b3e89d2be3ddf715a325202462436219c5fe8))
+* **native:** avoid Array.prototype.toSorted in momentumStats for Hermes ([#106](https://github.com/effinrich/hirameki-expo/issues/106)) ([d6124cb](https://github.com/effinrich/hirameki-expo/commit/d6124cbb8be4c64418267b5b42e8b72c47e11706))
+* **native:** high-contrast account button and unified sign-in card ([#103](https://github.com/effinrich/hirameki-expo/issues/103)) ([e9c4dd1](https://github.com/effinrich/hirameki-expo/commit/e9c4dd109dbe331fb31f21632993bdf5f9907dea))
+* **native:** restore tappable 44pt home account header control ([#85](https://github.com/effinrich/hirameki-expo/issues/85)) ([e8c3f96](https://github.com/effinrich/hirameki-expo/commit/e8c3f96418319013bf42ad671ca02be74d5d8002))
+* prerender web HTML for the Cloudflare Worker after SDK 58 ([#66](https://github.com/effinrich/hirameki-expo/issues/66)) ([0460039](https://github.com/effinrich/hirameki-expo/commit/04600395b9ef08fce58a2693bf18e4287abe2232))
+* **qa:** persist done state, fit header at 375px, replace Untangle copy ([#67](https://github.com/effinrich/hirameki-expo/issues/67)) ([8797a50](https://github.com/effinrich/hirameki-expo/commit/8797a5088ef4c6379f855e9c56f68fe6bf5a2ec8))
+* restore OAuth redirect schemes and a real AI Gateway model ([#54](https://github.com/effinrich/hirameki-expo/issues/54)) ([1f325bc](https://github.com/effinrich/hirameki-expo/commit/1f325bcc359f040effde24b8bf6156bd37cfa8ad))
+* restore TITLE and DESCRIPTION in web HTML shell ([#73](https://github.com/effinrich/hirameki-expo/issues/73)) ([70f09c1](https://github.com/effinrich/hirameki-expo/commit/70f09c1d262d43f23ee7af1d42a5bd4c36419877))
+* return HTTP 404 for unknown Worker paths and noindex the app ([#68](https://github.com/effinrich/hirameki-expo/issues/68)) ([ab14c83](https://github.com/effinrich/hirameki-expo/commit/ab14c83d7815cf3207e23c7724a66d9a2cd4b607))
+* **ui:** design-audit comfort — reserve yellow, raise hierarchy, unclip headers ([#82](https://github.com/effinrich/hirameki-expo/issues/82)) ([0ebad0f](https://github.com/effinrich/hirameki-expo/commit/0ebad0f1027e8102df4a5bdf131a0a1992a21de8))
+* **ui:** distinct color roles and pinned Done on sheets ([#86](https://github.com/effinrich/hirameki-expo/issues/86)) ([2a2771c](https://github.com/effinrich/hirameki-expo/commit/2a2771c28a304ecd3844fc6618390097adeec1e6))
+* update app.json configuration ([ca60ac4](https://github.com/effinrich/hirameki-expo/commit/ca60ac42af401dbb00b2bc5c3d597df4d1df99ea))
+* **web:** restore useSyncExternalStore helpers in web-app.tsx ([#100](https://github.com/effinrich/hirameki-expo/issues/100)) ([1f4e4c3](https://github.com/effinrich/hirameki-expo/commit/1f4e4c3ca4fd172e5aae57f1973605252ed6c9e5))
+* **web:** surface model failures instead of swallowing them ([#22](https://github.com/effinrich/hirameki-expo/issues/22)) ([076dba9](https://github.com/effinrich/hirameki-expo/commit/076dba999ca89e8839678958f3b385f9c76913d9))
